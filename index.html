@@ -143,7 +143,7 @@
           <div class="w-8 h-8 rounded-full bg-orange-100 text-jp-terracotta flex items-center justify-center text-xs">👨‍👩‍👧‍👦</div>
           <div class="overflow-hidden">
             <p class="text-xs font-semibold text-jp-text truncate" id="sidebar-member-count">0 Profiles</p>
-            <span class="text-[10px] text-jp-subtle font-mono">v2.3.1</span>
+            <span class="text-[10px] text-jp-subtle font-mono">v2.3.5</span>
           </div>
         </div>
       </div>
@@ -185,6 +185,18 @@
 
       <main class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6 pt-24">
 
+        <!-- DEMO MODE BANNER -->
+        <div id="demo-banner" class="hidden bg-gradient-to-r from-[#efe8f6] via-[#fbf6e9] to-[#efe8f6] border border-[#d6c7e8] rounded-2xl p-3.5 sm:p-4 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-white/90 border border-jp-border flex items-center justify-center text-lg flex-shrink-0 shadow-sm">🎮</div>
+            <div class="min-w-0">
+              <div id="lbl-demo-banner-title" class="text-xs font-extrabold text-jp-terracotta">Demo Mode · Sample Data</div>
+              <div id="lbl-demo-banner-desc" class="text-[11px] text-jp-muted leading-snug">You are exploring sample data. Clear it anytime to start your real ledger.</div>
+            </div>
+          </div>
+          <button type="button" id="btn-demo-start-wizard" class="px-3.5 py-2 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-bold rounded-xl shadow flex-shrink-0 self-end sm:self-auto transition-all">✨ Clear & Run Setup Wizard</button>
+        </div>
+
         <!-- DASHBOARD -->
         <section id="page-dashboard" class="page-pane space-y-6">
           <div class="bg-jp-card p-4 rounded-2xl border border-jp-border shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -197,18 +209,18 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="bg-jp-card p-5 rounded-2xl border border-jp-border shadow-sm">
-              <div class="text-xs font-bold uppercase tracking-wider text-jp-muted mb-1">💵 Income</div>
+              <div id="lbl-dash-income" class="text-xs font-bold uppercase tracking-wider text-jp-muted mb-1">💵 Income</div>
               <div id="dash-income" class="text-2xl font-extrabold text-jp-text">$0.00</div>
               <div id="mom-income" class="text-xs text-jp-muted mt-1">-- vs last month</div>
             </div>
             <div class="bg-jp-card p-5 rounded-2xl border border-jp-border shadow-sm">
-              <div class="text-xs font-bold uppercase tracking-wider text-jp-muted mb-1">💳 Expenses</div>
+              <div id="lbl-dash-expense" class="text-xs font-bold uppercase tracking-wider text-jp-muted mb-1">💳 Expenses</div>
               <div id="dash-expense" class="text-2xl font-extrabold text-jp-text">$0.00</div>
               <div id="mom-expense" class="text-xs text-jp-muted mt-1">-- vs last month</div>
             </div>
             <div class="bg-jp-card p-5 rounded-2xl border border-jp-border shadow-sm">
               <div class="flex justify-between items-start mb-1">
-                <div class="text-xs font-bold uppercase tracking-wider text-jp-muted">✨ Surplus</div>
+                <div id="lbl-dash-surplus" class="text-xs font-bold uppercase tracking-wider text-jp-muted">✨ Net Surplus</div>
                 <span id="savings-rate" class="px-2 py-0.5 rounded-full bg-amber-50 text-jp-honey text-[10px] font-bold">0%</span>
               </div>
               <div id="dash-surplus" class="text-2xl font-extrabold text-jp-terracotta">$0.00</div>
@@ -247,18 +259,12 @@
             <div id="chart-expense" class="w-full overflow-x-auto pt-2 border-t border-jp-border"></div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="bg-jp-card p-5 rounded-2xl border border-jp-border shadow-sm">
-              <h3 id="lbl-expense-breakdown" class="text-base font-bold text-jp-text mb-4">📊 Expense Breakdown</h3>
-              <div id="dash-categories" class="space-y-3"></div>
+          <div class="bg-jp-card p-5 rounded-2xl border border-jp-border shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h3 id="lbl-recent" class="text-base font-bold text-jp-text">🕒 Recent (max 5)</h3>
+              <button id="btn-view-all-tx" class="text-xs font-semibold text-jp-terracotta hover:underline">View All</button>
             </div>
-            <div class="bg-jp-card p-5 rounded-2xl border border-jp-border shadow-sm">
-              <div class="flex items-center justify-between mb-4">
-                <h3 id="lbl-recent" class="text-base font-bold text-jp-text">🕒 Recent (max 5)</h3>
-                <button id="btn-view-all-tx" class="text-xs font-semibold text-jp-terracotta hover:underline">View All</button>
-              </div>
-              <div id="dash-recent" class="space-y-2"></div>
-            </div>
+            <div id="dash-recent" class="space-y-2"></div>
           </div>
         </section>
 
@@ -303,11 +309,9 @@
               </div>
               <button id="btn-add-account" class="px-4 py-2.5 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-bold rounded-xl shadow">+ Add Account / Card</button>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#f7f5fa] p-4 rounded-2xl border border-jp-border">
-              <div><span class="text-[10px] font-bold uppercase text-jp-muted">Banks</span><div id="assets-banks-total" class="text-lg font-extrabold text-jp-sage">$0</div></div>
-              <div><span class="text-[10px] font-bold uppercase text-jp-muted">Wallets</span><div id="assets-wallets-total" class="text-lg font-extrabold text-amber-700">$0</div></div>
-              <div><span class="text-[10px] font-bold uppercase text-jp-muted">Card Debt</span><div id="assets-debt-total" class="text-lg font-extrabold text-rose-600">$0</div></div>
-              <div><span class="text-[10px] font-bold uppercase text-jp-muted">Net Liquid</span><div id="assets-net-total" class="text-lg font-extrabold text-jp-text">$0</div></div>
+            <div class="bg-[#f7f5fa] p-4 rounded-2xl border border-jp-border">
+              <span id="lbl-assets-net" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted">Net Liquid</span>
+              <div id="assets-net-total" class="text-xl font-extrabold text-jp-text mt-0.5">$0</div>
             </div>
             <div>
               <div class="flex justify-between mb-2"><h4 id="lbl-banks" class="text-sm font-bold">🏦 Banks</h4><span id="sub-banks" class="text-xs font-bold text-jp-sage"></span></div>
@@ -333,9 +337,15 @@
               </div>
               <button id="btn-add-fd" class="px-4 py-2.5 bg-jp-honey hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow">+ Add Term</button>
             </div>
-            <div class="flex gap-4 text-xs font-semibold">
-              <span>Principal: <span id="fd-principal-total" class="text-amber-800 font-bold">$0</span></span>
-              <span>Est. Interest: <span id="fd-interest-total" class="text-jp-sage font-bold">+$0</span></span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#f7f5fa] p-4 rounded-2xl border border-jp-border">
+              <div>
+                <span id="lbl-fd-principal" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted">Total Principal</span>
+                <div id="fd-principal-total" class="text-xl font-extrabold text-jp-text mt-0.5">$0</div>
+              </div>
+              <div class="sm:border-l sm:border-jp-border sm:pl-4">
+                <span id="lbl-fd-returns" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted">Est. Returns</span>
+                <div id="fd-interest-total" class="text-xl font-extrabold text-jp-sage mt-0.5">+$0</div>
+              </div>
             </div>
             <div class="flex gap-2 bg-[#ede8f4] p-1 rounded-xl w-fit">
               <button id="tab-fd-active" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white shadow-sm">Active</button>
@@ -405,7 +415,7 @@
               <div class="flex justify-between items-center">
                 <div>
                   <h4 id="lbl-rules" class="text-sm font-bold text-jp-text">Recurring Rules</h4>
-                  <p id="lbl-rules-sub" class="text-xs text-jp-muted">Allowances & wallet top-ups</p>
+                  <p id="lbl-rules-sub" class="text-xs text-jp-muted">Recurring expenses, incomes & transfers</p>
                 </div>
                 <button id="btn-manage-rules" class="px-4 py-2.5 bg-jp-honey hover:bg-amber-600 text-white text-xs font-semibold rounded-xl shadow">Manage Rules</button>
               </div>
@@ -495,7 +505,7 @@
             </div>
 
             <div class="text-xs text-jp-muted space-y-1">
-              <p><strong>Build:</strong> CatButler-2.3.1</p>
+              <p><strong>Build:</strong> CatButler-2.3.5</p>
               <p>Clean modular rewrite · Single file · All core features retained</p>
             </div>
           </div>
@@ -677,7 +687,7 @@
           <label class="block text-xs font-bold text-jp-muted mb-1.5" id="lbl-avatar">Avatar</label>
           <div class="rounded-xl border border-jp-border bg-[#f7f5fa] p-2.5 space-y-2">
             <div class="flex items-center gap-2.5">
-              <div id="member-avatar-preview" class="w-10 h-10 rounded-full bg-gradient-to-br from-[#6A4C9C] to-[#8b6fb5] text-white flex items-center justify-center text-lg shadow-sm flex-shrink-0">🏡</div>
+              <div id="member-avatar-preview" class="w-10 h-10 rounded-full text-white flex items-center justify-center text-lg shadow-sm flex-shrink-0 transition-all" style="background-color:#6A4C9C">🏡</div>
               <input type="text" id="member-avatar-custom" inputmode="text" autocomplete="off" placeholder="Custom emoji" class="flex-1 px-2.5 py-1.5 bg-white border border-jp-border rounded-lg text-sm" />
             </div>
             <div class="grid grid-cols-6 gap-1.5" id="member-avatars"></div>
@@ -761,15 +771,18 @@
 
   <!-- Categories List -->
   <div id="modal-categories-list" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
-    <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform">
-      <div class="bg-gradient-to-r from-[#e8e0f0] to-[#f4f0f8] p-4 border-b border-jp-border flex justify-between items-center">
-        <h3 class="text-base font-bold text-jp-text">Categories & Budgets</h3>
+    <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-xl border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[88vh] flex flex-col">
+      <div class="bg-gradient-to-r from-[#e8e0f0] to-[#f4f0f8] p-4 border-b border-jp-border flex justify-between items-center flex-shrink-0">
+        <h3 id="modal-categories-title" class="text-base font-bold text-jp-text">Categories & Budgets</h3>
         <div class="flex gap-2">
           <button id="btn-add-category" class="px-3 py-1.5 bg-jp-terracotta text-white text-xs font-bold rounded-xl">+ Add</button>
           <button data-close="modal-categories-list" class="text-jp-muted hover:text-jp-text text-lg font-bold">&times;</button>
         </div>
       </div>
-      <div id="categories-list" class="p-5 max-h-[60vh] overflow-y-auto space-y-2"></div>
+      <div class="overflow-y-auto flex-1">
+        <div id="categories-budget-chart" class="p-4 sm:p-5 bg-[#f7f5fa] border-b border-jp-border"></div>
+        <div id="categories-list" class="p-4 sm:p-5 space-y-2"></div>
+      </div>
     </div>
   </div>
 
@@ -949,17 +962,17 @@
     </div>
   </div>
 
-  <!-- Rules List + Edit (simplified) -->
+  <!-- Rules List + Edit -->
   <div id="modal-rules-list" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform">
       <div class="bg-gradient-to-r from-[#e8e0f0] to-[#f4f0f8] p-4 border-b border-jp-border flex justify-between items-center">
-        <h3 class="text-base font-bold text-jp-text">Recurring Rules</h3>
+        <h3 id="modal-rules-list-title" class="text-base font-bold text-jp-text">Recurring Rules</h3>
         <div class="flex gap-2">
-          <button id="btn-add-rule" class="px-3 py-1.5 bg-jp-honey text-white text-xs font-bold rounded-xl">+ New</button>
+          <button id="btn-add-rule" class="px-3 py-1.5 bg-jp-terracotta text-white text-xs font-bold rounded-xl">+ New</button>
           <button data-close="modal-rules-list" class="text-jp-muted hover:text-jp-text text-lg font-bold">&times;</button>
         </div>
       </div>
-      <div id="rules-list" class="p-5 max-h-[60vh] overflow-y-auto space-y-2"></div>
+      <div id="rules-list" class="p-5 max-h-[65vh] overflow-y-auto space-y-2.5"></div>
     </div>
   </div>
 
@@ -972,61 +985,85 @@
       <form id="form-rule" class="p-5 space-y-4">
         <input type="hidden" id="rule-id">
         <div>
-          <label class="block text-xs font-bold text-jp-muted mb-1">Title</label>
-          <input type="text" id="rule-name" required class="w-full px-4 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-sm font-semibold" placeholder="Kids Weekly Allowance">
+          <label id="lbl-rule-name" class="block text-xs font-bold text-jp-muted mb-1">Title</label>
+          <input type="text" id="rule-name" required class="w-full px-4 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-sm font-semibold" placeholder="e.g. Monthly Salary, Rent, Subscriptions">
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-jp-muted mb-1">Type</label>
+            <label id="lbl-rule-type" class="block text-xs font-bold text-jp-muted mb-1">Type</label>
             <select id="rule-type" class="w-full px-3 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-xs font-semibold">
-              <option value="TRANSFER">Wallet Top-up</option>
-              <option value="EXPENSE">Allowance (Expense)</option>
+              <option value="EXPENSE">Recurring Expense</option>
+              <option value="INCOME">Recurring Income</option>
+              <option value="TRANSFER">Recurring Transfer</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-jp-muted mb-1">Frequency</label>
+            <label id="lbl-rule-freq" class="block text-xs font-bold text-jp-muted mb-1">Frequency</label>
             <select id="rule-freq" class="w-full px-3 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-xs font-semibold">
-              <option value="WEEKLY">Weekly</option>
               <option value="MONTHLY">Monthly</option>
+              <option value="WEEKLY">Weekly</option>
             </select>
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-jp-muted mb-1">Amount</label>
-          <input type="number" step="0.01" id="rule-amount" required class="w-full px-4 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-sm font-bold">
+          <label id="lbl-rule-amount" class="block text-xs font-bold text-jp-muted mb-1">Amount</label>
+          <input type="number" step="0.01" id="rule-amount" required class="w-full px-4 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-sm font-bold" placeholder="0.00">
         </div>
         <div>
-          <label class="block text-xs font-bold text-jp-muted mb-1">Source Account</label>
+          <label id="lbl-rule-source" class="block text-xs font-bold text-jp-muted mb-1">Account</label>
           <select id="rule-source" class="w-full px-3 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-xs font-semibold"></select>
         </div>
-        <div id="rule-dest-wallet-wrap">
-          <label class="block text-xs font-bold text-jp-muted mb-1">Destination Wallet</label>
+        <div id="rule-dest-wallet-wrap" class="hidden">
+          <label id="lbl-rule-dest-wallet" class="block text-xs font-bold text-jp-muted mb-1">Destination Account</label>
           <select id="rule-dest-wallet" class="w-full px-3 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-xs font-semibold"></select>
         </div>
-        <div id="rule-dest-cat-wrap" class="hidden">
-          <label class="block text-xs font-bold text-jp-muted mb-1">Expense Category</label>
+        <div id="rule-dest-cat-wrap">
+          <label id="lbl-rule-dest-cat" class="block text-xs font-bold text-jp-muted mb-1">Category</label>
           <select id="rule-dest-cat" class="w-full px-3 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-xs font-semibold"></select>
         </div>
         <div>
-          <label class="block text-xs font-bold text-jp-muted mb-1">Member</label>
+          <label id="lbl-rule-member" class="block text-xs font-bold text-jp-muted mb-1">Member</label>
           <select id="rule-member" class="w-full px-3 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-xs font-semibold"></select>
         </div>
-        <div id="rule-week-wrap">
-          <label class="block text-xs font-bold text-jp-muted mb-1">Day of Week</label>
+        <div id="rule-week-wrap" class="hidden">
+          <label id="lbl-rule-dow" class="block text-xs font-bold text-jp-muted mb-1">Day of Week</label>
           <select id="rule-dow" class="w-full px-3 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-xs">
             <option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option>
             <option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option>
           </select>
         </div>
-        <div id="rule-month-wrap" class="hidden">
-          <label class="block text-xs font-bold text-jp-muted mb-1">Day of Month</label>
-          <input type="number" min="1" max="28" id="rule-dom" value="1" class="w-full px-3 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-xs">
+        <div id="rule-month-wrap" class="space-y-2">
+          <label id="lbl-rule-dom" class="block text-xs font-bold text-jp-muted mb-1">Day of Month (1–31)</label>
+          <div class="flex items-center gap-3">
+            <input type="number" min="1" max="31" id="rule-dom" value="1" class="w-24 px-3 py-2 bg-[#f7f5fa] border border-jp-border rounded-xl text-xs font-bold">
+            <label class="flex items-center gap-2 text-xs font-semibold text-jp-text cursor-pointer select-none">
+              <input type="checkbox" id="rule-last-day" class="rounded accent-[#6A4C9C]">
+              <span id="lbl-rule-last-day">Last day of month</span>
+            </label>
+          </div>
         </div>
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div>
+            <label id="lbl-rule-mode" class="block text-xs font-bold text-jp-muted mb-1">Execution</label>
+            <select id="rule-mode" class="w-full px-3 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-xs font-semibold">
+              <option value="AUTO">Auto-post on due</option>
+              <option value="REMIND">Remind in Due Tasks</option>
+            </select>
+          </div>
+          <div>
+            <label id="lbl-rule-end" class="block text-xs font-bold text-jp-muted mb-1">End Date (optional)</label>
+            <input type="date" id="rule-end-date" class="w-full px-3 py-2 bg-[#f7f5fa] border border-jp-border rounded-xl text-xs">
+          </div>
+        </div>
+        <label class="flex items-center justify-between bg-[#f7f5fa] px-3.5 py-2.5 rounded-xl border border-jp-border cursor-pointer select-none">
+          <span id="lbl-rule-enabled" class="text-xs font-semibold text-jp-text">Active (uncheck to pause)</span>
+          <input type="checkbox" id="rule-enabled" checked class="w-4 h-4 accent-[#6A4C9C]">
+        </label>
         <div class="flex justify-between gap-3">
           <button type="button" id="btn-rule-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
           <div class="flex gap-2 ml-auto">
             <button type="button" data-close="modal-rule" class="px-4 py-2.5 border border-jp-border text-jp-muted text-xs font-semibold rounded-xl">Cancel</button>
-            <button type="submit" class="px-5 py-2.5 bg-jp-honey text-white text-xs font-semibold rounded-xl shadow">Save</button>
+            <button type="submit" class="px-5 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl shadow">Save</button>
           </div>
         </div>
       </form>
@@ -1065,13 +1102,39 @@
         </div>
       </div>
       <div class="p-5 overflow-y-auto flex-1 space-y-4">
-        <!-- Step 0: Language + welcome -->
+        <!-- Step 0: Language + 3-choice start -->
         <div id="onboard-step-0" class="onboard-step space-y-4">
           <div>
             <p class="text-xs font-bold text-jp-muted mb-2">Language / 語言</p>
             <div class="grid grid-cols-2 gap-2">
-              <button type="button" id="onboard-lang-en" class="py-3 rounded-xl border-2 border-jp-terracotta bg-purple-50 text-jp-text text-sm font-bold">English</button>
-              <button type="button" id="onboard-lang-zh" class="py-3 rounded-xl border border-jp-border bg-[#f7f5fa] text-jp-text text-sm font-bold">繁體中文</button>
+              <button type="button" id="onboard-lang-en" class="py-2.5 rounded-xl border-2 border-jp-terracotta bg-purple-50 text-jp-text text-sm font-bold">English</button>
+              <button type="button" id="onboard-lang-zh" class="py-2.5 rounded-xl border border-jp-border bg-[#f7f5fa] text-jp-text text-sm font-bold">繁體中文</button>
+            </div>
+          </div>
+          <div>
+            <p id="lbl-onboard-choice-title" class="text-xs font-bold text-jp-muted mb-2">Choose how you'd like to begin</p>
+            <div class="space-y-2" id="onboard-start-choices">
+              <label id="card-choice-fresh" class="flex items-start gap-3 p-3 rounded-xl border-2 border-jp-terracotta bg-purple-50/60 cursor-pointer transition-all">
+                <input type="radio" name="onboard_choice" value="fresh" checked class="mt-1 accent-[#6A4C9C]">
+                <div class="flex-1 min-w-0">
+                  <div id="lbl-choice-fresh-title" class="text-xs font-bold text-jp-text">🚀 Start Fresh Setup</div>
+                  <div id="lbl-choice-fresh-desc" class="text-[11px] text-jp-muted">Configure your members, budgets, and accounts step-by-step.</div>
+                </div>
+              </label>
+              <label id="card-choice-demo" class="flex items-start gap-3 p-3 rounded-xl border border-jp-border bg-[#f7f5fa] hover:border-jp-terracotta/50 cursor-pointer transition-all">
+                <input type="radio" name="onboard_choice" value="demo" class="mt-1 accent-[#6A4C9C]">
+                <div class="flex-1 min-w-0">
+                  <div id="lbl-choice-demo-title" class="text-xs font-bold text-jp-text">🎮 Try with Sample Data</div>
+                  <div id="lbl-choice-demo-desc" class="text-[11px] text-jp-muted">Explore populated charts, budgets, trips, and due tasks. Reset anytime.</div>
+                </div>
+              </label>
+              <label id="card-choice-restore" class="flex items-start gap-3 p-3 rounded-xl border border-jp-border bg-[#f7f5fa] hover:border-jp-terracotta/50 cursor-pointer transition-all">
+                <input type="radio" name="onboard_choice" value="restore" class="mt-1 accent-[#6A4C9C]">
+                <div class="flex-1 min-w-0">
+                  <div id="lbl-choice-restore-title" class="text-xs font-bold text-jp-text">📂 Restore from Backup</div>
+                  <div id="lbl-choice-restore-desc" class="text-[11px] text-jp-muted">Import an existing JSON or AES encrypted backup file.</div>
+                </div>
+              </label>
             </div>
           </div>
           <details class="bg-[#f7f5fa] rounded-xl border border-jp-border p-3">
@@ -1125,7 +1188,8 @@
       </div>
       <div class="p-4 border-t border-jp-border flex justify-between gap-2 bg-[#f7f5fa]">
         <button type="button" id="btn-onboard-back" class="px-4 py-2.5 rounded-xl border border-jp-border text-xs font-semibold text-jp-muted hidden">Back</button>
-        <button type="button" id="btn-onboard-skip" class="px-4 py-2.5 rounded-xl border border-jp-border text-xs font-semibold text-jp-muted">Skip setup</button>
+        <button type="button" id="btn-onboard-close" class="px-4 py-2.5 rounded-xl border border-jp-border text-xs font-semibold text-jp-muted hidden">Close</button>
+        <button type="button" id="btn-onboard-skip" class="px-4 py-2.5 rounded-xl border border-jp-border text-xs font-semibold text-jp-muted hidden">Skip setup</button>
         <button type="button" id="btn-onboard-next" class="ml-auto px-5 py-2.5 rounded-xl bg-jp-terracotta text-white text-xs font-bold shadow">Next</button>
       </div>
     </div>
@@ -1173,14 +1237,18 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-2.3.1';
+    const APP_VERSION = 'CatButler-2.3.5';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
-      { name: 'Fuji', hex: '#6A4C9C' }, { name: 'Wisteria', hex: '#8b6fb5' },
-      { name: 'Matcha', hex: '#5b8266' }, { name: 'Sakura', hex: '#c48b9f' },
-      { name: 'Honey', hex: '#c9a227' }, { name: 'Ink', hex: '#4a4560' },
-      { name: 'Sky', hex: '#5a8296' }, { name: 'Mist', hex: '#9b8fb0' }
+      { name: 'Fuji Purple (藤紫)', hex: '#6A4C9C' },
+      { name: 'Sakura (桜色)', hex: '#D891A5' },
+      { name: 'Koubai (紅梅)', hex: '#C66B7B' },
+      { name: 'Matcha (抹茶)', hex: '#6E9375' },
+      { name: 'Asagi (浅葱)', hex: '#5D939E' },
+      { name: 'Sora (空色)', hex: '#6B91B8' },
+      { name: 'Yamabuki (柔和山吹)', hex: '#C89B4B' },
+      { name: 'Sango (珊瑚)', hex: '#CC8068' }
     ];
     const AVATARS = ['🏡', '👨🏻', '👩🏻', '👧🏻', '👦🏻', '🐱'];
 
@@ -1193,7 +1261,7 @@
         appName: 'CatButler', familyLedger: 'Family Ledger',
         dashboard: 'Dashboard', records: 'Records', assets: 'Assets', settings: 'Settings',
         home: 'Home', addRecord: 'Add Record', transfer: 'Transfer', dueTasks: 'Due Tasks',
-        income: 'Income', expenses: 'Expenses', surplus: 'Surplus', savingsRate: 'Savings Rate',
+        income: 'Income', expenses: 'Expenses', surplus: 'Surplus', netSurplus: 'Net Surplus', netLoss: 'Net Loss', savingsRate: 'Savings Rate',
         activeTrips: 'Active Trips', categoryBudgets: 'Category Budgets', manage: 'Manage',
         expenseBreakdown: 'Expense Breakdown', recent: 'Recent (max 5)', viewAll: 'View All',
         noExpenses: 'No expenses this month.', noBudgets: 'No budgets set.', noRecent: 'No recent activity.', noTrips: 'No active trips.',
@@ -1214,10 +1282,10 @@
         liquidSub: 'Banks, wallets/floats, and credit cards', termSub: 'Fixed deposits by maturity',
         hhSub: 'Profiles, roles, colours', catSub: 'Monthly limits and icons',
         fxSubFull: 'Multi-currency conversion', travelSubFull: 'Sandboxes with locked rates',
-        rulesSubFull: 'Allowances & wallet top-ups', dataSubFull: 'JSON export, AES backup, restore, reset',
+        rulesSubFull: 'Recurring expenses, incomes & transfers', dataSubFull: 'JSON export, AES backup, restore, reset',
         tripsSub: 'Overseas sandboxes with locked FX', view: 'View',
         banksLabel: 'Banks', walletsLabel: 'Wallets & Floats', cardsLabel: 'Credit Cards',
-        principalLabel: 'Principal', interestLabel: 'Est. Interest', expectedReturn: 'Expected return',
+        principalLabel: 'Principal', totalPrincipal: 'Total Principal', interestLabel: 'Est. Interest', estReturns: 'Est. Returns', expectedReturn: 'Expected return',
         guideStart: 'Getting started', guideRecords: 'Records & filters', guideAssets: 'Assets & terms',
         guideTrips: 'Trips & FX', guideBackup: 'Backup, PIN & reset', guideLimits: 'Limitations',
         guideStartBody: '1) Setup wizard — choose language\n2) Add members\n3) Optional budgets\n4) Add banks/wallets/cards\n5) Add Record daily',
@@ -1240,7 +1308,7 @@
         copyright: '© 2026 CatButler · Local family ledger · All rights reserved',
         setupWizard: 'Setup wizard', setupWizardSub: 'Re-run guided setup anytime', openWizard: 'Open setup wizard',
         firstSetup: 'First-time setup', chooseLang: 'Choose your language', continue: 'Continue',
-        monthlyOverview: 'Monthly overview', thisVsLast: 'This month vs last', expenseChart: 'Expense by category',
+        monthlyOverview: 'Monthly overview', thisVsLast: 'Current month · % vs last month', expenseChart: 'Expense by category', budgetChartTitle: 'Budget Usage vs Budget', usedLabel: 'Used', budgetLabel: 'Budget', totalBudgetLabel: 'Total',
         year: 'Year', month: 'Month', allMembers: 'All Members', allTypes: 'All Types', allRecords: 'All Records',
         householdOnly: 'Household Only', tripsOnly: 'Trips Only',
         addAccount: 'Add Account / Card', addTerm: 'Add Term', manageMembers: 'Manage Members',
@@ -1255,7 +1323,7 @@
         settingsSub: 'Household, money setup, travel, automation, security',
         householdMembers: 'Household Members', householdSub: 'Profiles, roles, colours',
         catBudgetSub: 'Monthly limits and icons', fxSub: 'Multi-currency conversion',
-        travelSub: 'Sandboxes with locked rates', rulesSub: 'Allowances & wallet top-ups',
+        travelSub: 'Sandboxes with locked rates', rulesSub: 'Recurring expenses, incomes & transfers',
         dataSub: 'JSON export, AES backup, restore, reset',
         cancel: 'Cancel', save: 'Save', delete: 'Delete', close: 'Close', edit: 'Edit',
         expense: 'Expense', incomeType: 'Income', transferType: 'Transfer',
@@ -1271,13 +1339,13 @@
         membersHint: 'Add the people you track spending for. You can edit later in Settings.',
         budgetsHint: 'Set monthly limits. Skip if you prefer to do this later.',
         accountsHint: 'Add at least one account so you can log transactions.',
-        none: 'None', wholeFamily: 'Whole Family'
+        none: 'None', wholeFamily: 'Whole Family', dueWindowSub: 'pending · due within 7 days', allCaughtUp: 'No pending tasks due within 7 days ✨', overdueDays: 'Overdue', dueToday: 'Due today', dueInDays: 'Due in', daysShort: 'd', ruleExpense: 'Recurring Expense', ruleIncome: 'Recurring Income', ruleTransfer: 'Recurring Transfer', ruleMonthly: 'Monthly', ruleWeekly: 'Weekly', ruleAuto: 'Auto-post on due', ruleRemind: 'Remind in Due Tasks', ruleAutoShort: 'Auto', ruleRemindShort: 'Remind', rulePaused: 'Paused', ruleEnded: 'Ended', ruleLastDay: 'Last day of month', ruleSourceExp: 'Pay from Account', ruleSourceInc: 'Receiving Account', ruleSourceTrn: 'From Account', ruleDestTrn: 'To Account', ruleCatExp: 'Expense Category', ruleCatInc: 'Income Category', ruleEnabledLbl: 'Active (uncheck to pause)', ruleEndDateLbl: 'End Date (optional)', ruleModeLbl: 'Execution', ruleTitleLbl: 'Title', ruleFreqLbl: 'Frequency', ruleDowLbl: 'Day of Week', ruleDomLbl: 'Day of Month (1–31)', rulePauseBtn: 'Pause', ruleResumeBtn: 'Resume', settleTerm: 'Settle', fdMaturity: 'Term Maturity', dismiss: 'Dismiss', doIt: 'Do it', onboardChoiceTitle: 'Choose how you\'d like to begin', choiceFreshTitle: '🚀 Start Fresh Setup', choiceFreshDesc: 'Configure your members, budgets, and accounts step-by-step.', choiceDemoTitle: '🎮 Try with Sample Data', choiceDemoDesc: 'Explore populated charts, budgets, trips, and due tasks. Reset anytime.', choiceRestoreTitle: '📂 Restore from Backup', choiceRestoreDesc: 'Import an existing JSON or AES encrypted backup file.', onboardExploreDemo: 'Explore Demo', onboardChooseBackup: 'Choose Backup File', demoBannerTitle: 'Demo Mode · Sample Data', demoBannerDesc: 'You are exploring sample data. Clear it anytime to start your real ledger.', demoBannerBtn: '✨ Clear & Run Setup Wizard', demoLoadedToast: 'Sample data loaded — feel free to explore!', demoExportBlocked: 'Demo Mode: clear sample data and add real records before creating backups.'
       },
       zh: {
         appName: '貓管家', familyLedger: '家庭帳簿',
         dashboard: '總覽', records: '紀錄', assets: '資產', settings: '設定',
         home: '主頁', addRecord: '新增紀錄', transfer: '轉帳', dueTasks: '待辦事項',
-        income: '收入', expenses: '支出', surplus: '結餘', savingsRate: '儲蓄率',
+        income: '收入', expenses: '支出', surplus: '結餘', netSurplus: '淨結餘', netLoss: '淨虧損', savingsRate: '儲蓄率',
         activeTrips: '進行中旅程', categoryBudgets: '類別預算', manage: '管理',
         expenseBreakdown: '支出分佈', recent: '最近紀錄（最多5筆）', viewAll: '查看全部',
         noExpenses: '本月尚無支出。', noBudgets: '尚未設定預算。', noRecent: '暫無最近活動。', noTrips: '沒有進行中的旅程。',
@@ -1298,10 +1366,10 @@
         liquidSub: '銀行、錢包／零用金與信用卡', termSub: '按到期日排列的定期存款',
         hhSub: '個人檔案、關係、顏色', catSub: '每月上限與圖示',
         fxSubFull: '多貨幣換算', travelSubFull: '鎖定匯率的旅行專案',
-        rulesSubFull: '零用錢與錢包增值', dataSubFull: 'JSON 匯出、AES 備份、還原、重設',
+        rulesSubFull: '定期支出、收入與轉帳', dataSubFull: 'JSON 匯出、AES 備份、還原、重設',
         tripsSub: '鎖定匯率的海外旅行專案', view: '查看',
         banksLabel: '銀行戶口', walletsLabel: '錢包／零用金', cardsLabel: '信用卡',
-        principalLabel: '本金', interestLabel: '預計利息', expectedReturn: '預期回報',
+        principalLabel: '本金', totalPrincipal: '總本金', interestLabel: '預計利息', estReturns: '預計回報', expectedReturn: '預期回報',
         guideStart: '開始使用', guideRecords: '紀錄與篩選', guideAssets: '資產與定期',
         guideTrips: '旅程與匯率', guideBackup: '備份、PIN 與重設', guideLimits: '使用限制',
         guideStartBody: '1) 設定精靈 — 選擇語言\n2) 新增成員\n3) 可選：類別預算\n4) 新增銀行／錢包／信用卡\n5) 以「新增紀錄」記帳',
@@ -1324,7 +1392,7 @@
         copyright: '© 2026 貓管家 CatButler · 本機家庭帳簿 · 版權所有',
         setupWizard: '設定精靈', setupWizardSub: '可隨時重新執行引導設定', openWizard: '開啟設定精靈',
         firstSetup: '首次設定', chooseLang: '選擇語言', continue: '繼續',
-        monthlyOverview: '每月概覽', thisVsLast: '本月對比上月', expenseChart: '支出類別圖表',
+        monthlyOverview: '每月概覽', thisVsLast: '本月數據 · 對比上月 %', expenseChart: '支出類別圖表', budgetChartTitle: '預算使用情況對比', usedLabel: '已使用', budgetLabel: '預算', totalBudgetLabel: '合計',
         year: '年', month: '月', allMembers: '全部成員', allTypes: '全部類型', allRecords: '全部紀錄',
         householdOnly: '僅家庭生活', tripsOnly: '僅旅行',
         addAccount: '新增戶口／卡', addTerm: '新增定期', manageMembers: '管理成員',
@@ -1339,7 +1407,7 @@
         settingsSub: '家庭、金錢設定、旅行、自動化、保安',
         householdMembers: '家庭成員', householdSub: '個人檔案、關係、顏色',
         catBudgetSub: '每月上限與圖示', fxSub: '多貨幣換算',
-        travelSub: '鎖定匯率的旅行專案', rulesSub: '零用錢與錢包增值',
+        travelSub: '鎖定匯率的旅行專案', rulesSub: '定期支出、收入與轉帳',
         dataSub: 'JSON 匯出、AES 備份、還原、重設',
         cancel: '取消', save: '儲存', delete: '刪除', close: '關閉', edit: '編輯',
         expense: '支出', incomeType: '收入', transferType: '轉帳',
@@ -1355,7 +1423,7 @@
         membersHint: '新增需要追蹤開支的成員，稍後可在設定中修改。',
         budgetsHint: '設定每月上限；可略過稍後再設。',
         accountsHint: '請至少新增一個戶口以便記帳。',
-        none: '無', wholeFamily: '全家共同'
+        none: '無', wholeFamily: '全家共同', dueWindowSub: '項待辦 · 7日內到期', allCaughtUp: '7日內沒有未完成的待辦事項 ✨', overdueDays: '逾期', dueToday: '今日到期', dueInDays: '將於', daysShort: '日後到期', ruleExpense: '定期支出', ruleIncome: '定期收入', ruleTransfer: '定期轉帳', ruleMonthly: '每月', ruleWeekly: '每週', ruleAuto: '到期自動入帳', ruleRemind: '僅在待辦提醒', ruleAutoShort: '自動', ruleRemindShort: '提醒', rulePaused: '已暫停', ruleEnded: '已結束', ruleLastDay: '每月最後一日', ruleSourceExp: '付款戶口', ruleSourceInc: '收款戶口', ruleSourceTrn: '轉出戶口', ruleDestTrn: '轉入戶口', ruleCatExp: '支出類別', ruleCatInc: '收入類別', ruleEnabledLbl: '啟用中（取消勾選以暫停）', ruleEndDateLbl: '結束日期（可選）', ruleModeLbl: '執行方式', ruleTitleLbl: '名稱', ruleFreqLbl: '頻率', ruleDowLbl: '星期', ruleDomLbl: '每月日期（1–31）', rulePauseBtn: '暫停', ruleResumeBtn: '恢復', settleTerm: '結算', fdMaturity: '定期到期', dismiss: '略過', doIt: '執行', onboardChoiceTitle: '選擇開始方式', choiceFreshTitle: '🚀 開始全新設定', choiceFreshDesc: '按步驟設定家庭成員、類別預算及戶口。', choiceDemoTitle: '🎮 以範例資料試用', choiceDemoDesc: '立即體驗圖表、預算、旅行專案與待辦提醒，可隨時一鍵清除。', choiceRestoreTitle: '📂 從備份還原', choiceRestoreDesc: '匯入現有的 JSON 或 AES 加密備份檔案。', onboardExploreDemo: '進入試用', onboardChooseBackup: '選擇備份檔案', demoBannerTitle: '範例試用模式', demoBannerDesc: '您正在瀏覽互動範例資料，可隨時清除並設定真實帳簿。', demoBannerBtn: '✨ 清除範例並開始設定', demoLoadedToast: '已載入範例資料，歡迎試用！', demoExportBlocked: '範例試用模式：請先清除範例資料並建立真實紀錄後再匯出備份。'
       }
     };
     
@@ -1402,6 +1470,7 @@
       pinHash: '',
       lang: 'en',
       onboarded: false,
+      isDemoMode: false,
       ui: {
         period: 'month', // year | month only
         filterMonth: localMonthStr(),
@@ -1423,8 +1492,10 @@
     let confirmCb = null;
     let pinCb = null;
     let onboardStep = 0;
+    let onboardChoice = 'fresh';
     let currentPage = 'dashboard';
     let restoringFromLock = false;
+    let lastDashSurplus = 0;
 
     // =========================================================
     // 3. DOMAIN HELPERS (pure)
@@ -1517,15 +1588,76 @@
       });
       return { income, expense, surplus: income - expense };
     }
-    function momBadge(cur, prev) {
-      if (prev === 0 && cur === 0) return { text: '-- ' + t('momVs'), cls: 'text-jp-muted' };
-      if (prev === 0) return { text: 'New ' + t('momVs'), cls: 'text-jp-sage' };
+    function momBadge(cur, prev, invertColor = false) {
+      if (prev === 0 && cur === 0) return { text: '-- ' + t('momVs'), short: '--', cls: 'text-jp-muted', pillCls: 'bg-[#ede8f4] text-[#7a7385]' };
+      if (prev === 0) {
+        const good = !invertColor;
+        const label = state.lang === 'zh' ? '新增' : 'New';
+        return {
+          text: label + ' ' + t('momVs'),
+          short: label,
+          cls: good ? 'text-[#5b8266]' : 'text-[#a85d76]',
+          pillCls: good ? 'bg-[#eef4f0] text-[#4c6e55]' : 'bg-[#f8edf1] text-[#9c526a]'
+        };
+      }
       const pct = Math.round(((cur - prev) / Math.abs(prev)) * 100);
+      if (pct === 0) {
+        return { text: '0% ' + t('momVs'), short: '0%', cls: 'text-jp-muted', pillCls: 'bg-[#ede8f4] text-[#7a7385]' };
+      }
       const up = pct > 0;
+      const good = invertColor ? !up : up;
+      const short = (up ? '▲ +' : '▼ ') + Math.abs(pct) + '%';
       return {
-        text: (up ? '▲ +' : '▼ ') + Math.abs(pct) + '% ' + t('momVs'),
-        cls: up ? 'text-jp-sage' : 'text-rose-600'
+        text: short + ' ' + t('momVs'),
+        short,
+        cls: good ? 'text-[#5b8266]' : 'text-[#a85d76]',
+        pillCls: good ? 'bg-[#eef4f0] text-[#4c6e55]' : 'bg-[#f8edf1] text-[#9c526a]'
       };
+    }
+    function compareAlpha(a, b) {
+      const loc = state.lang === 'zh' ? 'zh-Hant-HK' : 'en';
+      return String(a || '').localeCompare(String(b || ''), loc, { sensitivity: 'base' });
+    }
+    function fillGroupedAccountsSelect(el, current, allowedKinds = null) {
+      if (!el) return;
+      el.innerHTML = '';
+      const allGroups = [
+        { kind: 'BANK', label: '🏦 ' + t('banksLabel') },
+        { kind: 'WALLET', label: '👛 ' + t('walletsLabel') },
+        { kind: 'CREDIT', label: '💳 ' + t('cardsLabel') }
+      ];
+      const groups = allowedKinds ? allGroups.filter(g => allowedKinds.includes(g.kind)) : allGroups;
+      let firstVal = null;
+      let groupIndex = 0;
+      groups.forEach(g => {
+        const items = state.accounts
+          .filter(a => (a.kind || 'BANK') === g.kind)
+          .sort((a, b) => compareAlpha(a.name, b.name));
+        if (!items.length) return;
+        if (groupIndex > 0) {
+          const sep = document.createElement('option');
+          sep.disabled = true;
+          sep.value = '';
+          sep.textContent = '──────────────';
+          el.appendChild(sep);
+        }
+        const og = document.createElement('optgroup');
+        og.label = g.label;
+        items.forEach(a => {
+          const o = document.createElement('option');
+          o.value = a.id;
+          o.textContent = `${a.name} (${a.currency || 'HKD'})`;
+          if (firstVal === null) firstVal = a.id;
+          og.appendChild(o);
+        });
+        el.appendChild(og);
+        groupIndex++;
+      });
+      if (current != null && [...el.options].some(o => !o.disabled && o.value === current)) {
+        el.value = current;
+      } else if (firstVal !== null) {
+        el.value = firstVal;
+      }
     }
 
 
@@ -1580,7 +1712,8 @@
         dismissedTaskKeys: state.dismissedTaskKeys,
         pinHash: state.pinHash,
         lang: state.lang || 'en',
-        onboarded: !!state.onboarded
+        onboarded: !!state.onboarded,
+        isDemoMode: !!state.isDemoMode
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     }
@@ -1604,7 +1737,8 @@
           dismissedTaskKeys: data.dismissedTaskKeys || [],
           pinHash: data.pinHash || '',
           lang: data.lang || 'en',
-          onboarded: !!data.onboarded
+          onboarded: !!data.onboarded,
+          isDemoMode: !!data.isDemoMode
         });
         if (!state.members.length) seedDefaults();
       } catch (e) {
@@ -1636,6 +1770,154 @@
       state.transactions = [];
       state.recurringRules = [];
       state.dismissedTaskKeys = [];
+      state.isDemoMode = false;
+      saveState();
+    }
+
+    function seedDemoData(lang = state.lang) {
+      const zh = lang === 'zh';
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const y = today.getFullYear();
+      const m0 = today.getMonth();
+      const d = today.getDate();
+      const curYM = `${y}-${String(m0 + 1).padStart(2, '0')}`;
+      const prevYM = prevMonthKey(curYM);
+
+      const fmtOffset = (deltaDays) => {
+        const dt = new Date(y, m0, d + deltaDays);
+        return localDateStr(dt);
+      };
+      // Clamp day within current month up to today so current-month transactions always appear on Dashboard
+      const curMonthDay = (preferredDay) => {
+        const clamped = Math.min(Math.max(1, preferredDay), d);
+        return `${curYM}-${String(clamped).padStart(2, '0')}`;
+      };
+      const prevMonthDay = (preferredDay) => {
+        const [py, pm] = prevYM.split('-').map(Number);
+        const lastPrev = new Date(py, pm, 0).getDate();
+        const clamped = Math.min(Math.max(1, preferredDay), lastPrev);
+        return `${prevYM}-${String(clamped).padStart(2, '0')}`;
+      };
+
+      // 1. Members (Japanese soft-tone palette)
+      state.members = [
+        { id: 'common', name: zh ? '全家共同' : 'Whole Family', relationship: 'Household Common', avatar: '🏡', color: '#6A4C9C', notes: '' },
+        { id: 'mem_dad', name: zh ? '爸爸' : 'Dad', relationship: 'Self', avatar: '👨🏻', color: '#6E9375', notes: '' },
+        { id: 'mem_mom', name: zh ? '媽媽' : 'Mom', relationship: 'Spouse', avatar: '👩🏻', color: '#D891A5', notes: '' },
+        { id: 'mem_kid', name: zh ? '哥哥' : 'Alex', relationship: 'Child', avatar: '👦🏻', color: '#C89B4B', notes: '' }
+      ];
+
+      // 2. Categories with Monthly Budgets (demonstrating healthy / warning / near-limit sorting)
+      state.categories = [
+        { id: 'cat_food', type: 'EXPENSE', name: zh ? '飲食' : 'Food & Dining', icon: '🍱', budget: 8000 },
+        { id: 'cat_housing', type: 'EXPENSE', name: zh ? '住屋' : 'Housing', icon: '🏠', budget: 16000 },
+        { id: 'cat_transport', type: 'EXPENSE', name: zh ? '交通' : 'Transport', icon: '🚗', budget: 2500 },
+        { id: 'cat_shopping', type: 'EXPENSE', name: zh ? '購物' : 'Shopping', icon: '🛍️', budget: 3500 },
+        { id: 'cat_kids', type: 'EXPENSE', name: zh ? '子女與教育' : 'Kids & Education', icon: '🎒', budget: 4500 },
+        { id: 'cat_health', type: 'EXPENSE', name: zh ? '醫療健康' : 'Health', icon: '🩺', budget: 1500 },
+        { id: 'cat_other', type: 'EXPENSE', name: zh ? '其他支出' : 'Other', icon: '📦', budget: 2000 },
+        { id: 'cat_salary', type: 'INCOME', name: zh ? '薪金' : 'Salary', icon: '💼', budget: 0 },
+        { id: 'cat_invest', type: 'INCOME', name: zh ? '投資收益' : 'Investments', icon: '📈', budget: 0 },
+        { id: 'cat_other_inc', type: 'INCOME', name: zh ? '其他收入' : 'Other Income', icon: '💵', budget: 0 }
+      ];
+
+      // 3. Accounts (credit card payment due in 3 days so it appears in Due Tasks)
+      const cardDueDt = new Date(y, m0, d + 3);
+      const cardDueDay = cardDueDt.getDate();
+      state.accounts = [
+        { id: 'acc_hsbc', kind: 'BANK', name: 'HSBC Main', balance: 62800.00, currency: 'HKD', memberId: 'mem_dad', paymentDueDay: '' },
+        { id: 'acc_boc', kind: 'BANK', name: 'BOC Savings', balance: 38500.00, currency: 'HKD', memberId: 'mem_mom', paymentDueDay: '' },
+        { id: 'acc_oct_dad', kind: 'WALLET', name: zh ? '爸爸八達通' : 'Dad Octopus', balance: 480.50, currency: 'HKD', memberId: 'mem_dad', paymentDueDay: '' },
+        { id: 'acc_oct_kid', kind: 'WALLET', name: zh ? '哥哥八達通' : 'Alex Octopus', balance: 165.00, currency: 'HKD', memberId: 'mem_kid', paymentDueDay: '' },
+        { id: 'acc_card_red', kind: 'CREDIT', name: 'HSBC Red Card', balance: 4280.00, currency: 'HKD', memberId: 'mem_dad', paymentDueDay: String(cardDueDay) }
+      ];
+
+      // 4. Fixed Deposits (1 maturing in 5 days -> appears in Due Tasks, 1 maturing in 65 days)
+      state.fixedDeposits = [
+        { id: 'fd_demo_1', bank: 'Standard Chartered', principal: 100000, currency: 'HKD', expectedReturn: 1950, memberId: 'mem_dad', startDate: fmtOffset(-85), dueDate: fmtOffset(5), notes: zh ? '3個月定存' : '3-month FD', settled: false },
+        { id: 'fd_demo_2', bank: 'BOC Hong Kong', principal: 60000, currency: 'HKD', expectedReturn: 1120, memberId: 'mem_mom', startDate: fmtOffset(-25), dueDate: fmtOffset(65), notes: zh ? '半年定存' : '6-month FD', settled: false }
+      ];
+
+      // 5. Active Travel Trip with Locked FX
+      state.trips = [
+        {
+          id: 'trip_demo_tyo',
+          name: zh ? '東京親子遊' : 'Tokyo Family Trip',
+          destination: zh ? '日本東京' : 'Tokyo, Japan',
+          currency: 'JPY',
+          lockedRate: 0.052,
+          tripBudgetHKD: 25000,
+          startDate: fmtOffset(-2),
+          endDate: fmtOffset(5),
+          memberIds: ['mem_dad', 'mem_mom', 'mem_kid'],
+          excludeFromMonthlyBudget: true,
+          status: 'Active'
+        }
+      ];
+
+      // 6. Transactions (previous month for MoM + current month + trip expenses)
+      state.transactions = [
+        // Previous month
+        { id: 'tx_demo_p1', type: 'INCOME', amount: 46000, currency: 'HKD', categoryId: 'cat_salary', accountId: 'acc_hsbc', date: prevMonthDay(3), note: zh ? '上月薪金' : 'Monthly Salary', memberIds: ['mem_dad'], tripId: null },
+        { id: 'tx_demo_p2', type: 'INCOME', amount: 32000, currency: 'HKD', categoryId: 'cat_salary', accountId: 'acc_boc', date: prevMonthDay(3), note: zh ? '上月薪金' : 'Monthly Salary', memberIds: ['mem_mom'], tripId: null },
+        { id: 'tx_demo_p3', type: 'EXPENSE', amount: 15500, currency: 'HKD', categoryId: 'cat_housing', accountId: 'acc_hsbc', date: prevMonthDay(5), note: zh ? '屋苑租金' : 'Apartment Rent', memberIds: ['common'], tripId: null },
+        { id: 'tx_demo_p4', type: 'EXPENSE', amount: 7400, currency: 'HKD', categoryId: 'cat_food', accountId: 'acc_hsbc', date: prevMonthDay(14), note: zh ? '超市及家庭聚餐' : 'Groceries & Family Dining', memberIds: ['common'], tripId: null },
+        { id: 'tx_demo_p5', type: 'EXPENSE', amount: 2100, currency: 'HKD', categoryId: 'cat_transport', accountId: 'acc_oct_dad', date: prevMonthDay(16), note: zh ? '港鐵及油費' : 'MTR & Fuel', memberIds: ['mem_dad'], tripId: null },
+        { id: 'tx_demo_p6', type: 'EXPENSE', amount: 3900, currency: 'HKD', categoryId: 'cat_kids', accountId: 'acc_boc', date: prevMonthDay(18), note: zh ? '興趣班學費' : 'After-school Tuition', memberIds: ['mem_kid'], tripId: null },
+        { id: 'tx_demo_p7', type: 'EXPENSE', amount: 2600, currency: 'HKD', categoryId: 'cat_shopping', accountId: 'acc_card_red', date: prevMonthDay(21), note: zh ? '日用品網購' : 'Household Shopping', memberIds: ['mem_mom'], tripId: null },
+
+        // Current month
+        { id: 'tx_demo_c1', type: 'INCOME', amount: 48000, currency: 'HKD', categoryId: 'cat_salary', accountId: 'acc_hsbc', date: curMonthDay(1), note: zh ? '本月薪金' : 'Monthly Salary', memberIds: ['mem_dad'], tripId: null },
+        { id: 'tx_demo_c2', type: 'INCOME', amount: 32000, currency: 'HKD', categoryId: 'cat_salary', accountId: 'acc_boc', date: curMonthDay(1), note: zh ? '本月薪金' : 'Monthly Salary', memberIds: ['mem_mom'], tripId: null },
+        { id: 'tx_demo_c3', type: 'INCOME', amount: 2800, currency: 'HKD', categoryId: 'cat_invest', accountId: 'acc_boc', date: curMonthDay(8), note: zh ? '股息派發' : 'Quarterly Dividends', memberIds: ['mem_mom'], tripId: null },
+        { id: 'tx_demo_c4', type: 'EXPENSE', amount: 15500, currency: 'HKD', categoryId: 'cat_housing', accountId: 'acc_hsbc', date: curMonthDay(2), note: zh ? '屋苑租金' : 'Apartment Rent', memberIds: ['common'], tripId: null },
+        { id: 'tx_demo_c5', type: 'EXPENSE', amount: 6650, currency: 'HKD', categoryId: 'cat_food', accountId: 'acc_card_red', date: curMonthDay(12), note: zh ? '超市買餸及週末晚餐' : 'Supermarket & Weekend Dinner', memberIds: ['common'], tripId: null },
+        { id: 'tx_demo_c6', type: 'EXPENSE', amount: 3800, currency: 'HKD', categoryId: 'cat_kids', accountId: 'acc_boc', date: curMonthDay(10), note: zh ? '鋼琴及游泳班' : 'Piano & Swimming Class', memberIds: ['mem_kid'], tripId: null },
+        { id: 'tx_demo_c7', type: 'EXPENSE', amount: 1920, currency: 'HKD', categoryId: 'cat_transport', accountId: 'acc_oct_dad', date: curMonthDay(15), note: zh ? '通勤及隧道費' : 'Commute & Tunnel Tolls', memberIds: ['mem_dad'], tripId: null },
+        { id: 'tx_demo_c8', type: 'EXPENSE', amount: 2250, currency: 'HKD', categoryId: 'cat_shopping', accountId: 'acc_card_red', date: curMonthDay(18), note: zh ? '轉季衣物' : 'Seasonal Clothing', memberIds: ['mem_mom', 'mem_kid'], tripId: null },
+        { id: 'tx_demo_c9', type: 'EXPENSE', amount: 680, currency: 'HKD', categoryId: 'cat_health', accountId: 'acc_hsbc', date: curMonthDay(20), note: zh ? '家庭診所' : 'Family Clinic Visit', memberIds: ['mem_kid'], tripId: null },
+
+        // Active Trip Expenses (JPY, excluded from monthly living budget)
+        { id: 'tx_demo_t1', type: 'EXPENSE', amount: 18500, currency: 'JPY', categoryId: 'cat_food', accountId: 'acc_card_red', date: fmtOffset(-1), note: zh ? '築地壽司午餐' : 'Tsukiji Sushi Lunch', memberIds: ['mem_dad', 'mem_mom', 'mem_kid'], tripId: 'trip_demo_tyo' },
+        { id: 'tx_demo_t2', type: 'EXPENSE', amount: 42000, currency: 'JPY', categoryId: 'cat_shopping', accountId: 'acc_card_red', date: fmtOffset(0), note: zh ? '藥妝及手信' : 'Souvenirs & Pharmacy', memberIds: ['mem_mom'], tripId: 'trip_demo_tyo' }
+      ];
+
+      // 7. Recurring Rules (Salary already completed this month; Allowance due in 1d & Streaming due in 2d -> appear in Due Tasks)
+      const allowDt = new Date(y, m0, d + 1);
+      const subDt = new Date(y, m0, d + 2);
+      state.recurringRules = [
+        {
+          id: 'rule_demo_sal', title: zh ? '每月薪金入帳' : 'Monthly Salary', type: 'INCOME', frequency: 'MONTHLY',
+          amount: 48000, sourceAccountId: 'acc_hsbc', targetAccountId: '', categoryId: 'cat_salary', memberId: 'mem_dad',
+          dayOfWeek: '1', dayOfMonth: '1', lastDayOfMonth: false, autoRun: true, endDate: '', enabled: true,
+          createdAt: prevMonthDay(1), lastExecuted: curMonthDay(1), lastExecutedPeriod: curYM
+        },
+        {
+          id: 'rule_demo_allow', title: zh ? '哥哥每週零用錢' : 'Alex Weekly Allowance', type: 'TRANSFER', frequency: 'WEEKLY',
+          amount: 150, sourceAccountId: 'acc_hsbc', targetAccountId: 'acc_oct_kid', categoryId: '', memberId: 'mem_kid',
+          dayOfWeek: String(allowDt.getDay()), dayOfMonth: '1', lastDayOfMonth: false, autoRun: false, endDate: '', enabled: true,
+          createdAt: localDateStr(today), lastExecuted: '', lastExecutedPeriod: ''
+        },
+        {
+          id: 'rule_demo_sub', title: 'Netflix & iCloud', type: 'EXPENSE', frequency: 'MONTHLY',
+          amount: 168, sourceAccountId: 'acc_card_red', targetAccountId: '', categoryId: 'cat_other', memberId: 'common',
+          dayOfWeek: '1', dayOfMonth: String(subDt.getDate()), lastDayOfMonth: false, autoRun: false, endDate: '', enabled: true,
+          createdAt: localDateStr(today), lastExecuted: '', lastExecutedPeriod: subDt.getMonth() !== m0 ? curYM : ''
+        }
+      ];
+
+      state.dismissedTaskKeys = [];
+      state.pinHash = '';
+      state.isDemoMode = true;
+      state.onboarded = true;
+      state.ui.filterMonth = curYM;
+      state.ui.filterYear = String(y);
+      state.ui.dashMember = 'ALL';
+      state.ui.filterMember = 'ALL';
+      state.ui.filterTrip = 'ALL';
+      state.ui.filterType = 'ALL';
+      state.ui.recordsPage = 1;
       saveState();
     }
 
@@ -1776,36 +2058,104 @@
     }
 
     // =========================================================
-    // 6. FEATURE: TASKS
+    // 6. FEATURE: TASKS & RECURRING RULES ENGINE
     // =========================================================
 
-    function isRuleDueToday(rule) {
-      const today = new Date();
-      const y = today.getFullYear();
-      const m = String(today.getMonth() + 1).padStart(2, '0');
-      const d = today.getDate();
-      const dow = today.getDay();
-      const todayStr = localDateStr(today);
-      if (rule.frequency === 'WEEKLY') {
-        const want = parseInt(rule.dayOfWeek, 10);
-        if (dow !== want) return false;
-        if (rule.lastExecuted === todayStr) return false;
-        return true;
-      }
-      // MONTHLY
-      const dom = parseInt(rule.dayOfMonth, 10) || 1;
-      if (d < dom) return false;
-      if (rule.lastExecuted && rule.lastExecuted.startsWith(`${y}-${m}`)) return false;
-      return true;
+    function clampDayInMonth(year, monthIndex0, day) {
+      const last = new Date(year, monthIndex0 + 1, 0).getDate();
+      const target = day === 'LAST' ? last : Math.min(Math.max(1, parseInt(day, 10) || 1), last);
+      return new Date(year, monthIndex0, target);
     }
 
-    function executeRuleSilent(rule, isAuto = true) {
-      const today = localDateStr();
-      const src = getAccount(rule.sourceAccountId) || state.accounts.find(a => a.kind === 'BANK') || state.accounts[0];
+    function addDaysDate(dateObj, delta) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      d.setDate(d.getDate() + delta);
+      return d;
+    }
+
+    function getRulePeriodKey(rule, dueDateStr) {
+      return rule.frequency === 'WEEKLY' ? dueDateStr : dueDateStr.slice(0, 7);
+    }
+
+    function isRuleCycleCompleted(rule, dueDateStr) {
+      const periodKey = getRulePeriodKey(rule, dueDateStr);
+      if (rule.lastExecutedPeriod === periodKey) return true;
+      if (rule.frequency === 'MONTHLY') {
+        if (rule.lastExecutedPeriod && rule.lastExecutedPeriod > periodKey) return true;
+        if (rule.lastExecuted && rule.lastExecuted.startsWith(periodKey)) return true;
+      } else {
+        if (rule.lastExecutedPeriod && rule.lastExecutedPeriod >= periodKey) return true;
+        if (rule.lastExecuted && rule.lastExecuted >= dueDateStr) return true;
+      }
+      return false;
+    }
+
+    function getRuleNextDueInfo(rule, refTodayStr = localDateStr()) {
+      if (!rule || rule.enabled === false) return null;
+      const today = parseLocalDate(refTodayStr);
+      today.setHours(0, 0, 0, 0);
+      const y = today.getFullYear();
+      const m0 = today.getMonth();
+
+      let candidateStr = null;
+
+      if (rule.frequency === 'WEEKLY') {
+        const want = parseInt(rule.dayOfWeek, 10);
+        const dow = isNaN(want) ? 1 : want;
+        const deltaBack = (today.getDay() - dow + 7) % 7;
+        const prevDue = addDaysDate(today, -deltaBack);
+        const prevDueStr = localDateStr(prevDue);
+        const nextDueStr = localDateStr(addDaysDate(prevDue, 7));
+
+        // Do not mark a past weekday prior to rule creation as overdue
+        const createdBeforeOrOnPrev = rule.createdAt
+          ? (rule.createdAt <= prevDueStr)
+          : (deltaBack === 0 || (!!rule.lastExecuted && rule.lastExecuted < prevDueStr));
+
+        if (createdBeforeOrOnPrev && !isRuleCycleCompleted(rule, prevDueStr)) {
+          candidateStr = prevDueStr;
+        } else if (!isRuleCycleCompleted(rule, nextDueStr)) {
+          candidateStr = nextDueStr;
+        } else {
+          candidateStr = localDateStr(addDaysDate(prevDue, 14));
+        }
+      } else {
+        // MONTHLY
+        const domArg = rule.lastDayOfMonth ? 'LAST' : (rule.dayOfMonth || 1);
+        const thisDueStr = localDateStr(clampDayInMonth(y, m0, domArg));
+        const nextDueStr = localDateStr(clampDayInMonth(y, m0 + 1, domArg));
+        if (!isRuleCycleCompleted(rule, thisDueStr)) {
+          candidateStr = thisDueStr;
+        } else if (!isRuleCycleCompleted(rule, nextDueStr)) {
+          candidateStr = nextDueStr;
+        } else {
+          candidateStr = localDateStr(clampDayInMonth(y, m0 + 2, domArg));
+        }
+      }
+
+      if (!candidateStr) return null;
+      if (rule.endDate && candidateStr > rule.endDate) return null;
+
+      const diffDays = daysBetween(refTodayStr, candidateStr);
+      return {
+        dueDate: candidateStr,
+        diffDays,
+        periodKey: getRulePeriodKey(rule, candidateStr)
+      };
+    }
+
+    function executeRuleSilent(rule, isAuto = true, dueDateStr = null) {
+      const todayStr = localDateStr();
+      const effectiveDue = dueDateStr || todayStr;
+      // If catching up on an overdue/due-today rule, date the transaction on the due date; if run early, date it today
+      const txDate = effectiveDue <= todayStr ? effectiveDue : todayStr;
+      const src = getAccount(rule.sourceAccountId);
       const amount = Number(rule.amount) || 0;
       if (amount <= 0 || !src) return false;
       const noteSuffix = isAuto ? ' (auto)' : '';
-      if (rule.type === 'TRANSFER') {
+      const rType = rule.type || 'EXPENSE';
+
+      if (rType === 'TRANSFER') {
         const dest = getAccount(rule.targetAccountId);
         if (!dest || dest.id === src.id) return false;
         const srcRate = state.fxRates[src.currency || 'HKD'] || 1;
@@ -1813,29 +2163,48 @@
         const toAmount = roundMoney((amount * srcRate) / destRate);
         const rec = {
           id: uid('tx'), type: 'TRANSFER', amount, toAmount, currency: src.currency || 'HKD',
-          fromAccountId: src.id, toAccountId: dest.id, date: today,
+          fromAccountId: src.id, toAccountId: dest.id, date: txDate,
+          note: (rule.title || 'Recurring') + noteSuffix, memberIds: [rule.memberId || 'common']
+        };
+        applyTxBalance(rec, 1);
+        state.transactions.push(rec);
+      } else if (rType === 'INCOME') {
+        const fallbackInc = state.categories.find(c => c.type === 'INCOME')?.id || 'cat_salary';
+        const rec = {
+          id: uid('tx'), type: 'INCOME', amount, currency: src.currency || 'HKD',
+          categoryId: rule.categoryId || fallbackInc, accountId: src.id, date: txDate,
           note: (rule.title || 'Recurring') + noteSuffix, memberIds: [rule.memberId || 'common']
         };
         applyTxBalance(rec, 1);
         state.transactions.push(rec);
       } else {
+        const fallbackExp = state.categories.find(c => c.type === 'EXPENSE')?.id || 'cat_other';
         const rec = {
           id: uid('tx'), type: 'EXPENSE', amount, currency: src.currency || 'HKD',
-          categoryId: rule.categoryId || 'cat_kids', accountId: src.id, date: today,
+          categoryId: rule.categoryId || fallbackExp, accountId: src.id, date: txDate,
           note: (rule.title || 'Recurring') + noteSuffix, memberIds: [rule.memberId || 'common']
         };
         applyTxBalance(rec, 1);
         state.transactions.push(rec);
       }
-      rule.lastExecuted = today;
+
+      rule.lastExecuted = todayStr;
+      rule.lastExecutedPeriod = getRulePeriodKey(rule, effectiveDue);
       return true;
     }
 
     function autoRunRecurringRules() {
+      if (state.isDemoMode) return 0;
       const rules = state.recurringRules || [];
+      const todayStr = localDateStr();
       let ran = 0;
       rules.forEach(rule => {
-        if (isRuleDueToday(rule) && executeRuleSilent(rule, true)) ran++;
+        if (rule.enabled === false) return;
+        if (rule.autoRun === false) return; // Remind-only rules stay in Due Tasks
+        const info = getRuleNextDueInfo(rule, todayStr);
+        if (info && info.diffDays <= 0) {
+          if (executeRuleSilent(rule, true, info.dueDate)) ran++;
+        }
       });
       if (ran > 0) {
         saveState();
@@ -1844,52 +2213,132 @@
       return ran;
     }
 
+    function formatDueStatus(diffDays) {
+      const zh = state.lang === 'zh';
+      if (diffDays < 0) {
+        const d = Math.abs(diffDays);
+        return {
+          text: zh ? `${t('overdueDays')} ${d} 日` : `${t('overdueDays')} ${d}d`,
+          cls: 'bg-[#f8edf1] text-[#9c526a]'
+        };
+      }
+      if (diffDays === 0) {
+        return {
+          text: t('dueToday'),
+          cls: 'bg-amber-100 text-amber-800'
+        };
+      }
+      return {
+        text: zh ? `${diffDays} ${t('daysShort')}` : `${t('dueInDays')} ${diffDays}${t('daysShort')}`,
+        cls: 'bg-[#ede8f4] text-jp-terracotta'
+      };
+    }
+
     function getDueTasks() {
       const due = [];
-      const today = new Date();
-      const d = today.getDate();
-      const dow = today.getDay();
+      const todayStr = localDateStr();
+      const today = parseLocalDate(todayStr);
       const y = today.getFullYear();
-      const m = String(today.getMonth() + 1).padStart(2, '0');
-      const todayStr = localDateStr(today);
+      const m0 = today.getMonth();
       const dismissed = state.dismissedTaskKeys || [];
 
+      // 1. Credit Cards with outstanding balance & paymentDueDay due within 7 days (or overdue & unpaid)
       state.accounts.filter(a => a.kind === 'CREDIT' && (Number(a.balance) || 0) > 0).forEach(card => {
         const dueDay = parseInt(card.paymentDueDay, 10);
-        let isDue = true;
-        let desc = 'Outstanding balance';
-        if (!isNaN(dueDay) && dueDay >= 1 && dueDay <= 31) {
-          const left = dueDay - d;
-          if (left >= 0 && left <= 5) { isDue = true; desc = left === 0 ? 'Due TODAY' : `Due in ${left} days`; }
-          else if (left < 0) { isDue = true; desc = `Past due (${dueDay}th)`; }
-          else isDue = false;
+        if (isNaN(dueDay) || dueDay < 1 || dueDay > 31) return;
+
+        const curDueStr = localDateStr(clampDayInMonth(y, m0, dueDay));
+        const nextDueStr = localDateStr(clampDayInMonth(y, m0 + 1, dueDay));
+        const diffCur = daysBetween(todayStr, curDueStr);
+        const diffNext = daysBetween(todayStr, nextDueStr);
+
+        let targetDueStr = null;
+        let diffDays = null;
+
+        // If next month's due date is within 7 days and this month's due date was >15 days ago, use next month's due date
+        if (diffNext >= 0 && diffNext <= 7 && diffCur < -15) {
+          targetDueStr = nextDueStr;
+          diffDays = diffNext;
+        } else if (diffCur <= 7) {
+          targetDueStr = curDueStr;
+          diffDays = diffCur;
+        } else {
+          return;
         }
-        const key = `cc_${card.id}_${y}_${m}`;
-        if (isDue && !dismissed.includes(key)) {
-          due.push({ key, kind: 'CREDIT', title: `${card.name} Bill`, desc, amount: card.balance, currency: card.currency || 'HKD', targetId: card.id });
-        }
+
+        const ym = targetDueStr.slice(0, 7).replace('-', '_');
+        const key = `cc_${card.id}_${ym}`;
+        if (dismissed.includes(key)) return;
+
+        due.push({
+          key,
+          kind: 'CREDIT',
+          dueDate: targetDueStr,
+          diffDays,
+          badge: '💳',
+          title: `${card.name} Bill`,
+          subtitle: targetDueStr,
+          amount: card.balance,
+          currency: card.currency || 'HKD',
+          targetId: card.id
+        });
       });
 
+      // 2. Active Recurring Rules (Expenses, Incomes, Transfers) due within 7 days (or overdue) & not completed
       (state.recurringRules || []).forEach(rule => {
-        const isWeekly = rule.frequency === 'WEEKLY';
-        const key = isWeekly ? `rule_${rule.id}_${todayStr}` : `rule_${rule.id}_${y}_${m}`;
+        const info = getRuleNextDueInfo(rule, todayStr);
+        if (!info || info.diffDays > 7) return;
+
+        const key = `rule_${rule.id}_${info.periodKey}`;
         if (dismissed.includes(key)) return;
-        let show = false;
-        if (!isWeekly) {
-          const dom = parseInt(rule.dayOfMonth, 10) || 1;
-          if (d >= dom && (!rule.lastExecuted || !rule.lastExecuted.startsWith(`${y}-${m}`))) show = true;
-        } else {
-          const want = parseInt(rule.dayOfWeek, 10);
-          if (dow === want && rule.lastExecuted !== todayStr) show = true;
-        }
-        if (show) {
-          const src = getAccount(rule.sourceAccountId);
-          due.push({
-            key, kind: 'RULE', title: rule.title, desc: rule.frequency,
-            amount: rule.amount, currency: src?.currency || 'HKD', ruleId: rule.id
-          });
-        }
+
+        const src = getAccount(rule.sourceAccountId);
+        const rType = rule.type || 'EXPENSE';
+        const icon = rType === 'INCOME' ? '💵' : rType === 'TRANSFER' ? '↔️' : '💳';
+        const modeTag = rule.autoRun === false ? t('ruleRemindShort') : t('ruleAutoShort');
+        const freqTag = rule.frequency === 'WEEKLY' ? t('ruleWeekly') : t('ruleMonthly');
+
+        due.push({
+          key,
+          kind: 'RULE',
+          ruleType: rType,
+          dueDate: info.dueDate,
+          diffDays: info.diffDays,
+          badge: icon,
+          title: rule.title,
+          subtitle: `${info.dueDate} · ${freqTag} · ${modeTag}`,
+          amount: rule.amount,
+          currency: src?.currency || 'HKD',
+          ruleId: rule.id
+        });
       });
+
+      // 3. Unsettled Fixed Deposits maturing within 7 days (or past maturity & still unsettled)
+      (state.fixedDeposits || []).forEach(fd => {
+        if (fd.settled || !fd.dueDate) return;
+        const diffDays = daysBetween(todayStr, fd.dueDate);
+        if (diffDays > 7) return;
+        const key = `fd_${fd.id}_${fd.dueDate}`;
+        if (dismissed.includes(key)) return;
+
+        const principal = Number(fd.principal) || 0;
+        const ret = Number(fd.expectedReturn != null ? fd.expectedReturn : fd.rate) || 0;
+        due.push({
+          key,
+          kind: 'FD',
+          dueDate: fd.dueDate,
+          diffDays,
+          badge: '🏦',
+          title: `${fd.bank} (${t('fdMaturity')})`,
+          subtitle: `${fd.dueDate}${ret > 0 ? ' · +' + formatMoney(ret, fd.currency) : ''}`,
+          amount: principal + ret,
+          currency: fd.currency || 'HKD',
+          fdId: fd.id
+        });
+      });
+
+      // Sort strictly by due date ascending (most overdue / earliest due first)
+      due.sort((a, b) => a.dueDate.localeCompare(b.dueDate) || compareAlpha(a.title, b.title));
       return due;
     }
 
@@ -1904,23 +2353,30 @@
     function openTasks() {
       const list = document.getElementById('tasks-list');
       const due = getDueTasks();
-      document.getElementById('tasks-count').textContent = `${due.length} pending`;
+      document.getElementById('tasks-count').textContent = `${due.length} ${t('dueWindowSub')}`;
       list.innerHTML = '';
       if (!due.length) {
-        list.innerHTML = '<div class="text-center py-8 text-jp-muted text-sm">All caught up ✨</div>';
+        list.innerHTML = `<div class="text-center py-8 text-jp-muted text-sm">${escHtml(t('allCaughtUp'))}</div>`;
       } else {
         due.forEach(item => {
+          const st = formatDueStatus(item.diffDays);
+          const amtColor = item.ruleType === 'INCOME' ? 'text-[#4c6e55]' : 'text-jp-terracotta';
+          const amtPrefix = item.ruleType === 'INCOME' ? '+' : item.ruleType === 'EXPENSE' ? '-' : '';
+          const actionText = item.kind === 'FD' ? t('settleTerm') : t('doIt');
           const row = document.createElement('div');
           row.className = 'bg-[#f7f5fa] p-4 rounded-xl border border-jp-border flex justify-between gap-3 items-center';
           row.innerHTML = `
-            <div>
-              <div class="text-sm font-bold text-jp-text">${escHtml(item.title)}</div>
-              <div class="text-xs text-jp-muted">${escHtml(item.desc)}</div>
-              <div class="text-xs font-bold text-jp-terracotta mt-0.5">${escHtml(formatMoney(item.amount, item.currency))}</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-sm font-bold text-jp-text truncate">${escHtml(item.badge || '📌')} ${escHtml(item.title)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.cls}">${escHtml(st.text)}</span>
+              </div>
+              <div class="text-[11px] text-jp-muted mt-0.5">${escHtml(item.subtitle || item.dueDate)}</div>
+              <div class="text-xs font-bold ${amtColor} mt-0.5">${amtPrefix}${escHtml(formatMoney(item.amount, item.currency))}</div>
             </div>
-            <div class="flex gap-2">
-              <button class="px-2 py-1 text-xs text-jp-muted hover:bg-[#e8e0f0] rounded-lg" data-dismiss="${escHtml(item.key)}">Dismiss</button>
-              <button class="px-3 py-1.5 bg-jp-terracotta text-white text-xs font-bold rounded-xl" data-exec="${escHtml(item.key)}">Do it</button>
+            <div class="flex gap-1.5 flex-shrink-0">
+              <button class="px-2 py-1 text-xs text-jp-muted hover:bg-[#e8e0f0] rounded-lg" data-dismiss="${escHtml(item.key)}">${escHtml(t('dismiss'))}</button>
+              <button class="px-3 py-1.5 bg-jp-terracotta text-white text-xs font-bold rounded-xl" data-exec="${escHtml(item.key)}">${escHtml(actionText)}</button>
             </div>`;
           list.appendChild(row);
         });
@@ -1949,9 +2405,11 @@
         const fromAmt = srcCur === cardCur ? cardBalance : roundMoney((cardBalance * cardRate) / srcRate);
         const fxNote = srcCur !== cardCur ? ` (${formatMoney(fromAmt, srcCur)})` : '';
         confirmDialog({
-          title: 'Settle Credit Card',
-          message: `Pay ${formatMoney(cardBalance, cardCur)}${fxNote} from ${src.name}?`,
-          okText: 'Pay Now',
+          title: state.lang === 'zh' ? '繳付信用卡帳單' : 'Settle Credit Card',
+          message: state.lang === 'zh'
+            ? `從 ${src.name} 繳付 ${formatMoney(cardBalance, cardCur)}${fxNote}？`
+            : `Pay ${formatMoney(cardBalance, cardCur)}${fxNote} from ${src.name}?`,
+          okText: state.lang === 'zh' ? '立即繳付' : 'Pay Now',
           onOk: () => {
             const rec = {
               id: uid('tx'), type: 'TRANSFER', amount: fromAmt, toAmount: cardBalance, currency: srcCur,
@@ -1962,17 +2420,36 @@
             state.transactions.push(rec);
             state.dismissedTaskKeys.push(key);
             saveState(); renderAll(); updateBell(); hideModal('modal-tasks');
-            toast('Card settled', 'success');
+            toast(state.lang === 'zh' ? '已繳付卡數' : 'Card settled', 'success');
           }
         });
       } else if (task.kind === 'RULE') {
         const rule = state.recurringRules.find(r => r.id === task.ruleId);
         if (!rule) return;
-        const ok = executeRuleSilent(rule, false);
-        if (!ok) { toast('Rule source/destination account missing', 'error'); return; }
+        const ok = executeRuleSilent(rule, false, task.dueDate);
+        if (!ok) {
+          toast(state.lang === 'zh' ? '規則指定的戶口不存在或無效' : 'Rule source/destination account missing', 'error');
+          return;
+        }
         state.dismissedTaskKeys.push(key);
         saveState(); renderAll(); updateBell(); openTasks();
-        toast('Rule executed', 'success');
+        toast(state.lang === 'zh' ? '規則已執行' : 'Rule executed', 'success');
+      } else if (task.kind === 'FD') {
+        const fd = state.fixedDeposits.find(f => f.id === task.fdId);
+        if (!fd) return;
+        confirmDialog({
+          title: state.lang === 'zh' ? '標記定期為已完成' : 'Mark Term Deposit Settled',
+          message: state.lang === 'zh'
+            ? `將 ${fd.bank}（${formatMoney(fd.principal, fd.currency)}）標記為已到期結算？`
+            : `Mark ${fd.bank} (${formatMoney(fd.principal, fd.currency)}) as settled?`,
+          okText: t('settleTerm'),
+          onOk: () => {
+            fd.settled = true;
+            state.dismissedTaskKeys.push(key);
+            saveState(); renderAll(); updateBell(); openTasks();
+            toast(t('saved'), 'success');
+          }
+        });
       }
     }
 
@@ -2027,52 +2504,69 @@
       renderSettings();
       updateBell();
       applyUILanguage();
+      const demoBanner = document.getElementById('demo-banner');
+      if (demoBanner) demoBanner.classList.toggle('hidden', !state.isDemoMode);
       const sc = document.getElementById('sidebar-member-count');
       if (sc) sc.textContent = state.members.length + ' ' + t('profiles');
     }
 
 
-    // ---------- Charts (pure SVG, no library) ----------
-    function renderCharts(income, expense, prevIncome, prevExpense, byCat) {
+    // ---------- Charts (current month + % change vs last month · CatButler theme tones) ----------
+    const CHART_THEME_TONES = [
+      '#6A4C9C', // Fuji Purple (primary theme)
+      '#8466B3', // Wisteria
+      '#9F82C7', // Soft Iris
+      '#B89CD4', // Lavender
+      '#C48B9F', // Sakura
+      '#D2A4B4', // Pale Sakura
+      '#8D82A8'  // Mist Violet
+    ];
+
+    function renderCharts(income, expense, prevIncome, prevExpense, byCat, prevByCat = {}) {
       const momEl = document.getElementById('chart-mom');
       const expEl = document.getElementById('chart-expense');
       if (!momEl || !expEl) return;
 
-      const maxMom = Math.max(income, expense, prevIncome, prevExpense, 1);
-      const bar = (val, color, label) => {
-        const h = Math.max(4, Math.round((val / maxMom) * 100));
-        return `<div class="flex flex-col items-center gap-1 flex-1 min-w-[48px]">
-          <div class="text-[10px] font-bold text-jp-text">${formatMoney(val).replace('HKD ','')}</div>
-          <div class="w-full flex items-end justify-center h-28 bg-[#f7f5fa] rounded-t-lg overflow-hidden">
-            <div class="w-8 rounded-t-md ${color}" style="height:${h}%"></div>
+      const maxCur = Math.max(income, expense, 1);
+      const bi = momBadge(income, prevIncome, false);
+      const be = momBadge(expense, prevExpense, true);
+      const bar = (val, barStyle, label, badge) => {
+        const h = val > 0 ? Math.max(6, Math.round((val / maxCur) * 100)) : 4;
+        return `<div class="flex flex-col items-center gap-1.5 flex-1 min-w-[96px]">
+          <div class="text-xs font-extrabold text-jp-text">${escHtml(formatMoney(val).replace('HKD ', ''))}</div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge.pillCls}">${escHtml(badge.short)}</span>
+          <div class="w-full flex items-end justify-center h-28 bg-[#f3eef9] border border-jp-border/70 rounded-xl overflow-hidden px-3 pt-2">
+            <div class="w-12 rounded-t-lg transition-all shadow-sm" style="height:${h}%;${barStyle}"></div>
           </div>
-          <div class="text-[10px] text-jp-muted font-semibold text-center leading-tight">${label}</div>
+          <div class="text-xs text-jp-muted font-semibold text-center leading-tight">${escHtml(label)}</div>
         </div>`;
       };
-      momEl.innerHTML = `<div class="flex items-end gap-3 sm:gap-6 w-full max-w-lg mx-auto">
-        ${bar(prevIncome, 'bg-jp-sage/40', t('lastInc'))}
-        ${bar(income, 'bg-jp-sage', t('thisInc'))}
-        ${bar(prevExpense, 'bg-rose-300', t('lastExp'))}
-        ${bar(expense, 'bg-rose-500', t('thisExp'))}
+      momEl.innerHTML = `<div class="flex items-end gap-4 sm:gap-8 w-full max-w-md mx-auto">
+        ${bar(income, 'background:linear-gradient(180deg,#8b6fb5 0%,#6A4C9C 100%);', t('income'), bi)}
+        ${bar(expense, 'background:linear-gradient(180deg,#d891a5 0%,#c48b9f 100%);', t('expenses'), be)}
       </div>`;
 
-      const entries = Object.entries(byCat || {}).sort((a,b)=>b[1]-a[1]).slice(0, 6);
+      const entries = Object.entries(byCat || {}).sort((a, b) => b[1] - a[1]);
       if (!entries.length) {
         expEl.innerHTML = `<p class="text-xs text-jp-subtle py-2">${t('noExpenses')}</p>`;
         return;
       }
       const maxC = entries[0][1] || 1;
-      expEl.innerHTML = '<div class="space-y-2 pt-2"><div class="text-xs font-bold text-jp-muted mb-1">' +
-        t('expenseChart') + '</div>' +
-        entries.map(([id, val]) => {
+      expEl.innerHTML = '<div class="space-y-2.5 pt-2"><div class="text-xs font-bold text-jp-muted mb-1">' +
+        escHtml(t('expenseChart')) + '</div>' +
+        entries.map(([id, val], idx) => {
           const cat = getCategory(id);
           const pct = Math.round((val / maxC) * 100);
+          const prevVal = prevByCat[id] || 0;
+          const cb = momBadge(val, prevVal, true);
+          const tone = CHART_THEME_TONES[idx % CHART_THEME_TONES.length];
           return `<div class="flex items-center gap-2">
-            <span class="text-xs w-24 truncate font-semibold">${escHtml(cat.icon)} ${escHtml(cat.name)}</span>
+            <span class="text-xs w-28 sm:w-32 truncate font-semibold">${escHtml(cat.icon)} ${escHtml(cat.name)}</span>
             <div class="flex-1 h-3 bg-[#ede8f4] rounded-full overflow-hidden">
-              <div class="h-full bg-jp-terracotta rounded-full transition-all" style="width:${pct}%"></div>
+              <div class="h-full rounded-full transition-all" style="width:${pct}%;background-color:${tone}"></div>
             </div>
-            <span class="text-[10px] font-bold text-jp-text w-16 text-right">${formatMoney(val).replace('HKD ','')}</span>
+            <span class="text-[11px] font-bold text-jp-text w-16 sm:w-20 text-right">${escHtml(formatMoney(val).replace('HKD ', ''))}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold w-14 text-center flex-shrink-0 ${cb.pillCls}">${escHtml(cb.short)}</span>
           </div>`;
         }).join('') + '</div>';
     }
@@ -2088,56 +2582,68 @@
         else if (tx.type === 'EXPENSE') expense += hkd;
       });
       const surplus = income - expense;
+      lastDashSurplus = surplus;
+      const isLoss = surplus < 0;
       const rate = income > 0 ? Math.round((surplus / income) * 100) : 0;
       document.getElementById('dash-income').textContent = formatMoney(income);
       document.getElementById('dash-expense').textContent = formatMoney(expense);
-      document.getElementById('dash-surplus').textContent = formatMoney(surplus);
-      document.getElementById('savings-rate').textContent = rate + '%';
+
+      const surpLabel = document.getElementById('lbl-dash-surplus');
+      if (surpLabel) surpLabel.textContent = isLoss ? ('📉 ' + t('netLoss')) : ('✨ ' + t('netSurplus'));
+      const surpEl = document.getElementById('dash-surplus');
+      if (surpEl) {
+        surpEl.textContent = isLoss ? ('-' + formatMoney(Math.abs(surplus))) : formatMoney(surplus);
+        surpEl.className = 'text-2xl font-extrabold ' + (isLoss ? 'text-rose-600' : 'text-jp-terracotta');
+      }
+      const rateEl = document.getElementById('savings-rate');
+      if (rateEl) {
+        rateEl.textContent = rate + '%';
+        rateEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold ' + (isLoss ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-jp-honey');
+      }
 
       // Stronger MoM
       const prevKey = prevMonthKey(state.ui.filterMonth);
       const prevTxs = filterTransactions({ member, month: prevKey, trip: 'ALL', type: 'ALL', excludeTripBudget: true });
       const prev = sumByType(prevTxs);
-      const bi = momBadge(income, prev.income);
-      const be = momBadge(expense, prev.expense);
-      const bs = momBadge(surplus, prev.surplus);
+      const bi = momBadge(income, prev.income, false);
+      const be = momBadge(expense, prev.expense, true);
+      const bs = momBadge(surplus, prev.surplus, false);
       const mi = document.getElementById('mom-income'); if (mi) { mi.textContent = bi.text; mi.className = 'text-xs mt-1 ' + bi.cls; }
       const me = document.getElementById('mom-expense'); if (me) { me.textContent = be.text; me.className = 'text-xs mt-1 ' + be.cls; }
       const ms = document.getElementById('mom-surplus'); if (ms) { ms.textContent = bs.text; ms.className = 'text-xs mt-1 ' + bs.cls; }
 
-      // Categories
+      // Categories (current & previous month)
       const byCat = {};
-      txs.filter(t => t.type === 'EXPENSE').forEach(tx => {
+      txs.filter(tx => tx.type === 'EXPENSE').forEach(tx => {
         const hkd = convertToHKD(tx.amount, tx.currency || 'HKD', tx.tripId);
         byCat[tx.categoryId] = (byCat[tx.categoryId] || 0) + hkd;
       });
-      renderCharts(income, expense, prev.income, prev.expense, byCat);
-      const catEl = document.getElementById('dash-categories');
-      catEl.innerHTML = '';
-      const sorted = Object.entries(byCat).sort((a, b) => b[1] - a[1]).slice(0, 6);
-      if (!sorted.length) catEl.innerHTML = '<p class="text-xs text-jp-subtle">' + t('noExpenses') + '</p>';
-      else {
-        const max = sorted[0][1] || 1;
-        sorted.forEach(([id, val]) => {
-          const cat = getCategory(id);
-          const pct = Math.round((val / max) * 100);
-          const row = document.createElement('div');
-          row.className = 'space-y-1';
-          row.innerHTML = `<div class="flex justify-between text-xs font-semibold"><span>${escHtml(cat.icon)} ${escHtml(cat.name)}</span><span>${escHtml(formatMoney(val))}</span></div><div class="w-full h-2 bg-[#ede8f4] rounded-full overflow-hidden"><div class="h-full bg-jp-terracotta rounded-full" style="width:${pct}%"></div></div>`;
-          catEl.appendChild(row);
-        });
-      }
+      const prevByCat = {};
+      prevTxs.filter(tx => tx.type === 'EXPENSE').forEach(tx => {
+        const hkd = convertToHKD(tx.amount, tx.currency || 'HKD', tx.tripId);
+        prevByCat[tx.categoryId] = (prevByCat[tx.categoryId] || 0) + hkd;
+      });
+      renderCharts(income, expense, prev.income, prev.expense, byCat, prevByCat);
 
-      // Budgets snapshot
+      // Budgets snapshot (sorted by consumption % descending)
       const budEl = document.getElementById('dash-budgets');
       budEl.innerHTML = '';
-      state.categories.filter(c => c.type === 'EXPENSE' && c.budget > 0).slice(0, 5).forEach(cat => {
-        const spent = byCat[cat.id] || 0;
-        const pct = Math.min(100, Math.round((spent / cat.budget) * 100));
+      const budgeted = state.categories
+        .filter(c => c.type === 'EXPENSE' && c.budget > 0)
+        .map(cat => {
+          const spent = byCat[cat.id] || 0;
+          const ratio = spent / cat.budget;
+          return { cat, spent, ratio, pct: Math.round(ratio * 100) };
+        })
+        .sort((a, b) => (b.ratio - a.ratio) || (b.spent - a.spent) || compareAlpha(a.cat.name, b.cat.name));
+
+      budgeted.forEach(({ cat, spent, pct }) => {
+        const barPct = Math.min(100, Math.max(0, pct));
         const col = pct >= 90 ? 'bg-rose-500' : pct >= 75 ? 'bg-amber-500' : 'bg-jp-sage';
+        const pctCls = pct >= 90 ? 'text-rose-600' : pct >= 75 ? 'text-amber-700' : 'text-jp-text';
         const row = document.createElement('div');
         row.className = 'space-y-1';
-        row.innerHTML = `<div class="flex justify-between text-xs font-semibold"><span>${escHtml(cat.icon)} ${escHtml(cat.name)}</span><span>${pct}%</span></div><div class="w-full h-2 bg-[#ede8f4] rounded-full overflow-hidden"><div class="h-full ${col} rounded-full" style="width:${pct}%"></div></div>`;
+        row.innerHTML = `<div class="flex justify-between items-center text-xs font-semibold gap-2"><span class="truncate">${escHtml(cat.icon)} ${escHtml(cat.name)}</span><span class="flex items-center gap-2 flex-shrink-0"><span class="text-[10px] text-jp-muted font-medium">${escHtml(formatMoney(spent).replace('HKD ', ''))} / ${escHtml(formatMoney(cat.budget).replace('HKD ', ''))}</span><span class="${pctCls} font-bold w-9 text-right">${pct}%</span></span></div><div class="w-full h-2 bg-[#ede8f4] rounded-full overflow-hidden"><div class="h-full ${col} rounded-full transition-all" style="width:${barPct}%"></div></div>`;
         budEl.appendChild(row);
       });
       if (!budEl.children.length) budEl.innerHTML = '<p class="text-xs text-jp-subtle">' + t('noBudgets') + '</p>';
@@ -2241,7 +2747,12 @@
       const gCards = document.getElementById('grid-cards');
       gBanks.innerHTML = ''; gWallets.innerHTML = ''; gCards.innerHTML = '';
 
-      state.accounts.forEach(acc => {
+      const sortedAccounts = [...state.accounts].sort((a, b) => {
+        const ma = getMember(a.memberId).name;
+        const mb = getMember(b.memberId).name;
+        return compareAlpha(ma, mb) || compareAlpha(a.name, b.name);
+      });
+      sortedAccounts.forEach(acc => {
         const bal = Number(acc.balance) || 0;
         const hkd = convertToHKD(bal, acc.currency || 'HKD');
         const m = getMember(acc.memberId);
@@ -2267,10 +2778,12 @@
       if (!gWallets.children.length) gWallets.innerHTML = `<p class="text-xs text-jp-subtle col-span-full">${t('emptyWallets')}</p>`;
       if (!gCards.children.length) gCards.innerHTML = `<p class="text-xs text-jp-subtle col-span-full">${t('emptyCards')}</p>`;
 
-      document.getElementById('assets-banks-total').textContent = formatMoney(banks);
-      document.getElementById('assets-wallets-total').textContent = formatMoney(wallets);
-      document.getElementById('assets-debt-total').textContent = formatMoney(debt);
-      document.getElementById('assets-net-total').textContent = formatMoney(banks + wallets - debt);
+      const netLiquid = banks + wallets - debt;
+      const netEl = document.getElementById('assets-net-total');
+      if (netEl) {
+        netEl.textContent = netLiquid < 0 ? ('-' + formatMoney(Math.abs(netLiquid))) : formatMoney(netLiquid);
+        netEl.className = 'text-xl font-extrabold mt-0.5 ' + (netLiquid < 0 ? 'text-rose-600' : 'text-jp-text');
+      }
       document.getElementById('sub-banks').textContent = formatMoney(banks);
       document.getElementById('sub-wallets').textContent = formatMoney(wallets);
       document.getElementById('sub-cards').textContent = formatMoney(debt);
@@ -2346,9 +2859,12 @@
       const rules = document.getElementById('settings-rules');
       rules.innerHTML = '';
       (state.recurringRules || []).forEach(r => {
+        const rType = r.type || 'EXPENSE';
+        const icon = rType === 'INCOME' ? '💵' : rType === 'TRANSFER' ? '↔️' : '💳';
+        const paused = r.enabled === false;
         const s = document.createElement('span');
-        s.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#ede8f4] border border-jp-border';
-        s.textContent = `⏳ ${r.title}`;
+        s.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold border border-jp-border ' + (paused ? 'bg-[#f7f5fa] text-jp-subtle line-through' : 'bg-[#ede8f4] text-jp-text');
+        s.textContent = `${icon} ${r.title}`;
         rules.appendChild(s);
       });
       if (!(state.recurringRules || []).length) rules.innerHTML = `<span class="text-xs text-jp-subtle">${escHtml(t('none'))}</span>`;
@@ -2411,10 +2927,13 @@
       txType = tx ? tx.type : 'EXPENSE';
       txMembers = tx && tx.memberIds ? [...tx.memberIds] : ['common'];
       setTxTypeUI(txType);
-      fillSelect(document.getElementById('tx-category'), state.categories.filter(c => c.type === (txType === 'INCOME' ? 'INCOME' : 'EXPENSE')), c => c.id, c => `${c.icon} ${c.name}`, tx?.categoryId);
-      fillSelect(document.getElementById('tx-account'), state.accounts, a => a.id, a => `${a.name} (${a.currency})`, tx?.accountId);
-      fillSelect(document.getElementById('tx-from'), state.accounts, a => a.id, a => `${a.name} (${a.currency})`, tx?.fromAccountId);
-      fillSelect(document.getElementById('tx-to'), state.accounts, a => a.id, a => `${a.name} (${a.currency})`, tx?.toAccountId);
+      const sortedCats = state.categories
+        .filter(c => c.type === (txType === 'INCOME' ? 'INCOME' : 'EXPENSE'))
+        .sort((a, b) => compareAlpha(a.name, b.name));
+      fillSelect(document.getElementById('tx-category'), sortedCats, c => c.id, c => `${c.icon} ${c.name}`, tx?.categoryId);
+      fillGroupedAccountsSelect(document.getElementById('tx-account'), tx?.accountId);
+      fillGroupedAccountsSelect(document.getElementById('tx-from'), tx?.fromAccountId);
+      fillGroupedAccountsSelect(document.getElementById('tx-to'), tx?.toAccountId);
       fillSelect(document.getElementById('tx-trip'), [{ id: '', name: 'None (Household)' }, ...state.trips.filter(t => t.status === 'Active')], t => t.id, t => t.name || t.id, tx?.tripId || '');
       if (txType === 'TRANSFER') {
         document.getElementById('tx-trn-amount').value = tx?.amount || '';
@@ -2448,7 +2967,10 @@
       document.getElementById('tx-std').classList.toggle('hidden', type === 'TRANSFER');
       document.getElementById('tx-trn').classList.toggle('hidden', type !== 'TRANSFER');
       if (type !== 'TRANSFER') {
-        fillSelect(document.getElementById('tx-category'), state.categories.filter(c => c.type === (type === 'INCOME' ? 'INCOME' : 'EXPENSE')), c => c.id, c => `${c.icon} ${c.name}`);
+        const sortedCats = state.categories
+          .filter(c => c.type === (type === 'INCOME' ? 'INCOME' : 'EXPENSE'))
+          .sort((a, b) => compareAlpha(a.name, b.name));
+        fillSelect(document.getElementById('tx-category'), sortedCats, c => c.id, c => `${c.icon} ${c.name}`);
       }
       updateTxFxHint();
     }
@@ -2509,6 +3031,28 @@
         } catch (e) {}
         return [...s][0] || s;
       };
+      const colorInput = document.getElementById('member-color');
+      const syncAvatarColors = (hex) => {
+        const col = hex || '#6A4C9C';
+        const curAv = hiddenAv.value || '🏡';
+        if (preview) preview.style.backgroundColor = col;
+        if (av) {
+          av.querySelectorAll('button[data-av]').forEach(btn => {
+            const on = btn.dataset.av === curAv;
+            if (on) {
+              btn.className = 'h-9 rounded-lg text-lg flex items-center justify-center transition text-white shadow-sm ring-2 ring-offset-1';
+              btn.style.backgroundColor = col;
+              btn.style.borderColor = col;
+              btn.style.boxShadow = `0 0 0 2px ${col}44`;
+            } else {
+              btn.className = 'h-9 rounded-lg text-lg flex items-center justify-center transition bg-white border border-jp-border hover:bg-[#ede8f4]';
+              btn.style.backgroundColor = '';
+              btn.style.borderColor = '';
+              btn.style.boxShadow = '';
+            }
+          });
+        }
+      };
       const setAvatar = (emoji, fromCustom) => {
         const v = firstGrapheme(emoji) || '🏡';
         hiddenAv.value = v;
@@ -2519,15 +3063,7 @@
           setTimeout(() => preview.classList.remove('scale-105'), 150);
         }
         if (avLabel) avLabel.textContent = '';
-        if (av) {
-          av.querySelectorAll('button[data-av]').forEach(btn => {
-            const on = btn.dataset.av === v;
-            btn.className = 'h-9 rounded-lg text-lg flex items-center justify-center transition ' +
-              (on
-                ? 'bg-gradient-to-br from-[#6A4C9C] to-[#8b6fb5] text-white shadow-sm ring-2 ring-jp-terracotta/40'
-                : 'bg-white border border-jp-border hover:bg-[#ede8f4]');
-          });
-        }
+        syncAvatarColors(colorInput.value);
       };
       if (av) {
         av.innerHTML = '';
@@ -2555,22 +3091,23 @@
       const sw = document.getElementById('member-swatches');
       if (sw) {
         sw.innerHTML = '';
+        const updateSwatchSelection = (hex) => {
+          colorInput.value = hex;
+          syncAvatarColors(hex);
+          sw.querySelectorAll('button').forEach((btn, i) => {
+            const on = JP_SWATCHES[i].hex.toLowerCase() === String(hex).toLowerCase();
+            btn.className = 'h-8 rounded-lg transition border-2 ' + (on ? 'border-jp-text ring-2 ring-offset-1 ring-jp-terracotta/40 scale-105' : 'border-transparent hover:scale-105');
+          });
+        };
         JP_SWATCHES.forEach(s => {
           const b = document.createElement('button');
           b.type = 'button';
-          const selected = document.getElementById('member-color').value === s.hex;
-          b.className = 'h-8 rounded-lg transition border-2 ' + (selected ? 'border-jp-terracotta ring-1 ring-jp-terracotta/40 scale-105' : 'border-transparent');
           b.style.backgroundColor = s.hex;
           b.title = s.name;
-          b.onclick = () => {
-            document.getElementById('member-color').value = s.hex;
-            sw.querySelectorAll('button').forEach((btn, i) => {
-              const on = JP_SWATCHES[i].hex === s.hex;
-              btn.className = 'h-8 rounded-lg transition border-2 ' + (on ? 'border-jp-terracotta ring-1 ring-jp-terracotta/40 scale-105' : 'border-transparent');
-            });
-          };
+          b.onclick = () => updateSwatchSelection(s.hex);
           sw.appendChild(b);
         });
+        updateSwatchSelection(colorInput.value);
       }
       
       showModal('modal-member');
@@ -2680,24 +3217,104 @@
       showModal('modal-trip');
     }
 
-        function openRule(id) {
-      const r = id ? state.recurringRules.find(x => x.id === id) : null;
-      document.getElementById('rule-title').textContent = r ? (state.lang==='zh'?'編輯規則':'Edit Rule') : (state.lang==='zh'?'新增規則':'New Rule');
-      document.getElementById('rule-id').value = r ? r.id : '';
-      document.getElementById('rule-name').value = r ? r.title : '';
-      document.getElementById('rule-type').value = r ? r.type : 'TRANSFER';
-      document.getElementById('rule-freq').value = r ? r.frequency : 'WEEKLY';
-      document.getElementById('rule-amount').value = r ? r.amount : '';
-      fillSelect(document.getElementById('rule-source'), state.accounts.filter(a => a.kind === 'BANK'), a => a.id, a => a.name, r?.sourceAccountId);
-      fillSelect(document.getElementById('rule-dest-wallet'), state.accounts.filter(a => a.kind === 'WALLET'), a => a.id, a => a.name, r?.targetAccountId);
-      fillSelect(document.getElementById('rule-dest-cat'), state.categories.filter(c => c.type === 'EXPENSE'), c => c.id, c => `${c.icon} ${c.name}`, r?.categoryId);
-      fillSelect(document.getElementById('rule-member'), state.members, m => m.id, m => `${m.avatar} ${m.name}`, r?.memberId || 'common');
-      document.getElementById('rule-dow').value = r?.dayOfWeek || '1';
-      document.getElementById('rule-dom').value = r?.dayOfMonth || '1';
-      const isTr = (r?.type || 'TRANSFER') === 'TRANSFER';
+    function syncRuleFormUI(type, currentSourceId = null, currentTargetId = null, currentCatId = null) {
+      const rType = type || 'EXPENSE';
+      const isTr = rType === 'TRANSFER';
+      const isInc = rType === 'INCOME';
+
+      const srcLbl = document.getElementById('lbl-rule-source');
+      if (srcLbl) srcLbl.textContent = isTr ? t('ruleSourceTrn') : isInc ? t('ruleSourceInc') : t('ruleSourceExp');
+      const destLbl = document.getElementById('lbl-rule-dest-wallet');
+      if (destLbl) destLbl.textContent = t('ruleDestTrn');
+      const catLbl = document.getElementById('lbl-rule-dest-cat');
+      if (catLbl) catLbl.textContent = isInc ? t('ruleCatInc') : t('ruleCatExp');
+
+      // Account eligibility: INCOME -> Banks & Wallets; EXPENSE & TRANSFER -> all account types (grouped & alphabetical)
+      const srcKinds = isInc ? ['BANK', 'WALLET'] : null;
+      const srcEl = document.getElementById('rule-source');
+      const destEl = document.getElementById('rule-dest-wallet');
+      const prevSrc = currentSourceId !== null ? currentSourceId : srcEl.value;
+      const prevDest = currentTargetId !== null ? currentTargetId : destEl.value;
+      fillGroupedAccountsSelect(srcEl, prevSrc, srcKinds);
+      fillGroupedAccountsSelect(destEl, prevDest, null);
+
       document.getElementById('rule-dest-wallet-wrap').classList.toggle('hidden', !isTr);
       document.getElementById('rule-dest-cat-wrap').classList.toggle('hidden', isTr);
-      const isW = (r?.frequency || 'WEEKLY') === 'WEEKLY';
+
+      if (!isTr) {
+        const catType = isInc ? 'INCOME' : 'EXPENSE';
+        const sortedCats = state.categories
+          .filter(c => c.type === catType)
+          .sort((a, b) => compareAlpha(a.name, b.name));
+        const catEl = document.getElementById('rule-dest-cat');
+        const prevCat = currentCatId !== null ? currentCatId : catEl.value;
+        fillSelect(catEl, sortedCats, c => c.id, c => `${c.icon} ${c.name}`, prevCat);
+      }
+    }
+
+    function openRule(id) {
+      const r = id ? state.recurringRules.find(x => x.id === id) : null;
+      document.getElementById('rule-title').textContent = r ? (state.lang === 'zh' ? '編輯規則' : 'Edit Rule') : (state.lang === 'zh' ? '新增規則' : 'New Rule');
+      document.getElementById('rule-id').value = r ? r.id : '';
+      document.getElementById('rule-name').value = r ? r.title : '';
+      const rType = r ? (r.type || 'EXPENSE') : 'EXPENSE';
+      document.getElementById('rule-type').value = rType;
+      const freq = r ? (r.frequency || 'MONTHLY') : 'MONTHLY';
+      document.getElementById('rule-freq').value = freq;
+      document.getElementById('rule-amount').value = r ? r.amount : '';
+
+      // Localize rule dropdown options
+      const rt = document.getElementById('rule-type');
+      if (rt && rt.options.length >= 3) {
+        rt.options[0].textContent = t('ruleExpense');
+        rt.options[1].textContent = t('ruleIncome');
+        rt.options[2].textContent = t('ruleTransfer');
+      }
+      const rf = document.getElementById('rule-freq');
+      if (rf && rf.options.length >= 2) {
+        rf.options[0].textContent = t('ruleMonthly');
+        rf.options[1].textContent = t('ruleWeekly');
+      }
+      const rm = document.getElementById('rule-mode');
+      if (rm && rm.options.length >= 2) {
+        rm.options[0].textContent = t('ruleAuto');
+        rm.options[1].textContent = t('ruleRemind');
+      }
+      const setLbl = (elId, key) => { const el = document.getElementById(elId); if (el) el.textContent = t(key); };
+      setLbl('lbl-rule-name', 'ruleTitleLbl');
+      setLbl('lbl-rule-freq', 'ruleFreqLbl');
+      setLbl('lbl-rule-dow', 'ruleDowLbl');
+      setLbl('lbl-rule-dom', 'ruleDomLbl');
+      setLbl('lbl-rule-last-day', 'ruleLastDay');
+      setLbl('lbl-rule-mode', 'ruleModeLbl');
+      setLbl('lbl-rule-end', 'ruleEndDateLbl');
+      setLbl('lbl-rule-enabled', 'ruleEnabledLbl');
+      const dowSel = document.getElementById('rule-dow');
+      if (dowSel && dowSel.options.length >= 7) {
+        const days = state.lang === 'zh'
+          ? ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日']
+          : ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        days.forEach((lbl, idx) => { dowSel.options[idx].textContent = lbl; });
+      }
+
+      syncRuleFormUI(rType, r?.sourceAccountId || '', r?.targetAccountId || '', r?.categoryId || '');
+      fillSelect(document.getElementById('rule-member'), state.members, m => m.id, m => `${m.avatar} ${m.name}`, r?.memberId || 'common');
+      document.getElementById('rule-dow').value = r?.dayOfWeek != null ? String(r.dayOfWeek) : '1';
+      document.getElementById('rule-dom').value = r?.dayOfMonth && r.dayOfMonth !== 'LAST' ? String(r.dayOfMonth) : '1';
+      const lastDay = !!(r?.lastDayOfMonth || r?.dayOfMonth === 'LAST');
+      const lastDayChk = document.getElementById('rule-last-day');
+      if (lastDayChk) lastDayChk.checked = lastDay;
+      const domInp = document.getElementById('rule-dom');
+      if (domInp) {
+        domInp.disabled = lastDay;
+        domInp.classList.toggle('opacity-50', lastDay);
+      }
+
+      document.getElementById('rule-mode').value = r?.autoRun === false ? 'REMIND' : 'AUTO';
+      document.getElementById('rule-end-date').value = r?.endDate || '';
+      document.getElementById('rule-enabled').checked = r ? (r.enabled !== false) : true;
+
+      const isW = freq === 'WEEKLY';
       document.getElementById('rule-week-wrap').classList.toggle('hidden', !isW);
       document.getElementById('rule-month-wrap').classList.toggle('hidden', isW);
       document.getElementById('btn-rule-delete').classList.toggle('hidden', !r);
@@ -2709,11 +3326,127 @@
     // =========================================================
     function setupEvents() {
 
-      // Onboarding + language
-      document.getElementById('onboard-lang-en').onclick = () => { state.lang = 'en'; applyUILanguage(); saveState(); };
-      document.getElementById('onboard-lang-zh').onclick = () => { state.lang = 'zh'; applyUILanguage(); saveState(); };
+      // Onboarding + language + 3-choice start + Demo Mode
+      const syncOnboardChoiceUI = () => {
+        const cards = {
+          fresh: document.getElementById('card-choice-fresh'),
+          demo: document.getElementById('card-choice-demo'),
+          restore: document.getElementById('card-choice-restore')
+        };
+        Object.entries(cards).forEach(([val, card]) => {
+          if (!card) return;
+          const active = onboardChoice === val;
+          card.className = active
+            ? 'flex items-start gap-3 p-3 rounded-xl border-2 border-jp-terracotta bg-purple-50/60 cursor-pointer transition-all'
+            : 'flex items-start gap-3 p-3 rounded-xl border border-jp-border bg-[#f7f5fa] hover:border-jp-terracotta/50 cursor-pointer transition-all';
+          const radio = card.querySelector('input[type="radio"]');
+          if (radio) radio.checked = active;
+        });
+        const nextBtn = document.getElementById('btn-onboard-next');
+        if (nextBtn && onboardStep === 0) {
+          nextBtn.textContent = onboardChoice === 'demo'
+            ? t('onboardExploreDemo')
+            : onboardChoice === 'restore'
+              ? t('onboardChooseBackup')
+              : t('onboardNext');
+        }
+      };
+      document.querySelectorAll('input[name="onboard_choice"]').forEach(r => {
+        r.onchange = () => {
+          onboardChoice = r.value;
+          syncOnboardChoiceUI();
+        };
+      });
+
+      const clearDemoAndStartWizard = () => {
+        confirmDialog({
+          title: state.lang === 'zh' ? '清除範例資料並開始設定' : 'Clear Sample Data & Start Setup',
+          message: state.lang === 'zh'
+            ? '將清除所有範例資料，並從第 1 步（家庭成員）開始設定您的個人／家庭帳簿。'
+            : 'This will clear all sample data and open the Setup Wizard at Step 1 (Household Members).',
+          okText: state.lang === 'zh' ? '開始設定' : 'Start Setup',
+          onOk: () => {
+            const keptLang = state.lang === 'zh' ? 'zh' : 'en';
+            seedDefaults();
+            state.lang = keptLang;
+            state.isDemoMode = false;
+            state.onboarded = false;
+            state.ui.filterMonth = localMonthStr();
+            state.ui.filterYear = String(new Date().getFullYear());
+            state.ui.dashMember = 'ALL';
+            state.ui.filterMember = 'ALL';
+            state.ui.filterTrip = 'ALL';
+            state.ui.filterType = 'ALL';
+            state.ui.recordsPage = 1;
+            saveState();
+            populateFilters();
+            renderAll();
+            switchPage('dashboard');
+            applyUILanguage();
+            setOnboardStep(1);
+            showModal('modal-onboard');
+          }
+        });
+      };
+
+      const demoStartBtn = document.getElementById('btn-demo-start-wizard');
+      if (demoStartBtn) demoStartBtn.onclick = clearDemoAndStartWizard;
+
+      document.getElementById('onboard-lang-en').onclick = () => {
+        state.lang = 'en';
+        applyUILanguage();
+        syncOnboardChoiceUI();
+        saveState();
+      };
+      document.getElementById('onboard-lang-zh').onclick = () => {
+        state.lang = 'zh';
+        applyUILanguage();
+        syncOnboardChoiceUI();
+        saveState();
+      };
       document.getElementById('btn-onboard-back').onclick = () => setOnboardStep(onboardStep - 1);
+      const onboardCloseBtn = document.getElementById('btn-onboard-close');
+      if (onboardCloseBtn) onboardCloseBtn.onclick = () => hideModal('modal-onboard');
+
       document.getElementById('btn-onboard-next').onclick = () => {
+        if (onboardStep === 0) {
+          if (onboardChoice === 'demo') {
+            const hasRealData = !state.isDemoMode && (state.accounts.length > 0 || state.transactions.length > 0);
+            const launchDemo = () => {
+              seedDemoData(state.lang);
+              populateFilters();
+              hideModal('modal-onboard');
+              switchPage('dashboard');
+              renderAll();
+              toast(t('demoLoadedToast'), 'success');
+            };
+            if (hasRealData) {
+              confirmDialog({
+                title: state.lang === 'zh' ? '載入範例資料' : 'Load Sample Data',
+                message: state.lang === 'zh'
+                  ? '載入範例資料將取代目前本機資料。確定繼續？'
+                  : 'Loading sample data will replace your current local data. Continue?',
+                okText: t('onboardExploreDemo'),
+                onOk: launchDemo
+              });
+            } else {
+              launchDemo();
+            }
+            return;
+          }
+          if (onboardChoice === 'restore') {
+            restoringFromLock = false;
+            document.getElementById('file-restore').click();
+            return;
+          }
+          // Fresh setup chosen
+          if (state.isDemoMode) {
+            clearDemoAndStartWizard();
+            return;
+          }
+          setOnboardStep(1);
+          return;
+        }
         if (onboardStep >= 4) {
           state.onboarded = true;
           saveState();
@@ -2958,14 +3691,91 @@
         }});
       };
 
-      // Categories
-      document.getElementById('btn-manage-categories').onclick = () => {
+      // Categories & Budget Usage Chart
+      const renderCategoriesBudgetModal = () => {
+        const titleEl = document.getElementById('modal-categories-title');
+        if (titleEl) titleEl.textContent = t('categoriesBudgets');
+
+        // Current month expense by category (excluding trips marked excludeFromMonthlyBudget)
+        const monthTxs = filterTransactions({ member: 'ALL', month: state.ui.filterMonth, trip: 'ALL', type: 'EXPENSE', excludeTripBudget: true });
+        const byCat = {};
+        monthTxs.forEach(tx => {
+          const hkd = convertToHKD(tx.amount, tx.currency || 'HKD', tx.tripId);
+          byCat[tx.categoryId] = (byCat[tx.categoryId] || 0) + hkd;
+        });
+
+        const chartEl = document.getElementById('categories-budget-chart');
+        if (chartEl) {
+          const budgeted = state.categories
+            .filter(c => c.type === 'EXPENSE' && Number(c.budget) > 0)
+            .map(c => {
+              const spent = byCat[c.id] || 0;
+              const budget = Number(c.budget) || 0;
+              const ratio = budget > 0 ? spent / budget : 0;
+              return { cat: c, spent, budget, ratio, pct: Math.round(ratio * 100) };
+            })
+            .sort((a, b) => (b.ratio - a.ratio) || (b.spent - a.spent) || compareAlpha(a.cat.name, b.cat.name));
+
+          if (!budgeted.length) {
+            chartEl.innerHTML = `<div class="flex items-center justify-between mb-1"><span class="text-xs font-bold text-jp-text">📊 ${escHtml(t('budgetChartTitle'))}</span><span class="text-[10px] text-jp-muted font-mono">${escHtml(state.ui.filterMonth)}</span></div><p class="text-xs text-jp-subtle">${escHtml(t('noBudgets'))}</p>`;
+          } else {
+            const totalSpent = budgeted.reduce((s, x) => s + x.spent, 0);
+            const totalBudget = budgeted.reduce((s, x) => s + x.budget, 0);
+            const totalPct = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
+            const maxVal = Math.max(...budgeted.map(x => Math.max(x.spent, x.budget)), 1);
+
+            const rowsHtml = budgeted.map(({ cat, spent, budget, pct }) => {
+              const budgetW = Math.max(4, Math.round((budget / maxVal) * 100));
+              const usedW = spent > 0 ? Math.max(3, Math.round((spent / maxVal) * 100)) : 0;
+              const barCol = pct >= 90 ? 'bg-rose-500' : pct >= 75 ? 'bg-amber-500' : 'bg-jp-sage';
+              const pctCls = pct >= 90 ? 'bg-rose-50 text-rose-600' : pct >= 75 ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-jp-sage';
+              return `<div class="space-y-1">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-semibold text-jp-text truncate">${escHtml(cat.icon)} ${escHtml(cat.name)}</span>
+                  <span class="flex items-center gap-1.5 flex-shrink-0">
+                    <span class="text-[10px] text-jp-muted font-medium">${escHtml(formatMoney(spent).replace('HKD ', ''))} / ${escHtml(formatMoney(budget).replace('HKD ', ''))}</span>
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${pctCls}">${pct}%</span>
+                  </span>
+                </div>
+                <div class="space-y-1">
+                  <div class="w-full h-2 bg-white rounded-full overflow-hidden border border-jp-border/60">
+                    <div class="h-full ${barCol} rounded-full transition-all" style="width:${usedW}%"></div>
+                  </div>
+                  <div class="w-full h-1.5 bg-white rounded-full overflow-hidden">
+                    <div class="h-full bg-jp-lavender/80 rounded-full transition-all" style="width:${budgetW}%"></div>
+                  </div>
+                </div>
+              </div>`;
+            }).join('');
+
+            const totalCls = totalPct >= 90 ? 'text-rose-600' : totalPct >= 75 ? 'text-amber-700' : 'text-jp-sage';
+            chartEl.innerHTML = `
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <div class="text-xs font-bold text-jp-text">📊 ${escHtml(t('budgetChartTitle'))}</div>
+                  <div class="text-[10px] text-jp-muted">${escHtml(state.ui.filterMonth)} · ${escHtml(t('totalBudgetLabel'))}: <strong class="text-jp-text">${escHtml(formatMoney(totalSpent))}</strong> / ${escHtml(formatMoney(totalBudget))} (<span class="${totalCls} font-bold">${totalPct}%</span>)</div>
+                </div>
+                <div class="flex items-center gap-3 text-[10px] font-semibold text-jp-muted">
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-jp-sage inline-block"></span>${escHtml(t('usedLabel'))}</span>
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-jp-lavender inline-block"></span>${escHtml(t('budgetLabel'))}</span>
+                </div>
+              </div>
+              <div class="space-y-3">${rowsHtml}</div>`;
+          }
+        }
+
         const list = document.getElementById('categories-list');
         list.innerHTML = '';
-        state.categories.forEach(c => {
+        const sortedCats = [...state.categories].sort((a, b) => {
+          if (a.type !== b.type) return a.type === 'EXPENSE' ? -1 : 1;
+          return compareAlpha(a.name, b.name);
+        });
+        sortedCats.forEach(c => {
+          const spent = c.type === 'EXPENSE' ? (byCat[c.id] || 0) : 0;
+          const pctStr = c.type === 'EXPENSE' && c.budget > 0 ? ` · ${Math.round((spent / c.budget) * 100)}%` : '';
           const row = document.createElement('div');
           row.className = 'flex justify-between items-center p-3 bg-[#f7f5fa] rounded-xl border border-jp-border';
-          row.innerHTML = `<div class="flex items-center gap-2"><span class="text-xl">${escHtml(c.icon)}</span><div><div class="text-sm font-bold">${escHtml(c.name)}</div><div class="text-[10px] text-jp-muted">${escHtml(c.type)}${c.budget ? ' · $' + escHtml(c.budget) : ''}</div></div></div><button class="px-3 py-1 text-xs border rounded-lg" data-cid="${escHtml(c.id)}">${escHtml(t('edit'))}</button>`;
+          row.innerHTML = `<div class="flex items-center gap-2"><span class="text-xl">${escHtml(c.icon)}</span><div><div class="text-sm font-bold">${escHtml(c.name)}</div><div class="text-[10px] text-jp-muted">${escHtml(c.type)}${c.budget ? ' · $' + escHtml(c.budget) + pctStr : ''}</div></div></div><button class="px-3 py-1 text-xs border rounded-lg" data-cid="${escHtml(c.id)}">${escHtml(t('edit'))}</button>`;
           list.appendChild(row);
         });
         list.querySelectorAll('[data-cid]').forEach(b => b.onclick = () => {
@@ -2980,6 +3790,9 @@
           document.getElementById('btn-cat-delete').classList.remove('hidden');
           showModal('modal-category');
         });
+      };
+      document.getElementById('btn-manage-categories').onclick = () => {
+        renderCategoriesBudgetModal();
         showModal('modal-categories-list');
       };
       document.getElementById('btn-add-category').onclick = () => {
@@ -3125,31 +3938,103 @@
       };
 
       // Rules
-      document.getElementById('btn-manage-rules').onclick = () => {
+      const dowNames = () => state.lang === 'zh'
+        ? ['週日', '週一', '週二', '週三', '週四', '週五', '週六']
+        : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+      const renderRulesListModal = () => {
+        const titleEl = document.getElementById('modal-rules-list-title');
+        if (titleEl) titleEl.textContent = t('recurringRules');
         const list = document.getElementById('rules-list');
         list.innerHTML = '';
-        if (!(state.recurringRules || []).length) list.innerHTML = '<p class="text-xs text-jp-subtle text-center py-6">No rules yet.</p>';
-        (state.recurringRules || []).forEach(r => {
+        const rules = state.recurringRules || [];
+        if (!rules.length) {
+          list.innerHTML = `<p class="text-xs text-jp-subtle text-center py-6">${state.lang === 'zh' ? '尚未設定循環規則。' : 'No recurring rules yet.'}</p>`;
+          return;
+        }
+        const typeOrder = { INCOME: 0, EXPENSE: 1, TRANSFER: 2 };
+        const sorted = [...rules].sort((a, b) => {
+          const ea = a.enabled === false ? 1 : 0;
+          const eb = b.enabled === false ? 1 : 0;
+          if (ea !== eb) return ea - eb;
+          const ta = typeOrder[a.type || 'EXPENSE'] ?? 1;
+          const tb = typeOrder[b.type || 'EXPENSE'] ?? 1;
+          if (ta !== tb) return ta - tb;
+          return compareAlpha(a.title, b.title);
+        });
+        sorted.forEach(r => {
+          const rType = r.type || 'EXPENSE';
+          const icon = rType === 'INCOME' ? '💵' : rType === 'TRANSFER' ? '↔️' : '💳';
+          const typeBadge = rType === 'INCOME'
+            ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#eef4f0] text-[#4c6e55]">${escHtml(t('incomeType'))}</span>`
+            : rType === 'TRANSFER'
+              ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-800">${escHtml(t('transferType'))}</span>`
+              : `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#f8edf1] text-[#9c526a]">${escHtml(t('expense'))}</span>`;
+          const modeBadge = r.autoRun === false
+            ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-[#ede8f4] text-jp-terracotta">${escHtml(t('ruleRemindShort'))}</span>`
+            : `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-[#ede8f4] text-jp-muted">${escHtml(t('ruleAutoShort'))}</span>`;
+          const paused = r.enabled === false;
+          const nextInfo = getRuleNextDueInfo(r);
+          const ended = !paused && !nextInfo && !!r.endDate;
+          const sched = r.frequency === 'WEEKLY'
+            ? `${t('ruleWeekly')} (${dowNames()[parseInt(r.dayOfWeek, 10) || 0]})`
+            : `${t('ruleMonthly')} (${r.lastDayOfMonth || r.dayOfMonth === 'LAST' ? t('ruleLastDay') : (r.dayOfMonth || 1)})`;
+          const accCur = getAccount(r.sourceAccountId)?.currency || 'HKD';
+          const statusChip = paused
+            ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-stone-200 text-stone-600">${escHtml(t('rulePaused'))}</span>`
+            : ended
+              ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-stone-200 text-stone-600">${escHtml(t('ruleEnded'))}</span>`
+              : '';
+          const nextTxt = nextInfo ? ` · ${state.lang === 'zh' ? '下次' : 'Next'}: ${nextInfo.dueDate}` : '';
           const row = document.createElement('div');
-          row.className = 'flex justify-between items-center p-3 bg-[#f7f5fa] rounded-xl border border-jp-border';
-          row.innerHTML = `<div><div class="text-sm font-bold">⏳ ${escHtml(r.title)}</div><div class="text-[11px] text-jp-muted">${escHtml(r.frequency)} · ${escHtml(formatMoney(r.amount, getAccount(r.sourceAccountId)?.currency || 'HKD'))}</div></div><button class="px-3 py-1 text-xs border rounded-lg" data-rid="${escHtml(r.id)}">${escHtml(t('edit'))}</button>`;
+          row.className = 'flex justify-between items-center gap-2 p-3 bg-[#f7f5fa] rounded-xl border border-jp-border ' + (paused || ended ? 'opacity-65' : '');
+          row.innerHTML = `
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-sm font-bold text-jp-text truncate">${icon} ${escHtml(r.title)}</span>
+                ${typeBadge}${modeBadge}${statusChip}
+              </div>
+              <div class="text-[11px] text-jp-muted mt-0.5">${escHtml(sched)} · <strong class="text-jp-text">${escHtml(formatMoney(r.amount, accCur))}</strong>${escHtml(nextTxt)}</div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <button class="px-2.5 py-1 text-[11px] font-semibold border border-jp-border bg-white rounded-lg text-jp-muted hover:text-jp-text" data-rtoggle="${escHtml(r.id)}">${escHtml(paused ? t('ruleResumeBtn') : t('rulePauseBtn'))}</button>
+              <button class="px-3 py-1 text-xs font-semibold border border-jp-border bg-white rounded-lg" data-rid="${escHtml(r.id)}">${escHtml(t('edit'))}</button>
+            </div>`;
           list.appendChild(row);
         });
+        list.querySelectorAll('[data-rtoggle]').forEach(b => b.onclick = () => {
+          const rule = (state.recurringRules || []).find(x => x.id === b.dataset.rtoggle);
+          if (!rule) return;
+          rule.enabled = rule.enabled === false ? true : false;
+          saveState(); updateBell(); renderSettings(); renderRulesListModal();
+        });
         list.querySelectorAll('[data-rid]').forEach(b => b.onclick = () => { hideModal('modal-rules-list'); openRule(b.dataset.rid); });
+      };
+
+      document.getElementById('btn-manage-rules').onclick = () => {
+        renderRulesListModal();
         showModal('modal-rules-list');
       };
       document.getElementById('btn-tasks-rules').onclick = () => { hideModal('modal-tasks'); document.getElementById('btn-manage-rules').click(); };
       document.getElementById('btn-add-rule').onclick = () => { hideModal('modal-rules-list'); openRule(null); };
       document.getElementById('rule-type').onchange = e => {
-        const isTr = e.target.value === 'TRANSFER';
-        document.getElementById('rule-dest-wallet-wrap').classList.toggle('hidden', !isTr);
-        document.getElementById('rule-dest-cat-wrap').classList.toggle('hidden', isTr);
+        syncRuleFormUI(e.target.value);
       };
       document.getElementById('rule-freq').onchange = e => {
         const isW = e.target.value === 'WEEKLY';
         document.getElementById('rule-week-wrap').classList.toggle('hidden', !isW);
         document.getElementById('rule-month-wrap').classList.toggle('hidden', isW);
       };
+      const ruleLastDayChk = document.getElementById('rule-last-day');
+      if (ruleLastDayChk) {
+        ruleLastDayChk.onchange = e => {
+          const domInp = document.getElementById('rule-dom');
+          if (domInp) {
+            domInp.disabled = e.target.checked;
+            domInp.classList.toggle('opacity-50', e.target.checked);
+          }
+        };
+      }
       document.getElementById('form-rule').onsubmit = e => {
         e.preventDefault();
         const id = document.getElementById('rule-id').value;
@@ -3162,32 +4047,40 @@
           return;
         }
         if (!sourceAccountId || !getAccount(sourceAccountId)) {
-          toast(state.lang === 'zh' ? '請先新增銀行戶口作為來源戶口' : 'Please add a bank account as source first', 'error');
+          toast(state.lang === 'zh' ? '請先選擇有效戶口' : 'Please select a valid account first', 'error');
           return;
         }
         if (rType === 'TRANSFER' && (!targetAccountId || !getAccount(targetAccountId) || targetAccountId === sourceAccountId)) {
-          toast(state.lang === 'zh' ? '請先新增目標錢包戶口' : 'Please add a valid destination wallet first', 'error');
+          toast(state.lang === 'zh' ? '請選擇不同的轉入戶口' : 'Please select a different destination account', 'error');
           return;
         }
         const existing = id ? (state.recurringRules || []).find(r => r.id === id) : null;
+        const lastDayOfMonth = !!document.getElementById('rule-last-day')?.checked;
+        const domVal = Math.min(31, Math.max(1, parseInt(document.getElementById('rule-dom').value, 10) || 1));
         const rec = {
           id: id || uid('rule'),
-          title: document.getElementById('rule-name').value,
+          title: document.getElementById('rule-name').value.trim(),
           type: rType,
           frequency: document.getElementById('rule-freq').value,
           amount,
           sourceAccountId,
-          targetAccountId,
-          categoryId: document.getElementById('rule-dest-cat').value,
+          targetAccountId: rType === 'TRANSFER' ? targetAccountId : '',
+          categoryId: rType === 'TRANSFER' ? '' : document.getElementById('rule-dest-cat').value,
           memberId: document.getElementById('rule-member').value,
           dayOfWeek: document.getElementById('rule-dow').value,
-          dayOfMonth: document.getElementById('rule-dom').value,
-          lastExecuted: existing ? (existing.lastExecuted || '') : ''
+          dayOfMonth: lastDayOfMonth ? 'LAST' : String(domVal),
+          lastDayOfMonth,
+          autoRun: document.getElementById('rule-mode').value !== 'REMIND',
+          endDate: document.getElementById('rule-end-date').value || '',
+          enabled: !!document.getElementById('rule-enabled').checked,
+          createdAt: existing ? (existing.createdAt || localDateStr()) : localDateStr(),
+          lastExecuted: existing ? (existing.lastExecuted || '') : '',
+          lastExecutedPeriod: existing ? (existing.lastExecutedPeriod || '') : ''
         };
         if (!state.recurringRules) state.recurringRules = [];
         if (id) { const i = state.recurringRules.findIndex(r => r.id === id); if (i >= 0) state.recurringRules[i] = rec; }
         else state.recurringRules.push(rec);
-        saveState(); updateBell(); renderSettings(); hideModal('modal-rule'); toast('Rule saved', 'success');
+        saveState(); updateBell(); renderSettings(); hideModal('modal-rule'); toast(t('saved'), 'success');
       };
       document.getElementById('btn-rule-delete').onclick = () => {
         const id = document.getElementById('rule-id').value;
@@ -3221,15 +4114,20 @@
       };
 
       // Data
-      document.getElementById('btn-export-json').onclick = () => requirePin(() => {
-        const blob = new Blob([JSON.stringify({ ...state, ui: undefined, pinHash: undefined }, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `CatButler_${localDateStr()}.json`;
-        a.click();
-        toast('JSON downloaded', 'success');
-      });
-      document.getElementById('btn-backup').onclick = () => requirePin(() => {
+      document.getElementById('btn-export-json').onclick = () => {
+        if (state.isDemoMode) { toast(t('demoExportBlocked'), 'info'); return; }
+        requirePin(() => {
+          const blob = new Blob([JSON.stringify({ ...state, ui: undefined, pinHash: undefined }, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `CatButler_${localDateStr()}.json`;
+          a.click();
+          toast('JSON downloaded', 'success');
+        });
+      };
+      document.getElementById('btn-backup').onclick = () => {
+        if (state.isDemoMode) { toast(t('demoExportBlocked'), 'info'); return; }
+        requirePin(() => {
         const pwd = prompt(state.lang === 'zh' ? '輸入加密密碼（請牢記）' : 'Enter encryption password (remember it)');
         if (!pwd || pwd.length < 4) { toast(state.lang === 'zh' ? '密碼太短' : 'Password too short', 'error'); return; }
         (async () => {
@@ -3259,7 +4157,8 @@
             toast(state.lang === 'zh' ? '加密失敗（需 HTTPS 或 localhost）' : 'Encryption failed (needs HTTPS or localhost)', 'error');
           }
         })();
-      });
+        });
+      };
       document.getElementById('btn-restore').onclick = () => requirePin(() => { restoringFromLock = false; document.getElementById('file-restore').click(); });
       document.getElementById('file-restore').onchange = e => {
         const file = e.target.files[0];
@@ -3285,11 +4184,13 @@
               state.recurringRules = data.recurringRules || [];
               state.fxRates = data.fxRates || state.fxRates;
               state.customCurrencies = data.customCurrencies || [];
+              state.isDemoMode = false;
               state.onboarded = true;
               const clearedPin = restoringFromLock;
               if (clearedPin) state.pinHash = '';
               restoringFromLock = false;
               saveState(); populateFilters(); renderAll();
+              hideModal('modal-onboard');
               const o = document.getElementById('lock-overlay');
               if (o) { o.classList.add('hidden', 'opacity-0', 'pointer-events-none'); document.body.classList.remove('overflow-hidden'); }
               toast(clearedPin
@@ -3410,14 +4311,13 @@
         dashboard: t('dashboard'), records: t('records'), assets: t('assets'), settings: t('settings')
       })[currentPage] || t('appName');
 
-      // Cards labels - query by structure
-      document.querySelectorAll('#page-dashboard .text-xs.font-bold.uppercase').forEach((el, i) => {
-        const keys = ['income', 'expenses', 'surplus'];
-        if (keys[i]) {
-          const icons = ['💵 ', '💳 ', '✨ '];
-          el.textContent = icons[i] + t(keys[i]);
-        }
-      });
+      // Dashboard KPI card labels
+      const incLbl = document.getElementById('lbl-dash-income');
+      if (incLbl) incLbl.textContent = '💵 ' + t('income');
+      const expLbl = document.getElementById('lbl-dash-expense');
+      if (expLbl) expLbl.textContent = '💳 ' + t('expenses');
+      const surLbl = document.getElementById('lbl-dash-surplus');
+      if (surLbl) surLbl.textContent = lastDashSurplus < 0 ? ('📉 ' + t('netLoss')) : ('✨ ' + t('netSurplus'));
 
       // Settings buttons
       setTxt('btn-manage-members', 'manageMembers');
@@ -3452,13 +4352,35 @@
       const forgot = document.querySelector('#lock-overlay .mt-4 p');
       if (forgot) forgot.textContent = t('forgotPin');
 
-      // Onboarding
+      // Demo Banner & Onboarding
+      setTxt('lbl-demo-banner-title', 'demoBannerTitle');
+      setTxt('lbl-demo-banner-desc', 'demoBannerDesc');
+      setTxt('btn-demo-start-wizard', 'demoBannerBtn');
       setTxt('onboard-title', 'onboardTitle');
       setTxt('onboard-sub', 'onboardSub');
+      setTxt('lbl-onboard-choice-title', 'onboardChoiceTitle');
+      setTxt('lbl-choice-fresh-title', 'choiceFreshTitle');
+      setTxt('lbl-choice-fresh-desc', 'choiceFreshDesc');
+      setTxt('lbl-choice-demo-title', 'choiceDemoTitle');
+      setTxt('lbl-choice-demo-desc', 'choiceDemoDesc');
+      setTxt('lbl-choice-restore-title', 'choiceRestoreTitle');
+      setTxt('lbl-choice-restore-desc', 'choiceRestoreDesc');
+      const obClose = document.getElementById('btn-onboard-close');
+      if (obClose) obClose.textContent = t('close');
       const skip = document.getElementById('btn-onboard-skip');
       if (skip) skip.textContent = t('onboardSkip');
       const next = document.getElementById('btn-onboard-next');
-      if (next) next.textContent = (typeof onboardStep !== 'undefined' && onboardStep === 4) ? t('onboardFinish') : t('onboardNext');
+      if (next) {
+        if (typeof onboardStep !== 'undefined' && onboardStep === 0) {
+          next.textContent = onboardChoice === 'demo'
+            ? t('onboardExploreDemo')
+            : onboardChoice === 'restore'
+              ? t('onboardChooseBackup')
+              : t('onboardNext');
+        } else {
+          next.textContent = (typeof onboardStep !== 'undefined' && onboardStep === 4) ? t('onboardFinish') : t('onboardNext');
+        }
+      }
       const back = document.getElementById('btn-onboard-back');
       if (back) back.textContent = t('onboardBack');
 
@@ -3515,7 +4437,6 @@
       const Lset = (id, key) => { const el = document.getElementById(id); if (el) el.textContent = t(key); };
       Lset('lbl-monthly-overview', 'monthlyOverview');
       Lset('lbl-this-vs-last', 'thisVsLast');
-      Lset('lbl-expense-breakdown', 'expenseBreakdown');
       Lset('lbl-recent', 'recent');
       Lset('lbl-category-budgets', 'categoryBudgets');
       Lset('lbl-budget-click', 'budgetClick');
@@ -3524,8 +4445,13 @@
       Lset('lbl-active-trips-sub', 'tripsSub');
       Lset('lbl-liquid-assets', 'liquidAssets');
       Lset('lbl-liquid-sub', 'liquidSub');
+      Lset('lbl-assets-net', 'netLiquid');
       Lset('lbl-term-invest', 'termInvestments');
       Lset('lbl-term-sub', 'termSub');
+      Lset('lbl-fd-principal', 'totalPrincipal');
+      Lset('lbl-fd-returns', 'estReturns');
+      Lset('tab-fd-active', 'active');
+      Lset('tab-fd-done', 'completed');
       Lset('lbl-settings-title', 'settingsTitle');
       Lset('lbl-settings-sub', 'settingsSub');
       Lset('lbl-hh-members', 'householdMembers');
@@ -3601,7 +4527,6 @@
       // Prefix icons back on some labels
       const withIcon = (id, icon, key) => { const el = document.getElementById(id); if (el) el.textContent = icon + ' ' + t(key); };
       withIcon('lbl-monthly-overview', '📈', 'monthlyOverview');
-      withIcon('lbl-expense-breakdown', '📊', 'expenseBreakdown');
       withIcon('lbl-recent', '🕒', 'recent');
       withIcon('lbl-category-budgets', '🎯', 'categoryBudgets');
       withIcon('lbl-active-trips', '✈️', 'activeTrips');
@@ -3611,6 +4536,7 @@
 
       // Modal common labels - cache key on dataset so EN <-> ZH switching is always lossless
       document.querySelectorAll('#modal-tx label, #modal-account label, #modal-member label, #modal-category label, #modal-fd label, #modal-trip label, #modal-rule label').forEach(lab => {
+        if (lab.id === 'lbl-rule-source' || lab.id === 'lbl-rule-dest-cat' || lab.id === 'lbl-rule-dest-wallet') return;
         const map = {
           'Amount': 'amount', 'Category': 'category', 'Account': 'account', 'Date': 'date', 'Note': 'note',
           'From': 'from', 'To': 'to', 'Type': 'type', 'Name': 'name', 'Currency': 'currency',
@@ -3669,9 +4595,21 @@
       const back = document.getElementById('btn-onboard-back');
       const next = document.getElementById('btn-onboard-next');
       const skip = document.getElementById('btn-onboard-skip');
+      const obClose = document.getElementById('btn-onboard-close');
       if (back) back.classList.toggle('hidden', onboardStep === 0);
-      if (skip) skip.classList.toggle('hidden', onboardStep === 4);
-      if (next) next.textContent = onboardStep === 4 ? t('onboardFinish') : t('onboardNext');
+      if (obClose) obClose.classList.toggle('hidden', !(onboardStep === 0 && state.onboarded));
+      if (skip) skip.classList.toggle('hidden', onboardStep === 0 || onboardStep === 4);
+      if (next) {
+        if (onboardStep === 0) {
+          next.textContent = onboardChoice === 'demo'
+            ? t('onboardExploreDemo')
+            : onboardChoice === 'restore'
+              ? t('onboardChooseBackup')
+              : t('onboardNext');
+        } else {
+          next.textContent = onboardStep === 4 ? t('onboardFinish') : t('onboardNext');
+        }
+      }
       if (onboardStep === 1) refreshOnboardMembers();
       if (onboardStep === 2) refreshOnboardBudgets();
       if (onboardStep === 3) refreshOnboardAccounts();
@@ -3724,6 +4662,21 @@
 
 
     function openOnboarding() {
+      onboardChoice = 'fresh';
+      const cards = {
+        fresh: document.getElementById('card-choice-fresh'),
+        demo: document.getElementById('card-choice-demo'),
+        restore: document.getElementById('card-choice-restore')
+      };
+      Object.entries(cards).forEach(([val, card]) => {
+        if (!card) return;
+        const active = val === 'fresh';
+        card.className = active
+          ? 'flex items-start gap-3 p-3 rounded-xl border-2 border-jp-terracotta bg-purple-50/60 cursor-pointer transition-all'
+          : 'flex items-start gap-3 p-3 rounded-xl border border-jp-border bg-[#f7f5fa] hover:border-jp-terracotta/50 cursor-pointer transition-all';
+        const radio = card.querySelector('input[type="radio"]');
+        if (radio) radio.checked = active;
+      });
       applyUILanguage();
       setOnboardStep(0);
       showModal('modal-onboard');
@@ -3768,6 +4721,7 @@
       state.dismissedTaskKeys = [];
       state.pinHash = '';
       state.onboarded = false;
+      state.isDemoMode = false;
       state.lang = keptLang;
       state.ui = {
         period: 'month',
