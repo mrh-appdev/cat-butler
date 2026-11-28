@@ -143,7 +143,7 @@
           <div class="w-8 h-8 rounded-full bg-orange-100 text-jp-terracotta flex items-center justify-center text-xs">👨‍👩‍👧‍👦</div>
           <div class="overflow-hidden">
             <p class="text-xs font-semibold text-jp-text truncate" id="sidebar-member-count">0 Profiles</p>
-            <span class="text-[10px] text-jp-subtle font-mono">v2.3.5</span>
+            <span class="text-[10px] text-jp-subtle font-mono">v2.3.6</span>
           </div>
         </div>
       </div>
@@ -505,7 +505,7 @@
             </div>
 
             <div class="text-xs text-jp-muted space-y-1">
-              <p><strong>Build:</strong> CatButler-2.3.5</p>
+              <p><strong>Build:</strong> CatButler-2.3.6</p>
               <p>Clean modular rewrite · Single file · All core features retained</p>
             </div>
           </div>
@@ -591,9 +591,15 @@
           <label class="block text-xs font-bold text-jp-muted mb-1.5">Members</label>
           <div id="tx-members" class="flex flex-wrap gap-2"></div>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-jp-muted mb-1">Date</label>
-          <input type="date" id="tx-date" required class="w-full px-4 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-jp-muted mb-1">Date</label>
+            <input type="date" id="tx-date" required class="w-full px-3 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-jp-muted mb-1">Time</label>
+            <input type="time" id="tx-time" required class="w-full px-3 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-sm">
+          </div>
         </div>
         <div>
           <label class="block text-xs font-bold text-jp-muted mb-1">Note</label>
@@ -779,9 +785,9 @@
           <button data-close="modal-categories-list" class="text-jp-muted hover:text-jp-text text-lg font-bold">&times;</button>
         </div>
       </div>
+      <div id="categories-budget-summary" class="px-4 sm:px-5 py-3 bg-[#f7f5fa] border-b border-jp-border flex-shrink-0"></div>
       <div class="overflow-y-auto flex-1">
-        <div id="categories-budget-chart" class="p-4 sm:p-5 bg-[#f7f5fa] border-b border-jp-border"></div>
-        <div id="categories-list" class="p-4 sm:p-5 space-y-2"></div>
+        <div id="categories-list" class="p-4 sm:p-5 space-y-2.5"></div>
       </div>
     </div>
   </div>
@@ -1237,7 +1243,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-2.3.5';
+    const APP_VERSION = 'CatButler-2.3.6';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -1327,7 +1333,7 @@
         dataSub: 'JSON export, AES backup, restore, reset',
         cancel: 'Cancel', save: 'Save', delete: 'Delete', close: 'Close', edit: 'Edit',
         expense: 'Expense', incomeType: 'Income', transferType: 'Transfer',
-        amount: 'Amount', category: 'Category', account: 'Account', date: 'Date', note: 'Note',
+        amount: 'Amount', category: 'Category', account: 'Account', date: 'Date', time: 'Time', note: 'Note', otherNoBudget: 'Other Expense Categories (No Budget)', incomeCategories: 'Income Categories',
         from: 'From', to: 'To', type: 'Type', name: 'Name', currency: 'Currency',
         bankAccount: 'Liquid Bank / Savings', prepaidWallet: 'Prepaid Wallet / Float', creditCard: 'Credit Card',
         paymentDueDay: 'Payment Due Day (1–31)', relationship: 'Relationship', avatar: 'Avatar', colour: 'Colour', notes: 'Notes',
@@ -1411,7 +1417,7 @@
         dataSub: 'JSON 匯出、AES 備份、還原、重設',
         cancel: '取消', save: '儲存', delete: '刪除', close: '關閉', edit: '編輯',
         expense: '支出', incomeType: '收入', transferType: '轉帳',
-        amount: '金額', category: '類別', account: '戶口', date: '日期', note: '備註',
+        amount: '金額', category: '類別', account: '戶口', date: '日期', time: '時間', note: '備註', otherNoBudget: '其他支出類別（未設預算）', incomeCategories: '收入類別',
         from: '由', to: '至', type: '類型', name: '名稱', currency: '貨幣',
         bankAccount: '銀行／儲蓄', prepaidWallet: '預付錢包／零用金', creditCard: '信用卡',
         paymentDueDay: '付款到期日（1–31）', relationship: '關係', avatar: '頭像', colour: '顏色', notes: '備註',
@@ -1444,6 +1450,26 @@
     }
     function localMonthStr(d = new Date()) {
       return localDateStr(d).slice(0, 7);
+    }
+    function localTimeStr(d = new Date()) {
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+    function txDateTimeSortKey(tx) {
+      const d = (tx && tx.date) ? String(tx.date) : '0000-00-00';
+      const tm = (tx && tx.time) ? String(tx.time) : '00:00';
+      return `${d} ${tm}`;
+    }
+    function compareTxDesc(a, b) {
+      const cmp = txDateTimeSortKey(b).localeCompare(txDateTimeSortKey(a));
+      if (cmp !== 0) return cmp;
+      return String(b?.id || '').localeCompare(String(a?.id || ''));
+    }
+    function formatTxDateTime(tx) {
+      const d = (tx && tx.date) ? String(tx.date) : '';
+      const tm = (tx && tx.time) ? String(tx.time) : '--:--';
+      return `${d} ${tm}`;
     }
     function escHtml(str) {
       return String(str ?? '').replace(/[&<>"']/g, ch => ({
@@ -1628,19 +1654,11 @@
       ];
       const groups = allowedKinds ? allGroups.filter(g => allowedKinds.includes(g.kind)) : allGroups;
       let firstVal = null;
-      let groupIndex = 0;
       groups.forEach(g => {
         const items = state.accounts
           .filter(a => (a.kind || 'BANK') === g.kind)
           .sort((a, b) => compareAlpha(a.name, b.name));
         if (!items.length) return;
-        if (groupIndex > 0) {
-          const sep = document.createElement('option');
-          sep.disabled = true;
-          sep.value = '';
-          sep.textContent = '──────────────';
-          el.appendChild(sep);
-        }
         const og = document.createElement('optgroup');
         og.label = g.label;
         items.forEach(a => {
@@ -1651,7 +1669,6 @@
           og.appendChild(o);
         });
         el.appendChild(og);
-        groupIndex++;
       });
       if (current != null && [...el.options].some(o => !o.disabled && o.value === current)) {
         el.value = current;
@@ -1859,28 +1876,28 @@
       // 6. Transactions (previous month for MoM + current month + trip expenses)
       state.transactions = [
         // Previous month
-        { id: 'tx_demo_p1', type: 'INCOME', amount: 46000, currency: 'HKD', categoryId: 'cat_salary', accountId: 'acc_hsbc', date: prevMonthDay(3), note: zh ? '上月薪金' : 'Monthly Salary', memberIds: ['mem_dad'], tripId: null },
-        { id: 'tx_demo_p2', type: 'INCOME', amount: 32000, currency: 'HKD', categoryId: 'cat_salary', accountId: 'acc_boc', date: prevMonthDay(3), note: zh ? '上月薪金' : 'Monthly Salary', memberIds: ['mem_mom'], tripId: null },
-        { id: 'tx_demo_p3', type: 'EXPENSE', amount: 15500, currency: 'HKD', categoryId: 'cat_housing', accountId: 'acc_hsbc', date: prevMonthDay(5), note: zh ? '屋苑租金' : 'Apartment Rent', memberIds: ['common'], tripId: null },
-        { id: 'tx_demo_p4', type: 'EXPENSE', amount: 7400, currency: 'HKD', categoryId: 'cat_food', accountId: 'acc_hsbc', date: prevMonthDay(14), note: zh ? '超市及家庭聚餐' : 'Groceries & Family Dining', memberIds: ['common'], tripId: null },
-        { id: 'tx_demo_p5', type: 'EXPENSE', amount: 2100, currency: 'HKD', categoryId: 'cat_transport', accountId: 'acc_oct_dad', date: prevMonthDay(16), note: zh ? '港鐵及油費' : 'MTR & Fuel', memberIds: ['mem_dad'], tripId: null },
-        { id: 'tx_demo_p6', type: 'EXPENSE', amount: 3900, currency: 'HKD', categoryId: 'cat_kids', accountId: 'acc_boc', date: prevMonthDay(18), note: zh ? '興趣班學費' : 'After-school Tuition', memberIds: ['mem_kid'], tripId: null },
-        { id: 'tx_demo_p7', type: 'EXPENSE', amount: 2600, currency: 'HKD', categoryId: 'cat_shopping', accountId: 'acc_card_red', date: prevMonthDay(21), note: zh ? '日用品網購' : 'Household Shopping', memberIds: ['mem_mom'], tripId: null },
+        { id: 'tx_demo_p1', type: 'INCOME', amount: 46000, currency: 'HKD', categoryId: 'cat_salary', accountId: 'acc_hsbc', date: prevMonthDay(3), time: '09:05', note: zh ? '上月薪金' : 'Monthly Salary', memberIds: ['mem_dad'], tripId: null },
+        { id: 'tx_demo_p2', type: 'INCOME', amount: 32000, currency: 'HKD', categoryId: 'cat_salary', accountId: 'acc_boc', date: prevMonthDay(3), time: '09:15', note: zh ? '上月薪金' : 'Monthly Salary', memberIds: ['mem_mom'], tripId: null },
+        { id: 'tx_demo_p3', type: 'EXPENSE', amount: 15500, currency: 'HKD', categoryId: 'cat_housing', accountId: 'acc_hsbc', date: prevMonthDay(5), time: '10:00', note: zh ? '屋苑租金' : 'Apartment Rent', memberIds: ['common'], tripId: null },
+        { id: 'tx_demo_p4', type: 'EXPENSE', amount: 7400, currency: 'HKD', categoryId: 'cat_food', accountId: 'acc_hsbc', date: prevMonthDay(14), time: '19:30', note: zh ? '超市及家庭聚餐' : 'Groceries & Family Dining', memberIds: ['common'], tripId: null },
+        { id: 'tx_demo_p5', type: 'EXPENSE', amount: 2100, currency: 'HKD', categoryId: 'cat_transport', accountId: 'acc_oct_dad', date: prevMonthDay(16), time: '08:45', note: zh ? '港鐵及油費' : 'MTR & Fuel', memberIds: ['mem_dad'], tripId: null },
+        { id: 'tx_demo_p6', type: 'EXPENSE', amount: 3900, currency: 'HKD', categoryId: 'cat_kids', accountId: 'acc_boc', date: prevMonthDay(18), time: '16:20', note: zh ? '興趣班學費' : 'After-school Tuition', memberIds: ['mem_kid'], tripId: null },
+        { id: 'tx_demo_p7', type: 'EXPENSE', amount: 2600, currency: 'HKD', categoryId: 'cat_shopping', accountId: 'acc_card_red', date: prevMonthDay(21), time: '21:10', note: zh ? '日用品網購' : 'Household Shopping', memberIds: ['mem_mom'], tripId: null },
 
         // Current month
-        { id: 'tx_demo_c1', type: 'INCOME', amount: 48000, currency: 'HKD', categoryId: 'cat_salary', accountId: 'acc_hsbc', date: curMonthDay(1), note: zh ? '本月薪金' : 'Monthly Salary', memberIds: ['mem_dad'], tripId: null },
-        { id: 'tx_demo_c2', type: 'INCOME', amount: 32000, currency: 'HKD', categoryId: 'cat_salary', accountId: 'acc_boc', date: curMonthDay(1), note: zh ? '本月薪金' : 'Monthly Salary', memberIds: ['mem_mom'], tripId: null },
-        { id: 'tx_demo_c3', type: 'INCOME', amount: 2800, currency: 'HKD', categoryId: 'cat_invest', accountId: 'acc_boc', date: curMonthDay(8), note: zh ? '股息派發' : 'Quarterly Dividends', memberIds: ['mem_mom'], tripId: null },
-        { id: 'tx_demo_c4', type: 'EXPENSE', amount: 15500, currency: 'HKD', categoryId: 'cat_housing', accountId: 'acc_hsbc', date: curMonthDay(2), note: zh ? '屋苑租金' : 'Apartment Rent', memberIds: ['common'], tripId: null },
-        { id: 'tx_demo_c5', type: 'EXPENSE', amount: 6650, currency: 'HKD', categoryId: 'cat_food', accountId: 'acc_card_red', date: curMonthDay(12), note: zh ? '超市買餸及週末晚餐' : 'Supermarket & Weekend Dinner', memberIds: ['common'], tripId: null },
-        { id: 'tx_demo_c6', type: 'EXPENSE', amount: 3800, currency: 'HKD', categoryId: 'cat_kids', accountId: 'acc_boc', date: curMonthDay(10), note: zh ? '鋼琴及游泳班' : 'Piano & Swimming Class', memberIds: ['mem_kid'], tripId: null },
-        { id: 'tx_demo_c7', type: 'EXPENSE', amount: 1920, currency: 'HKD', categoryId: 'cat_transport', accountId: 'acc_oct_dad', date: curMonthDay(15), note: zh ? '通勤及隧道費' : 'Commute & Tunnel Tolls', memberIds: ['mem_dad'], tripId: null },
-        { id: 'tx_demo_c8', type: 'EXPENSE', amount: 2250, currency: 'HKD', categoryId: 'cat_shopping', accountId: 'acc_card_red', date: curMonthDay(18), note: zh ? '轉季衣物' : 'Seasonal Clothing', memberIds: ['mem_mom', 'mem_kid'], tripId: null },
-        { id: 'tx_demo_c9', type: 'EXPENSE', amount: 680, currency: 'HKD', categoryId: 'cat_health', accountId: 'acc_hsbc', date: curMonthDay(20), note: zh ? '家庭診所' : 'Family Clinic Visit', memberIds: ['mem_kid'], tripId: null },
+        { id: 'tx_demo_c1', type: 'INCOME', amount: 48000, currency: 'HKD', categoryId: 'cat_salary', accountId: 'acc_hsbc', date: curMonthDay(1), time: '09:00', note: zh ? '本月薪金' : 'Monthly Salary', memberIds: ['mem_dad'], tripId: null },
+        { id: 'tx_demo_c2', type: 'INCOME', amount: 32000, currency: 'HKD', categoryId: 'cat_salary', accountId: 'acc_boc', date: curMonthDay(1), time: '09:12', note: zh ? '本月薪金' : 'Monthly Salary', memberIds: ['mem_mom'], tripId: null },
+        { id: 'tx_demo_c3', type: 'INCOME', amount: 2800, currency: 'HKD', categoryId: 'cat_invest', accountId: 'acc_boc', date: curMonthDay(8), time: '11:30', note: zh ? '股息派發' : 'Quarterly Dividends', memberIds: ['mem_mom'], tripId: null },
+        { id: 'tx_demo_c4', type: 'EXPENSE', amount: 15500, currency: 'HKD', categoryId: 'cat_housing', accountId: 'acc_hsbc', date: curMonthDay(2), time: '10:00', note: zh ? '屋苑租金' : 'Apartment Rent', memberIds: ['common'], tripId: null },
+        { id: 'tx_demo_c5', type: 'EXPENSE', amount: 6650, currency: 'HKD', categoryId: 'cat_food', accountId: 'acc_card_red', date: curMonthDay(12), time: '19:45', note: zh ? '超市買餸及週末晚餐' : 'Supermarket & Weekend Dinner', memberIds: ['common'], tripId: null },
+        { id: 'tx_demo_c6', type: 'EXPENSE', amount: 3800, currency: 'HKD', categoryId: 'cat_kids', accountId: 'acc_boc', date: curMonthDay(10), time: '15:30', note: zh ? '鋼琴及游泳班' : 'Piano & Swimming Class', memberIds: ['mem_kid'], tripId: null },
+        { id: 'tx_demo_c7', type: 'EXPENSE', amount: 1920, currency: 'HKD', categoryId: 'cat_transport', accountId: 'acc_oct_dad', date: curMonthDay(15), time: '08:35', note: zh ? '通勤及隧道費' : 'Commute & Tunnel Tolls', memberIds: ['mem_dad'], tripId: null },
+        { id: 'tx_demo_c8', type: 'EXPENSE', amount: 2250, currency: 'HKD', categoryId: 'cat_shopping', accountId: 'acc_card_red', date: curMonthDay(18), time: '17:20', note: zh ? '轉季衣物' : 'Seasonal Clothing', memberIds: ['mem_mom', 'mem_kid'], tripId: null },
+        { id: 'tx_demo_c9', type: 'EXPENSE', amount: 680, currency: 'HKD', categoryId: 'cat_health', accountId: 'acc_hsbc', date: curMonthDay(20), time: '11:15', note: zh ? '家庭診所' : 'Family Clinic Visit', memberIds: ['mem_kid'], tripId: null },
 
         // Active Trip Expenses (JPY, excluded from monthly living budget)
-        { id: 'tx_demo_t1', type: 'EXPENSE', amount: 18500, currency: 'JPY', categoryId: 'cat_food', accountId: 'acc_card_red', date: fmtOffset(-1), note: zh ? '築地壽司午餐' : 'Tsukiji Sushi Lunch', memberIds: ['mem_dad', 'mem_mom', 'mem_kid'], tripId: 'trip_demo_tyo' },
-        { id: 'tx_demo_t2', type: 'EXPENSE', amount: 42000, currency: 'JPY', categoryId: 'cat_shopping', accountId: 'acc_card_red', date: fmtOffset(0), note: zh ? '藥妝及手信' : 'Souvenirs & Pharmacy', memberIds: ['mem_mom'], tripId: 'trip_demo_tyo' }
+        { id: 'tx_demo_t1', type: 'EXPENSE', amount: 18500, currency: 'JPY', categoryId: 'cat_food', accountId: 'acc_card_red', date: fmtOffset(-1), time: '12:40', note: zh ? '築地壽司午餐' : 'Tsukiji Sushi Lunch', memberIds: ['mem_dad', 'mem_mom', 'mem_kid'], tripId: 'trip_demo_tyo' },
+        { id: 'tx_demo_t2', type: 'EXPENSE', amount: 42000, currency: 'JPY', categoryId: 'cat_shopping', accountId: 'acc_card_red', date: fmtOffset(0), time: '15:10', note: zh ? '藥妝及手信' : 'Souvenirs & Pharmacy', memberIds: ['mem_mom'], tripId: 'trip_demo_tyo' }
       ];
 
       // 7. Recurring Rules (Salary already completed this month; Allowance due in 1d & Streaming due in 2d -> appear in Due Tasks)
@@ -2163,7 +2180,7 @@
         const toAmount = roundMoney((amount * srcRate) / destRate);
         const rec = {
           id: uid('tx'), type: 'TRANSFER', amount, toAmount, currency: src.currency || 'HKD',
-          fromAccountId: src.id, toAccountId: dest.id, date: txDate,
+          fromAccountId: src.id, toAccountId: dest.id, date: txDate, time: localTimeStr(),
           note: (rule.title || 'Recurring') + noteSuffix, memberIds: [rule.memberId || 'common']
         };
         applyTxBalance(rec, 1);
@@ -2172,7 +2189,7 @@
         const fallbackInc = state.categories.find(c => c.type === 'INCOME')?.id || 'cat_salary';
         const rec = {
           id: uid('tx'), type: 'INCOME', amount, currency: src.currency || 'HKD',
-          categoryId: rule.categoryId || fallbackInc, accountId: src.id, date: txDate,
+          categoryId: rule.categoryId || fallbackInc, accountId: src.id, date: txDate, time: localTimeStr(),
           note: (rule.title || 'Recurring') + noteSuffix, memberIds: [rule.memberId || 'common']
         };
         applyTxBalance(rec, 1);
@@ -2181,7 +2198,7 @@
         const fallbackExp = state.categories.find(c => c.type === 'EXPENSE')?.id || 'cat_other';
         const rec = {
           id: uid('tx'), type: 'EXPENSE', amount, currency: src.currency || 'HKD',
-          categoryId: rule.categoryId || fallbackExp, accountId: src.id, date: txDate,
+          categoryId: rule.categoryId || fallbackExp, accountId: src.id, date: txDate, time: localTimeStr(),
           note: (rule.title || 'Recurring') + noteSuffix, memberIds: [rule.memberId || 'common']
         };
         applyTxBalance(rec, 1);
@@ -2413,7 +2430,7 @@
           onOk: () => {
             const rec = {
               id: uid('tx'), type: 'TRANSFER', amount: fromAmt, toAmount: cardBalance, currency: srcCur,
-              fromAccountId: src.id, toAccountId: card.id, date: localDateStr(),
+              fromAccountId: src.id, toAccountId: card.id, date: localDateStr(), time: localTimeStr(),
               note: `Card settlement (${card.name})`, memberIds: [card.memberId || 'common']
             };
             applyTxBalance(rec, 1);
@@ -2648,16 +2665,16 @@
       });
       if (!budEl.children.length) budEl.innerHTML = '<p class="text-xs text-jp-subtle">' + t('noBudgets') + '</p>';
 
-      // Recent
+      // Recent (sorted by date & time descending, displaying date & time)
       const recent = document.getElementById('dash-recent');
       recent.innerHTML = '';
-      [...txs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5).forEach(tx => {
+      [...txs].sort(compareTxDesc).slice(0, 5).forEach(tx => {
         const cat = getCategory(tx.categoryId);
         const sign = tx.type === 'INCOME' ? '+' : tx.type === 'EXPENSE' ? '-' : '↔';
         const row = document.createElement('div');
-        row.className = 'flex justify-between py-2 border-b border-jp-border/40 cursor-pointer hover:bg-[#f7f5fa] rounded px-1';
+        row.className = 'flex justify-between items-center py-2 border-b border-jp-border/40 cursor-pointer hover:bg-[#f7f5fa] rounded px-1';
         row.onclick = () => openTx(tx.id);
-        row.innerHTML = `<div class="text-xs font-bold">${escHtml(cat.icon || '📝')} ${escHtml(tx.note || cat.name || tx.type)}<div class="text-[10px] text-jp-muted">${escHtml(tx.date)}</div></div><div class="text-xs font-bold">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</div>`;
+        row.innerHTML = `<div class="text-xs font-bold min-w-0 pr-2"><div class="truncate">${escHtml(cat.icon || '📝')} ${escHtml(tx.note || cat.name || tx.type)}</div><div class="text-[10px] text-jp-muted font-medium mt-0.5">${escHtml(formatTxDateTime(tx))}</div></div><div class="text-xs font-bold flex-shrink-0">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</div>`;
         recent.appendChild(row);
       });
       if (!recent.children.length) recent.innerHTML = '<p class="text-xs text-jp-subtle">' + t('noRecent') + '</p>';
@@ -2690,7 +2707,7 @@
       const pager = document.getElementById('records-pager');
       const info = document.getElementById('records-page-info');
       list.innerHTML = '';
-      const txs = filterTransactions().sort((a, b) => b.date.localeCompare(a.date) || (b.id || '').localeCompare(a.id || ''));
+      const txs = filterTransactions().sort(compareTxDesc);
       const pageSize = state.ui.recordsPageSize || 20;
       const total = txs.length;
       const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -2720,7 +2737,7 @@
         const card = document.createElement('div');
         card.className = 'bg-[#f7f5fa] p-4 rounded-xl border border-jp-border flex justify-between cursor-pointer hover:border-jp-terracotta/40';
         card.onclick = () => openTx(tx.id);
-        card.innerHTML = `<div class="text-sm font-bold">${escHtml(cat.icon || '📝')} ${escHtml(tx.note || cat.name || tx.type)}<div class="text-[11px] text-jp-muted">${escHtml(tx.type)}${tx.tripId ? ' · ✈️' : ''}</div></div><div class="text-sm font-extrabold">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</div>`;
+        card.innerHTML = `<div class="text-sm font-bold">${escHtml(cat.icon || '📝')} ${escHtml(tx.note || cat.name || tx.type)}<div class="text-[11px] text-jp-muted">${tx.time ? escHtml(tx.time) + ' · ' : ''}${escHtml(tx.type)}${tx.tripId ? ' · ✈️' : ''}</div></div><div class="text-sm font-extrabold">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</div>`;
         list.appendChild(card);
       });
 
@@ -2922,6 +2939,7 @@
       document.getElementById('tx-title').textContent = tx ? (state.lang==='zh'?'編輯紀錄':'Edit Record') : t('addRecord');
       document.getElementById('tx-id').value = tx ? tx.id : '';
       document.getElementById('tx-date').value = tx ? tx.date : localDateStr();
+      document.getElementById('tx-time').value = tx ? (tx.time || localTimeStr()) : localTimeStr();
       document.getElementById('tx-note').value = tx ? (tx.note || '') : '';
       document.getElementById('btn-tx-delete').classList.toggle('hidden', !tx);
       txType = tx ? tx.type : 'EXPENSE';
@@ -3563,6 +3581,7 @@
         e.preventDefault();
         const id = document.getElementById('tx-id').value;
         const date = document.getElementById('tx-date').value;
+        const time = document.getElementById('tx-time').value || localTimeStr();
         const note = document.getElementById('tx-note').value;
         const existingIdx = id ? state.transactions.findIndex(t => t.id === id) : -1;
         const existingTx = existingIdx >= 0 ? state.transactions[existingIdx] : null;
@@ -3583,7 +3602,7 @@
           rec = {
             id: id || uid('tx'), type: 'TRANSFER', amount: amt, toAmount: converted,
             currency: from.currency || 'HKD', fromAccountId: fromId, toAccountId: toId,
-            date, note, memberIds: [...txMembers]
+            date, time, note, memberIds: [...txMembers]
           };
         } else {
           const amount = parseFloat(document.getElementById('tx-amount').value) || 0;
@@ -3601,7 +3620,7 @@
           }
           rec = {
             id: id || uid('tx'), type: txType, amount, categoryId, accountId,
-            currency: acc.currency || 'HKD', date, note, memberIds: [...txMembers], tripId
+            currency: acc.currency || 'HKD', date, time, note, memberIds: [...txMembers], tripId
           };
         }
 
@@ -3691,7 +3710,7 @@
         }});
       };
 
-      // Categories & Budget Usage Chart
+      // Categories & Budgets (Clean unified list sorted by usage)
       const renderCategoriesBudgetModal = () => {
         const titleEl = document.getElementById('modal-categories-title');
         if (titleEl) titleEl.textContent = t('categoriesBudgets');
@@ -3704,91 +3723,118 @@
           byCat[tx.categoryId] = (byCat[tx.categoryId] || 0) + hkd;
         });
 
-        const chartEl = document.getElementById('categories-budget-chart');
-        if (chartEl) {
-          const budgeted = state.categories
-            .filter(c => c.type === 'EXPENSE' && Number(c.budget) > 0)
-            .map(c => {
-              const spent = byCat[c.id] || 0;
-              const budget = Number(c.budget) || 0;
-              const ratio = budget > 0 ? spent / budget : 0;
-              return { cat: c, spent, budget, ratio, pct: Math.round(ratio * 100) };
-            })
-            .sort((a, b) => (b.ratio - a.ratio) || (b.spent - a.spent) || compareAlpha(a.cat.name, b.cat.name));
+        const budgeted = state.categories
+          .filter(c => c.type === 'EXPENSE' && Number(c.budget) > 0)
+          .map(c => {
+            const spent = byCat[c.id] || 0;
+            const budget = Number(c.budget) || 0;
+            const ratio = budget > 0 ? spent / budget : 0;
+            return { cat: c, spent, budget, ratio, pct: Math.round(ratio * 100) };
+          })
+          .sort((a, b) => (b.ratio - a.ratio) || (b.spent - a.spent) || compareAlpha(a.cat.name, b.cat.name));
 
+        const unbudgetedExp = state.categories
+          .filter(c => c.type === 'EXPENSE' && !(Number(c.budget) > 0))
+          .map(c => ({ cat: c, spent: byCat[c.id] || 0 }))
+          .sort((a, b) => (b.spent - a.spent) || compareAlpha(a.cat.name, b.cat.name));
+
+        const incomeCats = state.categories
+          .filter(c => c.type === 'INCOME')
+          .sort((a, b) => compareAlpha(a.name, b.name));
+
+        const summaryEl = document.getElementById('categories-budget-summary');
+        if (summaryEl) {
           if (!budgeted.length) {
-            chartEl.innerHTML = `<div class="flex items-center justify-between mb-1"><span class="text-xs font-bold text-jp-text">📊 ${escHtml(t('budgetChartTitle'))}</span><span class="text-[10px] text-jp-muted font-mono">${escHtml(state.ui.filterMonth)}</span></div><p class="text-xs text-jp-subtle">${escHtml(t('noBudgets'))}</p>`;
+            summaryEl.innerHTML = `<div class="flex items-center justify-between text-xs"><span class="text-jp-muted">${escHtml(t('noBudgets'))}</span><span class="text-[11px] font-mono font-semibold text-jp-muted">${escHtml(state.ui.filterMonth)}</span></div>`;
           } else {
             const totalSpent = budgeted.reduce((s, x) => s + x.spent, 0);
             const totalBudget = budgeted.reduce((s, x) => s + x.budget, 0);
             const totalPct = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
-            const maxVal = Math.max(...budgeted.map(x => Math.max(x.spent, x.budget)), 1);
-
-            const rowsHtml = budgeted.map(({ cat, spent, budget, pct }) => {
-              const budgetW = Math.max(4, Math.round((budget / maxVal) * 100));
-              const usedW = spent > 0 ? Math.max(3, Math.round((spent / maxVal) * 100)) : 0;
-              const barCol = pct >= 90 ? 'bg-rose-500' : pct >= 75 ? 'bg-amber-500' : 'bg-jp-sage';
-              const pctCls = pct >= 90 ? 'bg-rose-50 text-rose-600' : pct >= 75 ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-jp-sage';
-              return `<div class="space-y-1">
-                <div class="flex items-center justify-between gap-2 text-xs">
-                  <span class="font-semibold text-jp-text truncate">${escHtml(cat.icon)} ${escHtml(cat.name)}</span>
-                  <span class="flex items-center gap-1.5 flex-shrink-0">
-                    <span class="text-[10px] text-jp-muted font-medium">${escHtml(formatMoney(spent).replace('HKD ', ''))} / ${escHtml(formatMoney(budget).replace('HKD ', ''))}</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${pctCls}">${pct}%</span>
-                  </span>
+            const pctCls = totalPct >= 90 ? 'bg-rose-50 text-rose-600' : totalPct >= 75 ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-jp-sage';
+            summaryEl.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs text-jp-muted">
+                  <span class="font-mono font-semibold">${escHtml(state.ui.filterMonth)}</span> · ${escHtml(t('totalBudgetLabel'))}:
+                  <strong class="text-jp-text">${escHtml(formatMoney(totalSpent))}</strong> / ${escHtml(formatMoney(totalBudget))}
                 </div>
-                <div class="space-y-1">
-                  <div class="w-full h-2 bg-white rounded-full overflow-hidden border border-jp-border/60">
-                    <div class="h-full ${barCol} rounded-full transition-all" style="width:${usedW}%"></div>
-                  </div>
-                  <div class="w-full h-1.5 bg-white rounded-full overflow-hidden">
-                    <div class="h-full bg-jp-lavender/80 rounded-full transition-all" style="width:${budgetW}%"></div>
-                  </div>
-                </div>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${pctCls}">${totalPct}%</span>
               </div>`;
-            }).join('');
-
-            const totalCls = totalPct >= 90 ? 'text-rose-600' : totalPct >= 75 ? 'text-amber-700' : 'text-jp-sage';
-            chartEl.innerHTML = `
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div>
-                  <div class="text-xs font-bold text-jp-text">📊 ${escHtml(t('budgetChartTitle'))}</div>
-                  <div class="text-[10px] text-jp-muted">${escHtml(state.ui.filterMonth)} · ${escHtml(t('totalBudgetLabel'))}: <strong class="text-jp-text">${escHtml(formatMoney(totalSpent))}</strong> / ${escHtml(formatMoney(totalBudget))} (<span class="${totalCls} font-bold">${totalPct}%</span>)</div>
-                </div>
-                <div class="flex items-center gap-3 text-[10px] font-semibold text-jp-muted">
-                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-jp-sage inline-block"></span>${escHtml(t('usedLabel'))}</span>
-                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-jp-lavender inline-block"></span>${escHtml(t('budgetLabel'))}</span>
-                </div>
-              </div>
-              <div class="space-y-3">${rowsHtml}</div>`;
           }
         }
 
         const list = document.getElementById('categories-list');
         list.innerHTML = '';
-        const sortedCats = [...state.categories].sort((a, b) => {
-          if (a.type !== b.type) return a.type === 'EXPENSE' ? -1 : 1;
-          return compareAlpha(a.name, b.name);
+
+        // 1. Budgeted expense items sorted by usage % descending
+        budgeted.forEach(({ cat, spent, budget, pct }) => {
+          const barW = Math.min(100, Math.max(0, pct));
+          const barCol = pct >= 90 ? 'bg-rose-500' : pct >= 75 ? 'bg-amber-500' : 'bg-jp-sage';
+          const pctCls = pct >= 90 ? 'bg-rose-50 text-rose-600' : pct >= 75 ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-jp-sage';
+          const card = document.createElement('div');
+          card.className = 'p-3.5 bg-[#f7f5fa] rounded-xl border border-jp-border space-y-2';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-lg flex-shrink-0">${escHtml(cat.icon)}</span>
+                <span class="text-sm font-bold text-jp-text truncate">${escHtml(cat.name)}</span>
+              </div>
+              <div class="flex items-center gap-2 flex-shrink-0">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${pctCls}">${pct}%</span>
+                <button class="px-2.5 py-1 text-xs font-semibold bg-white border border-jp-border rounded-lg text-jp-text hover:bg-[#ede8f4]" data-cid="${escHtml(cat.id)}">${escHtml(t('edit'))}</button>
+              </div>
+            </div>
+            <div class="w-full h-2 bg-white rounded-full overflow-hidden border border-jp-border/60">
+              <div class="h-full ${barCol} rounded-full transition-all" style="width:${barW}%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-jp-muted font-medium">
+              <span>${escHtml(t('usedLabel'))}: <strong class="text-jp-text">${escHtml(formatMoney(spent))}</strong></span>
+              <span>${escHtml(t('budgetLabel'))}: ${escHtml(formatMoney(budget))}</span>
+            </div>`;
+          list.appendChild(card);
         });
-        sortedCats.forEach(c => {
-          const spent = c.type === 'EXPENSE' ? (byCat[c.id] || 0) : 0;
-          const pctStr = c.type === 'EXPENSE' && c.budget > 0 ? ` · ${Math.round((spent / c.budget) * 100)}%` : '';
-          const row = document.createElement('div');
-          row.className = 'flex justify-between items-center p-3 bg-[#f7f5fa] rounded-xl border border-jp-border';
-          row.innerHTML = `<div class="flex items-center gap-2"><span class="text-xl">${escHtml(c.icon)}</span><div><div class="text-sm font-bold">${escHtml(c.name)}</div><div class="text-[10px] text-jp-muted">${escHtml(c.type)}${c.budget ? ' · $' + escHtml(c.budget) + pctStr : ''}</div></div></div><button class="px-3 py-1 text-xs border rounded-lg" data-cid="${escHtml(c.id)}">${escHtml(t('edit'))}</button>`;
-          list.appendChild(row);
-        });
+
+        // 2. Unbudgeted expense categories (compact rows)
+        if (unbudgetedExp.length) {
+          const h = document.createElement('div');
+          h.className = 'text-[10px] font-bold uppercase tracking-wider text-jp-muted pt-3 pb-1';
+          h.textContent = t('otherNoBudget');
+          list.appendChild(h);
+          unbudgetedExp.forEach(({ cat, spent }) => {
+            const row = document.createElement('div');
+            row.className = 'flex justify-between items-center p-2.5 bg-[#f7f5fa] rounded-xl border border-jp-border/70';
+            row.innerHTML = `
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-base">${escHtml(cat.icon)}</span>
+                <span class="text-xs font-bold text-jp-text truncate">${escHtml(cat.name)}</span>
+                ${spent > 0 ? `<span class="text-[11px] text-jp-muted">· ${escHtml(formatMoney(spent))}</span>` : ''}
+              </div>
+              <button class="px-2.5 py-1 text-xs font-semibold bg-white border border-jp-border rounded-lg text-jp-text hover:bg-[#ede8f4] flex-shrink-0" data-cid="${escHtml(cat.id)}">${escHtml(t('edit'))}</button>`;
+            list.appendChild(row);
+          });
+        }
+
+        // 3. Income categories (compact rows)
+        if (incomeCats.length) {
+          const h = document.createElement('div');
+          h.className = 'text-[10px] font-bold uppercase tracking-wider text-jp-muted pt-3 pb-1';
+          h.textContent = t('incomeCategories');
+          list.appendChild(h);
+          incomeCats.forEach(c => {
+            const row = document.createElement('div');
+            row.className = 'flex justify-between items-center p-2.5 bg-[#f7f5fa] rounded-xl border border-jp-border/70';
+            row.innerHTML = `
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-base">${escHtml(c.icon)}</span>
+                <span class="text-xs font-bold text-jp-text truncate">${escHtml(c.name)}</span>
+              </div>
+              <button class="px-2.5 py-1 text-xs font-semibold bg-white border border-jp-border rounded-lg text-jp-text hover:bg-[#ede8f4] flex-shrink-0" data-cid="${escHtml(c.id)}">${escHtml(t('edit'))}</button>`;
+            list.appendChild(row);
+          });
+        }
+
         list.querySelectorAll('[data-cid]').forEach(b => b.onclick = () => {
           hideModal('modal-categories-list');
-          const c = state.categories.find(x => x.id === b.dataset.cid);
-          document.getElementById('cat-title').textContent = state.lang==='zh'?'編輯類別':'Edit Category';
-          document.getElementById('cat-id').value = c.id;
-          document.getElementById('cat-type').value = c.type;
-          document.getElementById('cat-name').value = c.name;
-          document.getElementById('cat-icon').value = c.icon;
-          document.getElementById('cat-budget').value = c.budget || 0;
-          document.getElementById('btn-cat-delete').classList.remove('hidden');
-          showModal('modal-category');
+          openCategory(b.dataset.cid);
         });
       };
       document.getElementById('btn-manage-categories').onclick = () => {
@@ -4538,11 +4584,11 @@
       document.querySelectorAll('#modal-tx label, #modal-account label, #modal-member label, #modal-category label, #modal-fd label, #modal-trip label, #modal-rule label').forEach(lab => {
         if (lab.id === 'lbl-rule-source' || lab.id === 'lbl-rule-dest-cat' || lab.id === 'lbl-rule-dest-wallet') return;
         const map = {
-          'Amount': 'amount', 'Category': 'category', 'Account': 'account', 'Date': 'date', 'Note': 'note',
+          'Amount': 'amount', 'Category': 'category', 'Account': 'account', 'Date': 'date', 'Time': 'time', 'Note': 'note',
           'From': 'from', 'To': 'to', 'Type': 'type', 'Name': 'name', 'Currency': 'currency',
           'Members': 'members', 'Member': 'member', 'Relationship': 'relationship', 'Avatar': 'avatar', 'Colour': 'colour', 'Color': 'colour',
           'Notes': 'notes', 'Payment Due Day (1–31)': 'paymentDueDay',
-          '金額': 'amount', '類別': 'category', '戶口': 'account', '日期': 'date', '備註': 'note',
+          '金額': 'amount', '類別': 'category', '戶口': 'account', '日期': 'date', '時間': 'time', '備註': 'note',
           '由': 'from', '至': 'to', '類型': 'type', '名稱': 'name', '貨幣': 'currency',
           '家庭成員': 'members', '成員': 'member', '關係': 'relationship', '頭像': 'avatar', '顏色': 'colour',
           '付款到期日（1–31）': 'paymentDueDay'
