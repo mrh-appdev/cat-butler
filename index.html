@@ -72,7 +72,7 @@
       </div>
       <h2 class="text-xl font-bold text-jp-text mb-1">App Locked</h2>
       <p class="text-sm text-jp-muted mb-6">Enter your 6-digit PIN</p>
-      <input type="password" id="lock-pin-input" maxlength="6" class="w-48 text-center text-2xl font-mono tracking-[0.5em] px-4 py-3 rounded-xl border border-jp-border focus:outline-none focus:ring-2 focus:ring-jp-terracotta bg-[#f7f5fa] mb-4" placeholder="••••••">
+      <input type="password" inputmode="numeric" pattern="[0-9]*" id="lock-pin-input" maxlength="6" class="w-48 text-center text-2xl font-mono tracking-[0.5em] px-4 py-3 rounded-xl border border-jp-border focus:outline-none focus:ring-2 focus:ring-jp-terracotta bg-[#f7f5fa] mb-4" placeholder="••••••">
       <button id="btn-unlock-app" class="w-full py-3 bg-jp-terracotta hover:bg-jp-terracottaHover text-white font-semibold rounded-xl shadow-lg">Unlock</button>
       <div class="mt-4 pt-4 border-t border-jp-border space-y-2">
         <p class="text-[11px] text-jp-muted">Forgot PIN?</p>
@@ -101,7 +101,7 @@
     <div class="bg-jp-card rounded-2xl shadow-2xl p-6 w-full max-w-sm border border-jp-border text-center transform scale-95 transition-transform">
       <h3 id="pin-title" class="text-base font-bold text-jp-text mb-1">PIN Required</h3>
       <p id="pin-desc" class="text-xs text-jp-muted mb-4">Enter your 6-digit PIN</p>
-      <input type="password" id="pin-input" maxlength="6" class="w-40 text-center text-xl font-mono tracking-[0.4em] px-3 py-2 bg-[#f7f5fa] border border-jp-border rounded-xl mb-4 focus:outline-none focus:ring-2 focus:ring-jp-terracotta" placeholder="••••••">
+      <input type="password" inputmode="numeric" pattern="[0-9]*" id="pin-input" maxlength="6" class="w-40 text-center text-xl font-mono tracking-[0.4em] px-3 py-2 bg-[#f7f5fa] border border-jp-border rounded-xl mb-4 focus:outline-none focus:ring-2 focus:ring-jp-terracotta" placeholder="••••••">
       <div class="flex gap-3">
         <button id="btn-pin-cancel" class="flex-1 py-2.5 rounded-xl border border-jp-border text-jp-muted text-xs font-semibold">Cancel</button>
         <button id="btn-pin-ok" class="flex-1 py-2.5 rounded-xl bg-jp-terracotta text-white text-xs font-semibold">Verify</button>
@@ -143,7 +143,7 @@
           <div class="w-8 h-8 rounded-full bg-orange-100 text-jp-terracotta flex items-center justify-center text-xs">👨‍👩‍👧‍👦</div>
           <div class="overflow-hidden">
             <p class="text-xs font-semibold text-jp-text truncate" id="sidebar-member-count">0 Profiles</p>
-            <span class="text-[10px] text-jp-subtle font-mono">v2.3.6</span>
+            <span class="text-[10px] text-jp-subtle font-mono">v2.3.7</span>
           </div>
         </div>
       </div>
@@ -505,7 +505,7 @@
             </div>
 
             <div class="text-xs text-jp-muted space-y-1">
-              <p><strong>Build:</strong> CatButler-2.3.6</p>
+              <p><strong>Build:</strong> CatButler-2.3.7</p>
               <p>Clean modular rewrite · Single file · All core features retained</p>
             </div>
           </div>
@@ -557,7 +557,7 @@
         <div id="tx-std">
           <div class="mb-3">
             <label class="block text-xs font-bold text-jp-muted mb-1">Amount</label>
-            <input type="number" step="0.01" id="tx-amount" class="w-full px-4 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-sm font-semibold" placeholder="0.00">
+            <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="tx-amount" class="w-full px-4 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-sm font-semibold" placeholder="0.00">
           </div>
           <div class="mb-3">
             <label class="block text-xs font-bold text-jp-muted mb-1">Category</label>
@@ -583,7 +583,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-jp-muted mb-1">Amount</label>
-            <input type="number" step="0.01" id="tx-trn-amount" class="w-full px-3 py-2 bg-white border border-jp-border rounded-xl text-sm font-bold" placeholder="0.00">
+            <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="tx-trn-amount" class="w-full px-3 py-2 bg-white border border-jp-border rounded-xl text-sm font-bold" placeholder="0.00">
             <div id="tx-fx-hint" class="text-xs text-jp-sage mt-1 hidden"></div>
           </div>
         </div>
@@ -640,7 +640,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-jp-muted mb-1">Balance</label>
-            <input type="number" step="0.01" id="account-balance" required class="w-full px-4 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-sm font-semibold" placeholder="0.00">
+            <input type="text" inputmode="decimal" data-money="1" data-allow-negative="1" autocomplete="off" id="account-balance" required class="w-full px-4 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-sm font-semibold" placeholder="0.00">
           </div>
           <div>
             <label class="block text-xs font-bold text-jp-muted mb-1">Currency</label>
@@ -653,7 +653,7 @@
         </div>
         <div id="account-credit-opts" class="hidden space-y-2 bg-rose-50/60 p-3 rounded-xl border border-rose-200/70">
           <label class="block text-xs font-bold text-jp-muted mb-1">Payment Due Day (1–31)</label>
-          <input type="number" min="1" max="31" id="account-due-day" class="w-full px-4 py-2.5 bg-white border border-jp-border rounded-xl text-sm" placeholder="28">
+          <input type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="31" id="account-due-day" class="w-full px-4 py-2.5 bg-white border border-jp-border rounded-xl text-sm" placeholder="28">
         </div>
         <div class="flex justify-between gap-3">
           <button type="button" id="btn-account-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
@@ -762,7 +762,7 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-jp-muted mb-1">Monthly Budget (HKD)</label>
-          <input type="number" step="10" id="cat-budget" class="w-full px-4 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-sm" placeholder="0">
+          <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="cat-budget" class="w-full px-4 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-sm" placeholder="0.00">
         </div>
         <div class="flex justify-between gap-3">
           <button type="button" id="btn-cat-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
@@ -802,7 +802,7 @@
       <div class="p-5 space-y-4 max-h-[60vh] overflow-y-auto">
         <div class="bg-[#f7f5fa] p-3 rounded-xl border border-jp-border grid grid-cols-3 gap-2">
           <input type="text" id="fx-new-code" maxlength="4" placeholder="CAD" class="px-3 py-2 bg-white border border-jp-border rounded-lg text-xs font-bold uppercase">
-          <input type="number" step="0.0001" id="fx-new-rate" placeholder="5.75" class="px-3 py-2 bg-white border border-jp-border rounded-lg text-xs font-bold">
+          <input type="number" inputmode="decimal" step="0.0001" id="fx-new-rate" placeholder="5.75" class="px-3 py-2 bg-white border border-jp-border rounded-lg text-xs font-bold">
           <button id="btn-fx-add" class="py-2 bg-jp-terracotta text-white text-xs font-bold rounded-lg">+ Add</button>
         </div>
         <div id="fx-list" class="space-y-2"></div>
@@ -829,7 +829,7 @@
         <div class="grid grid-cols-3 gap-2">
           <div class="col-span-2">
             <label class="block text-xs font-bold text-jp-muted mb-1">Principal</label>
-            <input type="number" step="0.01" id="fd-principal" required class="w-full px-4 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-sm font-semibold">
+            <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="fd-principal" required class="w-full px-4 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-sm font-semibold" placeholder="0.00">
           </div>
           <div>
             <label class="block text-xs font-bold text-jp-muted mb-1">Currency</label>
@@ -839,7 +839,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-jp-muted mb-1" id="lbl-fd-return">Expected return</label>
-            <input type="number" step="0.01" id="fd-expected-return" required class="w-full px-4 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-sm font-semibold" value="0" placeholder="0.00">
+            <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="fd-expected-return" required class="w-full px-4 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-sm font-semibold" value="0.00" placeholder="0.00">
           </div>
           <div>
             <label class="block text-xs font-bold text-jp-muted mb-1">Member</label>
@@ -895,12 +895,12 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-jp-muted mb-1">Locked Rate (vs HKD)</label>
-            <input type="number" step="0.0001" id="trip-rate" required class="w-full px-3 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-xs font-bold" value="0.052">
+            <input type="number" inputmode="decimal" step="0.0001" id="trip-rate" required class="w-full px-3 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-xs font-bold" value="0.052">
           </div>
         </div>
         <div>
           <label class="block text-xs font-bold text-jp-muted mb-1">Budget (HKD)</label>
-          <input type="number" step="100" id="trip-budget" required class="w-full px-4 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-sm font-bold" value="25000">
+          <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="trip-budget" required class="w-full px-4 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-sm font-bold" value="25,000.00" placeholder="0.00">
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -1013,7 +1013,7 @@
         </div>
         <div>
           <label id="lbl-rule-amount" class="block text-xs font-bold text-jp-muted mb-1">Amount</label>
-          <input type="number" step="0.01" id="rule-amount" required class="w-full px-4 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-sm font-bold" placeholder="0.00">
+          <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="rule-amount" required class="w-full px-4 py-2.5 bg-[#f7f5fa] border border-jp-border rounded-xl text-sm font-bold" placeholder="0.00">
         </div>
         <div>
           <label id="lbl-rule-source" class="block text-xs font-bold text-jp-muted mb-1">Account</label>
@@ -1041,7 +1041,7 @@
         <div id="rule-month-wrap" class="space-y-2">
           <label id="lbl-rule-dom" class="block text-xs font-bold text-jp-muted mb-1">Day of Month (1–31)</label>
           <div class="flex items-center gap-3">
-            <input type="number" min="1" max="31" id="rule-dom" value="1" class="w-24 px-3 py-2 bg-[#f7f5fa] border border-jp-border rounded-xl text-xs font-bold">
+            <input type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="31" id="rule-dom" value="1" class="w-24 px-3 py-2 bg-[#f7f5fa] border border-jp-border rounded-xl text-xs font-bold">
             <label class="flex items-center gap-2 text-xs font-semibold text-jp-text cursor-pointer select-none">
               <input type="checkbox" id="rule-last-day" class="rounded accent-[#6A4C9C]">
               <span id="lbl-rule-last-day">Last day of month</span>
@@ -1081,7 +1081,7 @@
     <div class="bg-jp-card rounded-2xl shadow-2xl p-6 w-full max-w-sm border border-jp-border text-center transform scale-95 transition-transform">
       <h3 id="pin-setup-title" class="text-base font-bold text-jp-text mb-1">Setup PIN</h3>
       <p class="text-xs text-jp-muted mb-4">6-digit numeric code</p>
-      <input type="password" id="pin-setup-input" maxlength="6" class="w-40 text-center text-xl font-mono tracking-[0.4em] px-3 py-2 bg-[#f7f5fa] border border-jp-border rounded-xl mb-4 focus:outline-none focus:ring-2 focus:ring-jp-terracotta" placeholder="••••••">
+      <input type="password" inputmode="numeric" pattern="[0-9]*" id="pin-setup-input" maxlength="6" class="w-40 text-center text-xl font-mono tracking-[0.4em] px-3 py-2 bg-[#f7f5fa] border border-jp-border rounded-xl mb-4 focus:outline-none focus:ring-2 focus:ring-jp-terracotta" placeholder="••••••">
       <div class="flex gap-3">
         <button data-close="modal-pin-setup" class="flex-1 py-2.5 rounded-xl border border-jp-border text-jp-muted text-xs font-semibold">Cancel</button>
         <button id="btn-pin-save" class="flex-1 py-2.5 rounded-xl bg-jp-sage text-white text-xs font-semibold">Save</button>
@@ -1243,7 +1243,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-2.3.6';
+    const APP_VERSION = 'CatButler-2.3.7';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -1478,6 +1478,30 @@
     }
     function roundMoney(v) {
       return Math.round((Number(v) || 0) * 100) / 100;
+    }
+    function parseMoneyInput(val) {
+      const cleaned = String(val ?? '').replace(/,/g, '').trim();
+      if (!cleaned || cleaned === '-' || cleaned === '.') return 0;
+      const n = parseFloat(cleaned);
+      return Number.isFinite(n) ? roundMoney(n) : 0;
+    }
+    function formatMoneyInput(val, allowEmpty = false) {
+      if (allowEmpty && (val === '' || val === null || val === undefined)) return '';
+      const n = parseMoneyInput(val);
+      return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function formatMoneyTyping(raw, allowNeg = false) {
+      let s = String(raw ?? '').replace(/,/g, '');
+      const neg = allowNeg && s.startsWith('-');
+      s = s.replace(/[^0-9.]/g, '');
+      const firstDot = s.indexOf('.');
+      let intPart = firstDot >= 0 ? s.slice(0, firstDot) : s;
+      let decPart = firstDot >= 0 ? s.slice(firstDot + 1).replace(/\./g, '').slice(0, 2) : null;
+      if (intPart.length > 9) intPart = intPart.slice(0, 9);
+      if (intPart.length > 1) intPart = intPart.replace(/^0+(?=\d)/, '');
+      const formattedInt = intPart ? intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : (decPart !== null ? '0' : '');
+      const prefix = neg ? '-' : '';
+      return decPart !== null ? `${prefix}${formattedInt}.${decPart}` : `${prefix}${formattedInt}`;
     }
 
     let state = {
@@ -2913,7 +2937,7 @@
       if (!hint) return;
       const from = getAccount(document.getElementById('tx-from').value);
       const to = getAccount(document.getElementById('tx-to').value);
-      const amt = parseFloat(document.getElementById('tx-trn-amount').value) || 0;
+      const amt = parseMoneyInput(document.getElementById('tx-trn-amount').value);
       if (txType !== 'TRANSFER' || !from || !to || from.id === to.id) {
         hint.classList.add('hidden');
         return;
@@ -2954,10 +2978,10 @@
       fillGroupedAccountsSelect(document.getElementById('tx-to'), tx?.toAccountId);
       fillSelect(document.getElementById('tx-trip'), [{ id: '', name: 'None (Household)' }, ...state.trips.filter(t => t.status === 'Active')], t => t.id, t => t.name || t.id, tx?.tripId || '');
       if (txType === 'TRANSFER') {
-        document.getElementById('tx-trn-amount').value = tx?.amount || '';
+        document.getElementById('tx-trn-amount').value = tx?.amount != null ? formatMoneyInput(tx.amount) : '';
         document.getElementById('tx-amount').value = '';
       } else {
-        document.getElementById('tx-amount').value = tx?.amount || '';
+        document.getElementById('tx-amount').value = tx?.amount != null ? formatMoneyInput(tx.amount) : '';
         document.getElementById('tx-trn-amount').value = '';
       }
       const toggleTxMember = (mid) => {
@@ -2999,7 +3023,7 @@
       document.getElementById('account-id').value = acc ? acc.id : '';
       document.getElementById('account-kind').value = acc ? acc.kind : 'BANK';
       document.getElementById('account-name').value = acc ? acc.name : '';
-      document.getElementById('account-balance').value = acc ? acc.balance : '';
+      document.getElementById('account-balance').value = acc ? formatMoneyInput(acc.balance) : '';
       fillSelect(document.getElementById('account-currency'), allCurrencies().map(c => ({ c })), x => x.c, x => x.c, acc?.currency || 'HKD');
       fillSelect(document.getElementById('account-member'), state.members, m => m.id, m => `${m.avatar} ${m.name}`, acc?.memberId || 'common');
       document.getElementById('account-due-day').value = acc?.paymentDueDay || '';
@@ -3018,7 +3042,7 @@
       document.getElementById('cat-type').value = cat ? cat.type : 'EXPENSE';
       document.getElementById('cat-name').value = cat ? cat.name : '';
       document.getElementById('cat-icon').value = cat ? cat.icon : '🏷️';
-      document.getElementById('cat-budget').value = cat ? (cat.budget || 0) : '0';
+      document.getElementById('cat-budget').value = cat ? formatMoneyInput(cat.budget || 0) : '0.00';
       document.getElementById('btn-cat-delete').classList.toggle('hidden', !cat);
       showModal('modal-category');
     }
@@ -3136,9 +3160,9 @@
       document.getElementById('fd-title').textContent = fd ? (state.lang==='zh'?'編輯定期':'Edit Term') : t('addTerm');
       document.getElementById('fd-id').value = fd ? fd.id : '';
       document.getElementById('fd-bank').value = fd ? fd.bank : '';
-      document.getElementById('fd-principal').value = fd ? fd.principal : '';
+      document.getElementById('fd-principal').value = fd ? formatMoneyInput(fd.principal) : '';
       fillSelect(document.getElementById('fd-currency'), allCurrencies().map(c => ({ c })), x => x.c, x => x.c, fd?.currency || 'HKD');
-      const er = document.getElementById('fd-expected-return'); if (er) er.value = fd ? (fd.expectedReturn ?? fd.rate ?? 0) : '0';
+      const er = document.getElementById('fd-expected-return'); if (er) er.value = fd ? formatMoneyInput(fd.expectedReturn ?? fd.rate ?? 0) : '0.00';
       fillSelect(document.getElementById('fd-member'), state.members, m => m.id, m => `${m.avatar} ${m.name}`, fd?.memberId || 'common');
       document.getElementById('fd-start').value = fd ? fd.startDate : localDateStr();
       document.getElementById('fd-due').value = fd ? fd.dueDate : '';
@@ -3218,7 +3242,7 @@
       document.getElementById('trip-dest').value = tr ? (tr.destination || '') : '';
       fillSelect(document.getElementById('trip-currency'), allCurrencies().map(c => ({ c })), x => x.c, x => x.c, tr?.currency || 'JPY');
       document.getElementById('trip-rate').value = tr ? tr.lockedRate : (state.fxRates.JPY || 0.052);
-      document.getElementById('trip-budget').value = tr ? tr.tripBudgetHKD : 25000;
+      document.getElementById('trip-budget').value = formatMoneyInput(tr ? tr.tripBudgetHKD : 25000);
       document.getElementById('trip-start').value = tr ? tr.startDate : localDateStr();
       const end = new Date(); end.setDate(end.getDate() + 7);
       document.getElementById('trip-end').value = tr ? tr.endDate : localDateStr(end);
@@ -3279,7 +3303,7 @@
       document.getElementById('rule-type').value = rType;
       const freq = r ? (r.frequency || 'MONTHLY') : 'MONTHLY';
       document.getElementById('rule-freq').value = freq;
-      document.getElementById('rule-amount').value = r ? r.amount : '';
+      document.getElementById('rule-amount').value = r ? formatMoneyInput(r.amount) : '';
 
       // Localize rule dropdown options
       const rt = document.getElementById('rule-type');
@@ -3343,6 +3367,32 @@
     // 9. EVENT WIRING
     // =========================================================
     function setupEvents() {
+      // Global numeric formatting (000,000,000.00) for all amount inputs
+      document.addEventListener('input', (e) => {
+        const inp = e.target;
+        if (!inp || !inp.matches || !inp.matches('input[data-money="1"]')) return;
+        const allowNeg = inp.dataset.allowNegative === '1';
+        const prev = inp.value;
+        const caret = inp.selectionStart ?? prev.length;
+        const nonCommaBefore = prev.slice(0, caret).replace(/,/g, '').length;
+        const formatted = formatMoneyTyping(prev, allowNeg);
+        if (formatted !== prev) {
+          inp.value = formatted;
+          let pos = 0, seen = 0;
+          while (pos < formatted.length && seen < nonCommaBefore) {
+            if (formatted[pos] !== ',') seen++;
+            pos++;
+          }
+          try { inp.setSelectionRange(pos, pos); } catch (_) {}
+        }
+      });
+      document.addEventListener('blur', (e) => {
+        const inp = e.target;
+        if (!inp || !inp.matches || !inp.matches('input[data-money="1"]')) return;
+        const raw = inp.value.trim();
+        if (!raw) return;
+        inp.value = formatMoneyInput(raw);
+      }, true);
 
       // Onboarding + language + 3-choice start + Demo Mode
       const syncOnboardChoiceUI = () => {
@@ -3590,7 +3640,7 @@
         if (txType === 'TRANSFER') {
           const fromId = document.getElementById('tx-from').value;
           const toId = document.getElementById('tx-to').value;
-          const amt = parseFloat(document.getElementById('tx-trn-amount').value) || 0;
+          const amt = parseMoneyInput(document.getElementById('tx-trn-amount').value);
           const from = getAccount(fromId), to = getAccount(toId);
           if (!from || !to || fromId === toId || amt <= 0) {
             toast(state.lang === 'zh' ? '轉帳資料無效（請確認戶口與正數金額）' : 'Invalid transfer (check accounts and positive amount)', 'error');
@@ -3605,7 +3655,7 @@
             date, time, note, memberIds: [...txMembers]
           };
         } else {
-          const amount = parseFloat(document.getElementById('tx-amount').value) || 0;
+          const amount = parseMoneyInput(document.getElementById('tx-amount').value);
           const categoryId = document.getElementById('tx-category').value;
           const accountId = document.getElementById('tx-account').value;
           const tripId = document.getElementById('tx-trip').value || null;
@@ -3655,7 +3705,7 @@
         const rec = {
           id: id || uid('acc'), kind,
           name: document.getElementById('account-name').value,
-          balance: parseFloat(document.getElementById('account-balance').value) || 0,
+          balance: parseMoneyInput(document.getElementById('account-balance').value),
           currency: document.getElementById('account-currency').value,
           memberId: document.getElementById('account-member').value,
           paymentDueDay: kind === 'CREDIT' ? document.getElementById('account-due-day').value : ''
@@ -3848,7 +3898,7 @@
         document.getElementById('cat-type').value = 'EXPENSE';
         document.getElementById('cat-name').value = '';
         document.getElementById('cat-icon').value = '🏷️';
-        document.getElementById('cat-budget').value = '3000';
+        document.getElementById('cat-budget').value = '3,000.00';
         document.getElementById('btn-cat-delete').classList.add('hidden');
         showModal('modal-category');
       };
@@ -3860,7 +3910,7 @@
           type: document.getElementById('cat-type').value,
           name: document.getElementById('cat-name').value,
           icon: document.getElementById('cat-icon').value,
-          budget: parseFloat(document.getElementById('cat-budget').value) || 0
+          budget: parseMoneyInput(document.getElementById('cat-budget').value)
         };
         if (id) { const i = state.categories.findIndex(c => c.id === id); if (i >= 0) state.categories[i] = rec; }
         else state.categories.push(rec);
@@ -3881,7 +3931,7 @@
         allCurrencies().forEach(code => {
           const row = document.createElement('div');
           row.className = 'flex items-center gap-2';
-          row.innerHTML = `<span class="w-14 text-xs font-bold">${code}</span><input type="number" step="0.0001" data-fx="${code}" value="${state.fxRates[code] || 1}" class="flex-1 px-3 py-2 bg-[#f7f5fa] border border-jp-border rounded-lg text-xs font-bold">${code !== 'HKD' && !PREDEFINED_CURRENCIES.includes(code) ? `<button data-rmfx="${code}" class="text-rose-600 text-xs font-bold px-2">×</button>` : ''}`;
+          row.innerHTML = `<span class="w-14 text-xs font-bold">${code}</span><input type="number" inputmode="decimal" step="0.0001" data-fx="${code}" value="${state.fxRates[code] || 1}" class="flex-1 px-3 py-2 bg-[#f7f5fa] border border-jp-border rounded-lg text-xs font-bold">${code !== 'HKD' && !PREDEFINED_CURRENCIES.includes(code) ? `<button data-rmfx="${code}" class="text-rose-600 text-xs font-bold px-2">×</button>` : ''}`;
           list.appendChild(row);
         });
         list.querySelectorAll('[data-fx]').forEach(inp => inp.onchange = () => { state.fxRates[inp.dataset.fx] = parseFloat(inp.value) || 1; saveState(); });
@@ -3913,9 +3963,9 @@
         const rec = {
           id: id || uid('fd'),
           bank: document.getElementById('fd-bank').value,
-          principal: parseFloat(document.getElementById('fd-principal').value) || 0,
+          principal: parseMoneyInput(document.getElementById('fd-principal').value),
           currency: document.getElementById('fd-currency').value,
-          expectedReturn: parseFloat(document.getElementById('fd-expected-return').value) || 0,
+          expectedReturn: parseMoneyInput(document.getElementById('fd-expected-return').value),
           memberId: document.getElementById('fd-member').value,
           startDate: document.getElementById('fd-start').value,
           dueDate: document.getElementById('fd-due').value,
@@ -3963,7 +4013,7 @@
           destination: document.getElementById('trip-dest').value,
           currency: document.getElementById('trip-currency').value,
           lockedRate: parseFloat(document.getElementById('trip-rate').value) || 1,
-          tripBudgetHKD: parseFloat(document.getElementById('trip-budget').value) || 0,
+          tripBudgetHKD: parseMoneyInput(document.getElementById('trip-budget').value),
           startDate: document.getElementById('trip-start').value,
           endDate: document.getElementById('trip-end').value,
           memberIds: [...tripMembers],
@@ -4085,7 +4135,7 @@
         e.preventDefault();
         const id = document.getElementById('rule-id').value;
         const rType = document.getElementById('rule-type').value;
-        const amount = parseFloat(document.getElementById('rule-amount').value) || 0;
+        const amount = parseMoneyInput(document.getElementById('rule-amount').value);
         const sourceAccountId = document.getElementById('rule-source').value;
         const targetAccountId = document.getElementById('rule-dest-wallet').value;
         if (!(amount > 0)) {
@@ -4680,13 +4730,13 @@
       state.categories.filter(cat => cat.type === 'EXPENSE').forEach(cat => {
         const row = document.createElement('div');
         row.className = 'flex items-center gap-2';
-        row.innerHTML = '<span class="text-sm w-8">' + escHtml(cat.icon || '') + '</span><span class="text-xs font-semibold flex-1">' + escHtml(cat.name) + '</span><input type="number" data-ob-budget="' + escHtml(cat.id) + '" value="' + escHtml(cat.budget || 0) + '" class="w-24 px-2 py-1.5 bg-white border border-jp-border rounded-lg text-xs font-bold">';
+        row.innerHTML = '<span class="text-sm w-8">' + escHtml(cat.icon || '') + '</span><span class="text-xs font-semibold flex-1">' + escHtml(cat.name) + '</span><input type="text" inputmode="decimal" data-money="1" autocomplete="off" data-ob-budget="' + escHtml(cat.id) + '" value="' + escHtml(formatMoneyInput(cat.budget || 0)) + '" class="w-28 px-2 py-1.5 bg-white border border-jp-border rounded-lg text-xs font-bold text-right">';
         el.appendChild(row);
       });
       el.querySelectorAll('[data-ob-budget]').forEach(inp => {
         inp.onchange = () => {
           const cat = state.categories.find(x => x.id === inp.dataset.obBudget);
-          if (cat) { cat.budget = parseFloat(inp.value) || 0; saveState(); }
+          if (cat) { cat.budget = parseMoneyInput(inp.value); saveState(); }
         };
       });
     }
