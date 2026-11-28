@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-3.0.0",
-  "notes": "Full PWA with offline Service Worker, IndexedDB database, and cleaner Settings",
-  "notesZh": "完整 PWA 離線支援、IndexedDB 資料庫升級及精簡設定頁"
+  "version": "CatButler-3.0.1",
+  "notes": "Fixed demo banner spacing, Settings parent modal return flow, clickable Settings tags, Japanese-style page header icons, unified warm modal header bars, and Top 10 dashboard expense categories",
+  "notesZh": "修正範例提示頂部間距、設定視窗自動返回、可點擊設定標籤、和風分頁圖示、統一視窗標題列及總覽前10大支出類別"
 }
