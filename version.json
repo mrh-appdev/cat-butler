@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-2.3.8",
-  "notes": "Global number pad formatting & online update checker",
-  "notesZh": "全局數字鍵盤格式及線上版本更新檢查"
+  "version": "CatButler-3.0.0",
+  "notes": "Full PWA with offline Service Worker, IndexedDB database, and cleaner Settings",
+  "notesZh": "完整 PWA 離線支援、IndexedDB 資料庫升級及精簡設定頁"
 }
