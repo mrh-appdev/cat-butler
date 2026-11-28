@@ -161,7 +161,7 @@
           <div class="w-8 h-8 rounded-full bg-orange-100 text-jp-terracotta flex items-center justify-center text-xs">👨‍👩‍👧‍👦</div>
           <div class="overflow-hidden">
             <p class="text-xs font-semibold text-jp-text truncate" id="sidebar-member-count">0 Profiles</p>
-            <span class="text-[10px] text-jp-subtle font-mono">v3.0.2</span>
+            <span class="text-[10px] text-jp-subtle font-mono">v3.0.3</span>
           </div>
         </div>
       </div>
@@ -455,9 +455,12 @@
         <!-- SETTINGS -->
         <section id="page-settings" class="page-pane hidden space-y-6">
           <div class="bg-jp-card p-6 rounded-2xl border border-jp-border shadow-sm space-y-8">
-            <div>
-              <h3 id="lbl-settings-title" class="text-lg font-bold text-jp-text">Settings & Controls</h3>
-              <p id="lbl-settings-sub" class="text-xs text-jp-muted">Household, money setup, travel, automation, security</p>
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0">
+                <h3 id="lbl-settings-title" class="text-lg font-bold text-jp-text">Settings & Controls</h3>
+                <p id="lbl-settings-sub" class="text-xs text-jp-muted">Household, money setup, travel, automation, security</p>
+              </div>
+              <button type="button" id="btn-check-update" class="px-3.5 py-2 bg-[#efe8f6] hover:bg-[#e5daf3] border border-[#d6c7e8] text-jp-terracotta text-xs font-bold rounded-xl shadow-sm flex-shrink-0 transition">🔄 Check for Updates</button>
             </div>
 
             <!-- Household -->
@@ -601,12 +604,11 @@
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-jp-muted">
               <div class="space-y-1">
-                <p><strong>Build:</strong> CatButler-3.0.2 (PWA · IndexedDB)</p>
+                <p><strong>Build:</strong> CatButler-3.0.3 (PWA · IndexedDB)</p>
                 <p id="lbl-update-status">Clean modular rewrite · Single file · All core features retained</p>
               </div>
               <div class="flex flex-wrap gap-2 self-start sm:self-auto flex-shrink-0">
                 <button type="button" id="btn-install-pwa" class="hidden px-4 py-2.5 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-semibold rounded-xl shadow">📲 Install App</button>
-                <button type="button" id="btn-check-update" class="px-4 py-2.5 bg-[#ede8f4] hover:bg-[#e8e0f0] text-jp-text text-xs font-semibold rounded-xl">🔄 Check for Updates</button>
               </div>
             </div>
           </div>
@@ -1389,7 +1391,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-3.0.2';
+    const APP_VERSION = 'CatButler-3.0.3';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -3915,7 +3917,10 @@
             notesZh: data.notesZh || ''
           };
           renderUpdateBanner();
-          if (manual) toast(`${t('updateFoundToast')} (${remoteVer})`, 'success');
+          if (manual) {
+            toast(`${t('updateFoundToast')} (${remoteVer})`, 'success');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
         } else {
           latestRemoteBuild = null;
           renderUpdateBanner();
@@ -3932,22 +3937,36 @@
     }
 
     async function refreshToLatestBuild() {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        toast(t('updateOffline'), 'info');
+        return;
+      }
+      const btn = document.getElementById('btn-update-refresh');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = state.lang === 'zh' ? '更新中⋯' : 'Updating...';
+      }
       try {
-        if ('caches' in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map(k => caches.delete(k)));
-        }
+        // Wait for any pending IndexedDB write to finish before reloading
+        await saveQueue.catch(() => {});
+        // Unregister existing Service Workers first so the reload fetches cleanly from network with no SW race
         if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
           const regs = await navigator.serviceWorker.getRegistrations();
-          for (const r of regs) {
-            if (r.waiting) r.waiting.postMessage({ type: 'SKIP_WAITING' });
-            await r.update().catch(() => {});
-          }
+          await Promise.all(regs.map(r => r.unregister().catch(() => {})));
+        }
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k).catch(() => {})));
         }
       } catch (_) {}
-      const url = new URL(window.location.href);
-      url.searchParams.set('v', latestRemoteBuild?.version || String(Date.now()));
-      window.location.replace(url.toString());
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('v');
+        url.searchParams.set('_cb', String(Date.now()));
+        window.location.replace(url.toString());
+      } catch (_) {
+        window.location.reload();
+      }
     }
 
     // =========================================================
@@ -5574,6 +5593,15 @@
     }
 
 async function init() {
+      // Remove temporary cache-bust params after an update refresh
+      try {
+        const cleanUrl = new URL(window.location.href);
+        if (cleanUrl.searchParams.has('_cb') || cleanUrl.searchParams.has('v')) {
+          cleanUrl.searchParams.delete('_cb');
+          cleanUrl.searchParams.delete('v');
+          window.history.replaceState({}, '', cleanUrl.toString());
+        }
+      } catch (_) {}
       await loadState();
       populateFilters();
       setupEvents();
@@ -5582,7 +5610,7 @@ async function init() {
       renderAll();
       setTimeout(() => checkForAppUpdate(false), 1200);
       if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-        navigator.serviceWorker.register('./sw.js').then((reg) => {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
           if (reg.waiting) {
             latestRemoteBuild = latestRemoteBuild || { version: 'New', notes: '', notesZh: '' };
             renderUpdateBanner();

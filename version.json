@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-3.0.2",
-  "notes": "Top 10 categories jump to Records, theme-toned Category Budgets with plain text header, Records tag filters (All/Income/Expense/Transfer), interactive Month Picker, and redesigned Scope & Member filter chips",
-  "notesZh": "總覽前10大支出類別可跳轉紀錄頁、類別預算採用主題色系與純文字標題、紀錄頁改用類型標籤、互動月份選擇器及更清晰的範圍與成員篩選列"
+  "version": "CatButler-3.0.3",
+  "notes": "Fixed update banner refresh error (clean Service Worker handoff & cache reset) and moved Check for Updates button to the top of Settings",
+  "notesZh": "修正更新提示欄點擊立即更新時的載入錯誤（改善 Service Worker 與快取切換），並將「檢查更新」按鈕移至設定頁頂部標題旁"
 }

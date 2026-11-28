@@ -1,4 +1,4 @@
-const CACHE_NAME = 'catbutler-v3.0.2';
+const CACHE_NAME = 'catbutler-v3.0.3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -13,7 +13,13 @@ const APP_SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        APP_SHELL.map((url) =>
+          cache.add(new Request(url, { cache: 'reload' })).catch(() => null)
+        )
+      )
+    )
   );
   self.skipWaiting();
 });
@@ -38,38 +44,52 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
+  // Let cross-origin requests (e.g. Tailwind CDN, Google Fonts) pass straight to browser
+  if (url.origin !== self.location.origin) return;
+
+  // Bypass cache completely during update reloads
+  if (url.searchParams.has('_cb')) return;
+
   // Never serve stale version.json
   if (url.pathname.endsWith('/version.json') || url.pathname === '/version.json') {
     event.respondWith(fetch(req, { cache: 'no-store' }));
     return;
   }
 
-  // Network-first for HTML navigations, fallback to cached app shell when offline
+  // Network-first for HTML navigations, safe offline fallback
   if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy)).catch(() => {});
+          }
           return res;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(async () => {
+          const cached = (await caches.match('./index.html')) || (await caches.match('./'));
+          return cached || new Response('Offline — please reconnect and reload.', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+          });
+        })
     );
     return;
   }
 
-  // Cache-first with background refresh for static assets & icons
+  // Cache-first with background refresh for same-origin static assets & icons
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)
         .then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
           }
           return res;
         })
-        .catch(() => cached);
+        .catch(() => cached || Response.error());
       return cached || networkFetch;
     })
   );
