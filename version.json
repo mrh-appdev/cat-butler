@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-3.0.1",
-  "notes": "Fixed demo banner spacing, Settings parent modal return flow, clickable Settings tags, Japanese-style page header icons, unified warm modal header bars, and Top 10 dashboard expense categories",
-  "notesZh": "修正範例提示頂部間距、設定視窗自動返回、可點擊設定標籤、和風分頁圖示、統一視窗標題列及總覽前10大支出類別"
+  "version": "CatButler-3.0.2",
+  "notes": "Top 10 categories jump to Records, theme-toned Category Budgets with plain text header, Records tag filters (All/Income/Expense/Transfer), interactive Month Picker, and redesigned Scope & Member filter chips",
+  "notesZh": "總覽前10大支出類別可跳轉紀錄頁、類別預算採用主題色系與純文字標題、紀錄頁改用類型標籤、互動月份選擇器及更清晰的範圍與成員篩選列"
 }

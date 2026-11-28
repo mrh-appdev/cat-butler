@@ -161,7 +161,7 @@
           <div class="w-8 h-8 rounded-full bg-orange-100 text-jp-terracotta flex items-center justify-center text-xs">👨‍👩‍👧‍👦</div>
           <div class="overflow-hidden">
             <p class="text-xs font-semibold text-jp-text truncate" id="sidebar-member-count">0 Profiles</p>
-            <span class="text-[10px] text-jp-subtle font-mono">v3.0.1</span>
+            <span class="text-[10px] text-jp-subtle font-mono">v3.0.2</span>
           </div>
         </div>
       </div>
@@ -271,13 +271,10 @@
             <div id="dash-trips" class="space-y-2"></div>
           </div>
 
-          <div class="bg-jp-card p-5 rounded-2xl border border-jp-border shadow-sm cursor-pointer hover:border-jp-terracotta/40" id="card-budget-jump">
-            <div class="flex items-center justify-between mb-3">
-              <div>
-                <h3 id="lbl-category-budgets" class="text-base font-bold text-jp-text">🎯 Category Budgets</h3>
-                <p id="lbl-budget-click" class="text-xs text-jp-muted">Click to manage in Settings</p>
-              </div>
-              <span id="lbl-manage-arrow" class="text-xs font-bold text-jp-terracotta">Manage →</span>
+          <div class="bg-jp-card p-5 rounded-2xl border border-jp-border shadow-sm" id="card-budget-jump">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 id="lbl-category-budgets" class="text-base font-bold text-jp-text">🎯 Category Budgets</h3>
+              <button type="button" id="btn-dash-manage-budgets" class="text-xs font-bold text-jp-terracotta hover:underline flex-shrink-0">Manage →</button>
             </div>
             <div id="dash-budgets" class="space-y-2"></div>
           </div>
@@ -302,26 +299,94 @@
 
         <!-- RECORDS -->
         <section id="page-records" class="page-pane hidden space-y-6">
-          <div class="bg-jp-card p-5 rounded-2xl border border-jp-border shadow-sm space-y-4">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="bg-jp-card p-4 sm:p-5 rounded-2xl border border-jp-border shadow-sm space-y-4">
+            <!-- Row 1: Period toggle + Interactive Month / Year Picker -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center bg-[#ede8f4] p-1 rounded-xl gap-1">
-                <button data-period="year" class="btn-period px-3.5 py-1.5 rounded-lg text-xs font-semibold text-jp-muted">Year</button>
-                <button data-period="month" class="btn-period px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-jp-text shadow-sm">Month</button>
+                <button type="button" data-period="month" class="btn-period px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-jp-text shadow-sm">Month</button>
+                <button type="button" data-period="year" class="btn-period px-3.5 py-1.5 rounded-lg text-xs font-semibold text-jp-muted">Year</button>
               </div>
-              <div class="flex flex-wrap gap-2">
-                <input type="month" id="filter-month" class="px-3 py-2 bg-[#f7f5fa] border border-jp-border rounded-xl text-xs font-semibold">
-                <select id="filter-year" class="hidden px-3 py-2 bg-[#f7f5fa] border border-jp-border rounded-xl text-xs font-semibold"></select>
-                
-                <select id="filter-trip" class="px-3 py-2 bg-[#f7f5fa] border border-jp-border rounded-xl text-xs font-semibold"></select>
-                <select id="filter-member" class="px-3 py-2 bg-[#f7f5fa] border border-jp-border rounded-xl text-xs font-semibold"></select>
-                <select id="filter-type" class="px-3 py-2 bg-[#f7f5fa] border border-jp-border rounded-xl text-xs font-semibold">
-                  <option value="ALL">All Types</option>
-                  <option value="EXPENSE">Expense</option>
-                  <option value="INCOME">Income</option>
-                  <option value="TRANSFER">Transfer</option>
-                </select>
+
+              <!-- Month Picker -->
+              <div id="month-picker-wrap" class="relative">
+                <div class="inline-flex items-center bg-[#f7f5fa] border border-jp-border rounded-xl p-0.5 shadow-sm">
+                  <button type="button" id="btn-month-prev" class="w-8 h-8 rounded-lg text-jp-muted hover:bg-[#ede8f4] hover:text-jp-terracotta flex items-center justify-center text-sm font-bold transition" aria-label="Previous month">‹</button>
+                  <button type="button" id="btn-month-picker" class="px-3 h-8 rounded-lg hover:bg-[#ede8f4] text-xs font-bold text-jp-text flex items-center gap-1.5 transition">
+                    <span>📅</span>
+                    <span id="month-picker-label">Nov 2026</span>
+                    <span class="text-[10px] text-jp-muted">▾</span>
+                  </button>
+                  <button type="button" id="btn-month-next" class="w-8 h-8 rounded-lg text-jp-muted hover:bg-[#ede8f4] hover:text-jp-terracotta flex items-center justify-center text-sm font-bold transition" aria-label="Next month">›</button>
+                </div>
+                <div id="month-picker-popover" class="hidden absolute right-0 mt-2 w-64 bg-jp-card rounded-2xl shadow-2xl border border-[#d6c7e8] overflow-hidden z-40">
+                  <div class="bg-gradient-to-r from-[#efe8f6] via-[#fbf6e9] to-[#efe8f6] px-3 py-2.5 border-b border-[#d6c7e8] flex items-center justify-between">
+                    <button type="button" id="mp-prev-year" class="w-7 h-7 rounded-lg bg-white/80 hover:bg-white border border-[#d6c7e8] text-jp-terracotta font-bold text-sm flex items-center justify-center">‹</button>
+                    <span id="mp-year-label" class="text-sm font-extrabold text-jp-terracotta">2026</span>
+                    <button type="button" id="mp-next-year" class="w-7 h-7 rounded-lg bg-white/80 hover:bg-white border border-[#d6c7e8] text-jp-terracotta font-bold text-sm flex items-center justify-center">›</button>
+                  </div>
+                  <div id="mp-months-grid" class="p-3 grid grid-cols-3 gap-1.5"></div>
+                  <div class="px-3 py-2 bg-[#f7f5fa] border-t border-jp-border flex justify-between items-center">
+                    <button type="button" id="mp-this-month" class="text-[11px] font-bold text-jp-terracotta hover:underline">This Month</button>
+                    <button type="button" id="mp-close" class="text-[11px] font-semibold text-jp-muted hover:text-jp-text">Close</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Year Picker -->
+              <div id="year-picker-wrap" class="hidden inline-flex items-center bg-[#f7f5fa] border border-jp-border rounded-xl p-0.5 shadow-sm">
+                <button type="button" id="btn-year-prev" class="w-8 h-8 rounded-lg text-jp-muted hover:bg-[#ede8f4] hover:text-jp-terracotta flex items-center justify-center text-sm font-bold transition" aria-label="Previous year">‹</button>
+                <select id="filter-year" class="px-2.5 h-8 bg-transparent text-xs font-bold text-jp-text focus:outline-none cursor-pointer"></select>
+                <button type="button" id="btn-year-next" class="w-8 h-8 rounded-lg text-jp-muted hover:bg-[#ede8f4] hover:text-jp-terracotta flex items-center justify-center text-sm font-bold transition" aria-label="Next year">›</button>
               </div>
             </div>
+
+            <!-- Row 2: Filter Deck (Type Tags, Scope Tags + Trip Chips, Member Chips) -->
+            <div class="bg-[#f7f5fa] rounded-2xl border border-jp-border p-3 sm:p-3.5 space-y-2.5">
+              <!-- Type Tags -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="lbl-rec-type" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted w-14 flex-shrink-0">Type</span>
+                <div id="filter-type-tags" class="flex flex-wrap gap-1.5">
+                  <button type="button" data-ftype="ALL" class="rec-type-tag px-3 py-1 rounded-xl text-xs font-semibold transition">All</button>
+                  <button type="button" data-ftype="INCOME" class="rec-type-tag px-3 py-1 rounded-xl text-xs font-semibold transition">Income</button>
+                  <button type="button" data-ftype="EXPENSE" class="rec-type-tag px-3 py-1 rounded-xl text-xs font-semibold transition">Expense</button>
+                  <button type="button" data-ftype="TRANSFER" class="rec-type-tag px-3 py-1 rounded-xl text-xs font-semibold transition">Transfer</button>
+                </div>
+              </div>
+
+              <!-- Scope Tags (replaces All Records dropdown) -->
+              <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-jp-border/60">
+                <span id="lbl-rec-scope" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted w-14 flex-shrink-0">Scope</span>
+                <div id="filter-scope-tags" class="flex flex-wrap gap-1.5">
+                  <button type="button" data-fscope="ALL" class="rec-scope-tag px-3 py-1 rounded-xl text-xs font-semibold transition">📋 All</button>
+                  <button type="button" data-fscope="HOUSEHOLD" class="rec-scope-tag px-3 py-1 rounded-xl text-xs font-semibold transition">🏠 Household</button>
+                  <button type="button" data-fscope="TRIPS_ONLY" class="rec-scope-tag px-3 py-1 rounded-xl text-xs font-semibold transition">✈️ Trips</button>
+                </div>
+              </div>
+
+              <!-- Individual Trip Chips (shown when Trips scope or specific trip is active) -->
+              <div id="filter-trip-chips-wrap" class="hidden flex flex-wrap items-center gap-1.5 pl-0 sm:pl-[3.875rem]">
+                <div id="filter-trip-chips" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <!-- Member Chips -->
+              <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-jp-border/60">
+                <span id="lbl-rec-member" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted w-14 flex-shrink-0">Member</span>
+                <div id="filter-member-chips" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <!-- Active Category Filter Chip (when jumped from Dashboard Top 10) -->
+              <div id="records-active-cat-wrap" class="hidden flex flex-wrap items-center gap-2 pt-2 border-t border-jp-border/60">
+                <span id="lbl-rec-cat" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted w-14 flex-shrink-0">Category</span>
+                <button type="button" id="btn-clear-cat-filter" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-[#efe8f6] text-jp-terracotta border border-[#d6c7e8] hover:bg-[#e5daf3] transition">
+                  <span id="records-active-cat-label"></span>
+                  <span class="text-sm leading-none">&times;</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Filtered Summary Strip -->
+            <div id="records-summary-bar" class="bg-gradient-to-r from-[#efe8f6]/70 via-[#fbf6e9]/80 to-[#efe8f6]/70 border border-[#d6c7e8]/80 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+
             <div id="records-list" class="space-y-2"></div>
             <div id="records-pager" class="hidden flex items-center justify-between gap-3 pt-3 border-t border-jp-border">
               <button type="button" id="btn-records-prev" class="px-3 py-2 rounded-xl border border-jp-border text-xs font-semibold text-jp-text hover:bg-[#f7f5fa]">← Prev</button>
@@ -536,7 +601,7 @@
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-jp-muted">
               <div class="space-y-1">
-                <p><strong>Build:</strong> CatButler-3.0.1 (PWA · IndexedDB)</p>
+                <p><strong>Build:</strong> CatButler-3.0.2 (PWA · IndexedDB)</p>
                 <p id="lbl-update-status">Clean modular rewrite · Single file · All core features retained</p>
               </div>
               <div class="flex flex-wrap gap-2 self-start sm:self-auto flex-shrink-0">
@@ -1324,7 +1389,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-3.0.1';
+    const APP_VERSION = 'CatButler-3.0.2';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -1395,7 +1460,7 @@
         copyright: '© 2026 CatButler · Local family ledger · All rights reserved',
         setupWizard: 'Setup wizard', setupWizardSub: 'Re-run guided setup anytime', openWizard: 'Open setup wizard',
         firstSetup: 'First-time setup', chooseLang: 'Choose your language', continue: 'Continue',
-        monthlyOverview: 'Monthly overview', thisVsLast: 'Current month · % vs last month', expenseChart: 'Expense by category', expenseChartTop10: 'Expense by category (Top 10)', seeAllCategories: 'See all in Categories & Budgets →', budgetChartTitle: 'Budget Usage vs Budget', usedLabel: 'Used', budgetLabel: 'Budget', totalBudgetLabel: 'Total',
+        monthlyOverview: 'Monthly overview', thisVsLast: 'Current month · % vs last month', expenseChart: 'Expense by category', expenseChartTop10: 'Expense by category (Top 10)', seeAllCategories: 'See all in Categories & Budgets →', seeAllRecords: 'See all in Records →', filterScopeLbl: 'Scope', filterTypeLbl: 'Type', filterMemberLbl: 'Member', allTag: 'All', householdTag: 'Household', tripsTag: 'Trips', allTripsTag: 'All Trips', thisMonthBtn: 'This Month', budgetChartTitle: 'Budget Usage vs Budget', usedLabel: 'Used', budgetLabel: 'Budget', totalBudgetLabel: 'Total',
         year: 'Year', month: 'Month', allMembers: 'All Members', allTypes: 'All Types', allRecords: 'All Records',
         householdOnly: 'Household Only', tripsOnly: 'Trips Only',
         addAccount: 'Add Account / Card', addTerm: 'Add Term', manageMembers: 'Manage Members',
@@ -1479,7 +1544,7 @@
         copyright: '© 2026 貓管家 CatButler · 本機家庭帳簿 · 版權所有',
         setupWizard: '設定精靈', setupWizardSub: '可隨時重新執行引導設定', openWizard: '開啟設定精靈',
         firstSetup: '首次設定', chooseLang: '選擇語言', continue: '繼續',
-        monthlyOverview: '每月概覽', thisVsLast: '本月數據 · 對比上月 %', expenseChart: '支出類別圖表', expenseChartTop10: '支出類別圖表（前 10 項）', seeAllCategories: '查看全部類別與預算 →', budgetChartTitle: '預算使用情況對比', usedLabel: '已使用', budgetLabel: '預算', totalBudgetLabel: '合計',
+        monthlyOverview: '每月概覽', thisVsLast: '本月數據 · 對比上月 %', expenseChart: '支出類別圖表', expenseChartTop10: '支出類別圖表（前 10 項）', seeAllCategories: '查看全部類別與預算 →', seeAllRecords: '查看全部紀錄 →', filterScopeLbl: '範圍', filterTypeLbl: '類型', filterMemberLbl: '成員', allTag: '全部', householdTag: '家庭生活', tripsTag: '旅行', allTripsTag: '全部旅程', thisMonthBtn: '本月', budgetChartTitle: '預算使用情況對比', usedLabel: '已使用', budgetLabel: '預算', totalBudgetLabel: '合計',
         year: '年', month: '月', allMembers: '全部成員', allTypes: '全部類型', allRecords: '全部紀錄',
         householdOnly: '僅家庭生活', tripsOnly: '僅旅行',
         addAccount: '新增戶口／卡', addTerm: '新增定期', manageMembers: '管理成員',
@@ -1610,6 +1675,7 @@
         filterMember: 'ALL',
         filterTrip: 'ALL',
         filterType: 'ALL',
+        filterCategory: 'ALL',
         activeTermTab: 'active',
         dashMember: 'ALL',
         recordsPage: 1,
@@ -1791,6 +1857,7 @@
       const member = opts.member ?? state.ui.filterMember;
       const trip = opts.trip ?? state.ui.filterTrip;
       const type = opts.type ?? state.ui.filterType;
+      const category = 'category' in opts ? opts.category : (hasExplicitDate ? 'ALL' : (state.ui.filterCategory || 'ALL'));
       const excludeTripBudget = !!opts.excludeTripBudget;
 
       return state.transactions.filter(tx => {
@@ -1811,6 +1878,7 @@
           if (!ids.includes(member)) return false;
         }
         if (type && type !== 'ALL' && tx.type !== type) return false;
+        if (category && category !== 'ALL' && tx.categoryId !== category) return false;
         return true;
       });
     }
@@ -2118,6 +2186,7 @@
       state.ui.filterMember = 'ALL';
       state.ui.filterTrip = 'ALL';
       state.ui.filterType = 'ALL';
+      state.ui.filterCategory = 'ALL';
       state.ui.recordsPage = 1;
       saveState();
     }
@@ -2734,6 +2803,28 @@
       '#8D82A8'  // Mist Violet
     ];
 
+    function budgetTone(pct) {
+      if (pct >= 90) {
+        return {
+          barStyle: 'background:linear-gradient(90deg,#d891a5 0%,#b85d78 100%);',
+          textCls: 'text-[#9c4964]',
+          pillCls: 'bg-[#f8edf1] text-[#9c4964]'
+        };
+      }
+      if (pct >= 75) {
+        return {
+          barStyle: 'background:linear-gradient(90deg,#dfc16d 0%,#c9a227 100%);',
+          textCls: 'text-[#9a7817]',
+          pillCls: 'bg-[#fbf6e9] text-[#9a7817]'
+        };
+      }
+      return {
+        barStyle: 'background:linear-gradient(90deg,#8b6fb5 0%,#6A4C9C 100%);',
+        textCls: 'text-jp-terracotta',
+        pillCls: 'bg-[#efe8f6] text-jp-terracotta'
+      };
+    }
+
     function renderCharts(income, expense, prevIncome, prevExpense, byCat, prevByCat = {}) {
       const momEl = document.getElementById('chart-mom');
       const expEl = document.getElementById('chart-expense');
@@ -2766,10 +2857,10 @@
       const topEntries = entries.slice(0, 10);
       const hiddenCount = entries.length - topEntries.length;
       const maxC = topEntries[0][1] || 1;
-      expEl.innerHTML = `<div class="space-y-2.5 pt-2">
-        <div class="flex items-center justify-between gap-2 mb-1">
+      expEl.innerHTML = `<div class="space-y-1.5 pt-2">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
           <div class="text-xs font-bold text-jp-muted">${escHtml(t('expenseChartTop10'))}</div>
-          <button type="button" data-open-cat-budgets="1" class="text-[11px] font-bold text-jp-terracotta hover:underline flex-shrink-0">${escHtml(t('seeAllCategories'))}</button>
+          <button type="button" data-jump-records="1" class="text-[11px] font-bold text-jp-terracotta hover:underline flex-shrink-0">${escHtml(t('seeAllRecords'))}</button>
         </div>
         ${topEntries.map(([id, val], idx) => {
           const cat = getCategory(id);
@@ -2777,7 +2868,7 @@
           const prevVal = prevByCat[id] || 0;
           const cb = momBadge(val, prevVal, true);
           const tone = CHART_THEME_TONES[idx % CHART_THEME_TONES.length];
-          return `<div class="flex items-center gap-2">
+          return `<div data-jump-cat="${escHtml(id)}" class="flex items-center gap-2 cursor-pointer hover:bg-[#f7f5fa] rounded-lg px-1.5 py-1 -mx-1.5 transition" title="${escHtml(state.lang === 'zh' ? '點擊查看此類別紀錄' : 'View records for this category')}">
             <span class="text-xs w-28 sm:w-32 truncate font-semibold">${escHtml(cat.icon)} ${escHtml(cat.name)}</span>
             <div class="flex-1 h-3 bg-[#ede8f4] rounded-full overflow-hidden">
               <div class="h-full rounded-full transition-all" style="width:${pct}%;background-color:${tone}"></div>
@@ -2786,10 +2877,23 @@
             <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold w-14 text-center flex-shrink-0 ${cb.pillCls}">${escHtml(cb.short)}</span>
           </div>`;
         }).join('')}
-        ${hiddenCount > 0 ? `<div class="pt-1 text-right"><button type="button" data-open-cat-budgets="1" class="text-[11px] font-semibold text-jp-terracotta hover:underline">+${hiddenCount} ${state.lang === 'zh' ? '個其他類別 · 查看全部' : 'more categories · View all'} →</button></div>` : ''}
+        ${hiddenCount > 0 ? `<div class="pt-1 text-right"><button type="button" data-jump-records="1" class="text-[11px] font-semibold text-jp-terracotta hover:underline">+${hiddenCount} ${state.lang === 'zh' ? '個其他類別 · 查看全部紀錄' : 'more categories · View all records'} →</button></div>` : ''}
       </div>`;
-      expEl.querySelectorAll('[data-open-cat-budgets]').forEach(btn => {
-        btn.onclick = () => openCategoriesListModal();
+      const jumpToExpenseRecords = (catId = 'ALL') => {
+        state.ui.period = 'month';
+        state.ui.filterType = 'EXPENSE';
+        state.ui.filterCategory = catId || 'ALL';
+        state.ui.filterMember = state.ui.dashMember || 'ALL';
+        state.ui.filterTrip = 'ALL';
+        state.ui.recordsPage = 1;
+        syncRecordsFilterUI();
+        switchPage('records');
+      };
+      expEl.querySelectorAll('[data-jump-records]').forEach(btn => {
+        btn.onclick = () => jumpToExpenseRecords('ALL');
+      });
+      expEl.querySelectorAll('[data-jump-cat]').forEach(row => {
+        row.onclick = () => jumpToExpenseRecords(row.dataset.jumpCat);
       });
     }
 
@@ -2861,11 +2965,10 @@
 
       budgeted.forEach(({ cat, spent, pct }) => {
         const barPct = Math.min(100, Math.max(0, pct));
-        const col = pct >= 90 ? 'bg-rose-500' : pct >= 75 ? 'bg-amber-500' : 'bg-jp-sage';
-        const pctCls = pct >= 90 ? 'text-rose-600' : pct >= 75 ? 'text-amber-700' : 'text-jp-text';
+        const tone = budgetTone(pct);
         const row = document.createElement('div');
         row.className = 'space-y-1';
-        row.innerHTML = `<div class="flex justify-between items-center text-xs font-semibold gap-2"><span class="truncate">${escHtml(cat.icon)} ${escHtml(cat.name)}</span><span class="flex items-center gap-2 flex-shrink-0"><span class="text-[10px] text-jp-muted font-medium">${escHtml(formatMoney(spent).replace('HKD ', ''))} / ${escHtml(formatMoney(cat.budget).replace('HKD ', ''))}</span><span class="${pctCls} font-bold w-9 text-right">${pct}%</span></span></div><div class="w-full h-2 bg-[#ede8f4] rounded-full overflow-hidden"><div class="h-full ${col} rounded-full transition-all" style="width:${barPct}%"></div></div>`;
+        row.innerHTML = `<div class="flex justify-between items-center text-xs font-semibold gap-2"><span class="truncate">${escHtml(cat.icon)} ${escHtml(cat.name)}</span><span class="flex items-center gap-2 flex-shrink-0"><span class="text-[10px] text-jp-muted font-medium">${escHtml(formatMoney(spent).replace('HKD ', ''))} / ${escHtml(formatMoney(cat.budget).replace('HKD ', ''))}</span><span class="${tone.textCls} font-bold w-9 text-right">${pct}%</span></span></div><div class="w-full h-2 bg-[#ede8f4] rounded-full overflow-hidden"><div class="h-full rounded-full transition-all" style="width:${barPct}%;${tone.barStyle}"></div></div>`;
         budEl.appendChild(row);
       });
       if (!budEl.children.length) budEl.innerHTML = '<p class="text-xs text-jp-subtle">' + t('noBudgets') + '</p>';
@@ -2907,12 +3010,212 @@
       }
     }
 
+    let monthPickerViewYear = new Date().getFullYear();
+
+    function formatMonthLabel(ym) {
+      const [y, m] = String(ym || localMonthStr()).split('-').map(Number);
+      if (!y || !m) return ym || '';
+      if (state.lang === 'zh') return `${y}年${m}月`;
+      const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${names[m - 1] || m} ${y}`;
+    }
+
+    function shiftMonthStr(ym, delta) {
+      const [y, m] = String(ym || localMonthStr()).split('-').map(Number);
+      const d = new Date(y || new Date().getFullYear(), (m || 1) - 1 + delta, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function renderMonthPickerGrid() {
+      const yrLbl = document.getElementById('mp-year-label');
+      const grid = document.getElementById('mp-months-grid');
+      if (!yrLbl || !grid) return;
+      yrLbl.textContent = String(monthPickerViewYear);
+      grid.innerHTML = '';
+      const nowYM = localMonthStr();
+      const selYM = state.ui.filterMonth || nowYM;
+      const enMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      for (let m = 1; m <= 12; m++) {
+        const ym = `${monthPickerViewYear}-${String(m).padStart(2, '0')}`;
+        const isSel = ym === selYM;
+        const isNow = ym === nowYM;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'py-2 rounded-xl text-xs font-bold transition ' + (
+          isSel
+            ? 'bg-jp-terracotta text-white shadow-sm'
+            : isNow
+              ? 'bg-[#efe8f6] text-jp-terracotta ring-1 ring-jp-terracotta/40 hover:bg-[#e5daf3]'
+              : 'bg-[#f7f5fa] text-jp-text hover:bg-[#ede8f4]'
+        );
+        btn.textContent = state.lang === 'zh' ? `${m}月` : enMonths[m - 1];
+        btn.onclick = () => {
+          state.ui.filterMonth = ym;
+          state.ui.recordsPage = 1;
+          closeMonthPicker();
+          renderAll();
+        };
+        grid.appendChild(btn);
+      }
+    }
+
+    function closeMonthPicker() {
+      const pop = document.getElementById('month-picker-popover');
+      if (pop) pop.classList.add('hidden');
+    }
+
+    function syncRecordsFilterUI() {
+      // Period buttons & date pickers
+      const isMonth = state.ui.period !== 'year';
+      document.querySelectorAll('.btn-period').forEach(b => {
+        const active = b.dataset.period === (isMonth ? 'month' : 'year');
+        b.classList.toggle('bg-white', active);
+        b.classList.toggle('shadow-sm', active);
+        b.classList.toggle('text-jp-text', active);
+        b.classList.toggle('text-jp-muted', !active);
+      });
+      const mpWrap = document.getElementById('month-picker-wrap');
+      const ypWrap = document.getElementById('year-picker-wrap');
+      if (mpWrap) mpWrap.classList.toggle('hidden', !isMonth);
+      if (ypWrap) ypWrap.classList.toggle('hidden', isMonth);
+
+      const mpLbl = document.getElementById('month-picker-label');
+      if (mpLbl) mpLbl.textContent = formatMonthLabel(state.ui.filterMonth);
+      const yrSel = document.getElementById('filter-year');
+      if (yrSel && state.ui.filterYear) yrSel.value = state.ui.filterYear;
+
+      // Type tags (All, Income, Expense, Transfer)
+      const activeType = state.ui.filterType || 'ALL';
+      document.querySelectorAll('.rec-type-tag').forEach(b => {
+        const ft = b.dataset.ftype;
+        const on = ft === activeType;
+        if (ft === 'ALL') b.textContent = t('allTag');
+        else if (ft === 'INCOME') b.textContent = t('incomeType');
+        else if (ft === 'EXPENSE') b.textContent = t('expense');
+        else if (ft === 'TRANSFER') b.textContent = t('transferType');
+
+        let activeCls = 'bg-jp-terracotta text-white border-transparent shadow-sm';
+        if (ft === 'INCOME') activeCls = 'bg-jp-sage text-white border-transparent shadow-sm';
+        else if (ft === 'EXPENSE') activeCls = 'bg-[#b85d78] text-white border-transparent shadow-sm';
+        else if (ft === 'TRANSFER') activeCls = 'bg-jp-honey text-white border-transparent shadow-sm';
+
+        b.className = 'rec-type-tag px-3 py-1 rounded-xl text-xs font-semibold border transition cursor-pointer ' +
+          (on ? activeCls : 'bg-white text-jp-muted border-jp-border hover:bg-[#ede8f4] hover:text-jp-text');
+      });
+
+      // Scope tags (All, Household, Trips)
+      const fTrip = state.ui.filterTrip || 'ALL';
+      const activeScope = (fTrip === 'ALL' || fTrip === 'HOUSEHOLD') ? fTrip : 'TRIPS_ONLY';
+      document.querySelectorAll('.rec-scope-tag').forEach(b => {
+        const sc = b.dataset.fscope;
+        const on = sc === activeScope;
+        if (sc === 'ALL') b.textContent = '📋 ' + t('allTag');
+        else if (sc === 'HOUSEHOLD') b.textContent = '🏠 ' + t('householdTag');
+        else if (sc === 'TRIPS_ONLY') b.textContent = '✈️ ' + t('tripsTag');
+        b.className = 'rec-scope-tag px-3 py-1 rounded-xl text-xs font-semibold border transition cursor-pointer ' +
+          (on ? 'bg-jp-terracotta text-white border-transparent shadow-sm' : 'bg-white text-jp-muted border-jp-border hover:bg-[#ede8f4] hover:text-jp-text');
+      });
+
+      // Individual Trip Chips (shown when Trips scope or specific trip is active and trips exist)
+      const tripChipsWrap = document.getElementById('filter-trip-chips-wrap');
+      const tripChips = document.getElementById('filter-trip-chips');
+      if (tripChipsWrap && tripChips) {
+        const showTrips = activeScope === 'TRIPS_ONLY' && state.trips.length > 0;
+        tripChipsWrap.classList.toggle('hidden', !showTrips);
+        if (showTrips) {
+          tripChips.innerHTML = '';
+          const addTripChip = (val, label) => {
+            const on = fTrip === val;
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ' +
+              (on ? 'bg-[#efe8f6] text-jp-terracotta border-jp-terracotta/50 font-bold' : 'bg-white text-jp-muted border-jp-border hover:bg-[#ede8f4] hover:text-jp-text');
+            b.textContent = label;
+            b.onclick = () => {
+              state.ui.filterTrip = val;
+              state.ui.recordsPage = 1;
+              syncRecordsFilterUI();
+              renderRecords();
+            };
+            tripChips.appendChild(b);
+          };
+          addTripChip('TRIPS_ONLY', t('allTripsTag'));
+          state.trips.forEach(tr => addTripChip(tr.id, '✈️ ' + tr.name));
+        }
+      }
+
+      // Member chips
+      const memChips = document.getElementById('filter-member-chips');
+      if (memChips) {
+        memChips.innerHTML = '';
+        const activeMem = state.ui.filterMember || 'ALL';
+        const items = [{ id: 'ALL', name: t('allTag'), avatar: '👥', color: '#6A4C9C' }, ...state.members];
+        items.forEach(m => {
+          const on = activeMem === m.id;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-semibold border transition cursor-pointer ' +
+            (on ? 'text-white border-transparent shadow-sm' : 'bg-white text-jp-muted border-jp-border hover:bg-[#ede8f4] hover:text-jp-text');
+          if (on) b.style.backgroundColor = m.color || '#6A4C9C';
+          b.innerHTML = `<span>${escHtml(m.avatar || '👤')}</span><span>${escHtml(m.name)}</span>`;
+          b.onclick = () => {
+            state.ui.filterMember = m.id;
+            state.ui.dashMember = m.id;
+            state.ui.recordsPage = 1;
+            const dm = document.getElementById('dash-member-filter');
+            if (dm) dm.value = m.id;
+            renderAll();
+          };
+          memChips.appendChild(b);
+        });
+      }
+
+      // Active category chip (if jumped from Dashboard Top 10)
+      const catWrap = document.getElementById('records-active-cat-wrap');
+      const catLbl = document.getElementById('records-active-cat-label');
+      if (catWrap && catLbl) {
+        const activeCat = state.ui.filterCategory || 'ALL';
+        if (activeCat !== 'ALL') {
+          const cat = getCategory(activeCat);
+          catLbl.textContent = `${cat.icon || '🏷️'} ${cat.name}`;
+          catWrap.classList.remove('hidden');
+        } else {
+          catWrap.classList.add('hidden');
+        }
+      }
+
+      // Labels
+      const setL = (id, key) => { const el = document.getElementById(id); if (el) el.textContent = t(key); };
+      setL('lbl-rec-type', 'filterTypeLbl');
+      setL('lbl-rec-scope', 'filterScopeLbl');
+      setL('lbl-rec-member', 'filterMemberLbl');
+      setL('lbl-rec-cat', 'category');
+      setL('mp-this-month', 'thisMonthBtn');
+      setL('mp-close', 'close');
+    }
+
     function renderRecords() {
+      syncRecordsFilterUI();
       const list = document.getElementById('records-list');
       const pager = document.getElementById('records-pager');
       const info = document.getElementById('records-page-info');
+      const sumBar = document.getElementById('records-summary-bar');
       list.innerHTML = '';
       const txs = filterTransactions().sort(compareTxDesc);
+
+      // Update filtered summary strip
+      if (sumBar) {
+        const totals = sumByType(txs);
+        const netCls = totals.surplus < 0 ? 'text-[#9c4964]' : 'text-jp-terracotta';
+        const netStr = totals.surplus < 0 ? ('-' + formatMoney(Math.abs(totals.surplus))) : formatMoney(totals.surplus);
+        sumBar.innerHTML = `
+          <span class="font-bold text-jp-muted">${txs.length} ${escHtml(t('recordsCount'))}</span>
+          <div class="flex flex-wrap items-center gap-3 font-bold">
+            <span class="text-jp-sage">+${escHtml(formatMoney(totals.income).replace('HKD ', ''))}</span>
+            <span class="text-[#9c4964]">-${escHtml(formatMoney(totals.expense).replace('HKD ', ''))}</span>
+            <span class="${netCls}">${escHtml(t('surplus'))}: ${escHtml(netStr.replace('HKD ', ''))}</span>
+          </div>`;
+      }
       const pageSize = state.ui.recordsPageSize || 20;
       const total = txs.length;
       const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -3729,6 +4032,7 @@
             state.ui.filterMember = 'ALL';
             state.ui.filterTrip = 'ALL';
             state.ui.filterType = 'ALL';
+            state.ui.filterCategory = 'ALL';
             state.ui.recordsPage = 1;
             saveState();
             populateFilters();
@@ -3883,7 +4187,7 @@
       document.getElementById('btn-header-transfer').onclick = () => { openTx(null); setTxTypeUI('TRANSFER'); };
       document.getElementById('btn-view-all-tx').onclick = () => switchPage('records');
       document.getElementById('btn-bell').onclick = openTasks;
-      document.getElementById('card-budget-jump').onclick = () => { switchPage('settings'); document.getElementById('btn-manage-categories').click(); };
+      document.getElementById('btn-dash-manage-budgets').onclick = () => openCategoriesListModal();
 
       document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => hideModal(b.dataset.close));
 
@@ -3923,23 +4227,99 @@
         });
       };
 
-      // Period filters
+      // Period filters & Month/Year pickers
       document.querySelectorAll('.btn-period').forEach(b => b.onclick = () => {
-        document.querySelectorAll('.btn-period').forEach(x => { x.classList.remove('bg-white', 'shadow-sm', 'text-jp-text'); x.classList.add('text-jp-muted'); });
-        b.classList.add('bg-white', 'shadow-sm', 'text-jp-text'); b.classList.remove('text-jp-muted');
-        state.ui.period = b.dataset.period === 'day' ? 'month' : b.dataset.period;
-        const fm = document.getElementById('filter-month'); if (fm) fm.classList.toggle('hidden', state.ui.period !== 'month');
-        const fy = document.getElementById('filter-year'); if (fy) fy.classList.toggle('hidden', state.ui.period !== 'year');
+        state.ui.period = b.dataset.period === 'year' ? 'year' : 'month';
+        state.ui.recordsPage = 1;
+        closeMonthPicker();
         renderRecords();
       });
-      document.getElementById('filter-month').onchange = e => { state.ui.filterMonth = e.target.value; state.ui.recordsPage = 1; renderAll(); };
+      document.getElementById('btn-month-prev').onclick = () => {
+        state.ui.filterMonth = shiftMonthStr(state.ui.filterMonth, -1);
+        state.ui.recordsPage = 1;
+        closeMonthPicker();
+        renderAll();
+      };
+      document.getElementById('btn-month-next').onclick = () => {
+        state.ui.filterMonth = shiftMonthStr(state.ui.filterMonth, 1);
+        state.ui.recordsPage = 1;
+        closeMonthPicker();
+        renderAll();
+      };
+      document.getElementById('btn-month-picker').onclick = (e) => {
+        e.stopPropagation();
+        const pop = document.getElementById('month-picker-popover');
+        if (!pop) return;
+        const opening = pop.classList.contains('hidden');
+        if (opening) {
+          monthPickerViewYear = parseInt(String(state.ui.filterMonth || localMonthStr()).slice(0, 4), 10) || new Date().getFullYear();
+          renderMonthPickerGrid();
+          pop.classList.remove('hidden');
+        } else {
+          pop.classList.add('hidden');
+        }
+      };
+      document.getElementById('mp-prev-year').onclick = (e) => { e.stopPropagation(); monthPickerViewYear--; renderMonthPickerGrid(); };
+      document.getElementById('mp-next-year').onclick = (e) => { e.stopPropagation(); monthPickerViewYear++; renderMonthPickerGrid(); };
+      document.getElementById('mp-this-month').onclick = (e) => {
+        e.stopPropagation();
+        state.ui.filterMonth = localMonthStr();
+        state.ui.recordsPage = 1;
+        closeMonthPicker();
+        renderAll();
+      };
+      document.getElementById('mp-close').onclick = (e) => { e.stopPropagation(); closeMonthPicker(); };
+      document.addEventListener('click', (e) => {
+        const wrap = document.getElementById('month-picker-wrap');
+        if (wrap && !wrap.contains(e.target)) closeMonthPicker();
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMonthPicker(); });
+
       document.getElementById('filter-year').onchange = e => { state.ui.filterYear = e.target.value; state.ui.recordsPage = 1; renderRecords(); };
-      document.getElementById('filter-trip').onchange = e => { state.ui.filterTrip = e.target.value; state.ui.recordsPage = 1; renderRecords(); };
-      document.getElementById('filter-member').onchange = e => { state.ui.filterMember = e.target.value; document.getElementById('dash-member-filter').value = e.target.value; state.ui.dashMember = e.target.value; renderAll(); };
-      document.getElementById('filter-type').onchange = e => { state.ui.filterType = e.target.value; state.ui.recordsPage = 1; renderRecords(); };
+      document.getElementById('btn-year-prev').onclick = () => {
+        const cur = parseInt(state.ui.filterYear, 10) || new Date().getFullYear();
+        state.ui.filterYear = String(Math.max(2020, cur - 1));
+        state.ui.recordsPage = 1;
+        renderRecords();
+      };
+      document.getElementById('btn-year-next').onclick = () => {
+        const cur = parseInt(state.ui.filterYear, 10) || new Date().getFullYear();
+        state.ui.filterYear = String(Math.min(2032, cur + 1));
+        state.ui.recordsPage = 1;
+        renderRecords();
+      };
+
+      // Type filter tags (All, Income, Expense, Transfer)
+      document.querySelectorAll('.rec-type-tag').forEach(b => b.onclick = () => {
+        state.ui.filterType = b.dataset.ftype;
+        if (state.ui.filterType === 'TRANSFER') state.ui.filterCategory = 'ALL';
+        state.ui.recordsPage = 1;
+        renderRecords();
+      });
+
+      // Scope filter tags (All, Household, Trips)
+      document.querySelectorAll('.rec-scope-tag').forEach(b => b.onclick = () => {
+        state.ui.filterTrip = b.dataset.fscope;
+        state.ui.recordsPage = 1;
+        renderRecords();
+      });
+
+      // Clear active category chip
+      const clearCatBtn = document.getElementById('btn-clear-cat-filter');
+      if (clearCatBtn) clearCatBtn.onclick = () => {
+        state.ui.filterCategory = 'ALL';
+        state.ui.recordsPage = 1;
+        renderRecords();
+      };
+
       document.getElementById('btn-records-prev').onclick = () => { state.ui.recordsPage = Math.max(1, (state.ui.recordsPage || 1) - 1); renderRecords(); };
       document.getElementById('btn-records-next').onclick = () => { state.ui.recordsPage = (state.ui.recordsPage || 1) + 1; renderRecords(); };
-      document.getElementById('dash-member-filter').onchange = e => { state.ui.dashMember = e.target.value; state.ui.filterMember = e.target.value; document.getElementById('filter-member').value = e.target.value; renderDashboard(); };
+      document.getElementById('dash-member-filter').onchange = e => {
+        state.ui.dashMember = e.target.value;
+        state.ui.filterMember = e.target.value;
+        renderDashboard();
+        syncRecordsFilterUI();
+      };
 
       // TX form
       document.querySelectorAll('.tx-type-btn').forEach(b => b.onclick = () => setTxTypeUI(b.dataset.txtype));
@@ -4128,7 +4508,7 @@
             const totalSpent = budgeted.reduce((s, x) => s + x.spent, 0);
             const totalBudget = budgeted.reduce((s, x) => s + x.budget, 0);
             const totalPct = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
-            const pctCls = totalPct >= 90 ? 'bg-rose-50 text-rose-600' : totalPct >= 75 ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-jp-sage';
+            const pctCls = budgetTone(totalPct).pillCls;
             summaryEl.innerHTML = `
               <div class="flex items-center justify-between gap-2">
                 <div class="text-xs text-jp-muted">
@@ -4146,8 +4526,7 @@
         // 1. Budgeted expense items sorted by usage % descending
         budgeted.forEach(({ cat, spent, budget, pct }) => {
           const barW = Math.min(100, Math.max(0, pct));
-          const barCol = pct >= 90 ? 'bg-rose-500' : pct >= 75 ? 'bg-amber-500' : 'bg-jp-sage';
-          const pctCls = pct >= 90 ? 'bg-rose-50 text-rose-600' : pct >= 75 ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-jp-sage';
+          const tone = budgetTone(pct);
           const card = document.createElement('div');
           card.className = 'p-3.5 bg-[#f7f5fa] rounded-xl border border-jp-border space-y-2';
           card.innerHTML = `
@@ -4157,12 +4536,12 @@
                 <span class="text-sm font-bold text-jp-text truncate">${escHtml(cat.name)}</span>
               </div>
               <div class="flex items-center gap-2 flex-shrink-0">
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${pctCls}">${pct}%</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${tone.pillCls}">${pct}%</span>
                 <button class="px-2.5 py-1 text-xs font-semibold bg-white border border-jp-border rounded-lg text-jp-text hover:bg-[#ede8f4]" data-cid="${escHtml(cat.id)}">${escHtml(t('edit'))}</button>
               </div>
             </div>
             <div class="w-full h-2 bg-white rounded-full overflow-hidden border border-jp-border/60">
-              <div class="h-full ${barCol} rounded-full transition-all" style="width:${barW}%"></div>
+              <div class="h-full rounded-full transition-all" style="width:${barW}%;${tone.barStyle}"></div>
             </div>
             <div class="flex justify-between text-[11px] text-jp-muted font-medium">
               <span>${escHtml(t('usedLabel'))}: <strong class="text-jp-text">${escHtml(formatMoney(spent))}</strong></span>
@@ -4657,8 +5036,7 @@
     }
 
     function populateFilters() {
-      fillSelect(document.getElementById('dash-member-filter'), [{ id: 'ALL', name: 'All Members', avatar: '👥' }, ...state.members], m => m.id, m => `${m.avatar || ''} ${m.name}`, state.ui.dashMember);
-      fillSelect(document.getElementById('filter-member'), [{ id: 'ALL', name: 'All Members', avatar: '👥' }, ...state.members], m => m.id, m => `${m.avatar || ''} ${m.name}`, state.ui.filterMember);
+      fillSelect(document.getElementById('dash-member-filter'), [{ id: 'ALL', name: t('allMembers'), avatar: '👥' }, ...state.members], m => m.id, m => `${m.avatar || ''} ${m.name}`, state.ui.dashMember);
       const yearSel = document.getElementById('filter-year');
       if (yearSel) {
         yearSel.innerHTML = '';
@@ -4667,15 +5045,7 @@
         }
         yearSel.value = state.ui.filterYear;
       }
-      const fMonth = document.getElementById('filter-month'); if (fMonth) fMonth.value = state.ui.filterMonth;
-      const tripSel = document.getElementById('filter-trip');
-      if (tripSel) {
-        tripSel.innerHTML = '<option value="ALL">All Records</option><option value="HOUSEHOLD">Household Only</option><option value="TRIPS_ONLY">Trips Only</option>';
-        state.trips.forEach(t => {
-          const o = document.createElement('option'); o.value = t.id; o.textContent = '✈️ ' + t.name; tripSel.appendChild(o);
-        });
-        tripSel.value = state.ui.filterTrip;
-      }
+      syncRecordsFilterUI();
     }
 
     // =========================================================
@@ -4839,24 +5209,10 @@
         if (b.dataset.period === 'month') b.textContent = t('month');
       });
 
-      // Filter selects first options
-      const fm = document.getElementById('filter-member');
-      if (fm && fm.options[0]) fm.options[0].textContent = t('allMembers');
-      const ft = document.getElementById('filter-type');
-      if (ft && ft.options.length >= 4) {
-        ft.options[0].textContent = t('allTypes');
-        ft.options[1].textContent = t('expense');
-        ft.options[2].textContent = t('incomeType');
-        ft.options[3].textContent = t('transferType');
-      }
-      const ftrip = document.getElementById('filter-trip');
-      if (ftrip && ftrip.options.length >= 3) {
-        ftrip.options[0].textContent = t('allRecords');
-        ftrip.options[1].textContent = t('householdOnly');
-        ftrip.options[2].textContent = t('tripsOnly');
-      }
+      // Dashboard member filter & Records filter chips/picker
       const dm = document.getElementById('dash-member-filter');
-      if (dm && dm.options[0]) dm.options[0].textContent = t('allMembers');
+      if (dm && dm.options[0]) dm.options[0].textContent = '👥 ' + t('allMembers');
+      syncRecordsFilterUI();
 
       // Assets section headings
       const assetsH = document.querySelector('#page-assets h3.text-xl');
@@ -4888,8 +5244,7 @@
       Lset('lbl-this-vs-last', 'thisVsLast');
       Lset('lbl-recent', 'recent');
       Lset('lbl-category-budgets', 'categoryBudgets');
-      Lset('lbl-budget-click', 'budgetClick');
-      Lset('lbl-manage-arrow', 'manageArrow');
+      Lset('btn-dash-manage-budgets', 'manageArrow');
       Lset('lbl-active-trips', 'activeTrips');
       Lset('lbl-active-trips-sub', 'tripsSub');
       Lset('lbl-liquid-assets', 'liquidAssets');
@@ -5181,6 +5536,7 @@
         filterMember: 'ALL',
         filterTrip: 'ALL',
         filterType: 'ALL',
+        filterCategory: 'ALL',
         activeTermTab: 'active',
         dashMember: 'ALL',
         recordsPage: 1,
