@@ -604,7 +604,7 @@
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-jp-muted">
               <div class="space-y-1">
-                <p><strong>Build:</strong> CatButler-3.0.6 (PWA · IndexedDB)</p>
+                <p><strong>Build:</strong> CatButler-3.0.7 (PWA · IndexedDB)</p>
                 <p id="lbl-update-status">Clean modular rewrite · Single file · All core features retained</p>
               </div>
               <div class="flex flex-wrap gap-2 self-start sm:self-auto flex-shrink-0">
@@ -1397,7 +1397,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-3.0.6';
+    const APP_VERSION = 'CatButler-3.0.7';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -2786,10 +2786,20 @@
       });
       const addBtn = document.getElementById('btn-add-tx');
       const trBtn = document.getElementById('btn-header-transfer');
-      if (name === 'dashboard' || name === 'records') addBtn.classList.remove('hidden');
-      else addBtn.classList.add('hidden');
-      if (name === 'assets') trBtn.classList.remove('hidden');
-      else trBtn.classList.add('hidden');
+      // Keep `hidden` always so mobile stays hidden; only toggle sm:flex for desktop page visibility
+      if (name === 'dashboard' || name === 'records') {
+        addBtn.classList.add('hidden', 'sm:flex');
+      } else {
+        addBtn.classList.add('hidden');
+        addBtn.classList.remove('sm:flex');
+      }
+      if (name === 'assets') {
+        trBtn.classList.remove('hidden');
+        trBtn.classList.add('sm:flex');
+      } else {
+        trBtn.classList.add('hidden');
+        trBtn.classList.remove('sm:flex');
+      }
       window.scrollTo({ top: 0, behavior: 'instant' });
       renderPage(name);
     }
