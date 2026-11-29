@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-3.0.4",
-  "notes": "Mobile: elevated centre Add Record button in bottom nav for easier thumb access. Expense form now lists Wallets & Credit Cards before Bank accounts (Income/Transfer keep bank-first order). Account lists refresh correctly when switching transaction type.",
-  "notesZh": "手機：底部導覽列中央新增凸起「新增紀錄」按鈕，方便單手操作。支出表單的戶口下拉改為先顯示錢包／信用卡，再顯示銀行（收入與轉帳維持銀行優先）。切換收支類型時戶口列表會即時按新順序重整。"
+  "version": "CatButler-3.0.6",
+  "notes": "Assets: Term Investment cards match Liquid Assets layout (grid, status tag with days left, member avatar). Tasks modal uses header bell icon; overdue cards rose-tinted, due-today amber. Also: hide header Add Record on mobile; Records summary shows Income / Expenses / Surplus labels.",
+  "notesZh": "資產：定期存款卡片改為與流動資產相同的格狀設計，顯示剩餘日數／狀態標籤，並加上成員頭像色圈。待辦事項改用與頂部相同的鈴鐺圖示；逾期卡片玫瑰色、今日到期琥珀色。另：手機隱藏頂部「新增紀錄」；紀錄摘要列加上收入／支出／結餘標籤。"
 }

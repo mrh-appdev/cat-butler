@@ -193,9 +193,9 @@
             <span id="bell-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
           </button>
           <button id="btn-header-transfer" class="hidden sm:flex items-center gap-2 bg-jp-honey hover:bg-amber-600 text-white text-xs font-bold px-3 py-2.5 rounded-xl shadow">↔ Transfer</button>
-          <button id="btn-add-tx" class="flex items-center gap-2 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-bold px-3 sm:px-4 py-2.5 rounded-xl shadow">
+          <button id="btn-add-tx" class="hidden sm:flex items-center gap-2 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-bold px-3 sm:px-4 py-2.5 rounded-xl shadow">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            <span class="hidden sm:inline">Add Record</span>
+            <span>Add Record</span>
           </button>
         </div>
       </header>
@@ -448,7 +448,7 @@
               <button id="tab-fd-active" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white shadow-sm">Active</button>
               <button id="tab-fd-done" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-jp-muted">Completed</button>
             </div>
-            <div id="fd-list" class="space-y-3"></div>
+            <div id="fd-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
           </div>
         </section>
 
@@ -604,7 +604,7 @@
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-jp-muted">
               <div class="space-y-1">
-                <p><strong>Build:</strong> CatButler-3.0.4 (PWA · IndexedDB)</p>
+                <p><strong>Build:</strong> CatButler-3.0.6 (PWA · IndexedDB)</p>
                 <p id="lbl-update-status">Clean modular rewrite · Single file · All core features retained</p>
               </div>
               <div class="flex flex-wrap gap-2 self-start sm:self-auto flex-shrink-0">
@@ -1087,7 +1087,9 @@
     <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform">
       <div class="bg-gradient-to-r from-[#efe8f6] via-[#fbf6e9] to-[#efe8f6] px-4 py-3.5 border-b border-[#d6c7e8] flex justify-between items-center gap-3 flex-shrink-0">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-white/90 border border-[#d6c7e8] flex items-center justify-center text-base flex-shrink-0 shadow-sm">🔔</div>
+          <div class="w-9 h-9 rounded-xl bg-[#ede8f4] border border-[#d6c7e8] flex items-center justify-center text-jp-text flex-shrink-0 shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17a3 3 0 006 0"/><circle cx="18" cy="6" r="2.5" fill="currentColor" stroke="none"/></svg>
+          </div>
           <div class="min-w-0">
             <h3 id="tasks-title" class="text-base font-extrabold text-jp-terracotta truncate">Due Tasks</h3>
             <p id="tasks-count" class="text-xs text-jp-muted leading-snug">0 pending</p>
@@ -1395,7 +1397,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-3.0.4';
+    const APP_VERSION = 'CatButler-3.0.6';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -2662,8 +2664,12 @@
           const amtColor = item.ruleType === 'INCOME' ? 'text-[#4c6e55]' : 'text-jp-terracotta';
           const amtPrefix = item.ruleType === 'INCOME' ? '+' : item.ruleType === 'EXPENSE' ? '-' : '';
           const actionText = item.kind === 'FD' ? t('settleTerm') : t('doIt');
+          // Distinct card surfaces: overdue (rose), due today (amber), upcoming (default)
+          let cardCls = 'bg-[#f7f5fa] border-jp-border';
+          if (item.diffDays < 0) cardCls = 'bg-[#fdf2f4] border-[#e8c4ce]';
+          else if (item.diffDays === 0) cardCls = 'bg-[#fff8eb] border-amber-200';
           const row = document.createElement('div');
-          row.className = 'bg-[#f7f5fa] p-4 rounded-xl border border-jp-border flex justify-between gap-3 items-center';
+          row.className = `p-4 rounded-xl border flex justify-between gap-3 items-center ${cardCls}`;
           row.innerHTML = `
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
@@ -2674,7 +2680,7 @@
               <div class="text-xs font-bold ${amtColor} mt-0.5">${amtPrefix}${escHtml(formatMoney(item.amount, item.currency))}</div>
             </div>
             <div class="flex gap-1.5 flex-shrink-0">
-              <button class="px-2 py-1 text-xs text-jp-muted hover:bg-[#e8e0f0] rounded-lg" data-dismiss="${escHtml(item.key)}">${escHtml(t('dismiss'))}</button>
+              <button class="px-2 py-1 text-xs text-jp-muted hover:bg-white/70 rounded-lg" data-dismiss="${escHtml(item.key)}">${escHtml(t('dismiss'))}</button>
               <button class="px-3 py-1.5 bg-jp-terracotta text-white text-xs font-bold rounded-xl" data-exec="${escHtml(item.key)}">${escHtml(actionText)}</button>
             </div>`;
           list.appendChild(row);
@@ -3227,10 +3233,10 @@
         const netStr = totals.surplus < 0 ? ('-' + formatMoney(Math.abs(totals.surplus))) : formatMoney(totals.surplus);
         sumBar.innerHTML = `
           <span class="font-bold text-jp-muted">${txs.length} ${escHtml(t('recordsCount'))}</span>
-          <div class="flex flex-wrap items-center gap-3 font-bold">
-            <span class="text-jp-sage">+${escHtml(formatMoney(totals.income).replace('HKD ', ''))}</span>
-            <span class="text-[#9c4964]">-${escHtml(formatMoney(totals.expense).replace('HKD ', ''))}</span>
-            <span class="${netCls}">${escHtml(t('surplus'))}: ${escHtml(netStr.replace('HKD ', ''))}</span>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-bold">
+            <span class="text-jp-sage"><span class="text-[10px] font-semibold uppercase tracking-wide opacity-80">${escHtml(t('income'))}</span> +${escHtml(formatMoney(totals.income).replace('HKD ', ''))}</span>
+            <span class="text-[#9c4964]"><span class="text-[10px] font-semibold uppercase tracking-wide opacity-80">${escHtml(t('expenses'))}</span> -${escHtml(formatMoney(totals.expense).replace('HKD ', ''))}</span>
+            <span class="${netCls}"><span class="text-[10px] font-semibold uppercase tracking-wide opacity-80">${escHtml(t('surplus'))}</span> ${escHtml(netStr.replace('HKD ', ''))}</span>
           </div>`;
       }
       const pageSize = state.ui.recordsPageSize || 20;
@@ -3332,26 +3338,62 @@
 
       document.querySelectorAll('[data-edit-acc]').forEach(b => b.onclick = () => openAccount(b.dataset.editAcc));
 
-      // Term deposits
+      // Term deposits — aligned with Liquid Assets & Cards card style
       const fdList = document.getElementById('fd-list');
       fdList.innerHTML = '';
       const today = new Date(); today.setHours(0,0,0,0);
+      const todayStr = localDateStr();
       let prin = 0, interest = 0;
       const filtered = state.fixedDeposits.filter(fd => {
         const due = parseLocalDate(fd.dueDate);
         const done = !!fd.settled || due < today;
         return state.ui.activeTermTab === 'active' ? !done : done;
       }).sort((a, b) => parseLocalDate(a.dueDate) - parseLocalDate(b.dueDate));
-      if (!filtered.length) fdList.innerHTML = '<p class="text-xs text-jp-subtle py-4 text-center">' + t('emptyTerms') + '</p>';
+      if (!filtered.length) {
+        fdList.innerHTML = '<p class="text-xs text-jp-subtle py-4 text-center col-span-full">' + t('emptyTerms') + '</p>';
+      }
       filtered.forEach(fd => {
         const p = Number(fd.principal) || 0;
         const int = Number(fd.expectedReturn != null ? fd.expectedReturn : fd.rate) || 0; // rate legacy
         prin += convertToHKD(p, fd.currency);
         interest += convertToHKD(int, fd.currency);
         const m = getMember(fd.memberId);
+        const due = parseLocalDate(fd.dueDate);
+        const settled = !!fd.settled;
+        const done = settled || due < today;
+        const diffDays = daysBetween(todayStr, fd.dueDate);
+        let statusText, statusCls;
+        if (settled) {
+          statusText = state.lang === 'zh' ? '已結算' : 'Settled';
+          statusCls = 'bg-[#e8f0ea] text-[#4c6e55]';
+        } else if (diffDays < 0) {
+          statusText = state.lang === 'zh' ? `逾期 ${Math.abs(diffDays)} 日` : `Overdue ${Math.abs(diffDays)}d`;
+          statusCls = 'bg-[#f8edf1] text-[#9c526a]';
+        } else if (diffDays === 0) {
+          statusText = t('dueToday');
+          statusCls = 'bg-amber-100 text-amber-800';
+        } else if (done) {
+          statusText = state.lang === 'zh' ? '已到期' : 'Matured';
+          statusCls = 'bg-[#ede8f4] text-jp-muted';
+        } else {
+          statusText = state.lang === 'zh' ? `尚餘 ${diffDays} 日` : `${diffDays}d left`;
+          statusCls = diffDays <= 7 ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-white border border-jp-border text-jp-text';
+        }
         const card = document.createElement('div');
-        card.className = 'bg-[#f7f5fa] p-4 rounded-2xl border border-jp-border flex justify-between';
-        card.innerHTML = `<div><h4 class="text-sm font-bold">${escHtml(fd.bank)}</h4><p class="text-[11px] text-jp-muted">${escHtml(fd.startDate)} → ${escHtml(fd.dueDate)}</p><div class="text-base font-extrabold mt-1">${escHtml(formatMoney(p, fd.currency))}</div></div><div class="text-right"><button class="text-xs font-bold text-jp-muted" data-edit-fd="${escHtml(fd.id)}">✏️</button><div class="text-xs mt-2">${escHtml(m.avatar)} ${escHtml(m.name)}</div></div>`;
+        card.className = 'bg-[#f7f5fa] p-4 rounded-2xl border border-jp-border space-y-2 relative';
+        card.innerHTML = `
+          <div class="flex justify-between items-start gap-2">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${statusCls}">${escHtml(statusText)}</span>
+            <button type="button" class="text-xs text-jp-muted font-bold flex-shrink-0" data-edit-fd="${escHtml(fd.id)}">✏️</button>
+          </div>
+          <h4 class="text-sm font-bold">${escHtml(fd.bank)}</h4>
+          <p class="text-[10px] text-jp-muted font-semibold">${escHtml(fd.startDate)} → ${escHtml(fd.dueDate)}</p>
+          <div class="text-lg font-extrabold text-jp-text">${escHtml(formatMoney(p, fd.currency))}</div>
+          <div class="text-[11px] text-jp-sage font-semibold">+${escHtml(formatMoney(int, fd.currency))} ${state.lang === 'zh' ? '預期回報' : 'est. return'}</div>
+          <div class="flex items-center gap-1.5 pt-2 border-t border-jp-border/50">
+            <span class="w-6 h-6 rounded-full text-white text-[10px] flex items-center justify-center" style="background:${escHtml(m.color)}">${escHtml(m.avatar)}</span>
+            <span class="text-xs font-semibold">${escHtml(m.name)}</span>
+          </div>`;
         fdList.appendChild(card);
       });
       document.querySelectorAll('[data-edit-fd]').forEach(b => b.onclick = () => openFd(b.dataset.editFd));
