@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-3.0.3",
-  "notes": "Fixed update banner refresh error (clean Service Worker handoff & cache reset) and moved Check for Updates button to the top of Settings",
-  "notesZh": "修正更新提示欄點擊立即更新時的載入錯誤（改善 Service Worker 與快取切換），並將「檢查更新」按鈕移至設定頁頂部標題旁"
+  "version": "CatButler-3.0.4",
+  "notes": "Mobile: elevated centre Add Record button in bottom nav for easier thumb access. Expense form now lists Wallets & Credit Cards before Bank accounts (Income/Transfer keep bank-first order). Account lists refresh correctly when switching transaction type.",
+  "notesZh": "手機：底部導覽列中央新增凸起「新增紀錄」按鈕，方便單手操作。支出表單的戶口下拉改為先顯示錢包／信用卡，再顯示銀行（收入與轉帳維持銀行優先）。切換收支類型時戶口列表會即時按新順序重整。"
 }
