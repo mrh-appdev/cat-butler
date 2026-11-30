@@ -51,6 +51,15 @@
     html.font-scale-big { font-size: 112.5%; }
     html.font-scale-large { font-size: 125%; }
     body { min-height: 100%; font-family: 'Inter', sans-serif; background: #f7f5fa; color: #2c2833; overflow-x: hidden; }
+    /* Settings card polish */
+    .settings-card { background: #fffcfe; border: 1px solid #e6e0ee; border-radius: 1.25rem; padding: 1.1rem 1.15rem; box-shadow: 0 1px 2px rgba(100,61,152,.04); }
+    .settings-icon { width: 2.25rem; height: 2.25rem; border-radius: 0.75rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1rem; }
+    .font-size-btn { flex: 1; min-width: 4.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; padding: 0.85rem 0.5rem; border-radius: 1rem; border: 1.5px solid #e6e0ee; background: #fff; transition: all .15s ease; cursor: pointer; }
+    .font-size-btn .aa { font-weight: 700; color: #2c2833; line-height: 1; }
+    .font-size-btn .lbl { font-size: 0.7rem; font-weight: 600; color: #7a7385; }
+    .font-size-btn.active { border-color: #6A4C9C; background: #f3ebf9; box-shadow: 0 0 0 1px #6A4C9C; }
+    .font-size-btn.active .aa, .font-size-btn.active .lbl { color: #6A4C9C; }
+    .settings-action-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem 1rem; border-radius: 0.9rem; font-size: 0.8125rem; font-weight: 600; transition: all .15s ease; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #ede8f4; }
     ::-webkit-scrollbar-thumb { background: #c4b8d6; border-radius: 4px; }
@@ -456,176 +465,227 @@
         </section>
 
         <!-- SETTINGS -->
-        <section id="page-settings" class="page-pane hidden space-y-6">
-          <div class="bg-jp-card p-6 rounded-2xl border border-jp-border shadow-sm space-y-8">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-              <div class="min-w-0">
-                <h3 id="lbl-settings-title" class="text-lg font-bold text-jp-text">Settings & Controls</h3>
-                <p id="lbl-settings-sub" class="text-xs text-jp-muted">Household, money setup, travel, automation, security</p>
-              </div>
-              <button type="button" id="btn-check-update" class="px-3.5 py-2 bg-[#efe8f6] hover:bg-[#e5daf3] border border-[#d6c7e8] text-jp-terracotta text-xs font-bold rounded-xl shadow-sm flex-shrink-0 transition">🔄 Check for Updates</button>
-            </div>
+        <section id="page-settings" class="page-pane hidden space-y-4">
+          <div class="px-0.5 pt-1">
+            <h3 id="lbl-settings-title" class="text-xl font-extrabold text-jp-text tracking-tight">Settings & Controls</h3>
+            <p id="lbl-settings-sub" class="text-xs text-jp-muted mt-0.5">Household, money setup, travel, automation, security</p>
+          </div>
 
-            <!-- Household -->
-            <div class="border-b border-jp-border pb-6 space-y-3">
-              <div class="flex justify-between items-center">
-                <div>
+          <div class="settings-card space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="settings-icon bg-rose-50 text-rose-500">👤</div>
+                <div class="min-w-0">
                   <h4 id="lbl-hh-members" class="text-sm font-bold text-jp-text">Household Members</h4>
-                  <p id="lbl-hh-sub" class="text-xs text-jp-muted">Profiles, roles, colours</p>
+                  <p id="lbl-hh-sub" class="text-[11px] text-jp-muted leading-snug">Profiles, roles, colours</p>
                 </div>
-                <button id="btn-manage-members" class="px-4 py-2.5 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-semibold rounded-xl shadow">Manage Members</button>
               </div>
-              <div id="settings-members" class="flex flex-wrap gap-2"></div>
+              <button id="btn-manage-members" class="px-3.5 py-2 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-semibold rounded-xl shadow-sm flex-shrink-0">+ Manage</button>
             </div>
+            <div id="settings-members" class="flex flex-wrap gap-2"></div>
+          </div>
 
-            <!-- Money setup -->
-            <div class="border-b border-jp-border pb-6 space-y-3">
-              <div class="flex justify-between items-center">
-                <div>
+          <div class="settings-card">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="settings-icon bg-purple-50 text-jp-terracotta">🎯</div>
+                <div class="min-w-0">
                   <h4 id="lbl-cat-budgets" class="text-sm font-bold text-jp-text">Categories & Budgets</h4>
-                  <p id="lbl-cat-sub" class="text-xs text-jp-muted">Monthly limits and icons</p>
+                  <p id="lbl-cat-sub" class="text-[11px] text-jp-muted leading-snug">Monthly limits and icons</p>
                 </div>
-                <button id="btn-manage-categories" class="px-4 py-2.5 bg-[#efe8f6] hover:bg-[#e8e0f0] text-jp-terracotta text-xs font-semibold rounded-xl">Manage Categories</button>
               </div>
-            </div>
-
-            <div class="border-b border-jp-border pb-6 space-y-3">
-              <div class="flex justify-between items-center">
-                <div>
-                  <h4 id="lbl-fx" class="text-sm font-bold text-jp-text">FX Rates (vs 1 HKD)</h4>
-                  <p id="lbl-fx-sub" class="text-xs text-jp-muted">Multi-currency conversion</p>
-                </div>
-                <button id="btn-manage-fx" class="px-4 py-2.5 bg-jp-sage hover:bg-jp-sageHover text-white text-xs font-semibold rounded-xl shadow">Manage FX</button>
-              </div>
-            </div>
-
-            <!-- Travel -->
-            <div class="border-b border-jp-border pb-6 space-y-3">
-              <div class="flex justify-between items-center">
-                <div>
-                  <h4 id="lbl-travel" class="text-sm font-bold text-jp-text">Travel Trips</h4>
-                  <p id="lbl-travel-sub" class="text-xs text-jp-muted">Sandboxes with locked rates</p>
-                </div>
-                <button id="btn-manage-trips" class="px-4 py-2.5 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-semibold rounded-xl shadow">Manage Trips</button>
-              </div>
-              <div id="settings-trips" class="flex flex-wrap gap-2"></div>
-            </div>
-
-            <!-- Automation -->
-            <div class="border-b border-jp-border pb-6 space-y-3">
-              <div class="flex justify-between items-center">
-                <div>
-                  <h4 id="lbl-rules" class="text-sm font-bold text-jp-text">Recurring Rules</h4>
-                  <p id="lbl-rules-sub" class="text-xs text-jp-muted">Recurring expenses, incomes & transfers</p>
-                </div>
-                <button id="btn-manage-rules" class="px-4 py-2.5 bg-jp-honey hover:bg-amber-600 text-white text-xs font-semibold rounded-xl shadow">Manage Rules</button>
-              </div>
-              <div id="settings-rules" class="flex flex-wrap gap-2"></div>
-            </div>
-
-            <!-- Security -->
-            <div class="border-b border-jp-border pb-6 space-y-3">
-              <h4 id="lbl-pin" class="text-sm font-bold text-jp-text">PIN & Security</h4>
-              <p id="pin-status" class="text-xs text-jp-muted">No PIN set</p>
-              <div class="flex flex-wrap gap-2">
-                <button id="btn-pin-setup" class="px-4 py-2.5 bg-jp-text text-white text-xs font-semibold rounded-xl">Setup PIN</button>
-                <button id="btn-pin-change" class="hidden px-4 py-2.5 bg-[#ede8f4] text-jp-text text-xs font-semibold rounded-xl">Change PIN</button>
-                <button id="btn-pin-remove" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Remove PIN</button>
-              </div>
-            </div>
-
-            <!-- Data -->
-            <div class="border-b border-jp-border pb-6 space-y-3">
-              <h4 id="lbl-data" class="text-sm font-bold text-jp-text">Data & Backup</h4>
-              <p id="lbl-data-sub" class="text-xs text-jp-muted">JSON export, AES backup, restore, reset</p>
-              <div class="flex flex-wrap gap-2">
-                <button id="btn-export-json" class="px-4 py-2.5 bg-jp-sage text-white text-xs font-semibold rounded-xl shadow">Download JSON</button>
-                <button id="btn-backup" class="px-4 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl shadow">Encrypted Backup</button>
-                <button id="btn-restore" class="px-4 py-2.5 bg-jp-honey text-white text-xs font-semibold rounded-xl shadow">Restore</button>
-                <button id="btn-reset" class="px-4 py-2.5 bg-rose-600 text-white text-xs font-semibold rounded-xl shadow">Reset App</button>
-                <input type="file" id="file-restore" accept=".json" class="hidden">
-              </div>
-            </div>
-
-            <div class="border-b border-jp-border pb-6 space-y-3">
-              <div class="flex justify-between items-center gap-3">
-                <div>
-                  <h4 id="lbl-wizard" class="text-sm font-bold text-jp-text">Setup wizard</h4>
-                  <p id="lbl-wizard-sub" class="text-xs text-jp-muted">Re-run guided setup anytime</p>
-                </div>
-                <button id="btn-open-wizard" data-action="open-wizard" type="button" class="px-4 py-2.5 bg-[#efe8f6] hover:bg-[#e8e0f0] text-jp-terracotta text-xs font-semibold rounded-xl">Open setup wizard</button>
-              </div>
-            </div>
-
-            <div class="border-b border-jp-border pb-6 space-y-3">
-              <h4 id="settings-lang-label" class="text-sm font-bold text-jp-text">Language</h4>
-              <p id="settings-lang-sub" class="text-xs text-jp-muted">English · 繁體中文（香港）</p>
-              <div class="flex gap-2 flex-wrap">
-                <button id="btn-lang-en" type="button" class="px-4 py-2.5 bg-[#ede8f4] hover:bg-[#e8e0f0] text-jp-text text-xs font-semibold rounded-xl">English</button>
-                <button id="btn-lang-zh" type="button" class="px-4 py-2.5 bg-[#ede8f4] hover:bg-[#e8e0f0] text-jp-text text-xs font-semibold rounded-xl">繁體中文</button>
-              </div>
-            </div>
-
-            <div class="border-b border-jp-border pb-6 space-y-3">
-              <h4 id="settings-fontsize-label" class="text-sm font-bold text-jp-text">Font Size</h4>
-              <p id="settings-fontsize-sub" class="text-xs text-jp-muted">Standard · Big · Large</p>
-              <div class="flex gap-2 flex-wrap">
-                <button id="btn-font-standard" type="button" data-fontsize="standard" class="px-4 py-2.5 bg-[#ede8f4] hover:bg-[#e8e0f0] text-jp-text text-xs font-semibold rounded-xl">Standard</button>
-                <button id="btn-font-big" type="button" data-fontsize="big" class="px-4 py-2.5 bg-[#ede8f4] hover:bg-[#e8e0f0] text-jp-text text-xs font-semibold rounded-xl">Big</button>
-                <button id="btn-font-large" type="button" data-fontsize="large" class="px-4 py-2.5 bg-[#ede8f4] hover:bg-[#e8e0f0] text-jp-text text-xs font-semibold rounded-xl">Large</button>
-              </div>
-            </div>
-
-            <div class="border-b border-jp-border pb-6 space-y-3">
-              <h4 id="lbl-manual" class="text-sm font-bold text-jp-text">User Manual</h4>
-              <p id="lbl-manual-sub" class="text-xs text-jp-muted">Collapsible guide</p>
-              <details class="bg-[#f7f5fa] rounded-xl border border-jp-border p-3" open>
-                <summary class="text-xs font-bold text-jp-text cursor-pointer" data-i18n-sum="guideStart">Getting started</summary>
-                <ol id="guide-start" class="mt-2 text-[11px] text-jp-muted space-y-1 list-decimal list-inside">
-                  <li>Open Setup wizard (or first launch) — pick language</li>
-                  <li>Add household members (avatar + colour)</li>
-                  <li>Optional: category budgets</li>
-                  <li>Add banks / wallets / credit cards</li>
-                  <li>Log daily spend with Add Record</li>
-                </ol>
-              </details>
-              <details class="bg-[#f7f5fa] rounded-xl border border-jp-border p-3">
-                <summary class="text-xs font-bold text-jp-text cursor-pointer" data-i18n-sum="guideRecords">Records & filters</summary>
-                <p id="guide-records" class="mt-2 text-[11px] text-jp-muted">Year or Month view. List is paginated (20 per page) and grouped by date. Filter by member, trip, or type.</p>
-              </details>
-              <details class="bg-[#f7f5fa] rounded-xl border border-jp-border p-3">
-                <summary class="text-xs font-bold text-jp-text cursor-pointer" data-i18n-sum="guideAssets">Assets & terms</summary>
-                <p id="guide-assets" class="mt-2 text-[11px] text-jp-muted">Banks, wallets, credit cards under Assets. Term deposits use Expected return (amount), not APY%. Transfers update balances live.</p>
-              </details>
-              <details class="bg-[#f7f5fa] rounded-xl border border-jp-border p-3">
-                <summary class="text-xs font-bold text-jp-text cursor-pointer" data-i18n-sum="guideTrips">Trips & FX</summary>
-                <p id="guide-trips" class="mt-2 text-[11px] text-jp-muted">Create a trip with locked FX rate, tag expenses, open trip report for cost-split by member. Active trips show on Dashboard only when present.</p>
-              </details>
-              <details class="bg-[#f7f5fa] rounded-xl border border-jp-border p-3">
-                <summary class="text-xs font-bold text-jp-text cursor-pointer" data-i18n-sum="guideBackup">Backup, PIN & reset</summary>
-                <p id="guide-backup" class="mt-2 text-[11px] text-jp-muted">JSON export anytime. AES backup on HTTPS/localhost. Lost PIN: Restore or Reset from lock screen. Reset clears all local data (first-time state).</p>
-              </details>
-              <details class="bg-[#f7f5fa] rounded-xl border border-jp-border p-3">
-                <summary class="text-xs font-bold text-jp-text cursor-pointer" data-i18n-sum="guideLimits">Limitations</summary>
-                <ul id="guide-limits" class="mt-2 text-[11px] text-jp-muted space-y-1 list-disc list-inside">
-                  <li>Local browser storage only — no cloud sync</li>
-                  <li>No bank feed / auto-import</li>
-                  <li>AES requires secure context (HTTPS or localhost)</li>
-                </ul>
-              </details>
-            </div>
-
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-jp-muted">
-              <div class="space-y-1">
-                <p><strong>Build:</strong> CatButler-3.0.8 (PWA · IndexedDB)</p>
-                <p id="lbl-update-status">Clean modular rewrite · Single file · All core features retained</p>
-              </div>
-              <div class="flex flex-wrap gap-2 self-start sm:self-auto flex-shrink-0">
-                <button type="button" id="btn-install-pwa" class="hidden px-4 py-2.5 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-semibold rounded-xl shadow">📲 Install App</button>
-              </div>
+              <button id="btn-manage-categories" class="px-3.5 py-2 bg-[#efe8f6] hover:bg-[#e8e0f0] text-jp-terracotta text-xs font-semibold rounded-xl flex-shrink-0">Manage</button>
             </div>
           </div>
-          
+
+          <div class="settings-card">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="settings-icon bg-emerald-50 text-jp-sage">💱</div>
+                <div class="min-w-0">
+                  <h4 id="lbl-fx" class="text-sm font-bold text-jp-text">FX Rates (vs 1 HKD)</h4>
+                  <p id="lbl-fx-sub" class="text-[11px] text-jp-muted leading-snug">Multi-currency conversion</p>
+                </div>
+              </div>
+              <button id="btn-manage-fx" class="px-3.5 py-2 bg-jp-sage hover:bg-jp-sageHover text-white text-xs font-semibold rounded-xl shadow-sm flex-shrink-0">Manage FX</button>
+            </div>
+          </div>
+
+          <div class="settings-card space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="settings-icon bg-sky-50 text-sky-600">✈️</div>
+                <div class="min-w-0">
+                  <h4 id="lbl-travel" class="text-sm font-bold text-jp-text">Travel Trips</h4>
+                  <p id="lbl-travel-sub" class="text-[11px] text-jp-muted leading-snug">Sandboxes with locked rates</p>
+                </div>
+              </div>
+              <button id="btn-manage-trips" class="px-3.5 py-2 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-semibold rounded-xl shadow-sm flex-shrink-0">Manage</button>
+            </div>
+            <div id="settings-trips" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="settings-card space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="settings-icon bg-amber-50 text-amber-600">🔁</div>
+                <div class="min-w-0">
+                  <h4 id="lbl-rules" class="text-sm font-bold text-jp-text">Recurring Rules</h4>
+                  <p id="lbl-rules-sub" class="text-[11px] text-jp-muted leading-snug">Recurring expenses, incomes & transfers</p>
+                </div>
+              </div>
+              <button id="btn-manage-rules" class="px-3.5 py-2 bg-jp-honey hover:bg-amber-600 text-white text-xs font-semibold rounded-xl shadow-sm flex-shrink-0">Manage</button>
+            </div>
+            <div id="settings-rules" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="settings-card space-y-3">
+            <div class="flex items-start gap-3">
+              <div class="settings-icon bg-indigo-50 text-indigo-500">Aa</div>
+              <div class="min-w-0">
+                <h4 id="settings-fontsize-label" class="text-sm font-bold text-jp-text">Font Size</h4>
+                <p id="settings-fontsize-sub" class="text-[11px] text-jp-muted leading-snug">Adjust reading size for the whole app</p>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="btn-font-standard" data-fontsize="standard" class="font-size-btn active">
+                <span class="aa" style="font-size:1rem">Aa</span>
+                <span class="lbl" id="lbl-font-standard">Standard</span>
+              </button>
+              <button type="button" id="btn-font-big" data-fontsize="big" class="font-size-btn">
+                <span class="aa" style="font-size:1.2rem">Aa</span>
+                <span class="lbl" id="lbl-font-big">Big</span>
+              </button>
+              <button type="button" id="btn-font-large" data-fontsize="large" class="font-size-btn">
+                <span class="aa" style="font-size:1.4rem">Aa</span>
+                <span class="lbl" id="lbl-font-large">Large</span>
+              </button>
+            </div>
+            <p id="font-size-preview" class="text-[11px] text-jp-muted leading-relaxed px-0.5">Preview: this text scales with your choice. Cards and buttons stay balanced.</p>
+          </div>
+
+          <div class="settings-card space-y-3">
+            <div class="flex items-start gap-3">
+              <div class="settings-icon bg-violet-50 text-violet-500">🌐</div>
+              <div class="min-w-0">
+                <h4 id="settings-lang-label" class="text-sm font-bold text-jp-text">Language</h4>
+                <p id="settings-lang-sub" class="text-[11px] text-jp-muted leading-snug">English · 繁體中文（香港）</p>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button id="btn-lang-en" type="button" class="flex-1 px-4 py-2.5 bg-[#ede8f4] hover:bg-[#e8e0f0] text-jp-text text-xs font-semibold rounded-xl">English</button>
+              <button id="btn-lang-zh" type="button" class="flex-1 px-4 py-2.5 bg-[#ede8f4] hover:bg-[#e8e0f0] text-jp-text text-xs font-semibold rounded-xl">繁體中文</button>
+            </div>
+          </div>
+
+          <div class="settings-card space-y-3">
+            <div class="flex items-start gap-3">
+              <div class="settings-icon bg-amber-50 text-amber-600">🔒</div>
+              <div class="min-w-0">
+                <h4 id="lbl-pin" class="text-sm font-bold text-jp-text">PIN & Security</h4>
+                <p id="pin-status" class="text-[11px] text-jp-muted leading-snug">No PIN set</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2">
+              <button id="btn-pin-setup" class="settings-action-btn bg-[#efe8f6] hover:bg-[#e5daf3] text-jp-terracotta border border-[#d6c7e8]">🔒 Setup PIN</button>
+              <button id="btn-pin-change" class="hidden settings-action-btn bg-[#ede8f4] hover:bg-[#e5daf3] text-jp-text">Change PIN</button>
+              <button id="btn-pin-remove" class="hidden settings-action-btn bg-rose-50 hover:bg-rose-100 text-rose-600">Remove PIN</button>
+            </div>
+            <p id="pin-hint" class="text-[10px] text-jp-muted leading-relaxed bg-amber-50/70 border border-amber-100 rounded-xl px-3 py-2">PIN protects app open, backup export/import and sensitive actions. It is local device protection — not encryption. Export backups regularly.</p>
+          </div>
+
+          <div class="settings-card space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="settings-icon bg-purple-50 text-jp-terracotta">✨</div>
+                <div class="min-w-0">
+                  <h4 id="lbl-version-title" class="text-sm font-bold text-jp-text">Version & Updates</h4>
+                  <p id="lbl-version-sub" class="text-[11px] text-jp-muted leading-snug">Current build: CatButler-4.0.0</p>
+                </div>
+              </div>
+              <button type="button" id="btn-check-update" class="px-3.5 py-2 bg-[#efe8f6] hover:bg-[#e5daf3] border border-[#d6c7e8] text-jp-terracotta text-xs font-bold rounded-xl shadow-sm flex-shrink-0">🔄 Check</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div class="bg-[#f7f5fa] rounded-xl px-3 py-2 border border-jp-border">
+                <div class="text-jp-muted font-semibold">Build</div>
+                <div class="font-bold text-jp-text mt-0.5">CatButler-4.0.0</div>
+              </div>
+              <div class="bg-[#f7f5fa] rounded-xl px-3 py-2 border border-jp-border">
+                <div class="text-jp-muted font-semibold">Storage</div>
+                <div class="font-bold text-jp-text mt-0.5">IndexedDB · PWA</div>
+              </div>
+            </div>
+            <p id="lbl-update-status" class="text-[11px] text-jp-muted leading-relaxed">Clean modular rewrite · Single file · All core features retained</p>
+            <button type="button" id="btn-install-pwa" class="hidden settings-action-btn bg-jp-terracotta hover:bg-jp-terracottaHover text-white shadow-sm">📲 Install App</button>
+          </div>
+
+          <div class="settings-card space-y-3">
+            <div class="flex items-start gap-3">
+              <div class="settings-icon bg-emerald-50 text-jp-sage">💾</div>
+              <div class="min-w-0">
+                <h4 id="lbl-data" class="text-sm font-bold text-jp-text">Data & Backup</h4>
+                <p id="lbl-data-sub" class="text-[11px] text-jp-muted leading-snug">JSON export, AES backup, restore, reset</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2">
+              <button id="btn-export-json" class="settings-action-btn bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-100">↓ Download JSON</button>
+              <button id="btn-backup" class="settings-action-btn bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-100">🔒 Encrypted Backup</button>
+              <button id="btn-restore" class="settings-action-btn bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-100">↑ Restore</button>
+              <button id="btn-open-wizard" data-action="open-wizard" type="button" class="settings-action-btn bg-[#efe8f6] hover:bg-[#e5daf3] text-jp-terracotta border border-[#d6c7e8]">✨ Setup Wizard</button>
+              <button id="btn-reset" class="settings-action-btn bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200">↺ Reset App</button>
+              <input type="file" id="file-restore" accept=".json" class="hidden">
+            </div>
+          </div>
+
+          <div class="settings-card space-y-3">
+            <div class="flex items-start gap-3">
+              <div class="settings-icon bg-sky-50 text-sky-600">📖</div>
+              <div class="min-w-0">
+                <h4 id="lbl-manual" class="text-sm font-bold text-jp-text">User Manual</h4>
+                <p id="lbl-manual-sub" class="text-[11px] text-jp-muted leading-snug">Collapsible guide</p>
+              </div>
+            </div>
+            <details class="bg-[#f7f5fa] rounded-xl border border-jp-border p-3" open>
+              <summary class="text-xs font-bold text-jp-text cursor-pointer" data-i18n-sum="guideStart">Getting started</summary>
+              <ol id="guide-start" class="mt-2 text-[11px] text-jp-muted space-y-1 list-decimal list-inside">
+                <li>Open Setup wizard (or first launch) — pick language</li>
+                <li>Add household members (avatar + colour)</li>
+                <li>Optional: category budgets</li>
+                <li>Add banks / wallets / credit cards</li>
+                <li>Log daily spend with Add Record</li>
+              </ol>
+            </details>
+            <details class="bg-[#f7f5fa] rounded-xl border border-jp-border p-3">
+              <summary class="text-xs font-bold text-jp-text cursor-pointer" data-i18n-sum="guideRecords">Records & filters</summary>
+              <p id="guide-records" class="mt-2 text-[11px] text-jp-muted">Year or Month view. List is paginated (20 per page) and grouped by date. Filter by member, trip, or type.</p>
+            </details>
+            <details class="bg-[#f7f5fa] rounded-xl border border-jp-border p-3">
+              <summary class="text-xs font-bold text-jp-text cursor-pointer" data-i18n-sum="guideAssets">Assets & terms</summary>
+              <p id="guide-assets" class="mt-2 text-[11px] text-jp-muted">Banks, wallets and credit cards under Assets. Term deposits use Expected return (amount), not APY%. Transfers update balances live.</p>
+            </details>
+            <details class="bg-[#f7f5fa] rounded-xl border border-jp-border p-3">
+              <summary class="text-xs font-bold text-jp-text cursor-pointer" data-i18n-sum="guideTrips">Trips & FX</summary>
+              <p id="guide-trips" class="mt-2 text-[11px] text-jp-muted">Create a trip with locked FX rate, tag expenses, open trip report for cost-split by member. Active trips show on Dashboard only when present.</p>
+            </details>
+            <details class="bg-[#f7f5fa] rounded-xl border border-jp-border p-3">
+              <summary class="text-xs font-bold text-jp-text cursor-pointer" data-i18n-sum="guideBackup">Backup, PIN & reset</summary>
+              <p id="guide-backup" class="mt-2 text-[11px] text-jp-muted">JSON export anytime. AES backup on HTTPS/localhost. Lost PIN: Restore or Reset from lock screen. Reset clears all local data (first-time state).</p>
+            </details>
+            <details class="bg-[#f7f5fa] rounded-xl border border-jp-border p-3">
+              <summary class="text-xs font-bold text-jp-text cursor-pointer" data-i18n-sum="guideLimits">Limitations</summary>
+              <ul id="guide-limits" class="mt-2 text-[11px] text-jp-muted space-y-1 list-disc list-inside">
+                <li>Local browser storage only — no cloud sync</li>
+                <li>No bank feed / auto-import</li>
+                <li>AES requires secure context (HTTPS or localhost)</li>
+              </ul>
+            </details>
+          </div>
+
+          <div class="hidden">
+            <h4 id="lbl-wizard">Setup wizard</h4>
+            <p id="lbl-wizard-sub">Re-run guided setup anytime</p>
+          </div>
+        </section>
         </section>
         <footer id="app-copyright" class="text-center py-4 px-3 text-[10px] text-jp-subtle leading-relaxed">
       <span id="copyright-text">© 2026 貓管家 CatButler · Local family ledger · All rights reserved</span>
@@ -1437,7 +1497,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-3.0.9';
+    const APP_VERSION = 'CatButler-4.0.0';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -1560,7 +1620,7 @@
         membersHint: 'Add the people you track spending for. You can edit later in Settings.',
         budgetsHint: 'Set monthly limits. Skip if you prefer to do this later.',
         accountsHint: 'Add at least one account so you can log transactions.',
-        none: 'None', wholeFamily: 'Whole Family', dueWindowSub: 'pending · due within 7 days', allCaughtUp: 'No pending tasks due within 7 days ✨', overdueDays: 'Overdue', dueToday: 'Due today', dueInDays: 'Due in', daysShort: 'd', ruleExpense: 'Recurring Expense', ruleIncome: 'Recurring Income', ruleTransfer: 'Recurring Transfer', ruleMonthly: 'Monthly', ruleWeekly: 'Weekly', ruleAuto: 'Auto-post on due', ruleRemind: 'Remind in Due Tasks', ruleAutoShort: 'Auto', ruleRemindShort: 'Remind', rulePaused: 'Paused', ruleEnded: 'Ended', ruleLastDay: 'Last day of month', ruleSourceExp: 'Pay from Account', ruleSourceInc: 'Receiving Account', ruleSourceTrn: 'From Account', ruleDestTrn: 'To Account', ruleCatExp: 'Expense Category', ruleCatInc: 'Income Category', ruleEnabledLbl: 'Active (uncheck to pause)', ruleEndDateLbl: 'End Date (optional)', ruleModeLbl: 'Execution', ruleTitleLbl: 'Title', ruleFreqLbl: 'Frequency', ruleDowLbl: 'Day of Week', ruleDomLbl: 'Day of Month (1–31)', rulePauseBtn: 'Pause', ruleResumeBtn: 'Resume', settleTerm: 'Settle', fdMaturity: 'Term Maturity', dismiss: 'Dismiss', doIt: 'Do it', onboardChoiceTitle: 'Choose how you\'d like to begin', choiceFreshTitle: '🚀 Start Fresh Setup', choiceFreshDesc: 'Configure your members, budgets, and accounts step-by-step.', choiceDemoTitle: '🎮 Try with Sample Data', choiceDemoDesc: 'Explore populated charts, budgets, trips, and due tasks. Reset anytime.', choiceRestoreTitle: '📂 Restore from Backup', choiceRestoreDesc: 'Import an existing JSON or AES encrypted backup file.', onboardExploreDemo: 'Explore Demo', onboardChooseBackup: 'Choose Backup File', demoBannerTitle: 'Demo Mode · Sample Data', demoBannerDesc: 'You are exploring sample data. Clear it anytime to start your real ledger.', demoBannerBtn: '✨ Clear & Run Setup Wizard', demoLoadedToast: 'Sample data loaded — feel free to explore!', demoExportBlocked: 'Demo Mode: clear sample data and add real records before creating backups.', updateBannerTitle: 'New Version Available', updateBannerDesc: 'Refresh to load the latest build. Your local data stays safe.', updateRefreshBtn: '🔄 Refresh Now', updateLaterBtn: 'Later', checkUpdateBtn: '🔄 Check for Updates', updateChecking: 'Checking for updates...', updateUpToDate: 'You are on the latest build.', updateOffline: 'You are offline. Connect to the internet to check for updates.', updateLocalFile: 'Online update check requires web hosting (HTTPS) with version.json.', updateCheckFailed: 'Could not reach version.json on this host.', updateFoundToast: 'New build available!', installPwaBtn: '📲 Install App', pwaInstalledToast: 'CatButler installed!', fontSize: 'Font Size', fontSizeSub: 'Standard · Big · Large', fontStandard: 'Standard', fontBig: 'Big', fontLarge: 'Large', fontSizeChanged: 'Font size updated'
+        none: 'None', wholeFamily: 'Whole Family', dueWindowSub: 'pending · due within 7 days', allCaughtUp: 'No pending tasks due within 7 days ✨', overdueDays: 'Overdue', dueToday: 'Due today', dueInDays: 'Due in', daysShort: 'd', ruleExpense: 'Recurring Expense', ruleIncome: 'Recurring Income', ruleTransfer: 'Recurring Transfer', ruleMonthly: 'Monthly', ruleWeekly: 'Weekly', ruleAuto: 'Auto-post on due', ruleRemind: 'Remind in Due Tasks', ruleAutoShort: 'Auto', ruleRemindShort: 'Remind', rulePaused: 'Paused', ruleEnded: 'Ended', ruleLastDay: 'Last day of month', ruleSourceExp: 'Pay from Account', ruleSourceInc: 'Receiving Account', ruleSourceTrn: 'From Account', ruleDestTrn: 'To Account', ruleCatExp: 'Expense Category', ruleCatInc: 'Income Category', ruleEnabledLbl: 'Active (uncheck to pause)', ruleEndDateLbl: 'End Date (optional)', ruleModeLbl: 'Execution', ruleTitleLbl: 'Title', ruleFreqLbl: 'Frequency', ruleDowLbl: 'Day of Week', ruleDomLbl: 'Day of Month (1–31)', rulePauseBtn: 'Pause', ruleResumeBtn: 'Resume', settleTerm: 'Settle', fdMaturity: 'Term Maturity', dismiss: 'Dismiss', doIt: 'Do it', onboardChoiceTitle: 'Choose how you\'d like to begin', choiceFreshTitle: '🚀 Start Fresh Setup', choiceFreshDesc: 'Configure your members, budgets, and accounts step-by-step.', choiceDemoTitle: '🎮 Try with Sample Data', choiceDemoDesc: 'Explore populated charts, budgets, trips, and due tasks. Reset anytime.', choiceRestoreTitle: '📂 Restore from Backup', choiceRestoreDesc: 'Import an existing JSON or AES encrypted backup file.', onboardExploreDemo: 'Explore Demo', onboardChooseBackup: 'Choose Backup File', demoBannerTitle: 'Demo Mode · Sample Data', demoBannerDesc: 'You are exploring sample data. Clear it anytime to start your real ledger.', demoBannerBtn: '✨ Clear & Run Setup Wizard', demoLoadedToast: 'Sample data loaded — feel free to explore!', demoExportBlocked: 'Demo Mode: clear sample data and add real records before creating backups.', updateBannerTitle: 'New Version Available', updateBannerDesc: 'Refresh to load the latest build. Your local data stays safe.', updateRefreshBtn: '🔄 Refresh Now', updateLaterBtn: 'Later', checkUpdateBtn: '🔄 Check for Updates', updateChecking: 'Checking for updates...', updateUpToDate: 'You are on the latest build.', updateOffline: 'You are offline. Connect to the internet to check for updates.', updateLocalFile: 'Online update check requires web hosting (HTTPS) with version.json.', updateCheckFailed: 'Could not reach version.json on this host.', updateFoundToast: 'New build available!', installPwaBtn: '📲 Install App', pwaInstalledToast: 'CatButler installed!', fontSize: 'Font Size', fontSizeSub: 'Adjust reading size for the whole app', fontStandard: 'Standard', fontBig: 'Big', fontLarge: 'Large', fontSizeChanged: 'Font size updated', fontSizePreview: 'Preview: this text scales with your choice. Cards and buttons stay balanced.', versionTitle: 'Version & Updates', versionSub: 'Current build', pinHint: 'PIN protects app open, backup export/import and sensitive actions. It is local device protection — not encryption. Export backups regularly.'
       },
       zh: {
         appName: '貓管家', familyLedger: '家庭帳簿',
@@ -1665,7 +1725,7 @@
         membersHint: '新增需要追蹤開支的成員，稍後可在設定中修改。',
         budgetsHint: '設定每月上限；可略過稍後再設。',
         accountsHint: '請至少新增一個戶口以便記帳。',
-        none: '無', wholeFamily: '全家共同', dueWindowSub: '項待辦 · 7日內到期', allCaughtUp: '7日內沒有未完成的待辦事項 ✨', overdueDays: '逾期', dueToday: '今日到期', dueInDays: '將於', daysShort: '日後到期', ruleExpense: '定期支出', ruleIncome: '定期收入', ruleTransfer: '定期轉帳', ruleMonthly: '每月', ruleWeekly: '每週', ruleAuto: '到期自動入帳', ruleRemind: '僅在待辦提醒', ruleAutoShort: '自動', ruleRemindShort: '提醒', rulePaused: '已暫停', ruleEnded: '已結束', ruleLastDay: '每月最後一日', ruleSourceExp: '付款戶口', ruleSourceInc: '收款戶口', ruleSourceTrn: '轉出戶口', ruleDestTrn: '轉入戶口', ruleCatExp: '支出類別', ruleCatInc: '收入類別', ruleEnabledLbl: '啟用中（取消勾選以暫停）', ruleEndDateLbl: '結束日期（可選）', ruleModeLbl: '執行方式', ruleTitleLbl: '名稱', ruleFreqLbl: '頻率', ruleDowLbl: '星期', ruleDomLbl: '每月日期（1–31）', rulePauseBtn: '暫停', ruleResumeBtn: '恢復', settleTerm: '結算', fdMaturity: '定期到期', dismiss: '略過', doIt: '執行', onboardChoiceTitle: '選擇開始方式', choiceFreshTitle: '🚀 開始全新設定', choiceFreshDesc: '按步驟設定家庭成員、類別預算及戶口。', choiceDemoTitle: '🎮 以範例資料試用', choiceDemoDesc: '立即體驗圖表、預算、旅行專案與待辦提醒，可隨時一鍵清除。', choiceRestoreTitle: '📂 從備份還原', choiceRestoreDesc: '匯入現有的 JSON 或 AES 加密備份檔案。', onboardExploreDemo: '進入試用', onboardChooseBackup: '選擇備份檔案', demoBannerTitle: '範例試用模式', demoBannerDesc: '您正在瀏覽互動範例資料，可隨時清除並設定真實帳簿。', demoBannerBtn: '✨ 清除範例並開始設定', demoLoadedToast: '已載入範例資料，歡迎試用！', demoExportBlocked: '範例試用模式：請先清除範例資料並建立真實紀錄後再匯出備份。', updateBannerTitle: '發現新版本', updateBannerDesc: '點擊立即重新整理以更新至最新版本（本機帳簿資料不會受影響）。', updateRefreshBtn: '🔄 立即更新', updateLaterBtn: '稍後', checkUpdateBtn: '🔄 檢查更新', updateChecking: '正在檢查更新⋯', updateUpToDate: '目前已是最新版本。', updateOffline: '目前為離線狀態，請連線後再檢查更新。', updateLocalFile: '線上檢查更新需透過網站（HTTPS）託管並放置 version.json。', updateCheckFailed: '無法讀取此主機上的 version.json。', updateFoundToast: '發現新版本！', installPwaBtn: '📲 安裝應用程式', pwaInstalledToast: '已安裝 貓管家 CatButler！', fontSize: '字體大小', fontSizeSub: '標準 · 大 · 特大', fontStandard: '標準', fontBig: '大', fontLarge: '特大', fontSizeChanged: '已更新字體大小'
+        none: '無', wholeFamily: '全家共同', dueWindowSub: '項待辦 · 7日內到期', allCaughtUp: '7日內沒有未完成的待辦事項 ✨', overdueDays: '逾期', dueToday: '今日到期', dueInDays: '將於', daysShort: '日後到期', ruleExpense: '定期支出', ruleIncome: '定期收入', ruleTransfer: '定期轉帳', ruleMonthly: '每月', ruleWeekly: '每週', ruleAuto: '到期自動入帳', ruleRemind: '僅在待辦提醒', ruleAutoShort: '自動', ruleRemindShort: '提醒', rulePaused: '已暫停', ruleEnded: '已結束', ruleLastDay: '每月最後一日', ruleSourceExp: '付款戶口', ruleSourceInc: '收款戶口', ruleSourceTrn: '轉出戶口', ruleDestTrn: '轉入戶口', ruleCatExp: '支出類別', ruleCatInc: '收入類別', ruleEnabledLbl: '啟用中（取消勾選以暫停）', ruleEndDateLbl: '結束日期（可選）', ruleModeLbl: '執行方式', ruleTitleLbl: '名稱', ruleFreqLbl: '頻率', ruleDowLbl: '星期', ruleDomLbl: '每月日期（1–31）', rulePauseBtn: '暫停', ruleResumeBtn: '恢復', settleTerm: '結算', fdMaturity: '定期到期', dismiss: '略過', doIt: '執行', onboardChoiceTitle: '選擇開始方式', choiceFreshTitle: '🚀 開始全新設定', choiceFreshDesc: '按步驟設定家庭成員、類別預算及戶口。', choiceDemoTitle: '🎮 以範例資料試用', choiceDemoDesc: '立即體驗圖表、預算、旅行專案與待辦提醒，可隨時一鍵清除。', choiceRestoreTitle: '📂 從備份還原', choiceRestoreDesc: '匯入現有的 JSON 或 AES 加密備份檔案。', onboardExploreDemo: '進入試用', onboardChooseBackup: '選擇備份檔案', demoBannerTitle: '範例試用模式', demoBannerDesc: '您正在瀏覽互動範例資料，可隨時清除並設定真實帳簿。', demoBannerBtn: '✨ 清除範例並開始設定', demoLoadedToast: '已載入範例資料，歡迎試用！', demoExportBlocked: '範例試用模式：請先清除範例資料並建立真實紀錄後再匯出備份。', updateBannerTitle: '發現新版本', updateBannerDesc: '點擊立即重新整理以更新至最新版本（本機帳簿資料不會受影響）。', updateRefreshBtn: '🔄 立即更新', updateLaterBtn: '稍後', checkUpdateBtn: '🔄 檢查更新', updateChecking: '正在檢查更新⋯', updateUpToDate: '目前已是最新版本。', updateOffline: '目前為離線狀態，請連線後再檢查更新。', updateLocalFile: '線上檢查更新需透過網站（HTTPS）託管並放置 version.json。', updateCheckFailed: '無法讀取此主機上的 version.json。', updateFoundToast: '發現新版本！', installPwaBtn: '📲 安裝應用程式', pwaInstalledToast: '已安裝 貓管家 CatButler！', fontSize: '字體大小', fontSizeSub: '調整全應用程式的閱讀尺寸', fontStandard: '標準', fontBig: '較大', fontLarge: '最大', fontSizeChanged: '已更新字體大小', fontSizePreview: '預覽：此段說明會隨選項變大。卡片與按鈕比例大致保持不變。', versionTitle: '版本資訊與更新', versionSub: '目前安裝版本', pinHint: 'PIN 保護開啟應用程式、匯出／匯入備份及敏感操作。此為本機操作防護，不是加密。請定期匯出備份並妥善保管。'
       }
     };
     
@@ -5266,11 +5326,9 @@
       state.fontSize = fs;
       if (fs === 'big') html.classList.add('font-scale-big');
       else if (fs === 'large') html.classList.add('font-scale-large');
-      const activeCls = 'px-4 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl shadow-sm';
-      const idleCls = 'px-4 py-2.5 bg-[#ede8f4] hover:bg-[#e8e0f0] text-jp-text text-xs font-semibold rounded-xl';
-      ['standard', 'big', 'large'].forEach(level => {
-        const btn = document.getElementById('btn-font-' + level);
-        if (btn) btn.className = fs === level ? activeCls : idleCls;
+      document.querySelectorAll('.font-size-btn').forEach(btn => {
+        const level = btn.dataset.fontsize;
+        btn.classList.toggle('active', level === fs);
       });
     }
 
@@ -5456,15 +5514,22 @@
       setTxt('settings-fontsize-label', 'fontSize');
       const fsSub = document.getElementById('settings-fontsize-sub');
       if (fsSub) fsSub.textContent = t('fontSizeSub');
-      const langActive = 'px-4 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl shadow-sm';
-      const langIdle = 'px-4 py-2.5 bg-[#ede8f4] hover:bg-[#e8e0f0] text-jp-text text-xs font-semibold rounded-xl';
+      const fsPrev = document.getElementById('font-size-preview');
+      if (fsPrev) fsPrev.textContent = t('fontSizePreview');
+      setTxt('lbl-version-title', 'versionTitle');
+      const verSub = document.getElementById('lbl-version-sub');
+      if (verSub) verSub.textContent = t('versionSub') + ': CatButler-4.0.0';
+      const pinHint = document.getElementById('pin-hint');
+      if (pinHint) pinHint.textContent = t('pinHint');
+      const langActive = 'flex-1 px-4 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl shadow-sm';
+      const langIdle = 'flex-1 px-4 py-2.5 bg-[#ede8f4] hover:bg-[#e8e0f0] text-jp-text text-xs font-semibold rounded-xl';
       const btnLangEn = document.getElementById('btn-lang-en');
       const btnLangZh = document.getElementById('btn-lang-zh');
       if (btnLangEn) { btnLangEn.textContent = t('english'); btnLangEn.className = state.lang === 'en' ? langActive : langIdle; }
       if (btnLangZh) { btnLangZh.textContent = t('chinese'); btnLangZh.className = state.lang === 'zh' ? langActive : langIdle; }
-      const btnFsStd = document.getElementById('btn-font-standard');
-      const btnFsBig = document.getElementById('btn-font-big');
-      const btnFsLrg = document.getElementById('btn-font-large');
+      const btnFsStd = document.getElementById('lbl-font-standard');
+      const btnFsBig = document.getElementById('lbl-font-big');
+      const btnFsLrg = document.getElementById('lbl-font-large');
       if (btnFsStd) btnFsStd.textContent = t('fontStandard');
       if (btnFsBig) btnFsBig.textContent = t('fontBig');
       if (btnFsLrg) btnFsLrg.textContent = t('fontLarge');
