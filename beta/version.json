@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-4.0.0",
-  "notes": "Major 4.0: redesigned Settings (card layout) + Font Size preference (Standard / Big / Large). Setup wizard requires at least one account. Skippable 6-slide quick guide after setup.",
-  "notesZh": "重大更新 4.0：設定頁改為卡片式設計，並新增字體大小（標準／較大／最大）。設定精靈：進入下一步前必須至少新增一個戶口。完成設定後提供可略過的 6 頁快速教學。"
+  "version": "CatButler-4.1.0",
+  "notes": "v4.1.0: Theme-aligned Settings cards + font size control; FX snapshots & cross-currency toAmount; FD settle with account credit; offline CSS/fonts; version badge from APP_VERSION; onboard banner externalized.",
+  "notesZh": "v4.1.0：設定頁統一卡片主題與字體大小；跨幣轉帳匯率快照；定期結算可入帳；離線 CSS／系統字型；版本號由 APP_VERSION 驅動；橫額外置。"
 }

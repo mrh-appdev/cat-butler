@@ -1,4 +1,4 @@
-const CACHE_NAME = 'catbutler-v4.0.0';
+const CACHE_NAME = 'catbutler-v4.1.0';
 const APP_SHELL = [
   './',
   './index.html',
@@ -8,7 +8,8 @@ const APP_SHELL = [
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/icon-512-maskable.png'
+  './icons/icon-512-maskable.png',
+  './icons/onboard-banner.jpg'
 ];
 
 self.addEventListener('install', (event) => {
