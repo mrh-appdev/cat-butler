@@ -47,6 +47,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     html { height: 100%; overflow-x: hidden; }
+    /* Font size preference — scales rem-based Tailwind text & spacing */
+    html.font-scale-big { font-size: 112.5%; }
+    html.font-scale-large { font-size: 125%; }
     body { min-height: 100%; font-family: 'Inter', sans-serif; background: #f7f5fa; color: #2c2833; overflow-x: hidden; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #ede8f4; }
@@ -556,10 +559,20 @@
 
             <div class="border-b border-jp-border pb-6 space-y-3">
               <h4 id="settings-lang-label" class="text-sm font-bold text-jp-text">Language</h4>
-              <p class="text-xs text-jp-muted">English · 繁體中文（香港）</p>
-              <div class="flex gap-2">
+              <p id="settings-lang-sub" class="text-xs text-jp-muted">English · 繁體中文（香港）</p>
+              <div class="flex gap-2 flex-wrap">
                 <button id="btn-lang-en" type="button" class="px-4 py-2.5 bg-[#ede8f4] hover:bg-[#e8e0f0] text-jp-text text-xs font-semibold rounded-xl">English</button>
                 <button id="btn-lang-zh" type="button" class="px-4 py-2.5 bg-[#ede8f4] hover:bg-[#e8e0f0] text-jp-text text-xs font-semibold rounded-xl">繁體中文</button>
+              </div>
+            </div>
+
+            <div class="border-b border-jp-border pb-6 space-y-3">
+              <h4 id="settings-fontsize-label" class="text-sm font-bold text-jp-text">Font Size</h4>
+              <p id="settings-fontsize-sub" class="text-xs text-jp-muted">Standard · Big · Large</p>
+              <div class="flex gap-2 flex-wrap">
+                <button id="btn-font-standard" type="button" data-fontsize="standard" class="px-4 py-2.5 bg-[#ede8f4] hover:bg-[#e8e0f0] text-jp-text text-xs font-semibold rounded-xl">Standard</button>
+                <button id="btn-font-big" type="button" data-fontsize="big" class="px-4 py-2.5 bg-[#ede8f4] hover:bg-[#e8e0f0] text-jp-text text-xs font-semibold rounded-xl">Big</button>
+                <button id="btn-font-large" type="button" data-fontsize="large" class="px-4 py-2.5 bg-[#ede8f4] hover:bg-[#e8e0f0] text-jp-text text-xs font-semibold rounded-xl">Large</button>
               </div>
             </div>
 
@@ -1424,7 +1437,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-3.0.8';
+    const APP_VERSION = 'CatButler-3.0.9';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -1547,7 +1560,7 @@
         membersHint: 'Add the people you track spending for. You can edit later in Settings.',
         budgetsHint: 'Set monthly limits. Skip if you prefer to do this later.',
         accountsHint: 'Add at least one account so you can log transactions.',
-        none: 'None', wholeFamily: 'Whole Family', dueWindowSub: 'pending · due within 7 days', allCaughtUp: 'No pending tasks due within 7 days ✨', overdueDays: 'Overdue', dueToday: 'Due today', dueInDays: 'Due in', daysShort: 'd', ruleExpense: 'Recurring Expense', ruleIncome: 'Recurring Income', ruleTransfer: 'Recurring Transfer', ruleMonthly: 'Monthly', ruleWeekly: 'Weekly', ruleAuto: 'Auto-post on due', ruleRemind: 'Remind in Due Tasks', ruleAutoShort: 'Auto', ruleRemindShort: 'Remind', rulePaused: 'Paused', ruleEnded: 'Ended', ruleLastDay: 'Last day of month', ruleSourceExp: 'Pay from Account', ruleSourceInc: 'Receiving Account', ruleSourceTrn: 'From Account', ruleDestTrn: 'To Account', ruleCatExp: 'Expense Category', ruleCatInc: 'Income Category', ruleEnabledLbl: 'Active (uncheck to pause)', ruleEndDateLbl: 'End Date (optional)', ruleModeLbl: 'Execution', ruleTitleLbl: 'Title', ruleFreqLbl: 'Frequency', ruleDowLbl: 'Day of Week', ruleDomLbl: 'Day of Month (1–31)', rulePauseBtn: 'Pause', ruleResumeBtn: 'Resume', settleTerm: 'Settle', fdMaturity: 'Term Maturity', dismiss: 'Dismiss', doIt: 'Do it', onboardChoiceTitle: 'Choose how you\'d like to begin', choiceFreshTitle: '🚀 Start Fresh Setup', choiceFreshDesc: 'Configure your members, budgets, and accounts step-by-step.', choiceDemoTitle: '🎮 Try with Sample Data', choiceDemoDesc: 'Explore populated charts, budgets, trips, and due tasks. Reset anytime.', choiceRestoreTitle: '📂 Restore from Backup', choiceRestoreDesc: 'Import an existing JSON or AES encrypted backup file.', onboardExploreDemo: 'Explore Demo', onboardChooseBackup: 'Choose Backup File', demoBannerTitle: 'Demo Mode · Sample Data', demoBannerDesc: 'You are exploring sample data. Clear it anytime to start your real ledger.', demoBannerBtn: '✨ Clear & Run Setup Wizard', demoLoadedToast: 'Sample data loaded — feel free to explore!', demoExportBlocked: 'Demo Mode: clear sample data and add real records before creating backups.', updateBannerTitle: 'New Version Available', updateBannerDesc: 'Refresh to load the latest build. Your local data stays safe.', updateRefreshBtn: '🔄 Refresh Now', updateLaterBtn: 'Later', checkUpdateBtn: '🔄 Check for Updates', updateChecking: 'Checking for updates...', updateUpToDate: 'You are on the latest build.', updateOffline: 'You are offline. Connect to the internet to check for updates.', updateLocalFile: 'Online update check requires web hosting (HTTPS) with version.json.', updateCheckFailed: 'Could not reach version.json on this host.', updateFoundToast: 'New build available!', installPwaBtn: '📲 Install App', pwaInstalledToast: 'CatButler installed!'
+        none: 'None', wholeFamily: 'Whole Family', dueWindowSub: 'pending · due within 7 days', allCaughtUp: 'No pending tasks due within 7 days ✨', overdueDays: 'Overdue', dueToday: 'Due today', dueInDays: 'Due in', daysShort: 'd', ruleExpense: 'Recurring Expense', ruleIncome: 'Recurring Income', ruleTransfer: 'Recurring Transfer', ruleMonthly: 'Monthly', ruleWeekly: 'Weekly', ruleAuto: 'Auto-post on due', ruleRemind: 'Remind in Due Tasks', ruleAutoShort: 'Auto', ruleRemindShort: 'Remind', rulePaused: 'Paused', ruleEnded: 'Ended', ruleLastDay: 'Last day of month', ruleSourceExp: 'Pay from Account', ruleSourceInc: 'Receiving Account', ruleSourceTrn: 'From Account', ruleDestTrn: 'To Account', ruleCatExp: 'Expense Category', ruleCatInc: 'Income Category', ruleEnabledLbl: 'Active (uncheck to pause)', ruleEndDateLbl: 'End Date (optional)', ruleModeLbl: 'Execution', ruleTitleLbl: 'Title', ruleFreqLbl: 'Frequency', ruleDowLbl: 'Day of Week', ruleDomLbl: 'Day of Month (1–31)', rulePauseBtn: 'Pause', ruleResumeBtn: 'Resume', settleTerm: 'Settle', fdMaturity: 'Term Maturity', dismiss: 'Dismiss', doIt: 'Do it', onboardChoiceTitle: 'Choose how you\'d like to begin', choiceFreshTitle: '🚀 Start Fresh Setup', choiceFreshDesc: 'Configure your members, budgets, and accounts step-by-step.', choiceDemoTitle: '🎮 Try with Sample Data', choiceDemoDesc: 'Explore populated charts, budgets, trips, and due tasks. Reset anytime.', choiceRestoreTitle: '📂 Restore from Backup', choiceRestoreDesc: 'Import an existing JSON or AES encrypted backup file.', onboardExploreDemo: 'Explore Demo', onboardChooseBackup: 'Choose Backup File', demoBannerTitle: 'Demo Mode · Sample Data', demoBannerDesc: 'You are exploring sample data. Clear it anytime to start your real ledger.', demoBannerBtn: '✨ Clear & Run Setup Wizard', demoLoadedToast: 'Sample data loaded — feel free to explore!', demoExportBlocked: 'Demo Mode: clear sample data and add real records before creating backups.', updateBannerTitle: 'New Version Available', updateBannerDesc: 'Refresh to load the latest build. Your local data stays safe.', updateRefreshBtn: '🔄 Refresh Now', updateLaterBtn: 'Later', checkUpdateBtn: '🔄 Check for Updates', updateChecking: 'Checking for updates...', updateUpToDate: 'You are on the latest build.', updateOffline: 'You are offline. Connect to the internet to check for updates.', updateLocalFile: 'Online update check requires web hosting (HTTPS) with version.json.', updateCheckFailed: 'Could not reach version.json on this host.', updateFoundToast: 'New build available!', installPwaBtn: '📲 Install App', pwaInstalledToast: 'CatButler installed!', fontSize: 'Font Size', fontSizeSub: 'Standard · Big · Large', fontStandard: 'Standard', fontBig: 'Big', fontLarge: 'Large', fontSizeChanged: 'Font size updated'
       },
       zh: {
         appName: '貓管家', familyLedger: '家庭帳簿',
@@ -1652,7 +1665,7 @@
         membersHint: '新增需要追蹤開支的成員，稍後可在設定中修改。',
         budgetsHint: '設定每月上限；可略過稍後再設。',
         accountsHint: '請至少新增一個戶口以便記帳。',
-        none: '無', wholeFamily: '全家共同', dueWindowSub: '項待辦 · 7日內到期', allCaughtUp: '7日內沒有未完成的待辦事項 ✨', overdueDays: '逾期', dueToday: '今日到期', dueInDays: '將於', daysShort: '日後到期', ruleExpense: '定期支出', ruleIncome: '定期收入', ruleTransfer: '定期轉帳', ruleMonthly: '每月', ruleWeekly: '每週', ruleAuto: '到期自動入帳', ruleRemind: '僅在待辦提醒', ruleAutoShort: '自動', ruleRemindShort: '提醒', rulePaused: '已暫停', ruleEnded: '已結束', ruleLastDay: '每月最後一日', ruleSourceExp: '付款戶口', ruleSourceInc: '收款戶口', ruleSourceTrn: '轉出戶口', ruleDestTrn: '轉入戶口', ruleCatExp: '支出類別', ruleCatInc: '收入類別', ruleEnabledLbl: '啟用中（取消勾選以暫停）', ruleEndDateLbl: '結束日期（可選）', ruleModeLbl: '執行方式', ruleTitleLbl: '名稱', ruleFreqLbl: '頻率', ruleDowLbl: '星期', ruleDomLbl: '每月日期（1–31）', rulePauseBtn: '暫停', ruleResumeBtn: '恢復', settleTerm: '結算', fdMaturity: '定期到期', dismiss: '略過', doIt: '執行', onboardChoiceTitle: '選擇開始方式', choiceFreshTitle: '🚀 開始全新設定', choiceFreshDesc: '按步驟設定家庭成員、類別預算及戶口。', choiceDemoTitle: '🎮 以範例資料試用', choiceDemoDesc: '立即體驗圖表、預算、旅行專案與待辦提醒，可隨時一鍵清除。', choiceRestoreTitle: '📂 從備份還原', choiceRestoreDesc: '匯入現有的 JSON 或 AES 加密備份檔案。', onboardExploreDemo: '進入試用', onboardChooseBackup: '選擇備份檔案', demoBannerTitle: '範例試用模式', demoBannerDesc: '您正在瀏覽互動範例資料，可隨時清除並設定真實帳簿。', demoBannerBtn: '✨ 清除範例並開始設定', demoLoadedToast: '已載入範例資料，歡迎試用！', demoExportBlocked: '範例試用模式：請先清除範例資料並建立真實紀錄後再匯出備份。', updateBannerTitle: '發現新版本', updateBannerDesc: '點擊立即重新整理以更新至最新版本（本機帳簿資料不會受影響）。', updateRefreshBtn: '🔄 立即更新', updateLaterBtn: '稍後', checkUpdateBtn: '🔄 檢查更新', updateChecking: '正在檢查更新⋯', updateUpToDate: '目前已是最新版本。', updateOffline: '目前為離線狀態，請連線後再檢查更新。', updateLocalFile: '線上檢查更新需透過網站（HTTPS）託管並放置 version.json。', updateCheckFailed: '無法讀取此主機上的 version.json。', updateFoundToast: '發現新版本！', installPwaBtn: '📲 安裝應用程式', pwaInstalledToast: '已安裝 貓管家 CatButler！'
+        none: '無', wholeFamily: '全家共同', dueWindowSub: '項待辦 · 7日內到期', allCaughtUp: '7日內沒有未完成的待辦事項 ✨', overdueDays: '逾期', dueToday: '今日到期', dueInDays: '將於', daysShort: '日後到期', ruleExpense: '定期支出', ruleIncome: '定期收入', ruleTransfer: '定期轉帳', ruleMonthly: '每月', ruleWeekly: '每週', ruleAuto: '到期自動入帳', ruleRemind: '僅在待辦提醒', ruleAutoShort: '自動', ruleRemindShort: '提醒', rulePaused: '已暫停', ruleEnded: '已結束', ruleLastDay: '每月最後一日', ruleSourceExp: '付款戶口', ruleSourceInc: '收款戶口', ruleSourceTrn: '轉出戶口', ruleDestTrn: '轉入戶口', ruleCatExp: '支出類別', ruleCatInc: '收入類別', ruleEnabledLbl: '啟用中（取消勾選以暫停）', ruleEndDateLbl: '結束日期（可選）', ruleModeLbl: '執行方式', ruleTitleLbl: '名稱', ruleFreqLbl: '頻率', ruleDowLbl: '星期', ruleDomLbl: '每月日期（1–31）', rulePauseBtn: '暫停', ruleResumeBtn: '恢復', settleTerm: '結算', fdMaturity: '定期到期', dismiss: '略過', doIt: '執行', onboardChoiceTitle: '選擇開始方式', choiceFreshTitle: '🚀 開始全新設定', choiceFreshDesc: '按步驟設定家庭成員、類別預算及戶口。', choiceDemoTitle: '🎮 以範例資料試用', choiceDemoDesc: '立即體驗圖表、預算、旅行專案與待辦提醒，可隨時一鍵清除。', choiceRestoreTitle: '📂 從備份還原', choiceRestoreDesc: '匯入現有的 JSON 或 AES 加密備份檔案。', onboardExploreDemo: '進入試用', onboardChooseBackup: '選擇備份檔案', demoBannerTitle: '範例試用模式', demoBannerDesc: '您正在瀏覽互動範例資料，可隨時清除並設定真實帳簿。', demoBannerBtn: '✨ 清除範例並開始設定', demoLoadedToast: '已載入範例資料，歡迎試用！', demoExportBlocked: '範例試用模式：請先清除範例資料並建立真實紀錄後再匯出備份。', updateBannerTitle: '發現新版本', updateBannerDesc: '點擊立即重新整理以更新至最新版本（本機帳簿資料不會受影響）。', updateRefreshBtn: '🔄 立即更新', updateLaterBtn: '稍後', checkUpdateBtn: '🔄 檢查更新', updateChecking: '正在檢查更新⋯', updateUpToDate: '目前已是最新版本。', updateOffline: '目前為離線狀態，請連線後再檢查更新。', updateLocalFile: '線上檢查更新需透過網站（HTTPS）託管並放置 version.json。', updateCheckFailed: '無法讀取此主機上的 version.json。', updateFoundToast: '發現新版本！', installPwaBtn: '📲 安裝應用程式', pwaInstalledToast: '已安裝 貓管家 CatButler！', fontSize: '字體大小', fontSizeSub: '標準 · 大 · 特大', fontStandard: '標準', fontBig: '大', fontLarge: '特大', fontSizeChanged: '已更新字體大小'
       }
     };
     
@@ -1742,6 +1755,7 @@
       dismissedTaskKeys: [],
       pinHash: '',
       lang: 'en',
+      fontSize: 'standard', // standard | big | large
       onboarded: false,
       isDemoMode: false,
       ui: {
@@ -2046,6 +2060,7 @@
         dismissedTaskKeys: state.dismissedTaskKeys,
         pinHash: state.pinHash,
         lang: state.lang || 'en',
+        fontSize: (state.fontSize === 'big' || state.fontSize === 'large') ? state.fontSize : 'standard',
         onboarded: !!state.onboarded,
         isDemoMode: !!state.isDemoMode
       };
@@ -2094,6 +2109,7 @@
           dismissedTaskKeys: data.dismissedTaskKeys || [],
           pinHash: data.pinHash || '',
           lang: data.lang || 'en',
+          fontSize: (data.fontSize === 'big' || data.fontSize === 'large') ? data.fontSize : 'standard',
           onboarded: !!data.onboarded,
           isDemoMode: !!data.isDemoMode
         });
@@ -4354,6 +4370,19 @@
       if (langEn) langEn.onclick = () => { state.lang = 'en'; saveState(); applyUILanguage(); renderAll(); toast('English', 'info'); };
       if (langZh) langZh.onclick = () => { state.lang = 'zh'; saveState(); applyUILanguage(); renderAll(); toast('繁體中文', 'info'); };
 
+      const setFontSizePref = (level) => {
+        state.fontSize = level;
+        saveState();
+        applyFontSize();
+        toast(t('fontSizeChanged'), 'info');
+      };
+      const btnFontStd = document.getElementById('btn-font-standard');
+      const btnFontBig = document.getElementById('btn-font-big');
+      const btnFontLrg = document.getElementById('btn-font-large');
+      if (btnFontStd) btnFontStd.onclick = () => setFontSizePref('standard');
+      if (btnFontBig) btnFontBig.onclick = () => setFontSizePref('big');
+      if (btnFontLrg) btnFontLrg.onclick = () => setFontSizePref('large');
+
       document.querySelectorAll('.nav-link').forEach(b => b.onclick = () => switchPage(b.dataset.nav));
       document.getElementById('btn-add-tx').onclick = () => openTx(null);
       const btnAddMobile = document.getElementById('btn-add-tx-mobile');
@@ -5181,10 +5210,14 @@
               state.customCurrencies = data.customCurrencies || [];
               state.isDemoMode = false;
               state.onboarded = true;
+              if (data.fontSize === 'big' || data.fontSize === 'large' || data.fontSize === 'standard') {
+                state.fontSize = data.fontSize;
+              }
+              if (data.lang === 'en' || data.lang === 'zh') state.lang = data.lang;
               const clearedPin = restoringFromLock;
               if (clearedPin) state.pinHash = '';
               restoringFromLock = false;
-              saveState(); populateFilters(); renderAll();
+              saveState(); populateFilters(); applyUILanguage(); renderAll();
               hideModal('modal-onboard');
               const o = document.getElementById('lock-overlay');
               if (o) { o.classList.add('hidden', 'opacity-0', 'pointer-events-none'); document.body.classList.remove('overflow-hidden'); }
@@ -5225,6 +5258,21 @@
     // =========================================================
     // 10. INIT
     // =========================================================
+
+    function applyFontSize() {
+      const html = document.documentElement;
+      html.classList.remove('font-scale-big', 'font-scale-large');
+      const fs = state.fontSize === 'big' || state.fontSize === 'large' ? state.fontSize : 'standard';
+      state.fontSize = fs;
+      if (fs === 'big') html.classList.add('font-scale-big');
+      else if (fs === 'large') html.classList.add('font-scale-large');
+      const activeCls = 'px-4 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl shadow-sm';
+      const idleCls = 'px-4 py-2.5 bg-[#ede8f4] hover:bg-[#e8e0f0] text-jp-text text-xs font-semibold rounded-xl';
+      ['standard', 'big', 'large'].forEach(level => {
+        const btn = document.getElementById('btn-font-' + level);
+        if (btn) btn.className = fs === level ? activeCls : idleCls;
+      });
+    }
 
     function applyUILanguage() {
       const L = state.lang === 'zh' ? 'zh' : 'en';
@@ -5405,6 +5453,22 @@
       if (ss) ss.textContent = t('settingsSub');
 
       setTxt('settings-lang-label', 'lang');
+      setTxt('settings-fontsize-label', 'fontSize');
+      const fsSub = document.getElementById('settings-fontsize-sub');
+      if (fsSub) fsSub.textContent = t('fontSizeSub');
+      const langActive = 'px-4 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl shadow-sm';
+      const langIdle = 'px-4 py-2.5 bg-[#ede8f4] hover:bg-[#e8e0f0] text-jp-text text-xs font-semibold rounded-xl';
+      const btnLangEn = document.getElementById('btn-lang-en');
+      const btnLangZh = document.getElementById('btn-lang-zh');
+      if (btnLangEn) { btnLangEn.textContent = t('english'); btnLangEn.className = state.lang === 'en' ? langActive : langIdle; }
+      if (btnLangZh) { btnLangZh.textContent = t('chinese'); btnLangZh.className = state.lang === 'zh' ? langActive : langIdle; }
+      const btnFsStd = document.getElementById('btn-font-standard');
+      const btnFsBig = document.getElementById('btn-font-big');
+      const btnFsLrg = document.getElementById('btn-font-large');
+      if (btnFsStd) btnFsStd.textContent = t('fontStandard');
+      if (btnFsBig) btnFsBig.textContent = t('fontBig');
+      if (btnFsLrg) btnFsLrg.textContent = t('fontLarge');
+      applyFontSize();
       setTxt('pin-status', state.pinHash ? 'pinActive' : 'noPin');
 
       // Sidebar brand
@@ -5817,6 +5881,7 @@
 
     function hardResetApp() {
       const keptLang = state.lang === 'zh' ? 'zh' : 'en';
+      const keptFont = (state.fontSize === 'big' || state.fontSize === 'large') ? state.fontSize : 'standard';
       // Wipe every storage surface this app can touch
       try {
         const keys = [];
@@ -5855,6 +5920,7 @@
       state.onboarded = false;
       state.isDemoMode = false;
       state.lang = keptLang;
+      state.fontSize = keptFont;
       state.ui = {
         period: 'month',
         filterMonth: localMonthStr(),
@@ -5872,6 +5938,7 @@
 
       seedDefaults();
       state.lang = keptLang;
+      state.fontSize = keptFont;
       state.onboarded = false;
       state.pinHash = '';
       state.accounts = [];

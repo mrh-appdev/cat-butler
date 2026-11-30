@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-3.0.8",
-  "notes": "Setup wizard requires at least one account before leaving the accounts step. After setup finishes, a skippable 6-slide quick guide explains navigation, income, expense, transfer, records and backup/tasks.",
-  "notesZh": "設定精靈：進入下一步前必須至少新增一個戶口／錢包／信用卡。完成設定後提供可略過的 6 頁快速教學（導覽、收入、支出、轉帳、紀錄、備份與待辦）。"
+  "version": "CatButler-3.0.9",
+  "notes": "Font size preference (Standard / Big / Large) in Settings — scales the whole UI proportionally for easier reading. Setup wizard still requires at least one account before leaving the accounts step. Skippable 6-slide quick guide after setup.",
+  "notesZh": "設定新增字體大小（標準／大／特大），整介面按比例放大方便閱讀。設定精靈：進入下一步前必須至少新增一個戶口。完成設定後提供可略過的 6 頁快速教學。"
 }
