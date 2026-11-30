@@ -604,7 +604,7 @@
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-jp-muted">
               <div class="space-y-1">
-                <p><strong>Build:</strong> CatButler-3.0.7 (PWA · IndexedDB)</p>
+                <p><strong>Build:</strong> CatButler-3.0.8 (PWA · IndexedDB)</p>
                 <p id="lbl-update-status">Clean modular rewrite · Single file · All core features retained</p>
               </div>
               <div class="flex flex-wrap gap-2 self-start sm:self-auto flex-shrink-0">
@@ -1352,6 +1352,33 @@
     </div>
   </div>
 
+  <!-- FIRST-USE TUTORIAL (6 slides) -->
+  <div id="modal-tutorial" class="hidden fixed inset-0 bg-stone-900/80 backdrop-blur-md z-[105] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+    <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col">
+      <div class="bg-gradient-to-r from-[#efe8f6] via-[#fbf6e9] to-[#efe8f6] px-4 py-3.5 border-b border-[#d6c7e8] flex justify-between items-center gap-3 flex-shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/90 border border-[#d6c7e8] flex items-center justify-center text-base flex-shrink-0 shadow-sm">📘</div>
+          <div class="min-w-0">
+            <h3 id="tutorial-title" class="text-base font-extrabold text-jp-terracotta truncate">Quick guide</h3>
+            <p id="tutorial-progress" class="text-xs text-jp-muted leading-snug">1 / 6</p>
+          </div>
+        </div>
+        <button type="button" id="btn-tutorial-skip" class="px-3 py-1.5 rounded-xl border border-[#d6c7e8] bg-white/80 text-jp-muted hover:text-jp-terracotta text-xs font-semibold flex-shrink-0">Skip</button>
+      </div>
+      <div class="px-4 pt-3">
+        <div class="h-1.5 bg-[#ede8f4] rounded-full overflow-hidden">
+          <div id="tutorial-bar" class="h-full bg-jp-terracotta rounded-full transition-all duration-300" style="width:16.67%"></div>
+        </div>
+        <div id="tutorial-dots" class="flex justify-center gap-1.5 mt-2.5"></div>
+      </div>
+      <div id="tutorial-body" class="p-5 overflow-y-auto flex-1 min-h-[280px]"></div>
+      <div class="p-4 border-t border-jp-border flex justify-between gap-2 bg-[#f7f5fa]">
+        <button type="button" id="btn-tutorial-back" class="px-4 py-2.5 rounded-xl border border-jp-border text-xs font-semibold text-jp-muted hidden">Back</button>
+        <button type="button" id="btn-tutorial-next" class="ml-auto px-5 py-2.5 rounded-xl bg-jp-terracotta text-white text-xs font-bold shadow">Next</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TRIP DETAIL / COST SPLIT -->
   <div id="modal-trip-detail" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[80] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[90vh] overflow-y-auto">
@@ -1397,7 +1424,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-3.0.7';
+    const APP_VERSION = 'CatButler-3.0.8';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -1496,6 +1523,27 @@
         skipBudgets: 'Skip budgets for now', addEditMember: '+ Add / edit member', addAccountDash: '+ Add account / card',
         stepMembers: '1. Household members', stepBudgets: '2. Category budgets (optional)', stepAccounts: '3. Banks / wallets / cards',
         stepReady: 'You\'re ready', stepReadySub: 'Use Add Record for daily entries. Open the User Manual anytime from Settings.',
+
+        needAccountToast: 'Add at least one bank, wallet or card to continue.',
+        tutorialTitle: 'Quick guide',
+        tutorialSkip: 'Skip',
+        tutorialBack: 'Back',
+        tutorialNext: 'Next',
+        tutorialFinish: 'Start using',
+        tutorialProgress: '{n} / {total}',
+        tut1Title: 'Your family ledger',
+        tut1Body: 'CatButler keeps everything on this device. Use the bottom bar (or sidebar) to switch between Home, Records, Assets and Settings.',
+        tut2Title: 'Add your first income',
+        tut2Body: 'Tap the centre + button (or Add Record). Choose Income, enter amount, pick a category and the account that received the money, then Save.',
+        tut3Title: 'Log an expense',
+        tut3Body: 'Open Add Record → Expense. Pick the category, the paying account (wallet or card works too), and optional note. Amounts update balances automatically.',
+        tut4Title: 'Transfer between accounts',
+        tut4Body: 'Use Transfer when money moves from one account to another (e.g. bank → wallet). No income or expense is created — only balances change.',
+        tut5Title: 'Review Records',
+        tut5Body: 'On Records, filter by month, type or member. The summary bar shows income, expenses and surplus for the current filters. Tap a row to edit.',
+        tut6Title: 'Stay organised',
+        tut6Body: 'Assets lists banks, wallets, cards and term deposits. The bell shows due tasks (card payments, recurring rules, maturities). Export a backup from Settings regularly.',
+
         membersHint: 'Add the people you track spending for. You can edit later in Settings.',
         budgetsHint: 'Set monthly limits. Skip if you prefer to do this later.',
         accountsHint: 'Add at least one account so you can log transactions.',
@@ -1580,6 +1628,27 @@
         skipBudgets: '暫時略過預算', addEditMember: '+ 新增／編輯成員', addAccountDash: '+ 新增戶口／卡',
         stepMembers: '1. 家庭成員', stepBudgets: '2. 類別預算（可選）', stepAccounts: '3. 銀行／錢包／信用卡',
         stepReady: '準備就緒', stepReadySub: '日常請用「新增紀錄」。可隨時在設定中開啟使用說明。',
+
+        needAccountToast: '請先新增至少一個銀行、錢包或信用卡，才能繼續。',
+        tutorialTitle: '快速教學',
+        tutorialSkip: '略過',
+        tutorialBack: '返回',
+        tutorialNext: '下一步',
+        tutorialFinish: '開始使用',
+        tutorialProgress: '{n} / {total}',
+        tut1Title: '家庭帳簿總覽',
+        tut1Body: '貓管家資料只存在本機。用底部導覽（或側欄）在首頁、紀錄、資產與設定之間切換。',
+        tut2Title: '記錄第一筆收入',
+        tut2Body: '點中央「＋」（或「新增紀錄」），選擇「收入」，填金額、類別與收款戶口，再儲存。',
+        tut3Title: '記錄一筆支出',
+        tut3Body: '新增紀錄 → 支出。選擇類別、付款戶口（錢包／信用卡亦可）與備註。金額會自動更新結餘。',
+        tut4Title: '戶口轉帳',
+        tut4Body: '當金錢在戶口之間移動（例如銀行→錢包）請用「轉帳」。不會產生收支，只調整兩側結餘。',
+        tut5Title: '查看紀錄',
+        tut5Body: '在「紀錄」可按月份、類型或成員篩選。摘要列顯示目前篩選下的收入、支出與結餘。點一筆即可編輯。',
+        tut6Title: '持續整理',
+        tut6Body: '「資產」列出銀行、錢包、信用卡與定期。鈴鐺顯示待辦（還卡、循環規則、到期）。請定期在設定匯出備份。',
+
         membersHint: '新增需要追蹤開支的成員，稍後可在設定中修改。',
         budgetsHint: '設定每月上限；可略過稍後再設。',
         accountsHint: '請至少新增一個戶口以便記帳。',
@@ -4233,6 +4302,12 @@
           setOnboardStep(1);
           return;
         }
+        if (onboardStep === 3) {
+          if (!(state.accounts && state.accounts.length)) {
+            toast(t('needAccountToast'), 'error');
+            return;
+          }
+        }
         if (onboardStep >= 4) {
           state.onboarded = true;
           saveState();
@@ -4240,6 +4315,7 @@
           applyUILanguage();
           renderAll();
           toast(state.lang === 'zh' ? '歡迎！' : 'Welcome!', 'success');
+          openTutorial(true);
           return;
         }
         setOnboardStep(onboardStep + 1);
@@ -4253,6 +4329,7 @@
       document.getElementById('onboard-skip-budget').onclick = () => setOnboardStep(3);
       document.getElementById('onboard-add-member').onclick = () => { try { openMember(null); } catch (e) { console.error(e); } };
       document.getElementById('onboard-add-account').onclick = () => { try { openAccount(null); } catch (e) { console.error(e); } };
+      bindTutorialEvents();
       const obCat = document.getElementById('onboard-add-category');
       if (obCat) obCat.onclick = () => { try { openCategory(null); } catch (e) { console.error(e); } };
       const langEn = document.getElementById('btn-lang-en');
@@ -5561,6 +5638,157 @@
         row.textContent = a.kind + ' · ' + a.name + ' · ' + formatMoney(a.balance, a.currency);
         el.appendChild(row);
       });
+    }
+
+
+
+    // ---- First-use tutorial (6 slides) ----
+    let tutorialStep = 0;
+    const TUTORIAL_TOTAL = 6;
+
+    function tutorialSlides() {
+      return [
+        {
+          icon: '🏠',
+          title: t('tut1Title'),
+          body: t('tut1Body'),
+          visual: `
+            <div class="rounded-xl border border-jp-border bg-[#f7f5fa] p-3 grid grid-cols-4 gap-2 text-center text-[10px] font-bold text-jp-muted">
+              <div class="bg-white rounded-lg py-3 border border-jp-terracotta/40 text-jp-terracotta shadow-sm">Home</div>
+              <div class="bg-white rounded-lg py-3 border border-jp-border">Records</div>
+              <div class="bg-jp-terracotta text-white rounded-full w-10 h-10 mx-auto flex items-center justify-center text-lg shadow">+</div>
+              <div class="bg-white rounded-lg py-3 border border-jp-border">Assets</div>
+            </div>`
+        },
+        {
+          icon: '💵',
+          title: t('tut2Title'),
+          body: t('tut2Body'),
+          visual: `
+            <div class="rounded-xl border border-jp-border bg-white p-3 space-y-2 text-left">
+              <div class="flex gap-1"><span class="flex-1 text-center text-[10px] font-bold py-1.5 rounded-lg bg-[#ede8f4] text-jp-muted">Expense</span><span class="flex-1 text-center text-[10px] font-bold py-1.5 rounded-lg bg-white text-[#4c6e55] border-2 border-[#4c6e55] shadow-sm">Income</span><span class="flex-1 text-center text-[10px] font-bold py-1.5 rounded-lg bg-[#ede8f4] text-jp-muted">Transfer</span></div>
+              <div class="h-8 rounded-lg bg-[#f7f5fa] border border-jp-border flex items-center px-2 text-xs font-bold text-jp-text">+$8,000.00</div>
+              <div class="h-7 rounded-lg bg-[#f7f5fa] border border-jp-border flex items-center px-2 text-[11px] text-jp-muted">Salary · Bank</div>
+            </div>`
+        },
+        {
+          icon: '💳',
+          title: t('tut3Title'),
+          body: t('tut3Body'),
+          visual: `
+            <div class="rounded-xl border border-jp-border bg-white p-3 space-y-2 text-left">
+              <div class="flex gap-1"><span class="flex-1 text-center text-[10px] font-bold py-1.5 rounded-lg bg-white text-rose-600 border-2 border-rose-300 shadow-sm">Expense</span><span class="flex-1 text-center text-[10px] font-bold py-1.5 rounded-lg bg-[#ede8f4] text-jp-muted">Income</span><span class="flex-1 text-center text-[10px] font-bold py-1.5 rounded-lg bg-[#ede8f4] text-jp-muted">Transfer</span></div>
+              <div class="h-8 rounded-lg bg-[#f7f5fa] border border-jp-border flex items-center px-2 text-xs font-bold text-rose-600">-$128.50</div>
+              <div class="h-7 rounded-lg bg-[#f7f5fa] border border-jp-border flex items-center px-2 text-[11px] text-jp-muted">Food · Wallet</div>
+            </div>`
+        },
+        {
+          icon: '↔️',
+          title: t('tut4Title'),
+          body: t('tut4Body'),
+          visual: `
+            <div class="rounded-xl border border-jp-border bg-white p-3 flex items-center justify-between gap-2 text-[11px] font-semibold">
+              <div class="flex-1 bg-[#f7f5fa] border border-jp-border rounded-lg p-2 text-center">🏦 Bank<br><span class="text-jp-muted font-bold">-2,000</span></div>
+              <div class="text-jp-terracotta font-extrabold">→</div>
+              <div class="flex-1 bg-[#f7f5fa] border border-jp-border rounded-lg p-2 text-center">👛 Wallet<br><span class="text-jp-sage font-bold">+2,000</span></div>
+            </div>`
+        },
+        {
+          icon: '📋',
+          title: t('tut5Title'),
+          body: t('tut5Body'),
+          visual: `
+            <div class="rounded-xl border border-jp-border bg-white p-3 space-y-2">
+              <div class="flex justify-between text-[10px] font-bold gap-2">
+                <span class="text-jp-muted">3 records</span>
+                <span class="text-jp-sage">Income +…</span>
+                <span class="text-[#9c4964]">Expenses −…</span>
+              </div>
+              <div class="h-9 rounded-lg bg-[#f7f5fa] border border-jp-border"></div>
+              <div class="h-9 rounded-lg bg-[#f7f5fa] border border-jp-border"></div>
+            </div>`
+        },
+        {
+          icon: '🔔',
+          title: t('tut6Title'),
+          body: t('tut6Body'),
+          visual: `
+            <div class="rounded-xl border border-jp-border bg-white p-3 grid grid-cols-2 gap-2 text-[10px] font-semibold text-jp-muted">
+              <div class="bg-[#f7f5fa] border border-jp-border rounded-lg p-2">🏦 Assets</div>
+              <div class="bg-[#f7f5fa] border border-jp-border rounded-lg p-2">🔔 Due tasks</div>
+              <div class="bg-[#f7f5fa] border border-jp-border rounded-lg p-2 col-span-2">💾 Settings → Backup</div>
+            </div>`
+        }
+      ];
+    }
+
+    function renderTutorial() {
+      const slides = tutorialSlides();
+      const total = slides.length;
+      const i = Math.max(0, Math.min(total - 1, tutorialStep));
+      tutorialStep = i;
+      const s = slides[i];
+      const body = document.getElementById('tutorial-body');
+      const prog = document.getElementById('tutorial-progress');
+      const bar = document.getElementById('tutorial-bar');
+      const dots = document.getElementById('tutorial-dots');
+      const back = document.getElementById('btn-tutorial-back');
+      const next = document.getElementById('btn-tutorial-next');
+      const title = document.getElementById('tutorial-title');
+      if (title) title.textContent = t('tutorialTitle');
+      if (prog) prog.textContent = t('tutorialProgress').replace('{n}', String(i + 1)).replace('{total}', String(total));
+      if (bar) bar.style.width = ((i + 1) / total * 100).toFixed(2) + '%';
+      if (dots) {
+        dots.innerHTML = '';
+        for (let d = 0; d < total; d++) {
+          const el = document.createElement('span');
+          el.className = 'w-2 h-2 rounded-full ' + (d === i ? 'bg-jp-terracotta' : 'bg-jp-border');
+          dots.appendChild(el);
+        }
+      }
+      if (body) {
+        body.innerHTML = `
+          <div class="text-center space-y-3">
+            <div class="text-3xl">${s.icon}</div>
+            <h4 class="text-base font-extrabold text-jp-text">${escHtml(s.title)}</h4>
+            <p class="text-xs text-jp-muted leading-relaxed text-left">${escHtml(s.body)}</p>
+            <div class="pt-1">${s.visual}</div>
+          </div>`;
+      }
+      if (back) back.classList.toggle('hidden', i === 0);
+      if (next) next.textContent = i >= total - 1 ? t('tutorialFinish') : t('tutorialNext');
+      const skip = document.getElementById('btn-tutorial-skip');
+      if (skip) skip.textContent = t('tutorialSkip');
+      if (back) back.textContent = t('tutorialBack');
+    }
+
+    function openTutorial(fromSetup) {
+      tutorialStep = 0;
+      renderTutorial();
+      showModal('modal-tutorial');
+    }
+
+    function closeTutorial() {
+      hideModal('modal-tutorial');
+    }
+
+    function bindTutorialEvents() {
+      const next = document.getElementById('btn-tutorial-next');
+      const back = document.getElementById('btn-tutorial-back');
+      const skip = document.getElementById('btn-tutorial-skip');
+      if (next) next.onclick = () => {
+        if (tutorialStep >= TUTORIAL_TOTAL - 1) {
+          closeTutorial();
+          return;
+        }
+        tutorialStep += 1;
+        renderTutorial();
+      };
+      if (back) back.onclick = () => {
+        tutorialStep = Math.max(0, tutorialStep - 1);
+        renderTutorial();
+      };
+      if (skip) skip.onclick = () => closeTutorial();
     }
 
 

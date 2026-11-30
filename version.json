@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-3.0.7",
-  "notes": "Fix: header Add Record no longer appears on mobile when opening Dashboard/Records (switchPage no longer strips the mobile-hidden class). Prior 3.0.6 UI updates retained.",
-  "notesZh": "修正：在手機開啟儀表板／紀錄時，頂部「新增紀錄」不再出現（switchPage 不再移除隱藏小螢幕的 class）。保留 3.0.6 的介面更新。"
+  "version": "CatButler-3.0.8",
+  "notes": "Setup wizard requires at least one account before leaving the accounts step. After setup finishes, a skippable 6-slide quick guide explains navigation, income, expense, transfer, records and backup/tasks.",
+  "notesZh": "設定精靈：進入下一步前必須至少新增一個戶口／錢包／信用卡。完成設定後提供可略過的 6 頁快速教學（導覽、收入、支出、轉帳、紀錄、備份與待辦）。"
 }
