@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-3.0.9",
-  "notes": "Font size preference (Standard / Big / Large) in Settings — scales the whole UI proportionally for easier reading. Setup wizard still requires at least one account before leaving the accounts step. Skippable 6-slide quick guide after setup.",
-  "notesZh": "設定新增字體大小（標準／大／特大），整介面按比例放大方便閱讀。設定精靈：進入下一步前必須至少新增一個戶口。完成設定後提供可略過的 6 頁快速教學。"
+  "version": "CatButler-4.0.0",
+  "notes": "Major 4.0: redesigned Settings (card layout) + Font Size preference (Standard / Big / Large). Setup wizard requires at least one account. Skippable 6-slide quick guide after setup.",
+  "notesZh": "重大更新 4.0：設定頁改為卡片式設計，並新增字體大小（標準／較大／最大）。設定精靈：進入下一步前必須至少新增一個戶口。完成設定後提供可略過的 6 頁快速教學。"
 }
