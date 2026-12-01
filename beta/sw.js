@@ -1,4 +1,4 @@
-const CACHE_NAME = 'catbutler-v4.1.0';
+const CACHE_NAME = 'catbutler-v4.3.0';
 const APP_SHELL = [
   './',
   './index.html',
@@ -8,8 +8,14 @@ const APP_SHELL = [
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/icon-512-maskable.png',
-  './icons/onboard-banner.jpg'
+  './icons/icon-512-maskable.png'
+];
+
+// Known CDNs we are willing to cache for true offline use after first online visit
+const CACHEABLE_CDNS = [
+  'cdn.tailwindcss.com',
+  'fonts.googleapis.com',
+  'fonts.gstatic.com'
 ];
 
 self.addEventListener('install', (event) => {
@@ -45,15 +51,34 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Let cross-origin requests (e.g. Tailwind CDN, Google Fonts) pass straight to browser
-  if (url.origin !== self.location.origin) return;
-
   // Bypass cache completely during update reloads
   if (url.searchParams.has('_cb')) return;
 
   // Never serve stale version.json
   if (url.pathname.endsWith('/version.json') || url.pathname === '/version.json') {
     event.respondWith(fetch(req, { cache: 'no-store' }));
+    return;
+  }
+
+  // Cache-first for known CDNs (Tailwind etc.) so the app works offline after first load
+  if (url.origin !== self.location.origin) {
+    if (CACHEABLE_CDNS.some((d) => url.hostname === d || url.hostname.endsWith('.' + d))) {
+      event.respondWith(
+        caches.match(req).then((cached) => {
+          const networkFetch = fetch(req)
+            .then((res) => {
+              if (res && res.status === 200) {
+                const copy = res.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+              }
+              return res;
+            })
+            .catch(() => cached || Response.error());
+          return cached || networkFetch;
+        })
+      );
+    }
+    // All other cross-origin: let the browser handle
     return;
   }
 
