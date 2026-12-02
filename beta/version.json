@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.3.3",
-  "notes": "v5.3.3: Redesigned Household Members cards (2-col, clearer multi-user names); localized relationships; more Chinese form labels.",
-  "notesZh": "v5.3.3：重設計家庭成員卡片（雙欄、清楚顯示多名成員）；關係本地化；補齊更多中文表單標籤。"
+  "version": "CatButler-5.3.1",
+  "notes": "v5.3.1: Removed ownership lock (history independent); Members window manages linked accounts/terms with edit/unlink/add; Update button beside Version header; Trip dropdown removed (chips only); multi-owner avatars+names on asset cards; more i18n keys.",
+  "notesZh": "v5.3.1：移除擁有權鎖定（歷史交易獨立）；成員視窗可管理連結戶口／定期（編輯／解除／新增）；更新按鈕移至版本標題旁；旅程改僅晶片；資產卡顯示多名擁有人頭像與姓名；補齊中英字串。"
 }
