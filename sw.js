@@ -1,8 +1,10 @@
-const CACHE_NAME = 'catbutler-v4.0.0';
+const CACHE_NAME = 'catbutler-v5.3.1';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
+  './version.json',
+  './tailwind.min.js',
   './icons/favicon-32.png',
   './icons/favicon-64.png',
   './icons/apple-touch-icon.png',
@@ -16,7 +18,10 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_NAME).then((cache) =>
       Promise.all(
         APP_SHELL.map((url) =>
-          cache.add(new Request(url, { cache: 'reload' })).catch(() => null)
+          cache.add(new Request(url, { cache: 'reload' })).catch((err) => {
+            console.warn('SW cache miss on install:', url, err);
+            return null;
+          })
         )
       )
     )
@@ -44,20 +49,29 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Let cross-origin requests (e.g. Tailwind CDN, Google Fonts) pass straight to browser
-  if (url.origin !== self.location.origin) return;
-
   // Bypass cache completely during update reloads
-  if (url.searchParams.has('_cb')) return;
+  if (url.searchParams.has('_cb') || url.searchParams.has('v')) return;
 
-  // Never serve stale version.json
+  // version.json: network-first, never serve stale
   if (url.pathname.endsWith('/version.json') || url.pathname === '/version.json') {
-    event.respondWith(fetch(req, { cache: 'no-store' }));
+    event.respondWith(
+      fetch(req, { cache: 'no-store' })
+        .then((res) => res)
+        .catch(async () => {
+          const cached = await caches.match('./version.json');
+          return cached || new Response('{"version":"offline"}', {
+            headers: { 'Content-Type': 'application/json' }
+          });
+        })
+    );
     return;
   }
 
-  // Network-first for HTML navigations, safe offline fallback
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
+  // Cross-origin: do not intercept (no CDN dependency left)
+  if (url.origin !== self.location.origin) return;
+
+  // HTML navigations: network-first with offline fallback to cached shell
+  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/' || url.pathname.endsWith('/')) {
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -69,16 +83,16 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(async () => {
           const cached = (await caches.match('./index.html')) || (await caches.match('./'));
-          return cached || new Response('Offline — please reconnect and reload.', {
-            status: 503,
-            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-          });
+          return cached || new Response(
+            '<!DOCTYPE html><html><body style="font-family:system-ui;padding:2rem;text-align:center;background:#FAF7F2;color:#3D3632"><h1>CatButler</h1><p>Offline — please reconnect once to install the app shell, then it will work offline.</p></body></html>',
+            { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+          );
         })
     );
     return;
   }
 
-  // Cache-first with background refresh for same-origin static assets & icons
+  // All same-origin assets (JS, icons, etc.): cache-first
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)
