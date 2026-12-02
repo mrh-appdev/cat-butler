@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.2.1",
-  "notes": "v5.2.1 polish: trip detail z-index, locked/archived trip save guards, settings trip chips with status, settlement i18n, guest Enter-to-add, trip-split panel hides on transfer, lastTripId persisted in UI state.",
-  "notesZh": "v5.2.1 打磨：旅程報告層級、鎖定/封存防誤記、設定頁旅程狀態晶片、結算按鈕中英、訪客 Enter 新增、轉帳時隱藏分攤選項、記住上次旅程。"
+  "version": "CatButler-5.3.0",
+  "notes": "v5.3.0: Multi-owner liquid accounts & term deposits; Add Record filters accounts by selected members; ownership lock to protect historical attribution; bilingual keys for new UI; User Management shows linked account counts.",
+  "notesZh": "v5.3.0：流動戶口／定期支援多人擁有；新增紀錄依所選成員篩選戶口；擁有權鎖定保護歷史歸屬；新介面中英對照；成員管理顯示連結戶口數量。"
 }

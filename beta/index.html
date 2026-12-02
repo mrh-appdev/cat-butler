@@ -969,8 +969,13 @@
           </div>
         </div>
         <div>
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Member</label>
-          <select id="account-member" class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold"></select>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1" id="lbl-account-owners">Owners</label>
+          <p class="text-[10px] text-jp-muted mb-1.5" id="lbl-account-owners-hint">Select one or more members. Leave none for shared household account.</p>
+          <div id="account-members" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div class="flex items-center gap-2 bg-[#FAF7F2] rounded-xl border border-jp-border px-3 py-2.5">
+          <input type="checkbox" id="account-ownership-locked" class="w-4 h-4 rounded border-jp-border text-jp-terracotta focus:ring-jp-terracotta">
+          <label for="account-ownership-locked" class="text-xs font-semibold text-jp-text flex-1" id="lbl-account-lock">Lock ownership (protect historical attribution)</label>
         </div>
         <div id="account-credit-opts" class="hidden space-y-2 bg-rose-50/60 p-3 rounded-xl border border-rose-200/70">
           <label class="block text-xs font-bold text-jp-muted mb-1">Payment Due Day (1–31)</label>
@@ -1331,9 +1336,13 @@
             <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="fd-expected-return" required class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold" value="0.00" placeholder="0.00">
           </div>
           <div>
-            <label class="block text-xs font-bold text-jp-muted mb-1">Member</label>
-            <select id="fd-member" class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm"></select>
+            <label class="block text-xs font-bold text-jp-muted mb-1" id="lbl-fd-owners">Owners</label>
+            <div id="fd-members" class="flex flex-wrap gap-2 mt-1"></div>
           </div>
+        </div>
+        <div class="flex items-center gap-2 bg-[#FAF7F2] rounded-xl border border-jp-border px-3 py-2">
+          <input type="checkbox" id="fd-ownership-locked" class="w-4 h-4 rounded border-jp-border text-jp-terracotta focus:ring-jp-terracotta">
+          <label for="fd-ownership-locked" class="text-xs font-semibold text-jp-text flex-1" id="lbl-fd-lock">Lock ownership</label>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -1816,7 +1825,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.2.1';
+    const APP_VERSION = 'CatButler-5.3.0';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -1939,7 +1948,15 @@
         membersHint: 'Add the people you track spending for. You can edit later in Settings.',
         budgetsHint: 'Set monthly limits. Skip if you prefer to do this later.',
         accountsHint: 'Add at least one account so you can log transactions.',
-        none: 'None', wholeFamily: 'Whole Family', dueWindowSub: 'pending · due within 7 days', allCaughtUp: 'No pending tasks due within 7 days ✨', overdueDays: 'Overdue', dueToday: 'Due today', dueInDays: 'Due in', daysShort: 'd', ruleExpense: 'Recurring Expense', ruleIncome: 'Recurring Income', ruleTransfer: 'Recurring Transfer', ruleMonthly: 'Monthly', ruleWeekly: 'Weekly', ruleAuto: 'Auto-post on due', ruleRemind: 'Remind in Due Tasks', ruleAutoShort: 'Auto', ruleRemindShort: 'Remind', rulePaused: 'Paused', ruleEnded: 'Ended', ruleLastDay: 'Last day of month', ruleSourceExp: 'Pay from Account', ruleSourceInc: 'Receiving Account', ruleSourceTrn: 'From Account', ruleDestTrn: 'To Account', ruleCatExp: 'Expense Category', ruleCatInc: 'Income Category', ruleEnabledLbl: 'Active (uncheck to pause)', ruleEndDateLbl: 'End Date (optional)', ruleModeLbl: 'Execution', ruleTitleLbl: 'Title', ruleFreqLbl: 'Frequency', ruleDowLbl: 'Day of Week', ruleDomLbl: 'Day of Month (1–31)', rulePauseBtn: 'Pause', ruleResumeBtn: 'Resume', settleTerm: 'Settle', fdMaturity: 'Term Maturity', dismiss: 'Dismiss', doIt: 'Do it', onboardChoiceTitle: 'Choose how you\'d like to begin', choiceFreshTitle: '🚀 Start Fresh Setup', choiceFreshDesc: 'Configure your members, budgets, and accounts step-by-step.', choiceDemoTitle: '🎮 Try with Sample Data', choiceDemoDesc: 'Explore populated charts, budgets, trips, and due tasks. Reset anytime.', choiceRestoreTitle: '📂 Restore from Backup', choiceRestoreDesc: 'Import an existing JSON or AES encrypted backup file.', onboardExploreDemo: 'Explore Demo', onboardChooseBackup: 'Choose Backup File', demoBannerTitle: 'Demo Mode · Sample Data', demoBannerDesc: 'You are exploring sample data. Clear it anytime to start your real ledger.', demoBannerBtn: '✨ Clear & Run Setup Wizard', demoLoadedToast: 'Sample data loaded — feel free to explore!', demoExportBlocked: 'Demo Mode: clear sample data and add real records before creating backups.', updateBannerTitle: 'New Version Available', updateBannerDesc: 'Refresh to load the latest build. Your local data stays safe.', updateRefreshBtn: '🔄 Refresh Now', updateLaterBtn: 'Later', checkUpdateBtn: '🔄 Check for Updates', updateChecking: 'Checking for updates...', updateUpToDate: 'You are on the latest build.', updateOffline: 'You are offline. Connect to the internet to check for updates.', updateLocalFile: 'Online update check requires web hosting (HTTPS) with version.json.', updateCheckFailed: 'Could not reach version.json on this host.', updateFoundToast: 'New build available!', installPwaBtn: '📲 Install App', pwaInstalledToast: 'CatButler installed!'
+        none: 'None', wholeFamily: 'Whole Family', dueWindowSub: 'pending · due within 7 days', allCaughtUp: 'No pending tasks due within 7 days ✨', overdueDays: 'Overdue', dueToday: 'Due today', dueInDays: 'Due in', daysShort: 'd', ruleExpense: 'Recurring Expense', ruleIncome: 'Recurring Income', ruleTransfer: 'Recurring Transfer', ruleMonthly: 'Monthly', ruleWeekly: 'Weekly', ruleAuto: 'Auto-post on due', ruleRemind: 'Remind in Due Tasks', ruleAutoShort: 'Auto', ruleRemindShort: 'Remind', rulePaused: 'Paused', ruleEnded: 'Ended', ruleLastDay: 'Last day of month', ruleSourceExp: 'Pay from Account', ruleSourceInc: 'Receiving Account', ruleSourceTrn: 'From Account', ruleDestTrn: 'To Account', ruleCatExp: 'Expense Category', ruleCatInc: 'Income Category', ruleEnabledLbl: 'Active (uncheck to pause)', ruleEndDateLbl: 'End Date (optional)', ruleModeLbl: 'Execution', ruleTitleLbl: 'Title', ruleFreqLbl: 'Frequency', ruleDowLbl: 'Day of Week', ruleDomLbl: 'Day of Month (1–31)', rulePauseBtn: 'Pause', ruleResumeBtn: 'Resume', settleTerm: 'Settle', fdMaturity: 'Term Maturity', dismiss: 'Dismiss', doIt: 'Do it', onboardChoiceTitle: 'Choose how you\'d like to begin', choiceFreshTitle: '🚀 Start Fresh Setup', choiceFreshDesc: 'Configure your members, budgets, and accounts step-by-step.', choiceDemoTitle: '🎮 Try with Sample Data', choiceDemoDesc: 'Explore populated charts, budgets, trips, and due tasks. Reset anytime.', choiceRestoreTitle: '📂 Restore from Backup', choiceRestoreDesc: 'Import an existing JSON or AES encrypted backup file.', onboardExploreDemo: 'Explore Demo', onboardChooseBackup: 'Choose Backup File', demoBannerTitle: 'Demo Mode · Sample Data', demoBannerDesc: 'You are exploring sample data. Clear it anytime to start your real ledger.', demoBannerBtn: '✨ Clear & Run Setup Wizard', demoLoadedToast: 'Sample data loaded — feel free to explore!', demoExportBlocked: 'Demo Mode: clear sample data and add real records before creating backups.', updateBannerTitle: 'New Version Available', updateBannerDesc: 'Refresh to load the latest build. Your local data stays safe.', updateRefreshBtn: '🔄 Refresh Now', updateLaterBtn: 'Later', checkUpdateBtn: '🔄 Check for Updates', updateChecking: 'Checking for updates...', updateUpToDate: 'You are on the latest build.', updateOffline: 'You are offline. Connect to the internet to check for updates.', updateLocalFile: 'Online update check requires web hosting (HTTPS) with version.json.', updateCheckFailed: 'Could not reach version.json on this host.', updateFoundToast: 'New build available!', installPwaBtn: '📲 Install App', pwaInstalledToast: 'CatButler installed!',
+        sharedOwnership: 'Shared (Household)',
+        ownershipLocked: 'Ownership locked',
+        ownershipLockedToast: 'Ownership is locked. Unlock first to change owners.',
+        ownershipChangeTitle: 'Change account ownership?',
+        ownershipChangeMsg: 'Changing owners only affects future filtering and display. Past transactions keep their own member attribution and will not be modified.',
+        accountDetail: 'Account Detail',
+        tapForDetails: 'Tap for details',
+        dueDay: 'Due'
       },
       zh: {
         appName: '貓管家', familyLedger: '家庭帳簿',
@@ -2044,7 +2061,15 @@
         membersHint: '新增需要追蹤開支的成員，稍後可在設定中修改。',
         budgetsHint: '設定每月上限；可略過稍後再設。',
         accountsHint: '請至少新增一個戶口以便記帳。',
-        none: '無', wholeFamily: '全家共同', dueWindowSub: '項待辦 · 7日內到期', allCaughtUp: '7日內沒有未完成的待辦事項 ✨', overdueDays: '逾期', dueToday: '今日到期', dueInDays: '將於', daysShort: '日後到期', ruleExpense: '定期支出', ruleIncome: '定期收入', ruleTransfer: '定期轉帳', ruleMonthly: '每月', ruleWeekly: '每週', ruleAuto: '到期自動入帳', ruleRemind: '僅在待辦提醒', ruleAutoShort: '自動', ruleRemindShort: '提醒', rulePaused: '已暫停', ruleEnded: '已結束', ruleLastDay: '每月最後一日', ruleSourceExp: '付款戶口', ruleSourceInc: '收款戶口', ruleSourceTrn: '轉出戶口', ruleDestTrn: '轉入戶口', ruleCatExp: '支出類別', ruleCatInc: '收入類別', ruleEnabledLbl: '啟用中（取消勾選以暫停）', ruleEndDateLbl: '結束日期（可選）', ruleModeLbl: '執行方式', ruleTitleLbl: '名稱', ruleFreqLbl: '頻率', ruleDowLbl: '星期', ruleDomLbl: '每月日期（1–31）', rulePauseBtn: '暫停', ruleResumeBtn: '恢復', settleTerm: '結算', fdMaturity: '定期到期', dismiss: '略過', doIt: '執行', onboardChoiceTitle: '選擇開始方式', choiceFreshTitle: '🚀 開始全新設定', choiceFreshDesc: '按步驟設定家庭成員、類別預算及戶口。', choiceDemoTitle: '🎮 以範例資料試用', choiceDemoDesc: '立即體驗圖表、預算、旅行專案與待辦提醒，可隨時一鍵清除。', choiceRestoreTitle: '📂 從備份還原', choiceRestoreDesc: '匯入現有的 JSON 或 AES 加密備份檔案。', onboardExploreDemo: '進入試用', onboardChooseBackup: '選擇備份檔案', demoBannerTitle: '範例試用模式', demoBannerDesc: '您正在瀏覽互動範例資料，可隨時清除並設定真實帳簿。', demoBannerBtn: '✨ 清除範例並開始設定', demoLoadedToast: '已載入範例資料，歡迎試用！', demoExportBlocked: '範例試用模式：請先清除範例資料並建立真實紀錄後再匯出備份。', updateBannerTitle: '發現新版本', updateBannerDesc: '點擊立即重新整理以更新至最新版本（本機帳簿資料不會受影響）。', updateRefreshBtn: '🔄 立即更新', updateLaterBtn: '稍後', checkUpdateBtn: '🔄 檢查更新', updateChecking: '正在檢查更新⋯', updateUpToDate: '目前已是最新版本。', updateOffline: '目前為離線狀態，請連線後再檢查更新。', updateLocalFile: '線上檢查更新需透過網站（HTTPS）託管並放置 version.json。', updateCheckFailed: '無法讀取此主機上的 version.json。', updateFoundToast: '發現新版本！', installPwaBtn: '📲 安裝應用程式', pwaInstalledToast: '已安裝 貓管家 CatButler！'
+        none: '無', wholeFamily: '全家共同', dueWindowSub: '項待辦 · 7日內到期', allCaughtUp: '7日內沒有未完成的待辦事項 ✨', overdueDays: '逾期', dueToday: '今日到期', dueInDays: '將於', daysShort: '日後到期', ruleExpense: '定期支出', ruleIncome: '定期收入', ruleTransfer: '定期轉帳', ruleMonthly: '每月', ruleWeekly: '每週', ruleAuto: '到期自動入帳', ruleRemind: '僅在待辦提醒', ruleAutoShort: '自動', ruleRemindShort: '提醒', rulePaused: '已暫停', ruleEnded: '已結束', ruleLastDay: '每月最後一日', ruleSourceExp: '付款戶口', ruleSourceInc: '收款戶口', ruleSourceTrn: '轉出戶口', ruleDestTrn: '轉入戶口', ruleCatExp: '支出類別', ruleCatInc: '收入類別', ruleEnabledLbl: '啟用中（取消勾選以暫停）', ruleEndDateLbl: '結束日期（可選）', ruleModeLbl: '執行方式', ruleTitleLbl: '名稱', ruleFreqLbl: '頻率', ruleDowLbl: '星期', ruleDomLbl: '每月日期（1–31）', rulePauseBtn: '暫停', ruleResumeBtn: '恢復', settleTerm: '結算', fdMaturity: '定期到期', dismiss: '略過', doIt: '執行', onboardChoiceTitle: '選擇開始方式', choiceFreshTitle: '🚀 開始全新設定', choiceFreshDesc: '按步驟設定家庭成員、類別預算及戶口。', choiceDemoTitle: '🎮 以範例資料試用', choiceDemoDesc: '立即體驗圖表、預算、旅行專案與待辦提醒，可隨時一鍵清除。', choiceRestoreTitle: '📂 從備份還原', choiceRestoreDesc: '匯入現有的 JSON 或 AES 加密備份檔案。', onboardExploreDemo: '進入試用', onboardChooseBackup: '選擇備份檔案', demoBannerTitle: '範例試用模式', demoBannerDesc: '您正在瀏覽互動範例資料，可隨時清除並設定真實帳簿。', demoBannerBtn: '✨ 清除範例並開始設定', demoLoadedToast: '已載入範例資料，歡迎試用！', demoExportBlocked: '範例試用模式：請先清除範例資料並建立真實紀錄後再匯出備份。', updateBannerTitle: '發現新版本', updateBannerDesc: '點擊立即重新整理以更新至最新版本（本機帳簿資料不會受影響）。', updateRefreshBtn: '🔄 立即更新', updateLaterBtn: '稍後', checkUpdateBtn: '🔄 檢查更新', updateChecking: '正在檢查更新⋯', updateUpToDate: '目前已是最新版本。', updateOffline: '目前為離線狀態，請連線後再檢查更新。', updateLocalFile: '線上檢查更新需透過網站（HTTPS）託管並放置 version.json。', updateCheckFailed: '無法讀取此主機上的 version.json。', updateFoundToast: '發現新版本！', installPwaBtn: '📲 安裝應用程式', pwaInstalledToast: '已安裝 貓管家 CatButler！',
+        sharedOwnership: '共用（家庭）',
+        ownershipLocked: '擁有權已鎖定',
+        ownershipLockedToast: '擁有權已鎖定，請先解除鎖定再變更擁有人。',
+        ownershipChangeTitle: '變更戶口擁有人？',
+        ownershipChangeMsg: '變更擁有人只影響之後的篩選與顯示。過往交易的成員歸屬不會被修改。',
+        accountDetail: '戶口詳情',
+        tapForDetails: '點擊查看詳情',
+        dueDay: '到期日'
       }
     };
     
@@ -2155,6 +2180,8 @@
 
     let txType = 'EXPENSE';
     let txMembers = ['common'];
+    let accountMembers = [];
+    let fdMembers = [];
     let tripMembers = [];
     let confirmCb = null;
     let pinCb = null;
@@ -2297,7 +2324,7 @@
       const loc = state.lang === 'zh' ? 'zh-Hant-HK' : 'en';
       return String(a || '').localeCompare(String(b || ''), loc, { sensitivity: 'base' });
     }
-    function fillGroupedAccountsSelect(el, current, allowedKinds = null, preferredOrder = null) {
+    function fillGroupedAccountsSelect(el, current, allowedKinds = null, preferredOrder = null, filterMemberIds = null) {
       if (!el) return;
       el.innerHTML = '';
       const defaultGroups = [
@@ -2311,9 +2338,11 @@
         : defaultGroups;
       const groups = allowedKinds ? allGroups.filter(g => allowedKinds.includes(g.kind)) : allGroups;
       let firstVal = null;
+      const memberFilter = filterMemberIds != null ? filterMemberIds : null;
       groups.forEach(g => {
         const items = state.accounts
           .filter(a => (a.kind || 'BANK') === g.kind)
+          .filter(a => memberFilter == null ? true : accountVisibleForMembers(a, memberFilter))
           .sort((a, b) => compareAlpha(a.name, b.name));
         if (!items.length) return;
         const og = document.createElement('optgroup');
@@ -2321,7 +2350,11 @@
         items.forEach(a => {
           const o = document.createElement('option');
           o.value = a.id;
-          o.textContent = `${a.name} (${a.currency || 'HKD'})`;
+          const owners = getAccountMemberIds(a);
+          const ownerHint = owners.length
+            ? ' · ' + owners.map(id => getMember(id).name).join('/')
+            : ' · ' + t('sharedOwnership');
+          o.textContent = `${a.name} (${a.currency || 'HKD'})${ownerHint}`;
           if (firstVal === null) firstVal = a.id;
           og.appendChild(o);
         });
@@ -2331,6 +2364,8 @@
         el.value = current;
       } else if (firstVal !== null) {
         el.value = firstVal;
+      } else {
+        el.value = '';
       }
     }
 
@@ -2504,6 +2539,7 @@
         });
         if (!state.members.length) seedDefaults();
         migrateTripsTierM();
+        migrateOwnershipModel();
       } catch (e) {
         console.warn('Load failed', e);
         seedDefaults();
@@ -2513,6 +2549,62 @@
     function normalizeTripStatus(s) {
       const v = String(s || 'active').toLowerCase();
       return v === 'archived' ? 'archived' : 'active';
+    }
+
+    /** Normalize account/FD ownership to multi-member arrays. Does not rewrite transactions. */
+    function migrateOwnershipModel() {
+      let changed = false;
+      (state.accounts || []).forEach(acc => {
+        if (!Array.isArray(acc.memberIds)) {
+          const mid = acc.memberId || 'common';
+          acc.memberIds = mid && mid !== 'common' ? [mid] : [];
+          changed = true;
+        }
+        // Keep memberId in sync as primary owner for older code paths (first id or 'common')
+        acc.memberId = (acc.memberIds && acc.memberIds.length) ? acc.memberIds[0] : 'common';
+        if (acc.ownershipLocked == null) { acc.ownershipLocked = false; changed = true; }
+      });
+      (state.fixedDeposits || []).forEach(fd => {
+        if (!Array.isArray(fd.memberIds)) {
+          const mid = fd.memberId || 'common';
+          fd.memberIds = mid && mid !== 'common' ? [mid] : [];
+          changed = true;
+        }
+        fd.memberId = (fd.memberIds && fd.memberIds.length) ? fd.memberIds[0] : 'common';
+        if (fd.ownershipLocked == null) { fd.ownershipLocked = false; changed = true; }
+      });
+      if (changed) saveState();
+    }
+
+    function getAccountMemberIds(acc) {
+      if (!acc) return [];
+      if (Array.isArray(acc.memberIds) && acc.memberIds.length) return acc.memberIds.filter(Boolean);
+      if (acc.memberId && acc.memberId !== 'common') return [acc.memberId];
+      return [];
+    }
+
+    function isSharedOwnership(accOrFd) {
+      const ids = getAccountMemberIds(accOrFd);
+      return !ids.length;
+    }
+
+    /** Account is visible when selected members intersect owners, or account is shared. */
+    function accountVisibleForMembers(acc, selectedMemberIds) {
+      if (!acc) return false;
+      const owners = getAccountMemberIds(acc);
+      if (!owners.length) return true; // shared / household
+      if (!selectedMemberIds || !selectedMemberIds.length) return true;
+      // If only "common" is selected, show shared + all (treat as household view)
+      if (selectedMemberIds.length === 1 && selectedMemberIds[0] === 'common') return true;
+      const sel = selectedMemberIds.filter(id => id && id !== 'common');
+      if (!sel.length) return true;
+      return owners.some(oid => sel.includes(oid));
+    }
+
+    function syncPrimaryMemberId(rec) {
+      if (!rec) return;
+      const ids = Array.isArray(rec.memberIds) ? rec.memberIds.filter(Boolean) : [];
+      rec.memberId = ids.length ? ids[0] : 'common';
     }
 
     function migrateTripsTierM() {
@@ -2578,7 +2670,10 @@
       // Fallback: first member on txn, else account owner, else common
       if (tx.memberIds && tx.memberIds.length) return tripPartyKey('member', tx.memberIds[0]);
       const acc = getAccount(tx.accountId);
-      if (acc && acc.memberId) return tripPartyKey('member', acc.memberId);
+      if (acc) {
+          const ids = getAccountMemberIds(acc);
+          if (ids.length) return tripPartyKey('member', ids[0]);
+        }
       return tripPartyKey('member', 'common');
     }
 
@@ -2714,17 +2809,17 @@
       const cardDueDt = new Date(y, m0, d + 3);
       const cardDueDay = cardDueDt.getDate();
       state.accounts = [
-        { id: 'acc_hsbc', kind: 'BANK', name: 'HSBC Main', balance: 62800.00, currency: 'HKD', memberId: 'mem_dad', paymentDueDay: '' },
-        { id: 'acc_boc', kind: 'BANK', name: 'BOC Savings', balance: 38500.00, currency: 'HKD', memberId: 'mem_mom', paymentDueDay: '' },
-        { id: 'acc_oct_dad', kind: 'WALLET', name: zh ? '爸爸八達通' : 'Dad Octopus', balance: 480.50, currency: 'HKD', memberId: 'mem_dad', paymentDueDay: '' },
-        { id: 'acc_oct_kid', kind: 'WALLET', name: zh ? '哥哥八達通' : 'Alex Octopus', balance: 165.00, currency: 'HKD', memberId: 'mem_kid', paymentDueDay: '' },
-        { id: 'acc_card_red', kind: 'CREDIT', name: 'HSBC Red Card', balance: 4280.00, currency: 'HKD', memberId: 'mem_dad', paymentDueDay: String(cardDueDay) }
+        { id: 'acc_hsbc', kind: 'BANK', name: 'HSBC Main', balance: 62800.00, currency: 'HKD', memberId: 'mem_dad', memberIds: ['mem_dad'], ownershipLocked: false, paymentDueDay: '' },
+        { id: 'acc_boc', kind: 'BANK', name: 'BOC Savings', balance: 38500.00, currency: 'HKD', memberId: 'mem_mom', memberIds: ['mem_mom'], ownershipLocked: false, paymentDueDay: '' },
+        { id: 'acc_oct_dad', kind: 'WALLET', name: zh ? '爸爸八達通' : 'Dad Octopus', balance: 480.50, currency: 'HKD', memberId: 'mem_dad', memberIds: ['mem_dad'], ownershipLocked: false, paymentDueDay: '' },
+        { id: 'acc_oct_kid', kind: 'WALLET', name: zh ? '哥哥八達通' : 'Alex Octopus', balance: 165.00, currency: 'HKD', memberId: 'mem_kid', memberIds: ['mem_kid'], ownershipLocked: false, paymentDueDay: '' },
+        { id: 'acc_card_red', kind: 'CREDIT', name: 'HSBC Red Card', balance: 4280.00, currency: 'HKD', memberId: 'mem_dad', memberIds: ['mem_dad', 'mem_mom'], ownershipLocked: false, paymentDueDay: String(cardDueDay) }
       ];
 
       // 4. Fixed Deposits (1 maturing in 5 days -> appears in Due Tasks, 1 maturing in 65 days)
       state.fixedDeposits = [
-        { id: 'fd_demo_1', bank: 'Standard Chartered', principal: 100000, currency: 'HKD', expectedReturn: 1950, memberId: 'mem_dad', startDate: fmtOffset(-85), dueDate: fmtOffset(5), notes: zh ? '3個月定存' : '3-month FD', settled: false },
-        { id: 'fd_demo_2', bank: 'BOC Hong Kong', principal: 60000, currency: 'HKD', expectedReturn: 1120, memberId: 'mem_mom', startDate: fmtOffset(-25), dueDate: fmtOffset(65), notes: zh ? '半年定存' : '6-month FD', settled: false }
+        { id: 'fd_demo_1', bank: 'Standard Chartered', principal: 100000, currency: 'HKD', expectedReturn: 1950, memberId: 'mem_dad', memberIds: ['mem_dad'], ownershipLocked: false, startDate: fmtOffset(-85), dueDate: fmtOffset(5), notes: zh ? '3個月定存' : '3-month FD', settled: false },
+        { id: 'fd_demo_2', bank: 'BOC Hong Kong', principal: 60000, currency: 'HKD', expectedReturn: 1120, memberId: 'mem_mom', memberIds: ['mem_mom'], ownershipLocked: false, startDate: fmtOffset(-25), dueDate: fmtOffset(65), notes: zh ? '半年定存' : '6-month FD', settled: false }
       ];
 
       // 5. Active Travel Trip with Locked FX
@@ -3366,7 +3461,7 @@
             currency: accCur, toCurrency: fdCur, fromAccountId: acc.id, toAccountId: acc.id,
             date: today, time: tm,
             note: (zh ? '定期本金到期退回：' : 'FD principal returned: ') + (fd.bank || ''),
-            memberIds: fd.memberId ? [fd.memberId] : ['common'],
+            memberIds: getAccountMemberIds(fd).length ? getAccountMemberIds(fd) : ['common'],
             fdSettlement: 'principal', skipBalance: true
           });
         }
@@ -3379,7 +3474,7 @@
             id: uid('tx'), type: 'INCOME', amount: interestAmt, categoryId: investCat ? investCat.id : null,
             accountId: acc.id, currency: accCur, date: today, time: tm,
             note: (zh ? '定期利息：' : 'FD interest: ') + (fd.bank || ''),
-            memberIds: fd.memberId ? [fd.memberId] : ['common'], fdSettlement: 'interest'
+            memberIds: getAccountMemberIds(fd).length ? getAccountMemberIds(fd) : ['common'], fdSettlement: 'interest'
           };
           applyTxBalance(recI, 1);
           state.transactions.push(recI);
@@ -3462,7 +3557,7 @@
             const rec = {
               id: uid('tx'), type: 'TRANSFER', amount: fromAmt, toAmount: cardBalance, currency: srcCur,
               fromAccountId: src.id, toAccountId: card.id, date: localDateStr(), time: localTimeStr(),
-              note: `Card settlement (${card.name})`, memberIds: [card.memberId || 'common']
+              note: `Card settlement (${card.name})`, memberIds: getAccountMemberIds(card).length ? getAccountMemberIds(card) : ['common']
             };
             applyTxBalance(rec, 1);
             state.transactions.push(rec);
@@ -4044,28 +4139,38 @@
       gBanks.innerHTML = ''; gWallets.innerHTML = ''; gCards.innerHTML = '';
 
       const sortedAccounts = [...state.accounts].sort((a, b) => {
-        const ma = getMember(a.memberId).name;
-        const mb = getMember(b.memberId).name;
+        const ma = getAccountMemberIds(a).map(id => getMember(id).name).join(',') || t('sharedOwnership');
+        const mb = getAccountMemberIds(b).map(id => getMember(id).name).join(',') || t('sharedOwnership');
         return compareAlpha(ma, mb) || compareAlpha(a.name, b.name);
       });
       sortedAccounts.forEach(acc => {
         const bal = Number(acc.balance) || 0;
         const hkd = convertToHKD(bal, acc.currency || 'HKD');
-        const m = getMember(acc.memberId);
+        const owners = getAccountMemberIds(acc);
         const card = document.createElement('div');
         card.className = 'bg-[#FAF7F2] p-4 rounded-2xl border border-jp-border space-y-2 cursor-pointer hover:border-jp-terracotta/50 hover:shadow-md transition active:scale-[0.99]';
         card.dataset.accId = acc.id;
-        let tag = 'Liquid Bank', tagCls = 'bg-white border border-jp-border text-jp-text';
-        if (acc.kind === 'WALLET') { tag = 'Wallet / Float'; tagCls = 'bg-amber-100 text-amber-800'; wallets += hkd; }
-        else if (acc.kind === 'CREDIT') { tag = 'Credit Card'; tagCls = 'bg-rose-100 text-rose-700'; debt += hkd; }
+        let tag = t('bankAccount') || 'Liquid Bank', tagCls = 'bg-white border border-jp-border text-jp-text';
+        if (acc.kind === 'WALLET') { tag = t('prepaidWallet') || 'Wallet / Float'; tagCls = 'bg-amber-100 text-amber-800'; wallets += hkd; }
+        else if (acc.kind === 'CREDIT') { tag = t('creditCard') || 'Credit Card'; tagCls = 'bg-rose-100 text-rose-700'; debt += hkd; }
         else banks += hkd;
+        const lockBadge = acc.ownershipLocked ? `<span class="ml-1 text-[10px]" title="${escHtml(t('ownershipLocked'))}">🔒</span>` : '';
+        let ownersHtml = '';
+        if (!owners.length) {
+          ownersHtml = `<span class="text-xs font-semibold text-jp-muted">${escHtml(t('sharedOwnership'))}</span>`;
+        } else {
+          ownersHtml = owners.map(oid => {
+            const m = getMember(oid);
+            return `<span class="inline-flex items-center gap-0.5"><span class="w-5 h-5 rounded-full text-white text-[9px] flex items-center justify-center" style="background:${escHtml(m.color)}">${escHtml(m.avatar)}</span><span class="text-[11px] font-semibold">${escHtml(m.name)}</span></span>`;
+          }).join('<span class="text-jp-subtle text-[10px]">·</span>');
+        }
         card.innerHTML = `
-          <div class="flex justify-between items-start"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${tagCls}">${tag}</span>
-          <span class="text-[10px] text-jp-muted font-semibold">Tap for details</span></div>
+          <div class="flex justify-between items-start"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${tagCls}">${escHtml(tag)}${lockBadge}</span>
+          <span class="text-[10px] text-jp-muted font-semibold">${escHtml(t('tapForDetails'))}</span></div>
           <h4 class="text-sm font-bold">${escHtml(acc.name)}</h4>
-          ${acc.paymentDueDay ? `<p class="text-[10px] text-rose-600 font-semibold">Due: ${escHtml(acc.paymentDueDay)}th</p>` : ''}
+          ${acc.paymentDueDay ? `<p class="text-[10px] text-rose-600 font-semibold">${escHtml(t('dueDay'))}: ${escHtml(String(acc.paymentDueDay))}</p>` : ''}
           <div class="text-lg font-extrabold ${acc.kind === 'CREDIT' ? 'text-rose-600' : 'text-jp-text'}">${escHtml(formatMoney(bal, acc.currency))}</div>
-          <div class="flex items-center gap-1.5 pt-2 border-t border-jp-border/50"><span class="w-6 h-6 rounded-full text-white text-[10px] flex items-center justify-center" style="background:${escHtml(m.color)}">${escHtml(m.avatar)}</span><span class="text-xs font-semibold">${escHtml(m.name)}</span></div>`;
+          <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-jp-border/50">${ownersHtml}</div>`;
         card.onclick = () => openAssetDetail(acc.id);
         if (acc.kind === 'CREDIT') gCards.appendChild(card);
         else if (acc.kind === 'WALLET') gWallets.appendChild(card);
@@ -4106,7 +4211,7 @@
         const int = Number(fd.expectedReturn != null ? fd.expectedReturn : fd.rate) || 0; // rate legacy
         prin += convertToHKD(p, fd.currency);
         interest += convertToHKD(int, fd.currency);
-        const m = getMember(fd.memberId);
+        const owners = getAccountMemberIds(fd);
         const due = parseLocalDate(fd.dueDate);
         const settled = !!fd.settled;
         const done = settled || due < today;
@@ -4131,19 +4236,26 @@
         const card = document.createElement('div');
         card.className = 'bg-[#FAF7F2] p-4 rounded-2xl border border-jp-border space-y-2 relative cursor-pointer hover:border-jp-terracotta/50 hover:shadow-md transition active:scale-[0.99]';
         card.dataset.fdId = fd.id;
+        let ownersHtml = '';
+        if (!owners.length) {
+          ownersHtml = `<span class="text-xs font-semibold text-jp-muted">${escHtml(t('sharedOwnership'))}</span>`;
+        } else {
+          ownersHtml = owners.map(oid => {
+            const om = getMember(oid);
+            return `<span class="inline-flex items-center gap-0.5"><span class="w-5 h-5 rounded-full text-white text-[9px] flex items-center justify-center" style="background:${escHtml(om.color)}">${escHtml(om.avatar)}</span><span class="text-[11px] font-semibold">${escHtml(om.name)}</span></span>`;
+          }).join('<span class="text-jp-subtle text-[10px]">·</span>');
+        }
+        const lockBadge = fd.ownershipLocked ? ' 🔒' : '';
         card.innerHTML = `
           <div class="flex justify-between items-start gap-2">
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${statusCls}">${escHtml(statusText)}</span>
-            <span class="text-[10px] text-jp-muted font-semibold">Tap for details</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${statusCls}">${escHtml(statusText)}${lockBadge}</span>
+            <span class="text-[10px] text-jp-muted font-semibold">${escHtml(t('tapForDetails'))}</span>
           </div>
           <h4 class="text-sm font-bold">${escHtml(fd.bank)}</h4>
           <p class="text-[10px] text-jp-muted font-semibold">${escHtml(fd.startDate)} → ${escHtml(fd.dueDate)}</p>
           <div class="text-lg font-extrabold text-jp-text">${escHtml(formatMoney(p, fd.currency))}</div>
           <div class="text-[11px] text-jp-sage font-semibold">+${escHtml(formatMoney(int, fd.currency))} ${state.lang === 'zh' ? '預期回報' : 'est. return'}</div>
-          <div class="flex items-center gap-1.5 pt-2 border-t border-jp-border/50">
-            <span class="w-6 h-6 rounded-full text-white text-[10px] flex items-center justify-center" style="background:${escHtml(m.color)}">${escHtml(m.avatar)}</span>
-            <span class="text-xs font-semibold">${escHtml(m.name)}</span>
-          </div>`;
+          <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-jp-border/50">${ownersHtml}</div>`;
         card.onclick = () => openFdDetail(fd.id);
         fdList.appendChild(card);
       });
@@ -4272,9 +4384,9 @@
         .sort((a, b) => compareAlpha(a.name, b.name));
       fillSelect(document.getElementById('tx-category'), sortedCats, c => c.id, c => `${c.icon} ${c.name}`, tx?.categoryId);
       const order = accountOrderForType(txType);
-      fillGroupedAccountsSelect(document.getElementById('tx-account'), tx?.accountId, null, order);
-      fillGroupedAccountsSelect(document.getElementById('tx-from'), tx?.fromAccountId, null, order);
-      fillGroupedAccountsSelect(document.getElementById('tx-to'), tx?.toAccountId, null, order);
+      fillGroupedAccountsSelect(document.getElementById('tx-account'), tx?.accountId, null, order, txMembers);
+      fillGroupedAccountsSelect(document.getElementById('tx-from'), tx?.fromAccountId, null, order, txMembers);
+      fillGroupedAccountsSelect(document.getElementById('tx-to'), tx?.toAccountId, null, order, txMembers);
       // Trip options: chip-eligible active trips + current trip if editing archived
       const tripChoices = state.trips.filter(t => isTripChipEligible(t) || (tx && tx.tripId === t.id));
       let selectedTripId = tx?.tripId || '';
@@ -4344,11 +4456,21 @@
         document.getElementById('tx-amount').value = tx?.amount != null ? formatMoneyInput(tx.amount) : '';
         document.getElementById('tx-trn-amount').value = '';
       }
+      const refreshTxAccountLists = () => {
+        const order = accountOrderForType(txType);
+        const keepAccount = document.getElementById('tx-account')?.value;
+        const keepFrom = document.getElementById('tx-from')?.value;
+        const keepTo = document.getElementById('tx-to')?.value;
+        fillGroupedAccountsSelect(document.getElementById('tx-account'), keepAccount, null, order, txMembers);
+        fillGroupedAccountsSelect(document.getElementById('tx-from'), keepFrom, null, order, txMembers);
+        fillGroupedAccountsSelect(document.getElementById('tx-to'), keepTo, null, order, txMembers);
+      };
       const toggleTxMember = (mid) => {
         if (txMembers.includes(mid)) txMembers = txMembers.filter(x => x !== mid);
         else txMembers.push(mid);
         if (!txMembers.length) txMembers = ['common'];
         memberChips('tx-members', txMembers, toggleTxMember);
+        refreshTxAccountLists();
       };
       memberChips('tx-members', txMembers, toggleTxMember);
       updateTxFxHint();
@@ -4374,14 +4496,15 @@
           .sort((a, b) => compareAlpha(a.name, b.name));
         fillSelect(document.getElementById('tx-category'), sortedCats, c => c.id, c => `${c.icon} ${c.name}`);
       }
-      // Re-order account lists when user switches Expense / Income / Transfer
+      // Re-order account lists when user switches Expense / Income / Transfer; keep member filter
       const order = accountOrderForType(type);
       const keepAccount = document.getElementById('tx-account')?.value;
       const keepFrom = document.getElementById('tx-from')?.value;
       const keepTo = document.getElementById('tx-to')?.value;
-      fillGroupedAccountsSelect(document.getElementById('tx-account'), keepAccount, null, order);
-      fillGroupedAccountsSelect(document.getElementById('tx-from'), keepFrom, null, order);
-      fillGroupedAccountsSelect(document.getElementById('tx-to'), keepTo, null, order);
+      const mFilter = (typeof txMembers !== 'undefined' && txMembers) ? txMembers : null;
+      fillGroupedAccountsSelect(document.getElementById('tx-account'), keepAccount, null, order, mFilter);
+      fillGroupedAccountsSelect(document.getElementById('tx-from'), keepFrom, null, order, mFilter);
+      fillGroupedAccountsSelect(document.getElementById('tx-to'), keepTo, null, order, mFilter);
       updateTxFxHint();
       const splitOpts = document.getElementById('tx-trip-split-opts');
       const tripSel = document.getElementById('tx-trip');
@@ -4399,7 +4522,19 @@
       document.getElementById('account-name').value = acc ? acc.name : '';
       document.getElementById('account-balance').value = acc ? formatMoneyInput(acc.balance) : '';
       fillSelect(document.getElementById('account-currency'), allCurrencies().map(c => ({ c })), x => x.c, x => x.c, acc?.currency || 'HKD');
-      fillSelect(document.getElementById('account-member'), state.members, m => m.id, m => `${m.avatar} ${m.name}`, acc?.memberId || 'common');
+      accountMembers = acc ? [...getAccountMemberIds(acc)] : [];
+      const toggleAccMember = (mid) => {
+        if (acc && acc.ownershipLocked) {
+          toast(t('ownershipLockedToast'), 'info');
+          return;
+        }
+        if (accountMembers.includes(mid)) accountMembers = accountMembers.filter(x => x !== mid);
+        else accountMembers.push(mid);
+        memberChips('account-members', accountMembers, toggleAccMember);
+      };
+      memberChips('account-members', accountMembers, toggleAccMember);
+      const lockEl = document.getElementById('account-ownership-locked');
+      if (lockEl) lockEl.checked = !!(acc && acc.ownershipLocked);
       document.getElementById('account-due-day').value = acc?.paymentDueDay || '';
       document.getElementById('account-credit-opts').classList.toggle('hidden', (acc?.kind || 'BANK') !== 'CREDIT');
       document.getElementById('btn-account-delete').classList.toggle('hidden', !acc);
@@ -4415,17 +4550,21 @@
       if (!acc) return;
       _adCurrentId = id;
       _adEditing = false;
-      const m = getMember(acc.memberId);
-      const kindLabel = acc.kind === 'WALLET' ? (state.lang==='zh'?'錢包 / 儲值':'Wallet / Float')
-        : acc.kind === 'CREDIT' ? (state.lang==='zh'?'信用卡':'Credit Card')
-        : (state.lang==='zh'?'銀行戶口':'Liquid Bank');
+      const owners = getAccountMemberIds(acc);
+      const primary = owners.length ? getMember(owners[0]) : { avatar: '🏡', color: '#6A4C9C', name: t('sharedOwnership') };
+      const kindLabel = acc.kind === 'WALLET' ? t('prepaidWallet')
+        : acc.kind === 'CREDIT' ? t('creditCard')
+        : t('bankAccount');
       const icon = acc.kind === 'WALLET' ? '👛' : acc.kind === 'CREDIT' ? '💳' : '🏦';
 
       document.getElementById('ad-icon').textContent = icon;
-      document.getElementById('ad-title').textContent = state.lang==='zh' ? '戶口詳情' : 'Account Detail';
-      document.getElementById('ad-avatar').textContent = m.avatar || '🏡';
-      document.getElementById('ad-avatar').style.background = m.color || '#6A4C9C';
-      document.getElementById('ad-member-name').textContent = m.name || '—';
+      document.getElementById('ad-title').textContent = t('accountDetail');
+      document.getElementById('ad-avatar').textContent = primary.avatar || '🏡';
+      document.getElementById('ad-avatar').style.background = primary.color || '#6A4C9C';
+      const ownerNames = owners.length
+        ? owners.map(oid => getMember(oid).name).join(', ')
+        : t('sharedOwnership');
+      document.getElementById('ad-member-name').textContent = (acc.ownershipLocked ? '🔒 ' : '') + ownerNames;
       document.getElementById('ad-type-label').textContent = kindLabel;
 
       // View mode
@@ -4543,7 +4682,8 @@
       if (!fd) return;
       _fddCurrentId = id;
       _fddEditing = false;
-      const m = getMember(fd.memberId);
+      const owners = getAccountMemberIds(fd);
+      const primary = owners.length ? getMember(owners[0]) : { avatar: '🏡', color: '#6A4C9C', name: t('sharedOwnership') };
       const today = new Date(); today.setHours(0,0,0,0);
       const due = parseLocalDate(fd.dueDate);
       const settled = !!fd.settled;
@@ -4558,9 +4698,10 @@
       else statusText = state.lang === 'zh' ? `尚餘 ${diffDays} 日` : `${diffDays}d left`;
 
       document.getElementById('fdd-title').textContent = state.lang==='zh' ? '定期詳情' : 'Term Detail';
-      document.getElementById('fdd-avatar').textContent = m.avatar || '🏡';
-      document.getElementById('fdd-avatar').style.background = m.color || '#6A4C9C';
-      document.getElementById('fdd-member-name').textContent = m.name || '—';
+      document.getElementById('fdd-avatar').textContent = primary.avatar || '🏡';
+      document.getElementById('fdd-avatar').style.background = primary.color || '#6A4C9C';
+      const ownerNames = owners.length ? owners.map(oid => getMember(oid).name).join(', ') : t('sharedOwnership');
+      document.getElementById('fdd-member-name').textContent = (fd.ownershipLocked ? '🔒 ' : '') + ownerNames;
       document.getElementById('fdd-status-label').textContent = statusText;
 
       const p = Number(fd.principal) || 0;
@@ -4782,7 +4923,19 @@
         : 'New FD: optionally debit a liquid account (auto FX conversion). On maturity, principal returns (not income); interest as income. Deleting an unsettled FD can reverse the debit.';
 
       const er = document.getElementById('fd-expected-return'); if (er) er.value = fd ? formatMoneyInput(fd.expectedReturn ?? fd.rate ?? 0) : '0.00';
-      fillSelect(document.getElementById('fd-member'), state.members, m => m.id, m => `${m.avatar} ${m.name}`, fd?.memberId || 'common');
+      fdMembers = fd ? [...getAccountMemberIds(fd)] : [];
+      const toggleFdMember = (mid) => {
+        if (fd && fd.ownershipLocked) {
+          toast(t('ownershipLockedToast'), 'info');
+          return;
+        }
+        if (fdMembers.includes(mid)) fdMembers = fdMembers.filter(x => x !== mid);
+        else fdMembers.push(mid);
+        memberChips('fd-members', fdMembers, toggleFdMember);
+      };
+      memberChips('fd-members', fdMembers, toggleFdMember);
+      const fdLockEl = document.getElementById('fd-ownership-locked');
+      if (fdLockEl) fdLockEl.checked = !!(fd && fd.ownershipLocked);
       document.getElementById('fd-start').value = fd ? fd.startDate : localDateStr();
       document.getElementById('fd-due').value = fd ? fd.dueDate : '';
       document.getElementById('fd-notes').value = fd ? (fd.notes || '') : '';
@@ -5889,17 +6042,41 @@
         e.preventDefault();
         const id = document.getElementById('account-id').value;
         const kind = document.getElementById('account-kind').value;
+        const existing = id ? state.accounts.find(a => a.id === id) : null;
+        const newLocked = !!(document.getElementById('account-ownership-locked')?.checked);
+        let newMemberIds = [...(accountMembers || [])];
+        // If already locked and still locked, keep previous owners
+        if (existing && existing.ownershipLocked && newLocked) {
+          newMemberIds = [...getAccountMemberIds(existing)];
+        }
         const rec = {
           id: id || uid('acc'), kind,
           name: document.getElementById('account-name').value,
           balance: parseMoneyInput(document.getElementById('account-balance').value),
           currency: document.getElementById('account-currency').value,
-          memberId: document.getElementById('account-member').value,
+          memberIds: newMemberIds,
+          ownershipLocked: newLocked,
           paymentDueDay: kind === 'CREDIT' ? document.getElementById('account-due-day').value : ''
         };
-        if (id) { const i = state.accounts.findIndex(a => a.id === id); if (i >= 0) state.accounts[i] = rec; }
-        else state.accounts.push(rec);
-        saveState(); renderAssets(); updateBell(); hideModal('modal-account'); if (typeof refreshOnboardAccounts === 'function') refreshOnboardAccounts(); toast(t('saved'), 'success');
+        syncPrimaryMemberId(rec);
+        const ownersChanged = existing && (
+          JSON.stringify([...(getAccountMemberIds(existing) || [])].sort()) !==
+          JSON.stringify([...(newMemberIds || [])].sort())
+        );
+        const doSave = () => {
+          if (id) { const i = state.accounts.findIndex(a => a.id === id); if (i >= 0) state.accounts[i] = rec; }
+          else state.accounts.push(rec);
+          saveState(); renderAssets(); updateBell(); hideModal('modal-account'); if (typeof refreshOnboardAccounts === 'function') refreshOnboardAccounts(); toast(t('saved'), 'success');
+        };
+        if (ownersChanged && !existing.ownershipLocked) {
+          confirmDialog({
+            title: t('ownershipChangeTitle'),
+            message: t('ownershipChangeMsg'),
+            onOk: doSave
+          });
+        } else {
+          doSave();
+        }
       };
       document.getElementById('btn-account-delete').onclick = () => {
         const id = document.getElementById('account-id').value;
@@ -5950,9 +6127,17 @@
         const list = document.getElementById('members-list');
         list.innerHTML = '';
         state.members.forEach(m => {
+          const linkedAccs = (state.accounts || []).filter(a => getAccountMemberIds(a).includes(m.id));
+          const linkedFds = (state.fixedDeposits || []).filter(f => getAccountMemberIds(f).includes(m.id));
+          const linkParts = [];
+          if (linkedAccs.length) linkParts.push(linkedAccs.length + (state.lang === 'zh' ? ' 戶口' : ' acc'));
+          if (linkedFds.length) linkParts.push(linkedFds.length + (state.lang === 'zh' ? ' 定期' : ' term'));
+          const linkHint = linkParts.length
+            ? linkParts.join(' · ')
+            : (state.lang === 'zh' ? '無直接連結戶口' : 'No linked accounts');
           const row = document.createElement('div');
-          row.className = 'flex justify-between items-center p-3 bg-[#FAF7F2] rounded-xl border border-jp-border';
-          row.innerHTML = `<div class="flex items-center gap-2"><span class="w-8 h-8 rounded-full text-white flex items-center justify-center text-sm" style="background:${escHtml(m.color)}">${escHtml(m.avatar)}</span><div><div class="text-sm font-bold">${escHtml(m.name)}</div><div class="text-[10px] text-jp-muted">${escHtml(m.relationship)}</div></div></div><button class="px-3 py-1 text-xs border border-jp-border bg-white rounded-lg hover:bg-[#F0EAE4]" data-mid="${escHtml(m.id)}">${escHtml(t('edit'))}</button>`;
+          row.className = 'flex justify-between items-center p-3 bg-[#FAF7F2] rounded-xl border border-jp-border gap-2';
+          row.innerHTML = `<div class="flex items-center gap-2 min-w-0"><span class="w-8 h-8 rounded-full text-white flex items-center justify-center text-sm flex-shrink-0" style="background:${escHtml(m.color)}">${escHtml(m.avatar)}</span><div class="min-w-0"><div class="text-sm font-bold truncate">${escHtml(m.name)}</div><div class="text-[10px] text-jp-muted truncate">${escHtml(m.relationship || '')} · ${escHtml(linkHint)}</div></div></div><button class="px-3 py-1 text-xs border border-jp-border bg-white rounded-lg hover:bg-[#F0EAE4] flex-shrink-0" data-mid="${escHtml(m.id)}">${escHtml(t('edit'))}</button>`;
           list.appendChild(row);
         });
         list.querySelectorAll('[data-mid]').forEach(b => b.onclick = () => {
@@ -6201,19 +6386,26 @@
           toast(state.lang === 'zh' ? '本金必須大於 0' : 'Principal must be greater than 0', 'error');
           return;
         }
+        const newLocked = !!(document.getElementById('fd-ownership-locked')?.checked);
+        let newMemberIds = [...(fdMembers || [])];
+        if (existing && existing.ownershipLocked && newLocked) {
+          newMemberIds = [...getAccountMemberIds(existing)];
+        }
         const rec = {
           id: id || uid('fd'),
           bank: document.getElementById('fd-bank').value,
           principal,
           currency,
           expectedReturn: parseMoneyInput(document.getElementById('fd-expected-return').value),
-          memberId: document.getElementById('fd-member').value,
+          memberIds: newMemberIds,
+          ownershipLocked: newLocked,
           startDate,
           dueDate,
           notes: document.getElementById('fd-notes').value,
           settled: existing ? !!existing.settled : false,
           sourceAccountId: sourceId || (existing && existing.sourceAccountId) || null
         };
+        syncPrimaryMemberId(rec);
         if (!id && sourceId && principal > 0) {
           const src = getAccount(sourceId);
           if (!src) { toast(state.lang === 'zh' ? '來源戶口無效' : 'Invalid source account', 'error'); return; }
@@ -6265,7 +6457,7 @@
                 fromAccountId: src.id, toAccountId: src.id,
                 date: localDateStr(), time: localTimeStr(),
                 note: (state.lang === 'zh' ? '取消定期退回本金：' : 'FD cancelled — principal returned: ') + (fd.bank || ''),
-                memberIds: fd.memberId ? [fd.memberId] : ['common'],
+                memberIds: getAccountMemberIds(fd).length ? getAccountMemberIds(fd) : ['common'],
                 fdPlacement: true, skipBalance: true
               });
             }
