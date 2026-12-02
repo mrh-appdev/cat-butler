@@ -734,14 +734,18 @@
 
             <!-- Version & Updates -->
             <div class="border-b border-jp-border pb-6 space-y-3">
-              <h4 id="lbl-version-section" class="text-base font-bold text-jp-text">Version & Updates</h4>
-              <p id="lbl-version-sub" class="text-xs text-jp-muted">App build information and update check</p>
+              <div class="flex items-start justify-between gap-3 flex-wrap">
+                <div class="min-w-0">
+                  <h4 id="lbl-version-section" class="text-base font-bold text-jp-text">Version & Updates</h4>
+                  <p id="lbl-version-sub" class="text-xs text-jp-muted">App build information and update check</p>
+                </div>
+                <button type="button" id="btn-check-update" class="px-4 py-2.5 bg-[#DFD3DF] hover:bg-[#e5daf3] border border-[#d6c7e8] text-jp-terracotta text-xs font-bold rounded-xl shadow-sm transition flex-shrink-0">🔄 Check for Updates</button>
+              </div>
               <div class="bg-[#FAF7F2] rounded-2xl border border-jp-border p-4 space-y-2">
-                <p class="text-xs text-jp-text"><strong>Build:</strong> <span id="settings-build-label">CatButler-5.2.1</span> (PWA · IndexedDB · Offline)</p>
-                <p id="lbl-update-status" class="text-xs text-jp-muted">v5.2.1 · Trip project Tier M: guests, settlement, archive, active chips</p>
+                <p class="text-xs text-jp-text"><strong id="lbl-build-prefix">Build:</strong> <span id="settings-build-label">CatButler-5.3.0</span> (PWA · IndexedDB · Offline)</p>
+                <p id="lbl-update-status" class="text-xs text-jp-muted">v5.3.0</p>
                 <p class="text-[11px] text-jp-subtle">Designed by Mr H · Non-commercial / educational use</p>
               </div>
-              <button type="button" id="btn-check-update" class="px-4 py-2.5 bg-[#DFD3DF] hover:bg-[#e5daf3] border border-[#d6c7e8] text-jp-terracotta text-xs font-bold rounded-xl shadow-sm transition">🔄 Check for Updates</button>
             </div>
 
             <div class="border-b border-jp-border pb-6 space-y-3">
@@ -868,9 +872,9 @@
             <select id="tx-account" class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm"></select>
           </div>
           <div class="mb-3 bg-purple-50/70 p-3 rounded-xl border border-purple-200/70 space-y-2">
-            <label class="block text-xs font-bold text-purple-900 mb-1">✈️ Trip (optional)</label>
+            <label class="block text-xs font-bold text-purple-900 mb-1" id="lbl-tx-trip">✈️ Trip (optional)</label>
             <div id="tx-trip-chips" class="flex flex-wrap gap-1.5"></div>
-            <select id="tx-trip" class="w-full px-3 py-2 bg-white border border-purple-200 rounded-lg text-xs font-semibold"></select>
+            <select id="tx-trip" class="hidden" aria-hidden="true" tabindex="-1"></select>
             <div id="tx-trip-split-opts" class="hidden space-y-2 pt-2 border-t border-purple-200/80">
               <label class="flex items-center gap-2 text-[11px] font-semibold text-purple-900">
                 <input type="checkbox" id="tx-exclude-trip-split" class="rounded"> Exclude from trip settlement (personal)
@@ -970,12 +974,8 @@
         </div>
         <div>
           <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1" id="lbl-account-owners">Owners</label>
-          <p class="text-[10px] text-jp-muted mb-1.5" id="lbl-account-owners-hint">Select one or more members. Leave none for shared household account.</p>
+          <p class="text-[10px] text-jp-muted mb-1.5" id="lbl-account-owners-hint">Select one or more members. Leave none for shared household account. Ownership does not change past transactions.</p>
           <div id="account-members" class="flex flex-wrap gap-2"></div>
-        </div>
-        <div class="flex items-center gap-2 bg-[#FAF7F2] rounded-xl border border-jp-border px-3 py-2.5">
-          <input type="checkbox" id="account-ownership-locked" class="w-4 h-4 rounded border-jp-border text-jp-terracotta focus:ring-jp-terracotta">
-          <label for="account-ownership-locked" class="text-xs font-semibold text-jp-text flex-1" id="lbl-account-lock">Lock ownership (protect historical attribution)</label>
         </div>
         <div id="account-credit-opts" class="hidden space-y-2 bg-rose-50/60 p-3 rounded-xl border border-rose-200/70">
           <label class="block text-xs font-bold text-jp-muted mb-1">Payment Due Day (1–31)</label>
@@ -1196,9 +1196,9 @@
     </div>
   </div>
 
-  <!-- Members List Modal -->
+  <!-- Members List Modal (with linked accounts management) -->
   <div id="modal-members-list" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
-    <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform">
+    <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-xl border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col">
       <div class="bg-gradient-to-r from-[#DFD3DF] via-[#fbf6e9] to-[#DFD3DF] px-4 py-3.5 border-b border-[#d6c7e8] flex justify-between items-center gap-3 flex-shrink-0">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-white/90 border border-[#d6c7e8] flex items-center justify-center text-base flex-shrink-0 shadow-sm">👨‍👩‍👧‍👦</div>
@@ -1209,7 +1209,10 @@
           <button type="button" data-close="modal-members-list" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-[#d6c7e8]/80 text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0">&times;</button>
         </div>
       </div>
-      <div id="members-list" class="p-5 max-h-[60vh] overflow-y-auto space-y-2"></div>
+      <div id="members-list" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1"></div>
+      <div class="px-4 py-3 border-t border-jp-border bg-[#FAF7F2]/80 flex-shrink-0">
+        <p id="lbl-members-link-hint" class="text-[10px] text-jp-muted">Tap a linked item to edit. Use + Account / + Term to link new assets to a member. Ownership changes do not rewrite past transactions.</p>
+      </div>
     </div>
   </div>
 
@@ -1339,10 +1342,6 @@
             <label class="block text-xs font-bold text-jp-muted mb-1" id="lbl-fd-owners">Owners</label>
             <div id="fd-members" class="flex flex-wrap gap-2 mt-1"></div>
           </div>
-        </div>
-        <div class="flex items-center gap-2 bg-[#FAF7F2] rounded-xl border border-jp-border px-3 py-2">
-          <input type="checkbox" id="fd-ownership-locked" class="w-4 h-4 rounded border-jp-border text-jp-terracotta focus:ring-jp-terracotta">
-          <label for="fd-ownership-locked" class="text-xs font-semibold text-jp-text flex-1" id="lbl-fd-lock">Lock ownership</label>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -1825,7 +1824,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.3.0';
+    const APP_VERSION = 'CatButler-5.3.1';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -1950,13 +1949,19 @@
         accountsHint: 'Add at least one account so you can log transactions.',
         none: 'None', wholeFamily: 'Whole Family', dueWindowSub: 'pending · due within 7 days', allCaughtUp: 'No pending tasks due within 7 days ✨', overdueDays: 'Overdue', dueToday: 'Due today', dueInDays: 'Due in', daysShort: 'd', ruleExpense: 'Recurring Expense', ruleIncome: 'Recurring Income', ruleTransfer: 'Recurring Transfer', ruleMonthly: 'Monthly', ruleWeekly: 'Weekly', ruleAuto: 'Auto-post on due', ruleRemind: 'Remind in Due Tasks', ruleAutoShort: 'Auto', ruleRemindShort: 'Remind', rulePaused: 'Paused', ruleEnded: 'Ended', ruleLastDay: 'Last day of month', ruleSourceExp: 'Pay from Account', ruleSourceInc: 'Receiving Account', ruleSourceTrn: 'From Account', ruleDestTrn: 'To Account', ruleCatExp: 'Expense Category', ruleCatInc: 'Income Category', ruleEnabledLbl: 'Active (uncheck to pause)', ruleEndDateLbl: 'End Date (optional)', ruleModeLbl: 'Execution', ruleTitleLbl: 'Title', ruleFreqLbl: 'Frequency', ruleDowLbl: 'Day of Week', ruleDomLbl: 'Day of Month (1–31)', rulePauseBtn: 'Pause', ruleResumeBtn: 'Resume', settleTerm: 'Settle', fdMaturity: 'Term Maturity', dismiss: 'Dismiss', doIt: 'Do it', onboardChoiceTitle: 'Choose how you\'d like to begin', choiceFreshTitle: '🚀 Start Fresh Setup', choiceFreshDesc: 'Configure your members, budgets, and accounts step-by-step.', choiceDemoTitle: '🎮 Try with Sample Data', choiceDemoDesc: 'Explore populated charts, budgets, trips, and due tasks. Reset anytime.', choiceRestoreTitle: '📂 Restore from Backup', choiceRestoreDesc: 'Import an existing JSON or AES encrypted backup file.', onboardExploreDemo: 'Explore Demo', onboardChooseBackup: 'Choose Backup File', demoBannerTitle: 'Demo Mode · Sample Data', demoBannerDesc: 'You are exploring sample data. Clear it anytime to start your real ledger.', demoBannerBtn: '✨ Clear & Run Setup Wizard', demoLoadedToast: 'Sample data loaded — feel free to explore!', demoExportBlocked: 'Demo Mode: clear sample data and add real records before creating backups.', updateBannerTitle: 'New Version Available', updateBannerDesc: 'Refresh to load the latest build. Your local data stays safe.', updateRefreshBtn: '🔄 Refresh Now', updateLaterBtn: 'Later', checkUpdateBtn: '🔄 Check for Updates', updateChecking: 'Checking for updates...', updateUpToDate: 'You are on the latest build.', updateOffline: 'You are offline. Connect to the internet to check for updates.', updateLocalFile: 'Online update check requires web hosting (HTTPS) with version.json.', updateCheckFailed: 'Could not reach version.json on this host.', updateFoundToast: 'New build available!', installPwaBtn: '📲 Install App', pwaInstalledToast: 'CatButler installed!',
         sharedOwnership: 'Shared (Household)',
-        ownershipLocked: 'Ownership locked',
-        ownershipLockedToast: 'Ownership is locked. Unlock first to change owners.',
-        ownershipChangeTitle: 'Change account ownership?',
-        ownershipChangeMsg: 'Changing owners only affects future filtering and display. Past transactions keep their own member attribution and will not be modified.',
+        sharedOwnershipHint: 'Visible to all members when filtering accounts',
         accountDetail: 'Account Detail',
         tapForDetails: 'Tap for details',
-        dueDay: 'Due'
+        dueDay: 'Due',
+        linkedAccounts: 'Linked accounts',
+        linkedTerms: 'Linked term deposits',
+        noLinkedAccounts: 'No linked accounts',
+        noLinkedTerms: 'No linked term deposits',
+        unlink: 'Unlink',
+        unlinked: 'Unlinked',
+        addAccountShort: 'Account',
+        addTermShort: 'Term',
+        membersLinkHint: 'Tap a linked item to edit. Use + Account / + Term to link new assets. Ownership changes do not rewrite past transactions.'
       },
       zh: {
         appName: '貓管家', familyLedger: '家庭帳簿',
@@ -2063,13 +2068,19 @@
         accountsHint: '請至少新增一個戶口以便記帳。',
         none: '無', wholeFamily: '全家共同', dueWindowSub: '項待辦 · 7日內到期', allCaughtUp: '7日內沒有未完成的待辦事項 ✨', overdueDays: '逾期', dueToday: '今日到期', dueInDays: '將於', daysShort: '日後到期', ruleExpense: '定期支出', ruleIncome: '定期收入', ruleTransfer: '定期轉帳', ruleMonthly: '每月', ruleWeekly: '每週', ruleAuto: '到期自動入帳', ruleRemind: '僅在待辦提醒', ruleAutoShort: '自動', ruleRemindShort: '提醒', rulePaused: '已暫停', ruleEnded: '已結束', ruleLastDay: '每月最後一日', ruleSourceExp: '付款戶口', ruleSourceInc: '收款戶口', ruleSourceTrn: '轉出戶口', ruleDestTrn: '轉入戶口', ruleCatExp: '支出類別', ruleCatInc: '收入類別', ruleEnabledLbl: '啟用中（取消勾選以暫停）', ruleEndDateLbl: '結束日期（可選）', ruleModeLbl: '執行方式', ruleTitleLbl: '名稱', ruleFreqLbl: '頻率', ruleDowLbl: '星期', ruleDomLbl: '每月日期（1–31）', rulePauseBtn: '暫停', ruleResumeBtn: '恢復', settleTerm: '結算', fdMaturity: '定期到期', dismiss: '略過', doIt: '執行', onboardChoiceTitle: '選擇開始方式', choiceFreshTitle: '🚀 開始全新設定', choiceFreshDesc: '按步驟設定家庭成員、類別預算及戶口。', choiceDemoTitle: '🎮 以範例資料試用', choiceDemoDesc: '立即體驗圖表、預算、旅行專案與待辦提醒，可隨時一鍵清除。', choiceRestoreTitle: '📂 從備份還原', choiceRestoreDesc: '匯入現有的 JSON 或 AES 加密備份檔案。', onboardExploreDemo: '進入試用', onboardChooseBackup: '選擇備份檔案', demoBannerTitle: '範例試用模式', demoBannerDesc: '您正在瀏覽互動範例資料，可隨時清除並設定真實帳簿。', demoBannerBtn: '✨ 清除範例並開始設定', demoLoadedToast: '已載入範例資料，歡迎試用！', demoExportBlocked: '範例試用模式：請先清除範例資料並建立真實紀錄後再匯出備份。', updateBannerTitle: '發現新版本', updateBannerDesc: '點擊立即重新整理以更新至最新版本（本機帳簿資料不會受影響）。', updateRefreshBtn: '🔄 立即更新', updateLaterBtn: '稍後', checkUpdateBtn: '🔄 檢查更新', updateChecking: '正在檢查更新⋯', updateUpToDate: '目前已是最新版本。', updateOffline: '目前為離線狀態，請連線後再檢查更新。', updateLocalFile: '線上檢查更新需透過網站（HTTPS）託管並放置 version.json。', updateCheckFailed: '無法讀取此主機上的 version.json。', updateFoundToast: '發現新版本！', installPwaBtn: '📲 安裝應用程式', pwaInstalledToast: '已安裝 貓管家 CatButler！',
         sharedOwnership: '共用（家庭）',
-        ownershipLocked: '擁有權已鎖定',
-        ownershipLockedToast: '擁有權已鎖定，請先解除鎖定再變更擁有人。',
-        ownershipChangeTitle: '變更戶口擁有人？',
-        ownershipChangeMsg: '變更擁有人只影響之後的篩選與顯示。過往交易的成員歸屬不會被修改。',
+        sharedOwnershipHint: '篩選戶口時對所有成員可見',
         accountDetail: '戶口詳情',
         tapForDetails: '點擊查看詳情',
-        dueDay: '到期日'
+        dueDay: '到期日',
+        linkedAccounts: '連結戶口',
+        linkedTerms: '連結定期存款',
+        noLinkedAccounts: '尚無連結戶口',
+        noLinkedTerms: '尚無連結定期',
+        unlink: '解除連結',
+        unlinked: '已解除連結',
+        addAccountShort: '戶口',
+        addTermShort: '定期',
+        membersLinkHint: '點擊連結項目可編輯。用「+ 戶口／定期」為成員新增資產。變更擁有人不會改寫過往交易。'
       }
     };
     
@@ -2562,7 +2573,7 @@
         }
         // Keep memberId in sync as primary owner for older code paths (first id or 'common')
         acc.memberId = (acc.memberIds && acc.memberIds.length) ? acc.memberIds[0] : 'common';
-        if (acc.ownershipLocked == null) { acc.ownershipLocked = false; changed = true; }
+        if ('ownershipLocked' in acc) { delete acc.ownershipLocked; changed = true; }
       });
       (state.fixedDeposits || []).forEach(fd => {
         if (!Array.isArray(fd.memberIds)) {
@@ -2571,7 +2582,7 @@
           changed = true;
         }
         fd.memberId = (fd.memberIds && fd.memberIds.length) ? fd.memberIds[0] : 'common';
-        if (fd.ownershipLocked == null) { fd.ownershipLocked = false; changed = true; }
+        if ('ownershipLocked' in fd) { delete fd.ownershipLocked; changed = true; }
       });
       if (changed) saveState();
     }
@@ -2809,17 +2820,17 @@
       const cardDueDt = new Date(y, m0, d + 3);
       const cardDueDay = cardDueDt.getDate();
       state.accounts = [
-        { id: 'acc_hsbc', kind: 'BANK', name: 'HSBC Main', balance: 62800.00, currency: 'HKD', memberId: 'mem_dad', memberIds: ['mem_dad'], ownershipLocked: false, paymentDueDay: '' },
-        { id: 'acc_boc', kind: 'BANK', name: 'BOC Savings', balance: 38500.00, currency: 'HKD', memberId: 'mem_mom', memberIds: ['mem_mom'], ownershipLocked: false, paymentDueDay: '' },
-        { id: 'acc_oct_dad', kind: 'WALLET', name: zh ? '爸爸八達通' : 'Dad Octopus', balance: 480.50, currency: 'HKD', memberId: 'mem_dad', memberIds: ['mem_dad'], ownershipLocked: false, paymentDueDay: '' },
-        { id: 'acc_oct_kid', kind: 'WALLET', name: zh ? '哥哥八達通' : 'Alex Octopus', balance: 165.00, currency: 'HKD', memberId: 'mem_kid', memberIds: ['mem_kid'], ownershipLocked: false, paymentDueDay: '' },
-        { id: 'acc_card_red', kind: 'CREDIT', name: 'HSBC Red Card', balance: 4280.00, currency: 'HKD', memberId: 'mem_dad', memberIds: ['mem_dad', 'mem_mom'], ownershipLocked: false, paymentDueDay: String(cardDueDay) }
+        { id: 'acc_hsbc', kind: 'BANK', name: 'HSBC Main', balance: 62800.00, currency: 'HKD', memberId: 'mem_dad', memberIds: ['mem_dad'], paymentDueDay: '' },
+        { id: 'acc_boc', kind: 'BANK', name: 'BOC Savings', balance: 38500.00, currency: 'HKD', memberId: 'mem_mom', memberIds: ['mem_mom'], paymentDueDay: '' },
+        { id: 'acc_oct_dad', kind: 'WALLET', name: zh ? '爸爸八達通' : 'Dad Octopus', balance: 480.50, currency: 'HKD', memberId: 'mem_dad', memberIds: ['mem_dad'], paymentDueDay: '' },
+        { id: 'acc_oct_kid', kind: 'WALLET', name: zh ? '哥哥八達通' : 'Alex Octopus', balance: 165.00, currency: 'HKD', memberId: 'mem_kid', memberIds: ['mem_kid'], paymentDueDay: '' },
+        { id: 'acc_card_red', kind: 'CREDIT', name: 'HSBC Red Card', balance: 4280.00, currency: 'HKD', memberId: 'mem_dad', memberIds: ['mem_dad', 'mem_mom'], paymentDueDay: String(cardDueDay) }
       ];
 
       // 4. Fixed Deposits (1 maturing in 5 days -> appears in Due Tasks, 1 maturing in 65 days)
       state.fixedDeposits = [
-        { id: 'fd_demo_1', bank: 'Standard Chartered', principal: 100000, currency: 'HKD', expectedReturn: 1950, memberId: 'mem_dad', memberIds: ['mem_dad'], ownershipLocked: false, startDate: fmtOffset(-85), dueDate: fmtOffset(5), notes: zh ? '3個月定存' : '3-month FD', settled: false },
-        { id: 'fd_demo_2', bank: 'BOC Hong Kong', principal: 60000, currency: 'HKD', expectedReturn: 1120, memberId: 'mem_mom', memberIds: ['mem_mom'], ownershipLocked: false, startDate: fmtOffset(-25), dueDate: fmtOffset(65), notes: zh ? '半年定存' : '6-month FD', settled: false }
+        { id: 'fd_demo_1', bank: 'Standard Chartered', principal: 100000, currency: 'HKD', expectedReturn: 1950, memberId: 'mem_dad', memberIds: ['mem_dad'], startDate: fmtOffset(-85), dueDate: fmtOffset(5), notes: zh ? '3個月定存' : '3-month FD', settled: false },
+        { id: 'fd_demo_2', bank: 'BOC Hong Kong', principal: 60000, currency: 'HKD', expectedReturn: 1120, memberId: 'mem_mom', memberIds: ['mem_mom'], startDate: fmtOffset(-25), dueDate: fmtOffset(65), notes: zh ? '半年定存' : '6-month FD', settled: false }
       ];
 
       // 5. Active Travel Trip with Locked FX
@@ -4154,23 +4165,22 @@
         if (acc.kind === 'WALLET') { tag = t('prepaidWallet') || 'Wallet / Float'; tagCls = 'bg-amber-100 text-amber-800'; wallets += hkd; }
         else if (acc.kind === 'CREDIT') { tag = t('creditCard') || 'Credit Card'; tagCls = 'bg-rose-100 text-rose-700'; debt += hkd; }
         else banks += hkd;
-        const lockBadge = acc.ownershipLocked ? `<span class="ml-1 text-[10px]" title="${escHtml(t('ownershipLocked'))}">🔒</span>` : '';
         let ownersHtml = '';
         if (!owners.length) {
           ownersHtml = `<span class="text-xs font-semibold text-jp-muted">${escHtml(t('sharedOwnership'))}</span>`;
         } else {
           ownersHtml = owners.map(oid => {
             const m = getMember(oid);
-            return `<span class="inline-flex items-center gap-0.5"><span class="w-5 h-5 rounded-full text-white text-[9px] flex items-center justify-center" style="background:${escHtml(m.color)}">${escHtml(m.avatar)}</span><span class="text-[11px] font-semibold">${escHtml(m.name)}</span></span>`;
-          }).join('<span class="text-jp-subtle text-[10px]">·</span>');
+            return `<span class="inline-flex items-center gap-1 mr-1.5 mb-0.5"><span class="w-6 h-6 rounded-full text-white text-[10px] flex items-center justify-center flex-shrink-0" style="background:${escHtml(m.color)}">${escHtml(m.avatar)}</span><span class="text-xs font-semibold">${escHtml(m.name)}</span></span>`;
+          }).join('');
         }
         card.innerHTML = `
-          <div class="flex justify-between items-start"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${tagCls}">${escHtml(tag)}${lockBadge}</span>
+          <div class="flex justify-between items-start"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${tagCls}">${escHtml(tag)}</span>
           <span class="text-[10px] text-jp-muted font-semibold">${escHtml(t('tapForDetails'))}</span></div>
           <h4 class="text-sm font-bold">${escHtml(acc.name)}</h4>
           ${acc.paymentDueDay ? `<p class="text-[10px] text-rose-600 font-semibold">${escHtml(t('dueDay'))}: ${escHtml(String(acc.paymentDueDay))}</p>` : ''}
           <div class="text-lg font-extrabold ${acc.kind === 'CREDIT' ? 'text-rose-600' : 'text-jp-text'}">${escHtml(formatMoney(bal, acc.currency))}</div>
-          <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-jp-border/50">${ownersHtml}</div>`;
+          <div class="flex flex-wrap items-center gap-y-1 pt-2 border-t border-jp-border/50">${ownersHtml}</div>`;
         card.onclick = () => openAssetDetail(acc.id);
         if (acc.kind === 'CREDIT') gCards.appendChild(card);
         else if (acc.kind === 'WALLET') gWallets.appendChild(card);
@@ -4242,20 +4252,19 @@
         } else {
           ownersHtml = owners.map(oid => {
             const om = getMember(oid);
-            return `<span class="inline-flex items-center gap-0.5"><span class="w-5 h-5 rounded-full text-white text-[9px] flex items-center justify-center" style="background:${escHtml(om.color)}">${escHtml(om.avatar)}</span><span class="text-[11px] font-semibold">${escHtml(om.name)}</span></span>`;
-          }).join('<span class="text-jp-subtle text-[10px]">·</span>');
+            return `<span class="inline-flex items-center gap-1 mr-1.5 mb-0.5"><span class="w-6 h-6 rounded-full text-white text-[10px] flex items-center justify-center flex-shrink-0" style="background:${escHtml(om.color)}">${escHtml(om.avatar)}</span><span class="text-xs font-semibold">${escHtml(om.name)}</span></span>`;
+          }).join('');
         }
-        const lockBadge = fd.ownershipLocked ? ' 🔒' : '';
         card.innerHTML = `
           <div class="flex justify-between items-start gap-2">
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${statusCls}">${escHtml(statusText)}${lockBadge}</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${statusCls}">${escHtml(statusText)}</span>
             <span class="text-[10px] text-jp-muted font-semibold">${escHtml(t('tapForDetails'))}</span>
           </div>
           <h4 class="text-sm font-bold">${escHtml(fd.bank)}</h4>
           <p class="text-[10px] text-jp-muted font-semibold">${escHtml(fd.startDate)} → ${escHtml(fd.dueDate)}</p>
           <div class="text-lg font-extrabold text-jp-text">${escHtml(formatMoney(p, fd.currency))}</div>
           <div class="text-[11px] text-jp-sage font-semibold">+${escHtml(formatMoney(int, fd.currency))} ${state.lang === 'zh' ? '預期回報' : 'est. return'}</div>
-          <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-jp-border/50">${ownersHtml}</div>`;
+          <div class="flex flex-wrap items-center gap-y-1 pt-2 border-t border-jp-border/50">${ownersHtml}</div>`;
         card.onclick = () => openFdDetail(fd.id);
         fdList.appendChild(card);
       });
@@ -4524,17 +4533,11 @@
       fillSelect(document.getElementById('account-currency'), allCurrencies().map(c => ({ c })), x => x.c, x => x.c, acc?.currency || 'HKD');
       accountMembers = acc ? [...getAccountMemberIds(acc)] : [];
       const toggleAccMember = (mid) => {
-        if (acc && acc.ownershipLocked) {
-          toast(t('ownershipLockedToast'), 'info');
-          return;
-        }
         if (accountMembers.includes(mid)) accountMembers = accountMembers.filter(x => x !== mid);
         else accountMembers.push(mid);
         memberChips('account-members', accountMembers, toggleAccMember);
       };
       memberChips('account-members', accountMembers, toggleAccMember);
-      const lockEl = document.getElementById('account-ownership-locked');
-      if (lockEl) lockEl.checked = !!(acc && acc.ownershipLocked);
       document.getElementById('account-due-day').value = acc?.paymentDueDay || '';
       document.getElementById('account-credit-opts').classList.toggle('hidden', (acc?.kind || 'BANK') !== 'CREDIT');
       document.getElementById('btn-account-delete').classList.toggle('hidden', !acc);
@@ -4564,7 +4567,7 @@
       const ownerNames = owners.length
         ? owners.map(oid => getMember(oid).name).join(', ')
         : t('sharedOwnership');
-      document.getElementById('ad-member-name').textContent = (acc.ownershipLocked ? '🔒 ' : '') + ownerNames;
+      document.getElementById('ad-member-name').textContent = ownerNames;
       document.getElementById('ad-type-label').textContent = kindLabel;
 
       // View mode
@@ -4701,7 +4704,7 @@
       document.getElementById('fdd-avatar').textContent = primary.avatar || '🏡';
       document.getElementById('fdd-avatar').style.background = primary.color || '#6A4C9C';
       const ownerNames = owners.length ? owners.map(oid => getMember(oid).name).join(', ') : t('sharedOwnership');
-      document.getElementById('fdd-member-name').textContent = (fd.ownershipLocked ? '🔒 ' : '') + ownerNames;
+      document.getElementById('fdd-member-name').textContent = ownerNames;
       document.getElementById('fdd-status-label').textContent = statusText;
 
       const p = Number(fd.principal) || 0;
@@ -4925,17 +4928,11 @@
       const er = document.getElementById('fd-expected-return'); if (er) er.value = fd ? formatMoneyInput(fd.expectedReturn ?? fd.rate ?? 0) : '0.00';
       fdMembers = fd ? [...getAccountMemberIds(fd)] : [];
       const toggleFdMember = (mid) => {
-        if (fd && fd.ownershipLocked) {
-          toast(t('ownershipLockedToast'), 'info');
-          return;
-        }
         if (fdMembers.includes(mid)) fdMembers = fdMembers.filter(x => x !== mid);
         else fdMembers.push(mid);
         memberChips('fd-members', fdMembers, toggleFdMember);
       };
       memberChips('fd-members', fdMembers, toggleFdMember);
-      const fdLockEl = document.getElementById('fd-ownership-locked');
-      if (fdLockEl) fdLockEl.checked = !!(fd && fd.ownershipLocked);
       document.getElementById('fd-start').value = fd ? fd.startDate : localDateStr();
       document.getElementById('fd-due').value = fd ? fd.dueDate : '';
       document.getElementById('fd-notes').value = fd ? (fd.notes || '') : '';
@@ -6042,41 +6039,19 @@
         e.preventDefault();
         const id = document.getElementById('account-id').value;
         const kind = document.getElementById('account-kind').value;
-        const existing = id ? state.accounts.find(a => a.id === id) : null;
-        const newLocked = !!(document.getElementById('account-ownership-locked')?.checked);
-        let newMemberIds = [...(accountMembers || [])];
-        // If already locked and still locked, keep previous owners
-        if (existing && existing.ownershipLocked && newLocked) {
-          newMemberIds = [...getAccountMemberIds(existing)];
-        }
+        const newMemberIds = [...(accountMembers || [])];
         const rec = {
           id: id || uid('acc'), kind,
           name: document.getElementById('account-name').value,
           balance: parseMoneyInput(document.getElementById('account-balance').value),
           currency: document.getElementById('account-currency').value,
           memberIds: newMemberIds,
-          ownershipLocked: newLocked,
           paymentDueDay: kind === 'CREDIT' ? document.getElementById('account-due-day').value : ''
         };
         syncPrimaryMemberId(rec);
-        const ownersChanged = existing && (
-          JSON.stringify([...(getAccountMemberIds(existing) || [])].sort()) !==
-          JSON.stringify([...(newMemberIds || [])].sort())
-        );
-        const doSave = () => {
-          if (id) { const i = state.accounts.findIndex(a => a.id === id); if (i >= 0) state.accounts[i] = rec; }
-          else state.accounts.push(rec);
-          saveState(); renderAssets(); updateBell(); hideModal('modal-account'); if (typeof refreshOnboardAccounts === 'function') refreshOnboardAccounts(); toast(t('saved'), 'success');
-        };
-        if (ownersChanged && !existing.ownershipLocked) {
-          confirmDialog({
-            title: t('ownershipChangeTitle'),
-            message: t('ownershipChangeMsg'),
-            onOk: doSave
-          });
-        } else {
-          doSave();
-        }
+        if (id) { const i = state.accounts.findIndex(a => a.id === id); if (i >= 0) state.accounts[i] = rec; }
+        else state.accounts.push(rec);
+        saveState(); renderAssets(); updateBell(); hideModal('modal-account'); if (typeof refreshOnboardAccounts === 'function') refreshOnboardAccounts(); toast(t('saved'), 'success');
       };
       document.getElementById('btn-account-delete').onclick = () => {
         const id = document.getElementById('account-id').value;
@@ -6124,26 +6099,216 @@
       openMembersListModal = () => {
         const titleEl = document.getElementById('modal-members-list-title');
         if (titleEl) titleEl.textContent = t('members');
+        const hintEl = document.getElementById('lbl-members-link-hint');
+        if (hintEl) hintEl.textContent = t('membersLinkHint');
         const list = document.getElementById('members-list');
         list.innerHTML = '';
+        const kindIcon = (k) => k === 'WALLET' ? '👛' : k === 'CREDIT' ? '💳' : '🏦';
+        const kindLabel = (k) => k === 'WALLET' ? t('prepaidWallet') : k === 'CREDIT' ? t('creditCard') : t('bankAccount');
+
         state.members.forEach(m => {
           const linkedAccs = (state.accounts || []).filter(a => getAccountMemberIds(a).includes(m.id));
           const linkedFds = (state.fixedDeposits || []).filter(f => getAccountMemberIds(f).includes(m.id));
-          const linkParts = [];
-          if (linkedAccs.length) linkParts.push(linkedAccs.length + (state.lang === 'zh' ? ' 戶口' : ' acc'));
-          if (linkedFds.length) linkParts.push(linkedFds.length + (state.lang === 'zh' ? ' 定期' : ' term'));
-          const linkHint = linkParts.length
-            ? linkParts.join(' · ')
-            : (state.lang === 'zh' ? '無直接連結戶口' : 'No linked accounts');
-          const row = document.createElement('div');
-          row.className = 'flex justify-between items-center p-3 bg-[#FAF7F2] rounded-xl border border-jp-border gap-2';
-          row.innerHTML = `<div class="flex items-center gap-2 min-w-0"><span class="w-8 h-8 rounded-full text-white flex items-center justify-center text-sm flex-shrink-0" style="background:${escHtml(m.color)}">${escHtml(m.avatar)}</span><div class="min-w-0"><div class="text-sm font-bold truncate">${escHtml(m.name)}</div><div class="text-[10px] text-jp-muted truncate">${escHtml(m.relationship || '')} · ${escHtml(linkHint)}</div></div></div><button class="px-3 py-1 text-xs border border-jp-border bg-white rounded-lg hover:bg-[#F0EAE4] flex-shrink-0" data-mid="${escHtml(m.id)}">${escHtml(t('edit'))}</button>`;
-          list.appendChild(row);
+          const card = document.createElement('div');
+          card.className = 'bg-[#FAF7F2] rounded-2xl border border-jp-border overflow-hidden';
+
+          // Header: member + edit
+          const head = document.createElement('div');
+          head.className = 'flex justify-between items-center p-3 gap-2';
+          head.innerHTML = `<div class="flex items-center gap-2 min-w-0"><span class="w-9 h-9 rounded-full text-white flex items-center justify-center text-sm flex-shrink-0 shadow-sm" style="background:${escHtml(m.color)}">${escHtml(m.avatar)}</span><div class="min-w-0"><div class="text-sm font-bold truncate">${escHtml(m.name)}</div><div class="text-[10px] text-jp-muted truncate">${escHtml(m.relationship || '')}</div></div></div>`;
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'px-3 py-1.5 text-xs border border-jp-border bg-white rounded-lg hover:bg-[#F0EAE4] flex-shrink-0 font-semibold';
+          editBtn.textContent = t('edit');
+          editBtn.onclick = () => {
+            hideModal('modal-members-list');
+            setTimeout(() => openMember(m.id, openMembersListModal), 220);
+          };
+          head.appendChild(editBtn);
+          card.appendChild(head);
+
+          // Linked accounts
+          const body = document.createElement('div');
+          body.className = 'px-3 pb-3 space-y-1.5 border-t border-jp-border/60 pt-2';
+          const accTitle = document.createElement('div');
+          accTitle.className = 'text-[10px] font-bold uppercase tracking-wider text-jp-muted';
+          accTitle.textContent = t('linkedAccounts');
+          body.appendChild(accTitle);
+
+          if (!linkedAccs.length) {
+            const empty = document.createElement('p');
+            empty.className = 'text-[11px] text-jp-subtle py-1';
+            empty.textContent = t('noLinkedAccounts');
+            body.appendChild(empty);
+          } else {
+            linkedAccs.forEach(acc => {
+              const row = document.createElement('div');
+              row.className = 'flex items-center gap-2 bg-white rounded-xl border border-jp-border px-2.5 py-2';
+              const owners = getAccountMemberIds(acc);
+              const shared = owners.length > 1 ? ` · +${owners.length - 1}` : '';
+              row.innerHTML = `<span class="text-sm">${kindIcon(acc.kind)}</span>
+                <div class="min-w-0 flex-1"><div class="text-xs font-bold truncate">${escHtml(acc.name)}</div>
+                <div class="text-[10px] text-jp-muted truncate">${escHtml(kindLabel(acc.kind))} · ${escHtml(formatMoney(acc.balance, acc.currency))}${escHtml(shared)}</div></div>`;
+              const actions = document.createElement('div');
+              actions.className = 'flex gap-1 flex-shrink-0';
+              const btnEdit = document.createElement('button');
+              btnEdit.type = 'button';
+              btnEdit.className = 'px-2 py-1 text-[10px] font-bold rounded-lg border border-jp-border bg-[#FAF7F2] hover:bg-[#F0EAE4]';
+              btnEdit.textContent = t('edit');
+              btnEdit.onclick = () => {
+                hideModal('modal-members-list');
+                setTimeout(() => openAccount(acc.id), 220);
+              };
+              const btnUnlink = document.createElement('button');
+              btnUnlink.type = 'button';
+              btnUnlink.className = 'px-2 py-1 text-[10px] font-bold rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100';
+              btnUnlink.textContent = t('unlink');
+              btnUnlink.onclick = () => {
+                const ids = getAccountMemberIds(acc).filter(id => id !== m.id);
+                acc.memberIds = ids;
+                syncPrimaryMemberId(acc);
+                saveState();
+                openMembersListModal();
+                renderAssets();
+                toast(t('unlinked'), 'info');
+              };
+              actions.appendChild(btnEdit);
+              actions.appendChild(btnUnlink);
+              row.appendChild(actions);
+              body.appendChild(row);
+            });
+          }
+
+          // Linked term deposits
+          const fdTitle = document.createElement('div');
+          fdTitle.className = 'text-[10px] font-bold uppercase tracking-wider text-jp-muted pt-1.5';
+          fdTitle.textContent = t('linkedTerms');
+          body.appendChild(fdTitle);
+          if (!linkedFds.length) {
+            const empty = document.createElement('p');
+            empty.className = 'text-[11px] text-jp-subtle py-1';
+            empty.textContent = t('noLinkedTerms');
+            body.appendChild(empty);
+          } else {
+            linkedFds.forEach(fd => {
+              const row = document.createElement('div');
+              row.className = 'flex items-center gap-2 bg-white rounded-xl border border-jp-border px-2.5 py-2';
+              row.innerHTML = `<span class="text-sm">📅</span>
+                <div class="min-w-0 flex-1"><div class="text-xs font-bold truncate">${escHtml(fd.bank)}</div>
+                <div class="text-[10px] text-jp-muted truncate">${escHtml(formatMoney(fd.principal, fd.currency))} · ${escHtml(fd.dueDate || '')}</div></div>`;
+              const actions = document.createElement('div');
+              actions.className = 'flex gap-1 flex-shrink-0';
+              const btnEdit = document.createElement('button');
+              btnEdit.type = 'button';
+              btnEdit.className = 'px-2 py-1 text-[10px] font-bold rounded-lg border border-jp-border bg-[#FAF7F2] hover:bg-[#F0EAE4]';
+              btnEdit.textContent = t('edit');
+              btnEdit.onclick = () => {
+                hideModal('modal-members-list');
+                setTimeout(() => openFd(fd.id), 220);
+              };
+              const btnUnlink = document.createElement('button');
+              btnUnlink.type = 'button';
+              btnUnlink.className = 'px-2 py-1 text-[10px] font-bold rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100';
+              btnUnlink.textContent = t('unlink');
+              btnUnlink.onclick = () => {
+                const ids = getAccountMemberIds(fd).filter(id => id !== m.id);
+                fd.memberIds = ids;
+                syncPrimaryMemberId(fd);
+                saveState();
+                openMembersListModal();
+                renderAssets();
+                toast(t('unlinked'), 'info');
+              };
+              actions.appendChild(btnEdit);
+              actions.appendChild(btnUnlink);
+              row.appendChild(actions);
+              body.appendChild(row);
+            });
+          }
+
+          // Add buttons for this member
+          const addRow = document.createElement('div');
+          addRow.className = 'flex flex-wrap gap-1.5 pt-1';
+          const btnAddAcc = document.createElement('button');
+          btnAddAcc.type = 'button';
+          btnAddAcc.className = 'px-2.5 py-1 text-[10px] font-bold rounded-lg bg-jp-terracotta/10 text-jp-terracotta border border-jp-terracotta/30 hover:bg-jp-terracotta/20';
+          btnAddAcc.textContent = '+ ' + t('addAccountShort');
+          btnAddAcc.onclick = () => {
+            hideModal('modal-members-list');
+            setTimeout(() => {
+              openAccount(null);
+              // Pre-select this member as owner
+              accountMembers = [m.id];
+              const toggle = (mid) => {
+                if (accountMembers.includes(mid)) accountMembers = accountMembers.filter(x => x !== mid);
+                else accountMembers.push(mid);
+                memberChips('account-members', accountMembers, toggle);
+              };
+              memberChips('account-members', accountMembers, toggle);
+            }, 220);
+          };
+          const btnAddFd = document.createElement('button');
+          btnAddFd.type = 'button';
+          btnAddFd.className = 'px-2.5 py-1 text-[10px] font-bold rounded-lg bg-jp-honey/20 text-amber-800 border border-amber-200 hover:bg-jp-honey/30';
+          btnAddFd.textContent = '+ ' + t('addTermShort');
+          btnAddFd.onclick = () => {
+            hideModal('modal-members-list');
+            setTimeout(() => {
+              openFd(null);
+              fdMembers = [m.id];
+              const toggle = (mid) => {
+                if (fdMembers.includes(mid)) fdMembers = fdMembers.filter(x => x !== mid);
+                else fdMembers.push(mid);
+                memberChips('fd-members', fdMembers, toggle);
+              };
+              memberChips('fd-members', fdMembers, toggle);
+            }, 220);
+          };
+          addRow.appendChild(btnAddAcc);
+          addRow.appendChild(btnAddFd);
+          body.appendChild(addRow);
+
+          card.appendChild(body);
+          list.appendChild(card);
         });
-        list.querySelectorAll('[data-mid]').forEach(b => b.onclick = () => {
-          hideModal('modal-members-list');
-          setTimeout(() => openMember(b.dataset.mid, openMembersListModal), 220);
-        });
+
+        // Shared accounts section
+        const sharedAccs = (state.accounts || []).filter(a => isSharedOwnership(a));
+        const sharedFds = (state.fixedDeposits || []).filter(f => isSharedOwnership(f));
+        if (sharedAccs.length || sharedFds.length) {
+          const sharedCard = document.createElement('div');
+          sharedCard.className = 'bg-[#FAF7F2] rounded-2xl border border-dashed border-jp-border overflow-hidden';
+          sharedCard.innerHTML = `<div class="p-3"><div class="text-sm font-bold text-jp-text">${escHtml(t('sharedOwnership'))}</div><div class="text-[10px] text-jp-muted">${escHtml(t('sharedOwnershipHint'))}</div></div>`;
+          const sBody = document.createElement('div');
+          sBody.className = 'px-3 pb-3 space-y-1.5 border-t border-jp-border/60 pt-2';
+          sharedAccs.forEach(acc => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-2 bg-white rounded-xl border border-jp-border px-2.5 py-2';
+            row.innerHTML = `<span class="text-sm">${kindIcon(acc.kind)}</span><div class="min-w-0 flex-1"><div class="text-xs font-bold truncate">${escHtml(acc.name)}</div><div class="text-[10px] text-jp-muted">${escHtml(formatMoney(acc.balance, acc.currency))}</div></div>`;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'px-2 py-1 text-[10px] font-bold rounded-lg border border-jp-border bg-[#FAF7F2] hover:bg-[#F0EAE4]';
+            btn.textContent = t('edit');
+            btn.onclick = () => { hideModal('modal-members-list'); setTimeout(() => openAccount(acc.id), 220); };
+            row.appendChild(btn);
+            sBody.appendChild(row);
+          });
+          sharedFds.forEach(fd => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-2 bg-white rounded-xl border border-jp-border px-2.5 py-2';
+            row.innerHTML = `<span class="text-sm">📅</span><div class="min-w-0 flex-1"><div class="text-xs font-bold truncate">${escHtml(fd.bank)}</div><div class="text-[10px] text-jp-muted">${escHtml(formatMoney(fd.principal, fd.currency))}</div></div>`;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'px-2 py-1 text-[10px] font-bold rounded-lg border border-jp-border bg-[#FAF7F2] hover:bg-[#F0EAE4]';
+            btn.textContent = t('edit');
+            btn.onclick = () => { hideModal('modal-members-list'); setTimeout(() => openFd(fd.id), 220); };
+            row.appendChild(btn);
+            sBody.appendChild(row);
+          });
+          sharedCard.appendChild(sBody);
+          list.appendChild(sharedCard);
+        }
+
         showModal('modal-members-list');
       };
       document.getElementById('btn-manage-members').onclick = () => requirePin(openMembersListModal, state.lang === 'zh' ? '需要 PIN 以管理成員' : 'PIN to manage members');
@@ -6386,11 +6551,7 @@
           toast(state.lang === 'zh' ? '本金必須大於 0' : 'Principal must be greater than 0', 'error');
           return;
         }
-        const newLocked = !!(document.getElementById('fd-ownership-locked')?.checked);
-        let newMemberIds = [...(fdMembers || [])];
-        if (existing && existing.ownershipLocked && newLocked) {
-          newMemberIds = [...getAccountMemberIds(existing)];
-        }
+        const newMemberIds = [...(fdMembers || [])];
         const rec = {
           id: id || uid('fd'),
           bank: document.getElementById('fd-bank').value,
@@ -6398,7 +6559,6 @@
           currency,
           expectedReturn: parseMoneyInput(document.getElementById('fd-expected-return').value),
           memberIds: newMemberIds,
-          ownershipLocked: newLocked,
           startDate,
           dueDate,
           notes: document.getElementById('fd-notes').value,
