@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-4.3.2",
-  "notes": "v4.3.2: Contrast & readability fixes (opaque cards, solid buttons); purple cat app icon; Beni-imo palette enforced via CSS fallbacks.",
-  "notesZh": "v4.3.2：對比度與可讀性修復（不透明卡片、實色按鈕）；紫色貓圖示；以 CSS 後備強制紅芋色盤。"
+  "version": "CatButler-5.0.0",
+  "notes": "v5.0.0: Collapsible Records filters (closed by default); clickable asset cards with detail popup (inline edit + recent 10 txns); redesigned page icons & Settings labels; larger Settings section headers; expanded copyright / non-commercial / third-party notices; updated tutorials & What's New.",
+  "notesZh": "v5.0.0：Records 篩選區改為可摺疊（預設關閉）；資產卡片可點擊開啟詳情彈窗（內聯編輯 + 最近 10 筆交易）；重新設計頁面圖示與設定標籤；設定區標題字號稍大；擴充版權／非商業用途／第三方開源聲明；更新教學與新功能說明。"
 }

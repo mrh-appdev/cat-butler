@@ -298,7 +298,7 @@
           <div class="w-8 h-8 rounded-full bg-[#DFD3DF] text-jp-terracotta flex items-center justify-center text-xs">👨‍👩‍👧‍👦</div>
           <div class="overflow-hidden">
             <p class="text-xs font-semibold text-jp-text truncate" id="sidebar-member-count">0 Profiles</p>
-            <span id="sidebar-version-badge" class="text-[10px] text-jp-subtle font-mono">v4.3.2</span>
+            <span id="sidebar-version-badge" class="text-[10px] text-jp-subtle font-mono">v5.0.0</span>
           </div>
         </div>
       </div>
@@ -477,47 +477,57 @@
               </div>
             </div>
 
-            <!-- Row 2: Filter Deck (Type Tags, Scope Tags + Trip Chips, Member Chips) -->
-            <div class="bg-[#FAF7F2] rounded-2xl border border-jp-border p-3 sm:p-3.5 space-y-2.5">
-              <!-- Type Tags -->
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span id="lbl-rec-type" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted w-14 flex-shrink-0">Type</span>
-                <div id="filter-type-tags" class="flex flex-wrap gap-1.5">
-                  <button type="button" data-ftype="ALL" class="rec-type-tag px-3 py-1 rounded-xl text-xs font-semibold transition">All</button>
-                  <button type="button" data-ftype="INCOME" class="rec-type-tag px-3 py-1 rounded-xl text-xs font-semibold transition">Income</button>
-                  <button type="button" data-ftype="EXPENSE" class="rec-type-tag px-3 py-1 rounded-xl text-xs font-semibold transition">Expense</button>
-                  <button type="button" data-ftype="TRANSFER" class="rec-type-tag px-3 py-1 rounded-xl text-xs font-semibold transition">Transfer</button>
+            <!-- Row 2: Collapsible Filter Deck (closed by default) -->
+            <div class="bg-[#FAF7F2] rounded-2xl border border-jp-border overflow-hidden">
+              <button type="button" id="btn-toggle-filters" class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left hover:bg-[#F0EAE4]/60 transition" aria-expanded="false">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-sm">🔍</span>
+                  <span id="lbl-filters-toggle" class="text-xs font-bold text-jp-text">Filters</span>
+                  <span id="filters-active-badge" class="hidden px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#DFD3DF] text-jp-terracotta">Active</span>
                 </div>
-              </div>
-
-              <!-- Scope Tags (replaces All Records dropdown) -->
-              <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-jp-border/60">
-                <span id="lbl-rec-scope" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted w-14 flex-shrink-0">Scope</span>
-                <div id="filter-scope-tags" class="flex flex-wrap gap-1.5">
-                  <button type="button" data-fscope="ALL" class="rec-scope-tag px-3 py-1 rounded-xl text-xs font-semibold transition">📋 All</button>
-                  <button type="button" data-fscope="HOUSEHOLD" class="rec-scope-tag px-3 py-1 rounded-xl text-xs font-semibold transition">🏠 Household</button>
-                  <button type="button" data-fscope="TRIPS_ONLY" class="rec-scope-tag px-3 py-1 rounded-xl text-xs font-semibold transition">✈️ Trips</button>
+                <span id="filters-chevron" class="text-jp-muted text-xs transition-transform duration-200">▾</span>
+              </button>
+              <div id="records-filter-deck" class="hidden border-t border-jp-border p-3 sm:p-3.5 space-y-2.5">
+                <!-- Type Tags -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span id="lbl-rec-type" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted w-14 flex-shrink-0">Type</span>
+                  <div id="filter-type-tags" class="flex flex-wrap gap-1.5">
+                    <button type="button" data-ftype="ALL" class="rec-type-tag px-3 py-1 rounded-xl text-xs font-semibold transition">All</button>
+                    <button type="button" data-ftype="INCOME" class="rec-type-tag px-3 py-1 rounded-xl text-xs font-semibold transition">Income</button>
+                    <button type="button" data-ftype="EXPENSE" class="rec-type-tag px-3 py-1 rounded-xl text-xs font-semibold transition">Expense</button>
+                    <button type="button" data-ftype="TRANSFER" class="rec-type-tag px-3 py-1 rounded-xl text-xs font-semibold transition">Transfer</button>
+                  </div>
                 </div>
-              </div>
 
-              <!-- Individual Trip Chips (shown when Trips scope or specific trip is active) -->
-              <div id="filter-trip-chips-wrap" class="hidden flex flex-wrap items-center gap-1.5 pl-0 sm:pl-[3.875rem]">
-                <div id="filter-trip-chips" class="flex flex-wrap gap-1.5"></div>
-              </div>
+                <!-- Scope Tags (replaces All Records dropdown) -->
+                <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-jp-border/60">
+                  <span id="lbl-rec-scope" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted w-14 flex-shrink-0">Scope</span>
+                  <div id="filter-scope-tags" class="flex flex-wrap gap-1.5">
+                    <button type="button" data-fscope="ALL" class="rec-scope-tag px-3 py-1 rounded-xl text-xs font-semibold transition">📋 All</button>
+                    <button type="button" data-fscope="HOUSEHOLD" class="rec-scope-tag px-3 py-1 rounded-xl text-xs font-semibold transition">🏠 Household</button>
+                    <button type="button" data-fscope="TRIPS_ONLY" class="rec-scope-tag px-3 py-1 rounded-xl text-xs font-semibold transition">✈️ Trips</button>
+                  </div>
+                </div>
 
-              <!-- Member Chips -->
-              <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-jp-border/60">
-                <span id="lbl-rec-member" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted w-14 flex-shrink-0">Member</span>
-                <div id="filter-member-chips" class="flex flex-wrap gap-1.5"></div>
-              </div>
+                <!-- Individual Trip Chips (shown when Trips scope or specific trip is active) -->
+                <div id="filter-trip-chips-wrap" class="hidden flex flex-wrap items-center gap-1.5 pl-0 sm:pl-[3.875rem]">
+                  <div id="filter-trip-chips" class="flex flex-wrap gap-1.5"></div>
+                </div>
 
-              <!-- Active Category Filter Chip (when jumped from Dashboard Top 10) -->
-              <div id="records-active-cat-wrap" class="hidden flex flex-wrap items-center gap-2 pt-2 border-t border-jp-border/60">
-                <span id="lbl-rec-cat" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted w-14 flex-shrink-0">Category</span>
-                <button type="button" id="btn-clear-cat-filter" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-[#DFD3DF] text-jp-terracotta border border-[#d6c7e8] hover:bg-[#e5daf3] transition">
-                  <span id="records-active-cat-label"></span>
-                  <span class="text-sm leading-none">&times;</span>
-                </button>
+                <!-- Member Chips -->
+                <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-jp-border/60">
+                  <span id="lbl-rec-member" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted w-14 flex-shrink-0">Member</span>
+                  <div id="filter-member-chips" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- Active Category Filter Chip (when jumped from Dashboard Top 10) -->
+                <div id="records-active-cat-wrap" class="hidden flex flex-wrap items-center gap-2 pt-2 border-t border-jp-border/60">
+                  <span id="lbl-rec-cat" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted w-14 flex-shrink-0">Category</span>
+                  <button type="button" id="btn-clear-cat-filter" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-[#DFD3DF] text-jp-terracotta border border-[#d6c7e8] hover:bg-[#e5daf3] transition">
+                    <span id="records-active-cat-label"></span>
+                    <span class="text-sm leading-none">&times;</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -604,7 +614,7 @@
             <div class="border-b border-jp-border pb-6 space-y-3">
               <div class="flex justify-between items-center">
                 <div>
-                  <h4 id="lbl-hh-members" class="text-sm font-bold text-jp-text">Household Members</h4>
+                  <h4 id="lbl-hh-members" class="text-base font-bold text-jp-text">Household Members</h4>
                   <p id="lbl-hh-sub" class="text-xs text-jp-muted">Profiles, roles, colours</p>
                 </div>
                 <button id="btn-manage-members" class="px-4 py-2.5 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-semibold rounded-xl shadow">Manage Members</button>
@@ -616,7 +626,7 @@
             <div class="border-b border-jp-border pb-6 space-y-3">
               <div class="flex justify-between items-center">
                 <div>
-                  <h4 id="lbl-cat-budgets" class="text-sm font-bold text-jp-text">Categories & Budgets</h4>
+                  <h4 id="lbl-cat-budgets" class="text-base font-bold text-jp-text">Categories & Budgets</h4>
                   <p id="lbl-cat-sub" class="text-xs text-jp-muted">Monthly limits and icons</p>
                 </div>
                 <button id="btn-manage-categories" class="px-4 py-2.5 bg-[#DFD3DF] hover:bg-[#E8E1D5] text-jp-terracotta text-xs font-semibold rounded-xl">Manage Categories</button>
@@ -626,7 +636,7 @@
             <div class="border-b border-jp-border pb-6 space-y-3">
               <div class="flex justify-between items-center">
                 <div>
-                  <h4 id="lbl-fx" class="text-sm font-bold text-jp-text">FX Rates (vs 1 HKD)</h4>
+                  <h4 id="lbl-fx" class="text-base font-bold text-jp-text">FX Rates (vs 1 HKD)</h4>
                   <p id="lbl-fx-sub" class="text-xs text-jp-muted">Multi-currency conversion</p>
                 </div>
                 <button id="btn-manage-fx" class="px-4 py-2.5 bg-jp-sage hover:bg-jp-sageHover text-white text-xs font-semibold rounded-xl shadow">Manage FX</button>
@@ -637,7 +647,7 @@
             <div class="border-b border-jp-border pb-6 space-y-3">
               <div class="flex justify-between items-center">
                 <div>
-                  <h4 id="lbl-travel" class="text-sm font-bold text-jp-text">Travel Trips</h4>
+                  <h4 id="lbl-travel" class="text-base font-bold text-jp-text">Travel Trips</h4>
                   <p id="lbl-travel-sub" class="text-xs text-jp-muted">Sandboxes with locked rates</p>
                 </div>
                 <button id="btn-manage-trips" class="px-4 py-2.5 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-semibold rounded-xl shadow">Manage Trips</button>
@@ -649,7 +659,7 @@
             <div class="border-b border-jp-border pb-6 space-y-3">
               <div class="flex justify-between items-center">
                 <div>
-                  <h4 id="lbl-rules" class="text-sm font-bold text-jp-text">Recurring Rules</h4>
+                  <h4 id="lbl-rules" class="text-base font-bold text-jp-text">Recurring Rules</h4>
                   <p id="lbl-rules-sub" class="text-xs text-jp-muted">Recurring expenses, incomes & transfers</p>
                 </div>
                 <button id="btn-manage-rules" class="px-4 py-2.5 bg-jp-honey hover:bg-amber-600 text-white text-xs font-semibold rounded-xl shadow">Manage Rules</button>
@@ -659,7 +669,7 @@
 
             <!-- Security -->
             <div class="border-b border-jp-border pb-6 space-y-3">
-              <h4 id="lbl-pin" class="text-sm font-bold text-jp-text">PIN & Security</h4>
+              <h4 id="lbl-pin" class="text-base font-bold text-jp-text">PIN & Security</h4>
               <p id="pin-status" class="text-xs text-jp-muted">No PIN set</p>
               <div class="flex flex-wrap gap-2">
                 <button id="btn-pin-setup" class="px-4 py-2.5 bg-jp-text text-white text-xs font-semibold rounded-xl">Setup PIN</button>
@@ -670,7 +680,7 @@
 
             <!-- Data -->
             <div class="border-b border-jp-border pb-6 space-y-3">
-              <h4 id="lbl-data" class="text-sm font-bold text-jp-text">Data & Backup</h4>
+              <h4 id="lbl-data" class="text-base font-bold text-jp-text">Data & Backup</h4>
               <p id="lbl-data-sub" class="text-xs text-jp-muted">JSON export, AES backup, restore, reset</p>
               <div class="flex flex-wrap gap-2">
                 <button id="btn-export-json" class="px-4 py-2.5 bg-jp-sage text-white text-xs font-semibold rounded-xl shadow">Download JSON</button>
@@ -684,7 +694,7 @@
             <div class="border-b border-jp-border pb-6 space-y-3">
               <div class="flex justify-between items-center gap-3">
                 <div>
-                  <h4 id="lbl-wizard" class="text-sm font-bold text-jp-text">Setup wizard</h4>
+                  <h4 id="lbl-wizard" class="text-base font-bold text-jp-text">Setup wizard</h4>
                   <p id="lbl-wizard-sub" class="text-xs text-jp-muted">Re-run guided setup anytime</p>
                 </div>
                 <button id="btn-open-wizard" data-action="open-wizard" type="button" class="px-4 py-2.5 bg-[#DFD3DF] hover:bg-[#E8E1D5] text-jp-terracotta text-xs font-semibold rounded-xl">Open setup wizard</button>
@@ -692,7 +702,7 @@
             </div>
 
             <div class="border-b border-jp-border pb-6 space-y-3">
-              <h4 id="settings-lang-label" class="text-sm font-bold text-jp-text">Language</h4>
+              <h4 id="settings-lang-label" class="text-base font-bold text-jp-text">Language</h4>
               <p class="text-xs text-jp-muted">English · 繁體中文（香港）</p>
               <div class="flex gap-2">
                 <button id="btn-lang-en" type="button" class="px-4 py-2.5 bg-[#F0EAE4] hover:bg-[#E8E1D5] text-jp-text text-xs font-semibold rounded-xl">English</button>
@@ -701,7 +711,7 @@
             </div>
 
             <div class="border-b border-jp-border pb-6 space-y-3">
-              <h4 id="lbl-manual" class="text-sm font-bold text-jp-text">User Manual</h4>
+              <h4 id="lbl-manual" class="text-base font-bold text-jp-text">User Manual</h4>
               <p id="lbl-manual-sub" class="text-xs text-jp-muted">Collapsible guide</p>
               <details class="bg-[#FAF7F2] rounded-xl border border-jp-border p-3" open>
                 <summary class="text-xs font-bold text-jp-text cursor-pointer" data-i18n-sum="guideStart">Getting started</summary>
@@ -715,11 +725,11 @@
               </details>
               <details class="bg-[#FAF7F2] rounded-xl border border-jp-border p-3">
                 <summary class="text-xs font-bold text-jp-text cursor-pointer" data-i18n-sum="guideRecords">Records & filters</summary>
-                <p id="guide-records" class="mt-2 text-[11px] text-jp-muted">Year or Month view. List is paginated (20 per page) and grouped by date. Filter by member, trip, or type.</p>
+                <p id="guide-records" class="mt-2 text-[11px] text-jp-muted">Year or Month view. Filters are collapsible (closed by default). List is paginated (20 per page) and grouped by date. Filter by member, trip, or type.</p>
               </details>
               <details class="bg-[#FAF7F2] rounded-xl border border-jp-border p-3">
                 <summary class="text-xs font-bold text-jp-text cursor-pointer" data-i18n-sum="guideAssets">Assets & terms</summary>
-                <p id="guide-assets" class="mt-2 text-[11px] text-jp-muted">Banks, wallets, credit cards under Assets. Term deposits use Expected return (amount), not APY%. Transfers update balances live.</p>
+                <p id="guide-assets" class="mt-2 text-[11px] text-jp-muted">Banks, wallets, credit cards under Assets — tap any card for detail popup (inline edit + recent 10 transactions). Term deposits use Expected return (amount). Transfers update balances live.</p>
               </details>
               <details class="bg-[#FAF7F2] rounded-xl border border-jp-border p-3">
                 <summary class="text-xs font-bold text-jp-text cursor-pointer" data-i18n-sum="guideTrips">Trips & FX</summary>
@@ -736,14 +746,17 @@
                   <li>Local browser storage only — no cloud sync</li>
                   <li>No bank feed / auto-import</li>
                   <li>AES backup needs secure context (HTTPS or localhost)</li>
+                  <li>Intended for personal / educational (non-commercial) use only</li>
+                  <li>Owner/designer is not liable for any loss arising from use of this app</li>
+                  <li>Third-party open-source components (e.g. Tailwind CSS) remain under their respective licences</li>
                 </ul>
               </details>
             </div>
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-jp-muted">
               <div class="space-y-1">
-                <p><strong>Build:</strong> CatButler-4.3.2 (PWA · IndexedDB · Offline)</p>
-                <p id="lbl-update-status">Contrast fix · Cat icon · Fully offline · Beni-imo palette</p>
+                <p><strong>Build:</strong> CatButler-5.0.0 (PWA · IndexedDB · Offline)</p>
+                <p id="lbl-update-status">v5.0.0 · Asset detail popup · Collapsible filters · Updated notices</p>
               </div>
               <div class="flex flex-wrap gap-2 self-start sm:self-auto flex-shrink-0">
                 <button type="button" id="btn-install-pwa" class="hidden px-4 py-2.5 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-semibold rounded-xl shadow">📲 Install App</button>
@@ -753,7 +766,7 @@
           
         </section>
         <footer id="app-copyright" class="text-center py-4 px-3 text-[10px] text-jp-subtle leading-relaxed">
-      <span id="copyright-text">© 2026 貓管家 CatButler · Local family ledger · All rights reserved</span>
+      <span id="copyright-text">© 2026 貓管家 CatButler · Local family ledger · Non-commercial / educational use · All rights reserved · Third-party open source under their own licences · No liability for data loss</span>
     </footer>
 </main>
     </div>
@@ -914,6 +927,81 @@
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+
+  <!-- Asset Detail Modal (view + inline edit + recent txns) -->
+  <div id="modal-asset-detail" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+    <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col">
+      <div class="bg-gradient-to-r from-[#DFD3DF] via-[#fbf6e9] to-[#DFD3DF] px-4 py-3.5 border-b border-[#d6c7e8] flex justify-between items-center gap-3 flex-shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="ad-icon" class="w-9 h-9 rounded-xl bg-white/90 border border-[#d6c7e8] flex items-center justify-center text-base flex-shrink-0 shadow-sm">🏦</div>
+          <h3 id="ad-title" class="text-base font-extrabold text-jp-terracotta truncate">Asset Detail</h3>
+        </div>
+        <button type="button" data-close="modal-asset-detail" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-[#d6c7e8]/80 text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0">&times;</button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <!-- Member + basic info -->
+        <div class="flex items-center gap-3">
+          <span id="ad-avatar" class="w-11 h-11 rounded-full text-white text-lg flex items-center justify-center flex-shrink-0 shadow-sm" style="background:#6A4C9C">🏡</span>
+          <div class="min-w-0 flex-1">
+            <div id="ad-member-name" class="text-sm font-bold text-jp-text truncate">Member</div>
+            <div id="ad-type-label" class="text-[11px] text-jp-muted font-semibold">Type</div>
+          </div>
+          <div class="flex gap-1.5 flex-shrink-0">
+            <button type="button" id="ad-btn-edit" class="px-3 py-1.5 rounded-xl bg-[#DFD3DF] text-jp-terracotta text-xs font-bold border border-[#d6c7e8] hover:bg-[#e5daf3] transition">Edit</button>
+            <button type="button" id="ad-btn-delete" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold border border-rose-200 hover:bg-rose-100 transition">Delete</button>
+          </div>
+        </div>
+
+        <!-- Currency + Balance (larger) -->
+        <div class="bg-[#FAF7F2] rounded-2xl border border-jp-border p-4 flex items-end justify-between gap-3">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-0.5">Balance</div>
+            <div id="ad-balance-display" class="text-2xl font-extrabold text-jp-text tracking-tight">$0.00</div>
+            <input type="text" inputmode="decimal" data-money="1" data-allow-negative="1" id="ad-balance-input" class="hidden w-full mt-1 px-3 py-2 bg-white border border-jp-border rounded-xl text-lg font-extrabold text-jp-text" />
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-0.5">Currency</div>
+            <div id="ad-currency-display" class="text-base font-bold text-jp-terracotta">HKD</div>
+            <select id="ad-currency-input" class="hidden mt-1 px-2 py-1.5 bg-white border border-jp-border rounded-xl text-sm font-bold"></select>
+          </div>
+        </div>
+
+        <!-- Account name + type (editable) -->
+        <div class="space-y-3">
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Account name</label>
+            <div id="ad-name-display" class="text-sm font-bold text-jp-text">—</div>
+            <input type="text" id="ad-name-input" class="hidden w-full px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold" />
+          </div>
+          <div id="ad-credit-opts" class="hidden">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Payment due day</label>
+            <div id="ad-due-display" class="text-sm font-semibold text-jp-text">—</div>
+            <input type="number" inputmode="numeric" min="1" max="31" id="ad-due-input" class="hidden w-full px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm" />
+          </div>
+        </div>
+
+        <!-- Edit mode actions -->
+        <div id="ad-edit-actions" class="hidden flex gap-2">
+          <button type="button" id="ad-btn-cancel-edit" class="flex-1 py-2.5 rounded-xl border border-jp-border text-xs font-semibold text-jp-muted">Cancel</button>
+          <button type="button" id="ad-btn-save" class="flex-1 py-2.5 rounded-xl bg-jp-terracotta text-white text-xs font-bold shadow">Save</button>
+        </div>
+
+        <!-- Divider -->
+        <div class="border-t border-dashed border-jp-border pt-1"></div>
+
+        <!-- Recent 10 transactions -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 id="ad-recent-title" class="text-xs font-bold text-jp-text uppercase tracking-wider">Recent transactions</h4>
+            <span id="ad-recent-count" class="text-[10px] text-jp-muted font-semibold"></span>
+          </div>
+          <div id="ad-recent-list" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
+          <p id="ad-recent-empty" class="hidden text-xs text-jp-subtle py-3 text-center">No related transactions yet.</p>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1567,7 +1655,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-4.3.2';
+    const APP_VERSION = 'CatButler-5.0.0';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -1619,17 +1707,17 @@
         guideStart: 'Getting started', guideRecords: 'Records & filters', guideAssets: 'Assets & terms',
         guideTrips: 'Trips & FX', guideBackup: 'Backup, PIN & reset', guideLimits: 'Limitations',
         guideStartBody: '1) Setup wizard — choose language\n2) Add members\n3) Optional budgets\n4) Add banks/wallets/cards\n5) Add Record daily',
-        guideRecordsBody: 'Year or Month view. Paginated (20/page), grouped by date. Filter by member, trip, or type.',
-        guideAssetsBody: 'Banks, wallets, cards under Assets. Term deposits use Expected return (amount). Transfers update balances.',
+        guideRecordsBody: 'Year or Month view. Filters collapsible (closed by default). Paginated (20/page), grouped by date. Filter by member, trip, or type.',
+        guideAssetsBody: 'Banks, wallets, cards under Assets — tap a card for detail (inline edit + recent 10 txns). Term deposits use Expected return (amount). Transfers update balances.',
         guideTripsBody: 'Trip with locked FX, tag expenses, cost-split report. Active trips appear on Dashboard only when present.',
         guideBackupBody: 'JSON export anytime. AES on HTTPS/localhost. Lost PIN: Restore or Reset. Reset = full local wipe.',
         guideLimitsBody: 'Fully offline · Local storage only · No bank feed · AES needs secure context',
         whatsNewTitle: "What's new",
-        whatsNew1: 'CatButler / 貓管家 · purple theme · cat butler art',
-        whatsNew2: 'Setup wizard (members · budgets · accounts)',
-        whatsNew3: 'Charts · MoM · trip cost-split · paginated records',
-        whatsNew4: 'AES backup · PIN recovery · full local reset',
-        whatsNew5: 'EN + 繁體中文 · fixed header · themed page icons',
+        whatsNew1: 'v5.0.0 · Clickable asset cards with detail popup (inline edit + recent 10 txns)',
+        whatsNew2: 'Records filters collapsible (closed by default)',
+        whatsNew3: 'Redesigned page icons & Settings labels · larger section headers',
+        whatsNew4: 'Expanded copyright / non-commercial / third-party notices',
+        whatsNew5: 'Updated tutorials · EN + 繁體中文 · offline-first PWA',
         limitsTitle: 'Limitations',
         limit1: 'Data stays in this browser only (IndexedDB) · works fully offline',
         limit2: 'AES encrypted backup needs HTTPS or localhost (Web Crypto)',
@@ -1724,17 +1812,17 @@
         guideStart: '開始使用', guideRecords: '紀錄與篩選', guideAssets: '資產與定期',
         guideTrips: '旅程與匯率', guideBackup: '備份、PIN 與重設', guideLimits: '使用限制',
         guideStartBody: '1) 設定精靈 — 選擇語言\n2) 新增成員\n3) 可選：類別預算\n4) 新增銀行／錢包／信用卡\n5) 以「新增紀錄」記帳',
-        guideRecordsBody: '可選年或月檢視。列表分頁（每頁20筆）並按日期分組。可篩選成員、旅程或類型。',
-        guideAssetsBody: '資產頁管理銀行、錢包、信用卡。定期存款使用「預期回報」金額。轉帳會即時更新結餘。',
+        guideRecordsBody: '可選年或月檢視。篩選區可摺疊（預設關閉）。列表分頁（每頁20筆）並按日期分組。可篩選成員、旅程或類型。',
+        guideAssetsBody: '資產頁管理銀行、錢包、信用卡 — 點擊卡片開啟詳情（內聯編輯 + 最近10筆交易）。定期存款使用「預期回報」金額。轉帳會即時更新結餘。',
         guideTripsBody: '建立鎖定匯率的旅程、標記支出、查看分攤報告。僅有進行中旅程時才在總覽顯示。',
         guideBackupBody: '可隨時匯出 JSON。AES 備份需 HTTPS 或 localhost。忘記 PIN 可還原或重設。重設會清除本機全部資料。',
         guideLimitsBody: '完整離線 · 僅本機儲存 · 無銀行自動匯入 · AES 需安全連線環境',
         whatsNewTitle: '更新內容',
-        whatsNew1: '貓管家 CatButler · 紫色主題 · 貓管家圖像',
-        whatsNew2: '設定精靈（成員 · 預算 · 戶口）',
-        whatsNew3: '圖表 · 按月比較 · 旅程分攤 · 紀錄分頁',
-        whatsNew4: 'AES 備份 · PIN 復原 · 完整本機重設',
-        whatsNew5: '中英雙語 · 固定頂欄 · 分頁主題圖示',
+        whatsNew1: 'v5.0.0 · 可點擊資產卡片詳情彈窗（內聯編輯 + 最近 10 筆交易）',
+        whatsNew2: 'Records 篩選區可摺疊（預設關閉）',
+        whatsNew3: '重新設計頁面圖示與設定標籤 · 設定區標題稍大',
+        whatsNew4: '擴充版權／非商業用途／第三方開源聲明',
+        whatsNew5: '更新教學 · EN + 繁體中文 · 離線優先 PWA',
         limitsTitle: '使用限制',
         limit1: '資料只保存在本瀏覽器（IndexedDB）· 完整離線可用',
         limit2: 'AES 加密備份需 HTTPS 或 localhost（Web Crypto）',
@@ -3668,18 +3756,20 @@
         const hkd = convertToHKD(bal, acc.currency || 'HKD');
         const m = getMember(acc.memberId);
         const card = document.createElement('div');
-        card.className = 'bg-[#FAF7F2] p-4 rounded-2xl border border-jp-border space-y-2';
+        card.className = 'bg-[#FAF7F2] p-4 rounded-2xl border border-jp-border space-y-2 cursor-pointer hover:border-jp-terracotta/50 hover:shadow-md transition active:scale-[0.99]';
+        card.dataset.accId = acc.id;
         let tag = 'Liquid Bank', tagCls = 'bg-white border border-jp-border text-jp-text';
         if (acc.kind === 'WALLET') { tag = 'Wallet / Float'; tagCls = 'bg-amber-100 text-amber-800'; wallets += hkd; }
         else if (acc.kind === 'CREDIT') { tag = 'Credit Card'; tagCls = 'bg-rose-100 text-rose-700'; debt += hkd; }
         else banks += hkd;
         card.innerHTML = `
-          <div class="flex justify-between"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${tagCls}">${tag}</span>
-          <button class="text-xs text-jp-muted font-bold" data-edit-acc="${acc.id}">✏️</button></div>
+          <div class="flex justify-between items-start"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${tagCls}">${tag}</span>
+          <span class="text-[10px] text-jp-muted font-semibold">Tap for details</span></div>
           <h4 class="text-sm font-bold">${escHtml(acc.name)}</h4>
           ${acc.paymentDueDay ? `<p class="text-[10px] text-rose-600 font-semibold">Due: ${escHtml(acc.paymentDueDay)}th</p>` : ''}
           <div class="text-lg font-extrabold ${acc.kind === 'CREDIT' ? 'text-rose-600' : 'text-jp-text'}">${escHtml(formatMoney(bal, acc.currency))}</div>
           <div class="flex items-center gap-1.5 pt-2 border-t border-jp-border/50"><span class="w-6 h-6 rounded-full text-white text-[10px] flex items-center justify-center" style="background:${escHtml(m.color)}">${escHtml(m.avatar)}</span><span class="text-xs font-semibold">${escHtml(m.name)}</span></div>`;
+        card.onclick = () => openAssetDetail(acc.id);
         if (acc.kind === 'CREDIT') gCards.appendChild(card);
         else if (acc.kind === 'WALLET') gWallets.appendChild(card);
         else gBanks.appendChild(card);
@@ -3699,7 +3789,6 @@
       document.getElementById('sub-wallets').textContent = formatMoney(wallets);
       document.getElementById('sub-cards').textContent = formatMoney(debt);
 
-      document.querySelectorAll('[data-edit-acc]').forEach(b => b.onclick = () => openAccount(b.dataset.editAcc));
 
       // Term deposits — aligned with Liquid Assets & Cards card style
       const fdList = document.getElementById('fd-list');
@@ -3743,11 +3832,12 @@
           statusCls = diffDays <= 7 ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-white border border-jp-border text-jp-text';
         }
         const card = document.createElement('div');
-        card.className = 'bg-[#FAF7F2] p-4 rounded-2xl border border-jp-border space-y-2 relative';
+        card.className = 'bg-[#FAF7F2] p-4 rounded-2xl border border-jp-border space-y-2 relative cursor-pointer hover:border-jp-terracotta/50 hover:shadow-md transition active:scale-[0.99]';
+        card.dataset.fdId = fd.id;
         card.innerHTML = `
           <div class="flex justify-between items-start gap-2">
             <span class="px-2 py-0.5 rounded text-[10px] font-bold ${statusCls}">${escHtml(statusText)}</span>
-            <button type="button" class="text-xs text-jp-muted font-bold flex-shrink-0" data-edit-fd="${escHtml(fd.id)}">✏️</button>
+            <span class="text-[10px] text-jp-muted font-semibold">Tap for details</span>
           </div>
           <h4 class="text-sm font-bold">${escHtml(fd.bank)}</h4>
           <p class="text-[10px] text-jp-muted font-semibold">${escHtml(fd.startDate)} → ${escHtml(fd.dueDate)}</p>
@@ -3757,9 +3847,9 @@
             <span class="w-6 h-6 rounded-full text-white text-[10px] flex items-center justify-center" style="background:${escHtml(m.color)}">${escHtml(m.avatar)}</span>
             <span class="text-xs font-semibold">${escHtml(m.name)}</span>
           </div>`;
+        card.onclick = () => openFdDetail(fd.id);
         fdList.appendChild(card);
       });
-      document.querySelectorAll('[data-edit-fd]').forEach(b => b.onclick = () => openFd(b.dataset.editFd));
       document.getElementById('fd-principal-total').textContent = formatMoney(prin);
       document.getElementById('fd-interest-total').textContent = '+' + formatMoney(interest);
     }
@@ -3936,6 +4026,141 @@
       document.getElementById('account-credit-opts').classList.toggle('hidden', (acc?.kind || 'BANK') !== 'CREDIT');
       document.getElementById('btn-account-delete').classList.toggle('hidden', !acc);
       showModal('modal-account');
+    }
+
+    // ---------- Asset Detail popup (liquid accounts) ----------
+    let _adEditing = false;
+    let _adCurrentId = null;
+
+    function openAssetDetail(id) {
+      const acc = state.accounts.find(a => a.id === id);
+      if (!acc) return;
+      _adCurrentId = id;
+      _adEditing = false;
+      const m = getMember(acc.memberId);
+      const kindLabel = acc.kind === 'WALLET' ? (state.lang==='zh'?'錢包 / 儲值':'Wallet / Float')
+        : acc.kind === 'CREDIT' ? (state.lang==='zh'?'信用卡':'Credit Card')
+        : (state.lang==='zh'?'銀行戶口':'Liquid Bank');
+      const icon = acc.kind === 'WALLET' ? '👛' : acc.kind === 'CREDIT' ? '💳' : '🏦';
+
+      document.getElementById('ad-icon').textContent = icon;
+      document.getElementById('ad-title').textContent = state.lang==='zh' ? '戶口詳情' : 'Account Detail';
+      document.getElementById('ad-avatar').textContent = m.avatar || '🏡';
+      document.getElementById('ad-avatar').style.background = m.color || '#6A4C9C';
+      document.getElementById('ad-member-name').textContent = m.name || '—';
+      document.getElementById('ad-type-label').textContent = kindLabel;
+
+      // View mode
+      document.getElementById('ad-balance-display').textContent = formatMoney(acc.balance, acc.currency);
+      document.getElementById('ad-balance-display').className = 'text-2xl font-extrabold tracking-tight ' + (acc.kind === 'CREDIT' ? 'text-rose-600' : 'text-jp-text');
+      document.getElementById('ad-currency-display').textContent = acc.currency || 'HKD';
+      document.getElementById('ad-name-display').textContent = acc.name || '—';
+      const dueWrap = document.getElementById('ad-credit-opts');
+      if (acc.kind === 'CREDIT') {
+        dueWrap.classList.remove('hidden');
+        document.getElementById('ad-due-display').textContent = acc.paymentDueDay ? (acc.paymentDueDay + (state.lang==='zh'?' 日':'th')) : '—';
+      } else {
+        dueWrap.classList.add('hidden');
+      }
+
+      // Hide inputs, show displays
+      document.getElementById('ad-balance-display').classList.remove('hidden');
+      document.getElementById('ad-balance-input').classList.add('hidden');
+      document.getElementById('ad-currency-display').classList.remove('hidden');
+      document.getElementById('ad-currency-input').classList.add('hidden');
+      document.getElementById('ad-name-display').classList.remove('hidden');
+      document.getElementById('ad-name-input').classList.add('hidden');
+      document.getElementById('ad-due-display').classList.remove('hidden');
+      document.getElementById('ad-due-input').classList.add('hidden');
+      document.getElementById('ad-edit-actions').classList.add('hidden');
+      document.getElementById('ad-btn-edit').classList.remove('hidden');
+      document.getElementById('ad-btn-delete').classList.remove('hidden');
+
+      // Recent 10 txns related to this account
+      const related = state.transactions
+        .filter(tx => tx.accountId === id || tx.fromId === id || tx.toId === id)
+        .sort(compareTxDesc)
+        .slice(0, 10);
+      const listEl = document.getElementById('ad-recent-list');
+      const emptyEl = document.getElementById('ad-recent-empty');
+      const countEl = document.getElementById('ad-recent-count');
+      listEl.innerHTML = '';
+      if (!related.length) {
+        emptyEl.classList.remove('hidden');
+        countEl.textContent = '';
+      } else {
+        emptyEl.classList.add('hidden');
+        countEl.textContent = related.length + (state.lang==='zh' ? ' 筆' : ' shown');
+        related.forEach(tx => {
+          const cat = getCategory(tx.categoryId);
+          const sign = tx.type === 'INCOME' ? '+' : tx.type === 'EXPENSE' ? '-' : '↔';
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#FAF7F2] border border-jp-border/70 text-xs cursor-pointer hover:border-jp-terracotta/40';
+          row.onclick = () => { hideModal('modal-asset-detail'); openTx(tx.id); };
+          row.innerHTML = `<div class="min-w-0"><div class="font-bold truncate">${escHtml(cat.icon || '📝')} ${escHtml(tx.note || cat.name || tx.type)}</div><div class="text-[10px] text-jp-muted">${escHtml(tx.date)}${tx.time ? ' · ' + escHtml(tx.time) : ''}</div></div><div class="font-extrabold flex-shrink-0">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</div>`;
+          listEl.appendChild(row);
+        });
+      }
+
+      showModal('modal-asset-detail');
+    }
+
+    function setAssetDetailEditMode(on) {
+      _adEditing = !!on;
+      const show = (id, visible) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !visible);
+      };
+      show('ad-balance-display', !on);
+      show('ad-balance-input', on);
+      show('ad-currency-display', !on);
+      show('ad-currency-input', on);
+      show('ad-name-display', !on);
+      show('ad-name-input', on);
+      show('ad-due-display', !on);
+      show('ad-due-input', on);
+      show('ad-edit-actions', on);
+      show('ad-btn-edit', !on);
+      show('ad-btn-delete', !on);
+
+      if (on && _adCurrentId) {
+        const acc = state.accounts.find(a => a.id === _adCurrentId);
+        if (!acc) return;
+        document.getElementById('ad-balance-input').value = formatMoneyInput(acc.balance);
+        fillSelect(document.getElementById('ad-currency-input'), allCurrencies().map(c => ({ c })), x => x.c, x => x.c, acc.currency || 'HKD');
+        document.getElementById('ad-name-input').value = acc.name || '';
+        document.getElementById('ad-due-input').value = acc.paymentDueDay || '';
+        document.getElementById('ad-credit-opts').classList.toggle('hidden', acc.kind !== 'CREDIT');
+      }
+    }
+
+    function saveAssetDetail() {
+      if (!_adCurrentId) return;
+      const acc = state.accounts.find(a => a.id === _adCurrentId);
+      if (!acc) return;
+      const name = (document.getElementById('ad-name-input').value || '').trim();
+      if (!name) { toast(state.lang==='zh'?'請輸入名稱':'Name required', 'error'); return; }
+      const balRaw = document.getElementById('ad-balance-input').value;
+      const bal = parseMoneyInput(balRaw);
+      if (isNaN(bal)) { toast(state.lang==='zh'?'金額無效':'Invalid amount', 'error'); return; }
+      acc.name = name;
+      acc.balance = bal;
+      acc.currency = document.getElementById('ad-currency-input').value || acc.currency;
+      if (acc.kind === 'CREDIT') {
+        const due = parseInt(document.getElementById('ad-due-input').value, 10);
+        acc.paymentDueDay = (due >= 1 && due <= 31) ? due : null;
+      }
+      saveState();
+      setAssetDetailEditMode(false);
+      openAssetDetail(_adCurrentId); // refresh view
+      renderAssets();
+      toast(t('saved'), 'success');
+    }
+
+    function openFdDetail(id) {
+      // For term deposits, fall back to existing edit modal for full control
+      // while still allowing future expansion of a dedicated detail view.
+      openFd(id);
     }
 
     
@@ -4786,6 +5011,25 @@
         renderRecords();
       };
 
+      // Collapsible Records filters (closed by default)
+      const btnToggleFilters = document.getElementById('btn-toggle-filters');
+      const filterDeck = document.getElementById('records-filter-deck');
+      const filtersChevron = document.getElementById('filters-chevron');
+      if (btnToggleFilters && filterDeck) {
+        btnToggleFilters.onclick = () => {
+          const open = !filterDeck.classList.contains('hidden');
+          if (open) {
+            filterDeck.classList.add('hidden');
+            btnToggleFilters.setAttribute('aria-expanded', 'false');
+            if (filtersChevron) filtersChevron.style.transform = '';
+          } else {
+            filterDeck.classList.remove('hidden');
+            btnToggleFilters.setAttribute('aria-expanded', 'true');
+            if (filtersChevron) filtersChevron.style.transform = 'rotate(180deg)';
+          }
+        };
+      }
+
       document.getElementById('btn-records-prev').onclick = () => { state.ui.recordsPage = Math.max(1, (state.ui.recordsPage || 1) - 1); renderRecords(); };
       document.getElementById('btn-records-next').onclick = () => { state.ui.recordsPage = (state.ui.recordsPage || 1) + 1; renderRecords(); };
       document.getElementById('dash-member-filter').onchange = e => {
@@ -4892,6 +5136,23 @@
         confirmDialog({ title: 'Delete Account', message: 'Remove this account?', onOk: () => {
           state.accounts = state.accounts.filter(a => a.id !== id);
           saveState(); renderAssets(); hideModal('modal-account');
+        }});
+      };
+
+      // Asset detail modal buttons
+      const adEditBtn = document.getElementById('ad-btn-edit');
+      if (adEditBtn) adEditBtn.onclick = () => setAssetDetailEditMode(true);
+      const adCancelBtn = document.getElementById('ad-btn-cancel-edit');
+      if (adCancelBtn) adCancelBtn.onclick = () => { setAssetDetailEditMode(false); if (_adCurrentId) openAssetDetail(_adCurrentId); };
+      const adSaveBtn = document.getElementById('ad-btn-save');
+      if (adSaveBtn) adSaveBtn.onclick = () => saveAssetDetail();
+      const adDelBtn = document.getElementById('ad-btn-delete');
+      if (adDelBtn) adDelBtn.onclick = () => {
+        if (!_adCurrentId) return;
+        confirmDialog({ title: state.lang==='zh'?'刪除戶口':'Delete Account', message: state.lang==='zh'?'確定移除此戶口？':'Remove this account?', onOk: () => {
+          state.accounts = state.accounts.filter(a => a.id !== _adCurrentId);
+          saveState(); renderAssets(); hideModal('modal-asset-detail');
+          toast(state.lang==='zh'?'已刪除':'Deleted', 'success');
         }});
       };
 
