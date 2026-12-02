@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.3.0",
-  "notes": "v5.3.0: Multi-owner liquid accounts & term deposits; Add Record filters accounts by selected members; ownership lock to protect historical attribution; bilingual keys for new UI; User Management shows linked account counts.",
-  "notesZh": "v5.3.0：流動戶口／定期支援多人擁有；新增紀錄依所選成員篩選戶口；擁有權鎖定保護歷史歸屬；新介面中英對照；成員管理顯示連結戶口數量。"
+  "version": "CatButler-5.3.1",
+  "notes": "v5.3.1: Removed ownership lock (history independent); Members window manages linked accounts/terms with edit/unlink/add; Update button beside Version header; Trip dropdown removed (chips only); multi-owner avatars+names on asset cards; more i18n keys.",
+  "notesZh": "v5.3.1：移除擁有權鎖定（歷史交易獨立）；成員視窗可管理連結戶口／定期（編輯／解除／新增）；更新按鈕移至版本標題旁；旅程改僅晶片；資產卡顯示多名擁有人頭像與姓名；補齊中英字串。"
 }
