@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-4.3.0",
-  "notes": "v4.3.0: Floating left navigation on tablet/iPad & desktop; floating bottom nav on phones; true-PWA improvements retained from 4.2.x.",
-  "notesZh": "v4.3.0：平板／iPad 與桌面使用左側浮動導航；手機使用底部浮動導航；保留 4.2.x 的真正 PWA 強化。"
+  "version": "CatButler-4.3.1",
+  "notes": "v4.3.1: Fully offline-capable — local Tailwind, system fonts, no CDN required. SW caches entire app shell including JS.",
+  "notesZh": "v4.3.1：完整離線可用——本地 Tailwind、系統字體、無需 CDN。Service Worker 快取整個應用殼層（含 JS）。"
 }
