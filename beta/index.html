@@ -171,7 +171,7 @@
 <body class="min-h-screen bg-[#FAF7F2] antialiased selection:bg-[#DFD3DF] selection:text-[#3D3632]">
 
   <!-- Toast -->
-  <div id="toast-container" class="fixed top-5 right-5 z-[110] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <div id="toast-container" class="fixed top-5 right-5 z-[200] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- App Lock -->
   <div id="lock-overlay" class="hidden fixed inset-0 bg-stone-900/90 backdrop-blur-md z-[95] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
@@ -298,7 +298,7 @@
           <div class="w-8 h-8 rounded-full bg-[#DFD3DF] text-jp-terracotta flex items-center justify-center text-xs">👨‍👩‍👧‍👦</div>
           <div class="overflow-hidden">
             <p class="text-xs font-semibold text-jp-text truncate" id="sidebar-member-count">0 Profiles</p>
-            <span id="sidebar-version-badge" class="text-[10px] text-jp-subtle font-mono">v5.0.0</span>
+            <span id="sidebar-version-badge" class="text-[10px] text-jp-subtle font-mono">v5.1.0</span>
           </div>
         </div>
       </div>
@@ -607,7 +607,7 @@
                 <h3 id="lbl-settings-title" class="text-lg font-bold text-jp-text">Settings & Controls</h3>
                 <p id="lbl-settings-sub" class="text-xs text-jp-muted">Household, money setup, travel, automation, security</p>
               </div>
-              <button type="button" id="btn-check-update" class="px-3.5 py-2 bg-[#DFD3DF] hover:bg-[#e5daf3] border border-[#d6c7e8] text-jp-terracotta text-xs font-bold rounded-xl shadow-sm flex-shrink-0 transition">🔄 Check for Updates</button>
+              <button type="button" id="btn-install-pwa" class="hidden px-3.5 py-2 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-bold rounded-xl shadow flex-shrink-0 transition">📲 Install App</button>
             </div>
 
             <!-- Household -->
@@ -710,9 +710,24 @@
               </div>
             </div>
 
+            <!-- Version & Updates -->
+            <div class="border-b border-jp-border pb-6 space-y-3">
+              <h4 id="lbl-version-section" class="text-base font-bold text-jp-text">Version & Updates</h4>
+              <p id="lbl-version-sub" class="text-xs text-jp-muted">App build information and update check</p>
+              <div class="bg-[#FAF7F2] rounded-2xl border border-jp-border p-4 space-y-2">
+                <p class="text-xs text-jp-text"><strong>Build:</strong> <span id="settings-build-label">CatButler-5.1.0</span> (PWA · IndexedDB · Offline)</p>
+                <p id="lbl-update-status" class="text-xs text-jp-muted">v5.1.0 · Term detail popup · Install at top · Version section</p>
+                <p class="text-[11px] text-jp-subtle">Designed by Mr H · Non-commercial / educational use</p>
+              </div>
+              <button type="button" id="btn-check-update" class="px-4 py-2.5 bg-[#DFD3DF] hover:bg-[#e5daf3] border border-[#d6c7e8] text-jp-terracotta text-xs font-bold rounded-xl shadow-sm transition">🔄 Check for Updates</button>
+            </div>
+
             <div class="border-b border-jp-border pb-6 space-y-3">
               <h4 id="lbl-manual" class="text-base font-bold text-jp-text">User Manual</h4>
-              <p id="lbl-manual-sub" class="text-xs text-jp-muted">Collapsible guide</p>
+              <p id="lbl-manual-sub" class="text-xs text-jp-muted">Collapsible guide & quick tutorial</p>
+              <div class="flex flex-wrap gap-2 mb-3">
+                <button type="button" id="btn-open-tutorial" class="px-4 py-2.5 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-semibold rounded-xl shadow">📖 Open Quick Tutorial</button>
+              </div>
               <details class="bg-[#FAF7F2] rounded-xl border border-jp-border p-3" open>
                 <summary class="text-xs font-bold text-jp-text cursor-pointer" data-i18n-sum="guideStart">Getting started</summary>
                 <ol id="guide-start" class="mt-2 text-[11px] text-jp-muted space-y-1 list-decimal list-inside">
@@ -747,26 +762,28 @@
                   <li>No bank feed / auto-import</li>
                   <li>AES backup needs secure context (HTTPS or localhost)</li>
                   <li>Intended for personal / educational (non-commercial) use only</li>
-                  <li>Owner/designer is not liable for any loss arising from use of this app</li>
+                  <li>Designed by Mr H — developer is not liable for any loss arising from use of this app</li>
                   <li>Third-party open-source components (e.g. Tailwind CSS) remain under their respective licences</li>
                 </ul>
               </details>
+              <details class="bg-[#FAF7F2] rounded-xl border border-jp-border p-3">
+                <summary class="text-xs font-bold text-jp-text cursor-pointer">Copyright &amp; licence notes</summary>
+                <div class="mt-2 text-[11px] text-jp-muted space-y-1.5">
+                  <p>© 2026 貓管家 CatButler · Designed by <strong>Mr H</strong>.</p>
+                  <p>This application is provided for <strong>non-commercial, personal and educational use</strong> only. Redistribution or commercial use without permission is not permitted.</p>
+                  <p>All application logic, UI design and documentation are the intellectual property of the designer unless otherwise noted.</p>
+                  <p>Third-party open-source libraries (including Tailwind CSS and any other components bundled for offline use) remain under their own licences. No claim of ownership is made over those components.</p>
+                  <p>The designer (Mr H) accepts no liability for any direct or indirect loss, data loss, or other damage resulting from the use or inability to use this application. Use at your own risk. Always keep independent backups of important financial records.</p>
+                </div>
+              </details>
             </div>
 
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-jp-muted">
-              <div class="space-y-1">
-                <p><strong>Build:</strong> CatButler-5.0.0 (PWA · IndexedDB · Offline)</p>
-                <p id="lbl-update-status">v5.0.0 · Asset detail popup · Collapsible filters · Updated notices</p>
-              </div>
-              <div class="flex flex-wrap gap-2 self-start sm:self-auto flex-shrink-0">
-                <button type="button" id="btn-install-pwa" class="hidden px-4 py-2.5 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-semibold rounded-xl shadow">📲 Install App</button>
-              </div>
-            </div>
+            
           </div>
           
         </section>
         <footer id="app-copyright" class="text-center py-4 px-3 text-[10px] text-jp-subtle leading-relaxed">
-      <span id="copyright-text">© 2026 貓管家 CatButler · Local family ledger · Non-commercial / educational use · All rights reserved · Third-party open source under their own licences · No liability for data loss</span>
+      <span id="copyright-text">© 2026 貓管家 CatButler · Designed by Mr H · Non-commercial / educational use · Third-party open source under own licences · No liability for data loss</span>
     </footer>
 </main>
     </div>
@@ -890,7 +907,7 @@
       <form id="form-account" class="p-5 space-y-4">
         <input type="hidden" id="account-id">
         <div>
-          <label class="block text-xs font-bold text-jp-muted mb-1">Type</label>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Type</label>
           <select id="account-kind" class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold">
             <option value="BANK">Liquid Bank / Savings</option>
             <option value="WALLET">Prepaid Wallet / Float</option>
@@ -898,21 +915,21 @@
           </select>
         </div>
         <div>
-          <label class="block text-xs font-bold text-jp-muted mb-1">Name</label>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Name</label>
           <input type="text" id="account-name" required class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold" placeholder="e.g. HSBC, Octopus">
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="bg-[#FAF7F2] rounded-2xl border border-jp-border p-4 grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-jp-muted mb-1">Balance</label>
-            <input type="text" inputmode="decimal" data-money="1" data-allow-negative="1" autocomplete="off" id="account-balance" required class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold" placeholder="0.00">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Balance</label>
+            <input type="text" inputmode="decimal" data-money="1" data-allow-negative="1" autocomplete="off" id="account-balance" required class="w-full px-3 py-2.5 bg-white border border-jp-border rounded-xl text-base font-extrabold text-jp-text" placeholder="0.00">
           </div>
           <div>
-            <label class="block text-xs font-bold text-jp-muted mb-1">Currency</label>
-            <select id="account-currency" class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold"></select>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Currency</label>
+            <select id="account-currency" class="w-full px-3 py-2.5 bg-white border border-jp-border rounded-xl text-sm font-bold"></select>
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-jp-muted mb-1">Member</label>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Member</label>
           <select id="account-member" class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold"></select>
         </div>
         <div id="account-credit-opts" class="hidden space-y-2 bg-rose-50/60 p-3 rounded-xl border border-rose-200/70">
@@ -1000,6 +1017,76 @@
           </div>
           <div id="ad-recent-list" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
           <p id="ad-recent-empty" class="hidden text-xs text-jp-subtle py-3 text-center">No related transactions yet.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Term Investment Detail Modal (same design language as asset detail; no recent txns) -->
+  <div id="modal-fd-detail" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+    <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col">
+      <div class="bg-gradient-to-r from-[#DFD3DF] via-[#fbf6e9] to-[#DFD3DF] px-4 py-3.5 border-b border-[#d6c7e8] flex justify-between items-center gap-3 flex-shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/90 border border-[#d6c7e8] flex items-center justify-center text-base flex-shrink-0 shadow-sm">📅</div>
+          <h3 id="fdd-title" class="text-base font-extrabold text-jp-terracotta truncate">Term Detail</h3>
+        </div>
+        <button type="button" data-close="modal-fd-detail" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-[#d6c7e8]/80 text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0">&times;</button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <div class="flex items-center gap-3">
+          <span id="fdd-avatar" class="w-11 h-11 rounded-full text-white text-lg flex items-center justify-center flex-shrink-0 shadow-sm" style="background:#6A4C9C">🏡</span>
+          <div class="min-w-0 flex-1">
+            <div id="fdd-member-name" class="text-sm font-bold text-jp-text truncate">Member</div>
+            <div id="fdd-status-label" class="text-[11px] text-jp-muted font-semibold">Status</div>
+          </div>
+          <div class="flex gap-1.5 flex-shrink-0">
+            <button type="button" id="fdd-btn-edit" class="px-3 py-1.5 rounded-xl bg-[#DFD3DF] text-jp-terracotta text-xs font-bold border border-[#d6c7e8] hover:bg-[#e5daf3] transition">Edit</button>
+            <button type="button" id="fdd-btn-delete" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold border border-rose-200 hover:bg-rose-100 transition">Delete</button>
+          </div>
+        </div>
+
+        <div class="bg-[#FAF7F2] rounded-2xl border border-jp-border p-4 flex items-end justify-between gap-3">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-0.5">Principal</div>
+            <div id="fdd-principal-display" class="text-2xl font-extrabold text-jp-text tracking-tight">$0.00</div>
+            <input type="text" inputmode="decimal" data-money="1" id="fdd-principal-input" class="hidden w-full mt-1 px-3 py-2 bg-white border border-jp-border rounded-xl text-lg font-extrabold text-jp-text" />
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-0.5">Currency</div>
+            <div id="fdd-currency-display" class="text-base font-bold text-jp-terracotta">HKD</div>
+            <select id="fdd-currency-input" class="hidden mt-1 px-2 py-1.5 bg-white border border-jp-border rounded-xl text-sm font-bold"></select>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Bank / Institution</label>
+            <div id="fdd-bank-display" class="text-sm font-bold text-jp-text">—</div>
+            <input type="text" id="fdd-bank-input" class="hidden w-full px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Start date</label>
+              <div id="fdd-start-display" class="text-sm font-semibold text-jp-text">—</div>
+              <input type="date" id="fdd-start-input" class="hidden w-full px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Maturity date</label>
+              <div id="fdd-due-display" class="text-sm font-semibold text-jp-text">—</div>
+              <input type="date" id="fdd-due-input" class="hidden w-full px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Expected return</label>
+            <div id="fdd-return-display" class="text-sm font-semibold text-jp-sage">—</div>
+            <input type="text" inputmode="decimal" data-money="1" id="fdd-return-input" class="hidden w-full px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold" />
+          </div>
+        </div>
+
+        <div id="fdd-edit-actions" class="hidden flex gap-2">
+          <button type="button" id="fdd-btn-cancel-edit" class="flex-1 py-2.5 rounded-xl border border-jp-border text-xs font-semibold text-jp-muted">Cancel</button>
+          <button type="button" id="fdd-btn-save" class="flex-1 py-2.5 rounded-xl bg-jp-terracotta text-white text-xs font-bold shadow">Save</button>
         </div>
       </div>
     </div>
@@ -1180,17 +1267,17 @@
       <form id="form-fd" class="p-5 space-y-4">
         <input type="hidden" id="fd-id">
         <div>
-          <label class="block text-xs font-bold text-jp-muted mb-1">Bank / Institution</label>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Bank / Institution</label>
           <input type="text" id="fd-bank" required class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold">
         </div>
-        <div class="grid grid-cols-3 gap-2">
+        <div class="bg-[#FAF7F2] rounded-2xl border border-jp-border p-4 grid grid-cols-3 gap-3">
           <div class="col-span-2">
-            <label class="block text-xs font-bold text-jp-muted mb-1">Principal</label>
-            <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="fd-principal" required class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold" placeholder="0.00">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Principal</label>
+            <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="fd-principal" required class="w-full px-3 py-2.5 bg-white border border-jp-border rounded-xl text-base font-extrabold text-jp-text" placeholder="0.00">
           </div>
           <div>
-            <label class="block text-xs font-bold text-jp-muted mb-1">Currency</label>
-            <select id="fd-currency" class="w-full px-2 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-xs font-semibold"></select>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Currency</label>
+            <select id="fd-currency" class="w-full px-2 py-2.5 bg-white border border-jp-border rounded-xl text-xs font-bold"></select>
           </div>
         </div>
         <div id="fd-source-wrap">
@@ -1655,7 +1742,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.0.0';
+    const APP_VERSION = 'CatButler-5.1.0';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -1713,10 +1800,10 @@
         guideBackupBody: 'JSON export anytime. AES on HTTPS/localhost. Lost PIN: Restore or Reset. Reset = full local wipe.',
         guideLimitsBody: 'Fully offline · Local storage only · No bank feed · AES needs secure context',
         whatsNewTitle: "What's new",
-        whatsNew1: 'v5.0.0 · Clickable asset cards with detail popup (inline edit + recent 10 txns)',
-        whatsNew2: 'Records filters collapsible (closed by default)',
-        whatsNew3: 'Redesigned page icons & Settings labels · larger section headers',
-        whatsNew4: 'Expanded copyright / non-commercial / third-party notices',
+        whatsNew1: 'v5.1.0 · Term detail popup + restyled Add Account/Term forms',
+        whatsNew2: 'Toast always topmost · Install App at Settings top',
+        whatsNew3: 'Version & Updates section · User Manual tutorial button',
+        whatsNew4: 'Copyright & liability notes · Designed by Mr H',
         whatsNew5: 'Updated tutorials · EN + 繁體中文 · offline-first PWA',
         limitsTitle: 'Limitations',
         limit1: 'Data stays in this browser only (IndexedDB) · works fully offline',
@@ -1818,10 +1905,10 @@
         guideBackupBody: '可隨時匯出 JSON。AES 備份需 HTTPS 或 localhost。忘記 PIN 可還原或重設。重設會清除本機全部資料。',
         guideLimitsBody: '完整離線 · 僅本機儲存 · 無銀行自動匯入 · AES 需安全連線環境',
         whatsNewTitle: '更新內容',
-        whatsNew1: 'v5.0.0 · 可點擊資產卡片詳情彈窗（內聯編輯 + 最近 10 筆交易）',
-        whatsNew2: 'Records 篩選區可摺疊（預設關閉）',
-        whatsNew3: '重新設計頁面圖示與設定標籤 · 設定區標題稍大',
-        whatsNew4: '擴充版權／非商業用途／第三方開源聲明',
+        whatsNew1: 'v5.1.0 · 定期詳情彈窗 + 新增戶口／定期表單重設樣式',
+        whatsNew2: '通知永遠最上層 · 設定頁安裝按鈕置頂',
+        whatsNew3: '版本與更新區 · 使用手冊教學按鈕',
+        whatsNew4: '版權與免責聲明 · 設計者 Mr H',
         whatsNew5: '更新教學 · EN + 繁體中文 · 離線優先 PWA',
         limitsTitle: '使用限制',
         limit1: '資料只保存在本瀏覽器（IndexedDB）· 完整離線可用',
@@ -4157,10 +4244,98 @@
       toast(t('saved'), 'success');
     }
 
+    let _fddEditing = false;
+    let _fddCurrentId = null;
+
     function openFdDetail(id) {
-      // For term deposits, fall back to existing edit modal for full control
-      // while still allowing future expansion of a dedicated detail view.
-      openFd(id);
+      const fd = state.fixedDeposits.find(f => f.id === id);
+      if (!fd) return;
+      _fddCurrentId = id;
+      _fddEditing = false;
+      const m = getMember(fd.memberId);
+      const today = new Date(); today.setHours(0,0,0,0);
+      const due = parseLocalDate(fd.dueDate);
+      const settled = !!fd.settled;
+      const done = settled || due < today;
+      const todayStr = localDateStr();
+      const diffDays = daysBetween(todayStr, fd.dueDate);
+      let statusText;
+      if (settled) statusText = state.lang === 'zh' ? '已結算' : 'Settled';
+      else if (diffDays < 0) statusText = state.lang === 'zh' ? `逾期 ${Math.abs(diffDays)} 日` : `Overdue ${Math.abs(diffDays)}d`;
+      else if (diffDays === 0) statusText = t('dueToday');
+      else if (done) statusText = state.lang === 'zh' ? '已到期' : 'Matured';
+      else statusText = state.lang === 'zh' ? `尚餘 ${diffDays} 日` : `${diffDays}d left`;
+
+      document.getElementById('fdd-title').textContent = state.lang==='zh' ? '定期詳情' : 'Term Detail';
+      document.getElementById('fdd-avatar').textContent = m.avatar || '🏡';
+      document.getElementById('fdd-avatar').style.background = m.color || '#6A4C9C';
+      document.getElementById('fdd-member-name').textContent = m.name || '—';
+      document.getElementById('fdd-status-label').textContent = statusText;
+
+      const p = Number(fd.principal) || 0;
+      const ret = Number(fd.expectedReturn != null ? fd.expectedReturn : fd.rate) || 0;
+
+      document.getElementById('fdd-principal-display').textContent = formatMoney(p, fd.currency);
+      document.getElementById('fdd-currency-display').textContent = fd.currency || 'HKD';
+      document.getElementById('fdd-bank-display').textContent = fd.bank || '—';
+      document.getElementById('fdd-start-display').textContent = fd.startDate || '—';
+      document.getElementById('fdd-due-display').textContent = fd.dueDate || '—';
+      document.getElementById('fdd-return-display').textContent = '+' + formatMoney(ret, fd.currency);
+
+      // view mode
+      ['fdd-principal-display','fdd-currency-display','fdd-bank-display','fdd-start-display','fdd-due-display','fdd-return-display'].forEach(id => document.getElementById(id).classList.remove('hidden'));
+      ['fdd-principal-input','fdd-currency-input','fdd-bank-input','fdd-start-input','fdd-due-input','fdd-return-input'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('fdd-edit-actions').classList.add('hidden');
+      document.getElementById('fdd-btn-edit').classList.remove('hidden');
+      document.getElementById('fdd-btn-delete').classList.remove('hidden');
+
+      showModal('modal-fd-detail');
+    }
+
+    function setFdDetailEditMode(on) {
+      _fddEditing = !!on;
+      const show = (id, visible) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !visible); };
+      show('fdd-principal-display', !on); show('fdd-principal-input', on);
+      show('fdd-currency-display', !on); show('fdd-currency-input', on);
+      show('fdd-bank-display', !on); show('fdd-bank-input', on);
+      show('fdd-start-display', !on); show('fdd-start-input', on);
+      show('fdd-due-display', !on); show('fdd-due-input', on);
+      show('fdd-return-display', !on); show('fdd-return-input', on);
+      show('fdd-edit-actions', on);
+      show('fdd-btn-edit', !on);
+      show('fdd-btn-delete', !on);
+      if (on && _fddCurrentId) {
+        const fd = state.fixedDeposits.find(f => f.id === _fddCurrentId);
+        if (!fd) return;
+        document.getElementById('fdd-principal-input').value = formatMoneyInput(fd.principal);
+        fillSelect(document.getElementById('fdd-currency-input'), allCurrencies().map(c => ({ c })), x => x.c, x => x.c, fd.currency || 'HKD');
+        document.getElementById('fdd-bank-input').value = fd.bank || '';
+        document.getElementById('fdd-start-input').value = fd.startDate || '';
+        document.getElementById('fdd-due-input').value = fd.dueDate || '';
+        document.getElementById('fdd-return-input').value = formatMoneyInput(fd.expectedReturn != null ? fd.expectedReturn : fd.rate || 0);
+      }
+    }
+
+    function saveFdDetail() {
+      if (!_fddCurrentId) return;
+      const fd = state.fixedDeposits.find(f => f.id === _fddCurrentId);
+      if (!fd) return;
+      const bank = (document.getElementById('fdd-bank-input').value || '').trim();
+      if (!bank) { toast(state.lang==='zh'?'請輸入銀行名稱':'Bank name required', 'error'); return; }
+      const prin = parseMoneyInput(document.getElementById('fdd-principal-input').value);
+      if (isNaN(prin)) { toast(state.lang==='zh'?'金額無效':'Invalid amount', 'error'); return; }
+      const ret = parseMoneyInput(document.getElementById('fdd-return-input').value);
+      fd.bank = bank;
+      fd.principal = prin;
+      fd.currency = document.getElementById('fdd-currency-input').value || fd.currency;
+      fd.startDate = document.getElementById('fdd-start-input').value || fd.startDate;
+      fd.dueDate = document.getElementById('fdd-due-input').value || fd.dueDate;
+      fd.expectedReturn = isNaN(ret) ? 0 : ret;
+      saveState();
+      setFdDetailEditMode(false);
+      openFdDetail(_fddCurrentId);
+      renderAssets();
+      toast(t('saved'), 'success');
     }
 
     
@@ -4750,6 +4925,12 @@
       if (btnCheckUpd) btnCheckUpd.onclick = () => checkForAppUpdate(true);
       window.addEventListener('online', () => checkForAppUpdate(false));
 
+      const btnOpenTutorial = document.getElementById('btn-open-tutorial');
+      if (btnOpenTutorial) btnOpenTutorial.onclick = () => {
+        if (typeof openTutorial === 'function') openTutorial();
+        else if (typeof renderTutorial === 'function') { renderTutorial(); showModal('modal-tutorial'); }
+      };
+
       // PWA install prompt
       let deferredInstallPrompt = null;
       const btnInstallPwa = document.getElementById('btn-install-pwa');
@@ -5152,6 +5333,23 @@
         confirmDialog({ title: state.lang==='zh'?'刪除戶口':'Delete Account', message: state.lang==='zh'?'確定移除此戶口？':'Remove this account?', onOk: () => {
           state.accounts = state.accounts.filter(a => a.id !== _adCurrentId);
           saveState(); renderAssets(); hideModal('modal-asset-detail');
+          toast(state.lang==='zh'?'已刪除':'Deleted', 'success');
+        }});
+      };
+
+      // Term detail modal buttons
+      const fddEditBtn = document.getElementById('fdd-btn-edit');
+      if (fddEditBtn) fddEditBtn.onclick = () => setFdDetailEditMode(true);
+      const fddCancelBtn = document.getElementById('fdd-btn-cancel-edit');
+      if (fddCancelBtn) fddCancelBtn.onclick = () => { setFdDetailEditMode(false); if (_fddCurrentId) openFdDetail(_fddCurrentId); };
+      const fddSaveBtn = document.getElementById('fdd-btn-save');
+      if (fddSaveBtn) fddSaveBtn.onclick = () => saveFdDetail();
+      const fddDelBtn = document.getElementById('fdd-btn-delete');
+      if (fddDelBtn) fddDelBtn.onclick = () => {
+        if (!_fddCurrentId) return;
+        confirmDialog({ title: state.lang==='zh'?'刪除定期':'Delete Term', message: state.lang==='zh'?'確定移除此定期存款？':'Remove this term deposit?', onOk: () => {
+          state.fixedDeposits = state.fixedDeposits.filter(f => f.id !== _fddCurrentId);
+          saveState(); renderAssets(); hideModal('modal-fd-detail');
           toast(state.lang==='zh'?'已刪除':'Deleted', 'success');
         }});
       };

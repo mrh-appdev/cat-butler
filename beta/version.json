@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.0.0",
-  "notes": "v5.0.0: Collapsible Records filters (closed by default); clickable asset cards with detail popup (inline edit + recent 10 txns); redesigned page icons & Settings labels; larger Settings section headers; expanded copyright / non-commercial / third-party notices; updated tutorials & What's New.",
-  "notesZh": "v5.0.0：Records 篩選區改為可摺疊（預設關閉）；資產卡片可點擊開啟詳情彈窗（內聯編輯 + 最近 10 筆交易）；重新設計頁面圖示與設定標籤；設定區標題字號稍大；擴充版權／非商業用途／第三方開源聲明；更新教學與新功能說明。"
+  "version": "CatButler-5.1.0",
+  "notes": "v5.1.0: Term Investment detail popup (same design language as liquid assets); restyled Add Account / Add Term forms; toast always topmost; Settings Install App at top + Version & Updates section; User Manual tutorial button + expanded copyright (Mr H); non-commercial & liability notices.",
+  "notesZh": "v5.1.0：定期存款詳情彈窗（與流動資產同一設計語言）；新增戶口／定期表單重設樣式；通知永遠最上層；設定頁安裝按鈕置頂 + 版本與更新區；使用手冊加入教學按鈕與擴充版權（Mr H）；非商業用途與免責聲明。"
 }
