@@ -122,7 +122,7 @@
     .border-jp-border { border-color: #E8E1D5 !important; }
 
     /* Primary actions: solid accent + white text */
-    #btn-unlock-app, #btn-pin-ok, #btn-pin-save,
+    #btn-unlock-app, #btn-pin-ok, #btn-pin-save, #btn-pin-setup,
     #btn-manage-members, #btn-manage-trips, #btn-manage-rules, #btn-manage-fx,
     #btn-add-tx, #btn-fd-settle-confirm, #btn-confirm-ok,
     #btn-header-transfer {
@@ -298,7 +298,7 @@
           <div class="w-8 h-8 rounded-full bg-[#DFD3DF] text-jp-terracotta flex items-center justify-center text-xs">👨‍👩‍👧‍👦</div>
           <div class="overflow-hidden">
             <p class="text-xs font-semibold text-jp-text truncate" id="sidebar-member-count">0 Profiles</p>
-            <span id="sidebar-version-badge" class="text-[10px] text-jp-subtle font-mono">v5.1.0</span>
+            <span id="sidebar-version-badge" class="text-[10px] text-jp-subtle font-mono">v5.2.1</span>
           </div>
         </div>
       </div>
@@ -351,6 +351,25 @@
           <div class="flex items-center gap-2 flex-shrink-0 self-end sm:self-auto">
             <button type="button" id="btn-update-dismiss" class="px-2.5 py-2 rounded-xl border border-jp-border bg-white/80 hover:bg-white text-jp-muted text-xs font-semibold">Later</button>
             <button type="button" id="btn-update-refresh" class="px-3.5 py-2 bg-jp-sage hover:bg-jp-sageHover text-white text-xs font-bold rounded-xl shadow transition-all">🔄 Refresh Now</button>
+          </div>
+        </div>
+
+        <!-- INSTALL APP TIP (shown once unless dismissed permanently) -->
+        <div id="install-tip-banner" class="hidden bg-gradient-to-r from-[#DFD3DF] via-[#fbf6e9] to-[#DFD3DF] border border-[#d6c7e8] rounded-2xl p-3.5 sm:p-4 shadow-sm">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-white/90 border border-jp-border flex items-center justify-center text-lg flex-shrink-0 shadow-sm">📲</div>
+            <div class="min-w-0 flex-1">
+              <div id="lbl-install-tip-title" class="text-xs font-extrabold text-jp-terracotta">Install CatButler</div>
+              <div id="lbl-install-tip-desc" class="text-[11px] text-jp-muted leading-snug mt-0.5">Add this app to your Home Screen for offline access and a full-screen experience. You can also install anytime from Settings.</div>
+              <label class="mt-2 inline-flex items-center gap-2 text-[11px] text-jp-muted cursor-pointer select-none">
+                <input type="checkbox" id="install-tip-dont-show" class="rounded border-jp-border text-jp-terracotta focus:ring-jp-terracotta">
+                <span id="lbl-install-tip-dont">Don&apos;t show this again</span>
+              </label>
+            </div>
+            <div class="flex flex-col gap-1.5 flex-shrink-0">
+              <button type="button" id="btn-install-tip-go" class="px-3 py-1.5 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-[11px] font-bold rounded-xl shadow">Install</button>
+              <button type="button" id="btn-install-tip-close" class="px-3 py-1.5 border border-jp-border bg-white/80 hover:bg-white text-jp-muted text-[11px] font-semibold rounded-xl">Close</button>
+            </div>
           </div>
         </div>
 
@@ -607,7 +626,7 @@
                 <h3 id="lbl-settings-title" class="text-lg font-bold text-jp-text">Settings & Controls</h3>
                 <p id="lbl-settings-sub" class="text-xs text-jp-muted">Household, money setup, travel, automation, security</p>
               </div>
-              <button type="button" id="btn-install-pwa" class="hidden px-3.5 py-2 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-bold rounded-xl shadow flex-shrink-0 transition">📲 Install App</button>
+              <button type="button" id="btn-install-pwa" class="px-3.5 py-2 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-bold rounded-xl shadow flex-shrink-0 transition">📲 Install App</button>
             </div>
 
             <!-- Household -->
@@ -668,13 +687,16 @@
             </div>
 
             <!-- Security -->
-            <div class="border-b border-jp-border pb-6 space-y-3">
+            <div id="settings-pin-section" class="border-b border-jp-border pb-6 space-y-3">
               <h4 id="lbl-pin" class="text-base font-bold text-jp-text">PIN & Security</h4>
-              <p id="pin-status" class="text-xs text-jp-muted">No PIN set</p>
-              <div class="flex flex-wrap gap-2">
-                <button id="btn-pin-setup" class="px-4 py-2.5 bg-jp-text text-white text-xs font-semibold rounded-xl">Setup PIN</button>
-                <button id="btn-pin-change" class="hidden px-4 py-2.5 bg-[#F0EAE4] text-jp-text text-xs font-semibold rounded-xl">Change PIN</button>
-                <button id="btn-pin-remove" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Remove PIN</button>
+              <p id="lbl-pin-sub" class="text-xs text-jp-muted">Optional 6-digit lock for this device</p>
+              <div class="bg-[#FAF7F2] rounded-2xl border border-jp-border p-4 space-y-3">
+                <p id="pin-status" class="text-xs text-jp-muted">No PIN set</p>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" id="btn-pin-setup" class="px-4 py-2.5 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-semibold rounded-xl shadow">Setup PIN</button>
+                  <button type="button" id="btn-pin-change" class="hidden px-4 py-2.5 bg-[#F0EAE4] hover:bg-[#E8E1D5] text-jp-text text-xs font-semibold rounded-xl">Change PIN</button>
+                  <button type="button" id="btn-pin-remove" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl border border-rose-200">Remove PIN</button>
+                </div>
               </div>
             </div>
 
@@ -715,8 +737,8 @@
               <h4 id="lbl-version-section" class="text-base font-bold text-jp-text">Version & Updates</h4>
               <p id="lbl-version-sub" class="text-xs text-jp-muted">App build information and update check</p>
               <div class="bg-[#FAF7F2] rounded-2xl border border-jp-border p-4 space-y-2">
-                <p class="text-xs text-jp-text"><strong>Build:</strong> <span id="settings-build-label">CatButler-5.1.0</span> (PWA · IndexedDB · Offline)</p>
-                <p id="lbl-update-status" class="text-xs text-jp-muted">v5.1.0 · Term detail popup · Install at top · Version section</p>
+                <p class="text-xs text-jp-text"><strong>Build:</strong> <span id="settings-build-label">CatButler-5.2.1</span> (PWA · IndexedDB · Offline)</p>
+                <p id="lbl-update-status" class="text-xs text-jp-muted">v5.2.1 · Trip project Tier M: guests, settlement, archive, active chips</p>
                 <p class="text-[11px] text-jp-subtle">Designed by Mr H · Non-commercial / educational use</p>
               </div>
               <button type="button" id="btn-check-update" class="px-4 py-2.5 bg-[#DFD3DF] hover:bg-[#e5daf3] border border-[#d6c7e8] text-jp-terracotta text-xs font-bold rounded-xl shadow-sm transition">🔄 Check for Updates</button>
@@ -748,7 +770,7 @@
               </details>
               <details class="bg-[#FAF7F2] rounded-xl border border-jp-border p-3">
                 <summary class="text-xs font-bold text-jp-text cursor-pointer" data-i18n-sum="guideTrips">Trips & FX</summary>
-                <p id="guide-trips" class="mt-2 text-[11px] text-jp-muted">Create a trip with locked FX rate, tag expenses, open trip report for cost-split by member. Active trips show on Dashboard only when present.</p>
+                <p id="guide-trips" class="mt-2 text-[11px] text-jp-muted">Trips are projects: tag expenses on household accounts, optional friends (guests) for settlement only, equal split report with suggested payments, Active/Archived + lock. Add Record shows active trip chips.</p>
               </details>
               <details class="bg-[#FAF7F2] rounded-xl border border-jp-border p-3">
                 <summary class="text-xs font-bold text-jp-text cursor-pointer" data-i18n-sum="guideBackup">Backup, PIN & reset</summary>
@@ -845,9 +867,27 @@
             <label class="block text-xs font-bold text-jp-muted mb-1">Account</label>
             <select id="tx-account" class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm"></select>
           </div>
-          <div class="mb-3 bg-purple-50/70 p-3 rounded-xl border border-purple-200/70">
+          <div class="mb-3 bg-purple-50/70 p-3 rounded-xl border border-purple-200/70 space-y-2">
             <label class="block text-xs font-bold text-purple-900 mb-1">✈️ Trip (optional)</label>
+            <div id="tx-trip-chips" class="flex flex-wrap gap-1.5"></div>
             <select id="tx-trip" class="w-full px-3 py-2 bg-white border border-purple-200 rounded-lg text-xs font-semibold"></select>
+            <div id="tx-trip-split-opts" class="hidden space-y-2 pt-2 border-t border-purple-200/80">
+              <label class="flex items-center gap-2 text-[11px] font-semibold text-purple-900">
+                <input type="checkbox" id="tx-exclude-trip-split" class="rounded"> Exclude from trip settlement (personal)
+              </label>
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-purple-900/80 mb-1">Economic payer (settlement)</label>
+                <select id="tx-trip-paid-by" class="w-full px-2 py-1.5 bg-white border border-purple-200 rounded-lg text-xs"></select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-purple-900/80 mb-1">Split with</label>
+                <select id="tx-trip-split-mode" class="w-full px-2 py-1.5 bg-white border border-purple-200 rounded-lg text-xs mb-1">
+                  <option value="all_trip">Everyone on this trip</option>
+                  <option value="custom">Custom (use Members chips above)</option>
+                </select>
+                <p class="text-[10px] text-purple-900/70">Custom uses the Members row as the split set (household only). Guests are included when “Everyone on this trip” is selected.</p>
+              </div>
+            </div>
           </div>
         </div>
         <div id="tx-trn" class="hidden space-y-3 bg-[#FAF7F2] p-4 rounded-xl border border-jp-border">
@@ -1365,13 +1405,28 @@
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-jp-muted mb-1.5">Participants</label>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1.5">Household participants</label>
           <div id="trip-members" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1.5">Friends on this trip (not in household)</label>
+          <p class="text-[10px] text-jp-subtle mb-1.5">Guests appear in settlement only — no wallet / net worth.</p>
+          <div id="trip-guests" class="flex flex-wrap gap-2 mb-2"></div>
+          <div class="flex gap-2">
+            <input type="text" id="trip-guest-input" class="flex-1 px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl text-xs" placeholder="Guest name">
+            <button type="button" id="btn-trip-add-guest" class="px-3 py-2 bg-[#DFD3DF] text-jp-terracotta text-xs font-bold rounded-xl border border-[#d6c7e8]">+ Add</button>
+          </div>
         </div>
         <label class="flex items-start gap-2 bg-purple-50/70 p-3 rounded-xl border border-purple-200/70">
           <input type="checkbox" id="trip-exclude" checked class="mt-0.5">
           <span class="text-xs font-semibold text-purple-900">Exclude from regular monthly living budget</span>
         </label>
+        <div id="trip-archive-opts" class="hidden space-y-2 bg-[#FAF7F2] p-3 rounded-xl border border-jp-border">
+          <label class="flex items-center gap-2 text-xs font-semibold text-jp-text">
+            <input type="checkbox" id="trip-locked" class="rounded"> Lock editing (prevent new tags / edits)
+          </label>
+          <p id="trip-status-hint" class="text-[10px] text-jp-muted"></p>
+        </div>
         <div class="flex justify-between gap-3">
           <button type="button" id="btn-trip-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
           <div class="flex gap-2 ml-auto">
@@ -1395,6 +1450,10 @@
           <button id="btn-add-trip" class="px-3 py-1.5 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-bold rounded-xl shadow-sm">+ New</button>
           <button type="button" data-close="modal-trips-list" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-[#d6c7e8]/80 text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0">&times;</button>
         </div>
+      </div>
+      <div class="px-5 pt-3 flex gap-2 border-b border-jp-border pb-3">
+        <button type="button" id="tab-trips-active" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white shadow-sm border border-jp-border text-jp-text">Active</button>
+        <button type="button" id="tab-trips-archived" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-jp-muted">Archived</button>
       </div>
       <div id="trips-list" class="p-5 max-h-[60vh] overflow-y-auto space-y-2"></div>
     </div>
@@ -1698,7 +1757,7 @@
   </div>
 
   <!-- TRIP DETAIL / COST SPLIT -->
-  <div id="modal-trip-detail" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[80] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+  <div id="modal-trip-detail" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[90vh] overflow-y-auto">
       <div class="bg-gradient-to-r from-[#DFD3DF] via-[#fbf6e9] to-[#DFD3DF] px-4 py-3.5 border-b border-[#d6c7e8] flex justify-between items-center gap-3 flex-shrink-0 sticky top-0 z-10">
         <div class="flex items-center gap-3 min-w-0">
@@ -1711,9 +1770,13 @@
         <button type="button" data-close="modal-trip-detail" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-[#d6c7e8]/80 text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0">&times;</button>
       </div>
       <div class="p-5 space-y-5">
+        <div class="flex flex-wrap gap-2 text-[10px] font-bold">
+          <span id="trip-detail-status-badge" class="px-2 py-0.5 rounded-lg bg-[#DFD3DF] text-jp-terracotta">Active</span>
+          <span id="trip-detail-lock-badge" class="hidden px-2 py-0.5 rounded-lg bg-[#F0EAE4] text-jp-muted">Locked</span>
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <div class="bg-[#FAF7F2] p-3 rounded-xl border border-jp-border">
-            <div class="text-[10px] font-bold uppercase text-jp-muted">Total spend</div>
+            <div class="text-[10px] font-bold uppercase text-jp-muted">Total spend (HKD)</div>
             <div id="trip-detail-spent" class="text-lg font-extrabold text-jp-text">$0</div>
           </div>
           <div class="bg-[#FAF7F2] p-3 rounded-xl border border-jp-border">
@@ -1721,13 +1784,24 @@
             <div id="trip-detail-left" class="text-lg font-extrabold text-jp-sage">$0</div>
           </div>
         </div>
+        <p class="text-[10px] text-jp-muted leading-snug">Settlement is a share report only — it does not move wallet balances. Only expenses logged on tracked household accounts are included.</p>
         <div>
-          <h4 class="text-sm font-bold text-jp-text mb-2">Cost split by member</h4>
+          <h4 class="text-sm font-bold text-jp-text mb-2">Settlement (paid · share · net)</h4>
           <div id="trip-detail-split" class="space-y-2"></div>
+        </div>
+        <div>
+          <h4 class="text-sm font-bold text-jp-text mb-2">Suggested payments</h4>
+          <div id="trip-detail-suggest" class="space-y-1.5 text-xs"></div>
         </div>
         <div>
           <h4 class="text-sm font-bold text-jp-text mb-2">Transactions</h4>
           <div id="trip-detail-txs" class="space-y-2 max-h-48 overflow-y-auto"></div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-trip-copy-settle" class="px-3 py-2.5 border border-jp-border text-jp-text text-xs font-semibold rounded-xl">Copy summary</button>
+          <button type="button" id="btn-trip-csv-settle" class="px-3 py-2.5 border border-jp-border text-jp-text text-xs font-semibold rounded-xl">Export CSV</button>
+          <button type="button" id="btn-trip-archive" class="px-3 py-2.5 bg-[#DFD3DF] text-jp-terracotta text-xs font-bold rounded-xl border border-[#d6c7e8]">Archive &amp; lock</button>
+          <button type="button" id="btn-trip-restore" class="hidden px-3 py-2.5 bg-[#e8f0ea] text-[#4c6e55] text-xs font-bold rounded-xl">Restore to Active</button>
         </div>
         <div class="flex justify-end gap-2">
           <button id="btn-trip-detail-edit" class="px-4 py-2.5 border border-jp-border text-jp-text text-xs font-semibold rounded-xl">Edit trip</button>
@@ -1742,7 +1816,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.1.0';
+    const APP_VERSION = 'CatButler-5.2.1';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -1796,11 +1870,11 @@
         guideStartBody: '1) Setup wizard — choose language\n2) Add members\n3) Optional budgets\n4) Add banks/wallets/cards\n5) Add Record daily',
         guideRecordsBody: 'Year or Month view. Filters collapsible (closed by default). Paginated (20/page), grouped by date. Filter by member, trip, or type.',
         guideAssetsBody: 'Banks, wallets, cards under Assets — tap a card for detail (inline edit + recent 10 txns). Term deposits use Expected return (amount). Transfers update balances.',
-        guideTripsBody: 'Trip with locked FX, tag expenses, cost-split report. Active trips appear on Dashboard only when present.',
+        guideTripsBody: 'Trip = project. Log spends on tracked accounts; guests for split only. Settlement report (paid/share/net) + CSV/copy. Archive locks edits. Active chips on Add Record.',
         guideBackupBody: 'JSON export anytime. AES on HTTPS/localhost. Lost PIN: Restore or Reset. Reset = full local wipe.',
         guideLimitsBody: 'Fully offline · Local storage only · No bank feed · AES needs secure context',
         whatsNewTitle: "What's new",
-        whatsNew1: 'v5.1.0 · Term detail popup + restyled Add Account/Term forms',
+        whatsNew1: 'v5.2.1 · Term detail popup + restyled Add Account/Term forms',
         whatsNew2: 'Toast always topmost · Install App at Settings top',
         whatsNew3: 'Version & Updates section · User Manual tutorial button',
         whatsNew4: 'Copyright & liability notes · Designed by Mr H',
@@ -1905,7 +1979,7 @@
         guideBackupBody: '可隨時匯出 JSON。AES 備份需 HTTPS 或 localhost。忘記 PIN 可還原或重設。重設會清除本機全部資料。',
         guideLimitsBody: '完整離線 · 僅本機儲存 · 無銀行自動匯入 · AES 需安全連線環境',
         whatsNewTitle: '更新內容',
-        whatsNew1: 'v5.1.0 · 定期詳情彈窗 + 新增戶口／定期表單重設樣式',
+        whatsNew1: 'v5.2.1 · 定期詳情彈窗 + 新增戶口／定期表單重設樣式',
         whatsNew2: '通知永遠最上層 · 設定頁安裝按鈕置頂',
         whatsNew3: '版本與更新區 · 使用手冊教學按鈕',
         whatsNew4: '版權與免責聲明 · 設計者 Mr H',
@@ -2074,7 +2148,8 @@
         activeTermTab: 'active',
         dashMember: 'ALL',
         recordsPage: 1,
-        recordsPageSize: 20
+        recordsPageSize: 20,
+        lastTripId: null
       }
     };
 
@@ -2428,10 +2503,136 @@
           isDemoMode: !!data.isDemoMode
         });
         if (!state.members.length) seedDefaults();
+        migrateTripsTierM();
       } catch (e) {
         console.warn('Load failed', e);
         seedDefaults();
       }
+    }
+
+    function normalizeTripStatus(s) {
+      const v = String(s || 'active').toLowerCase();
+      return v === 'archived' ? 'archived' : 'active';
+    }
+
+    function migrateTripsTierM() {
+      let changed = false;
+      (state.trips || []).forEach(tr => {
+        const ns = normalizeTripStatus(tr.status);
+        if (tr.status !== ns) { tr.status = ns; changed = true; }
+        if (tr.locked == null) { tr.locked = tr.status === 'archived'; changed = true; }
+        if (!Array.isArray(tr.guests)) { tr.guests = []; changed = true; }
+        if (!Array.isArray(tr.memberIds)) { tr.memberIds = []; changed = true; }
+      });
+      (state.transactions || []).forEach(tx => {
+        if (tx.excludeFromTripSplit == null) { tx.excludeFromTripSplit = false; }
+        if (tx.tripPaidBy == null) tx.tripPaidBy = null;
+        if (tx.tripSplitIds == null) tx.tripSplitIds = null;
+      });
+      if (changed) saveState();
+    }
+
+    function isTripActive(tr) {
+      return tr && normalizeTripStatus(tr.status) === 'active';
+    }
+
+    function isTripChipEligible(tr) {
+      if (!isTripActive(tr) || tr.locked) return false;
+      const today = localDateStr();
+      if (tr.startDate && today < tr.startDate) return false;
+      if (tr.endDate && today > tr.endDate) return false;
+      return true;
+    }
+
+    function tripPartyKey(type, id) {
+      return (type === 'guest' ? 'g:' : 'm:') + id;
+    }
+
+    function parseTripPartyKey(key) {
+      if (String(key).startsWith('g:')) return { type: 'guest', id: String(key).slice(2) };
+      if (String(key).startsWith('m:')) return { type: 'member', id: String(key).slice(2) };
+      return { type: 'member', id: String(key) };
+    }
+
+    function getTripPartyLabel(tr, key) {
+      const p = parseTripPartyKey(key);
+      if (p.type === 'guest') {
+        const g = (tr.guests || []).find(x => x.id === p.id);
+        return g ? g.displayName : p.id;
+      }
+      const m = getMember(p.id);
+      return m ? ((m.avatar || '') + ' ' + m.name).trim() : p.id;
+    }
+
+    function getTripDefaultSplitKeys(tr) {
+      const keys = [];
+      (tr.memberIds || []).forEach(mid => keys.push(tripPartyKey('member', mid)));
+      (tr.guests || []).forEach(g => keys.push(tripPartyKey('guest', g.id)));
+      return keys.length ? keys : [tripPartyKey('member', 'common')];
+    }
+
+    function resolveTxnPaidKey(tx, tr) {
+      if (tx.tripPaidBy && tx.tripPaidBy.id) {
+        return tripPartyKey(tx.tripPaidBy.type === 'guest' ? 'guest' : 'member', tx.tripPaidBy.id);
+      }
+      // Fallback: first member on txn, else account owner, else common
+      if (tx.memberIds && tx.memberIds.length) return tripPartyKey('member', tx.memberIds[0]);
+      const acc = getAccount(tx.accountId);
+      if (acc && acc.memberId) return tripPartyKey('member', acc.memberId);
+      return tripPartyKey('member', 'common');
+    }
+
+    function resolveTxnSplitKeys(tx, tr) {
+      if (tx.tripSplitIds && tx.tripSplitIds.length) return tx.tripSplitIds.map(String);
+      if (tx.memberIds && tx.memberIds.length && !(tr.guests || []).length) {
+        // legacy: split among txn members only when no guests on trip
+        return tx.memberIds.map(mid => tripPartyKey('member', mid));
+      }
+      return getTripDefaultSplitKeys(tr);
+    }
+
+    function computeTripSettlement(tr) {
+      const txs = state.transactions.filter(tx => tx.tripId === tr.id && tx.type === 'EXPENSE' && !tx.excludeFromTripSplit);
+      const paid = {};
+      const share = {};
+      let spent = 0;
+      const ensure = (k) => { if (paid[k] == null) paid[k] = 0; if (share[k] == null) share[k] = 0; };
+      getTripDefaultSplitKeys(tr).forEach(ensure);
+      txs.forEach(tx => {
+        const hkd = convertToHKD(tx.amount, tx.currency || tr.currency, tr.id);
+        spent += hkd;
+        const payKey = resolveTxnPaidKey(tx, tr);
+        ensure(payKey);
+        paid[payKey] += hkd;
+        const splitKeys = resolveTxnSplitKeys(tx, tr);
+        if (!splitKeys.length) return;
+        const each = hkd / splitKeys.length;
+        splitKeys.forEach(k => { ensure(k); share[k] += each; });
+      });
+      const parties = Object.keys(paid).concat(Object.keys(share));
+      const unique = [...new Set(parties)];
+      const rows = unique.map(key => {
+        const p = roundMoney(paid[key] || 0);
+        const s = roundMoney(share[key] || 0);
+        return { key, label: getTripPartyLabel(tr, key), paid: p, share: s, net: roundMoney(p - s) };
+      }).sort((a, b) => b.net - a.net);
+
+      // Suggested payments: greedy
+      const debtors = rows.filter(r => r.net < -0.005).map(r => ({ ...r, left: -r.net }));
+      const creditors = rows.filter(r => r.net > 0.005).map(r => ({ ...r, left: r.net }));
+      const suggestions = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const pay = Math.min(debtors[i].left, creditors[j].left);
+        if (pay > 0.005) {
+          suggestions.push({ from: debtors[i].label, to: creditors[j].label, amount: roundMoney(pay) });
+          debtors[i].left -= pay;
+          creditors[j].left -= pay;
+        }
+        if (debtors[i].left <= 0.005) i++;
+        if (creditors[j].left <= 0.005) j++;
+      }
+      return { spent, rows, suggestions, expenseCount: txs.length };
     }
 
     function seedDefaults() {
@@ -2538,8 +2739,10 @@
           startDate: fmtOffset(-2),
           endDate: fmtOffset(5),
           memberIds: ['mem_dad', 'mem_mom', 'mem_kid'],
+          guests: [],
           excludeFromMonthlyBudget: true,
-          status: 'Active'
+          status: 'active',
+          locked: false
         }
       ];
 
@@ -3337,6 +3540,13 @@
       else if (name === 'records') renderRecords();
       else if (name === 'assets') renderAssets();
       else if (name === 'settings') renderSettings();
+      // Install tip only on dashboard
+      if (typeof window.__showInstallTipIfNeeded === 'function') {
+        window.__showInstallTipIfNeeded();
+      } else {
+        const tip = document.getElementById('install-tip-banner');
+        if (tip) tip.classList.toggle('hidden', name !== 'dashboard');
+      }
     }
 
     function renderAll() {
@@ -3551,7 +3761,7 @@
       // Trips
       const tripSection = document.getElementById('dash-trips-section');
       const tripEl = document.getElementById('dash-trips');
-      const active = (state.trips || []).filter(t => t.status === 'Active');
+      const active = (state.trips || []).filter(t => isTripActive(t));
       if (tripSection) {
         if (!active.length) {
           tripSection.classList.add('hidden');
@@ -3943,8 +4153,9 @@
 
     function renderSettings() {
       const mem = document.getElementById('settings-members');
-      mem.innerHTML = '';
+      if (mem) mem.innerHTML = '';
       state.members.forEach(m => {
+        if (!mem) return;
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-white shadow-sm hover:brightness-95 active:scale-95 transition cursor-pointer';
@@ -3956,50 +4167,63 @@
       });
 
       const trips = document.getElementById('settings-trips');
-      trips.innerHTML = '';
-      state.trips.forEach(tr => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#F0EAE4] hover:bg-[#e2d7f0] border border-jp-border hover:border-jp-terracotta/40 text-jp-text active:scale-95 transition cursor-pointer';
-        b.title = state.lang === 'zh' ? '點擊編輯旅程' : 'Click to edit trip';
-        b.textContent = `✈️ ${tr.name}`;
-        b.onclick = () => openTrip(tr.id);
-        trips.appendChild(b);
-      });
-      if (!state.trips.length) trips.innerHTML = `<span class="text-xs text-jp-subtle">${escHtml(t('none'))}</span>`;
+      if (trips) trips.innerHTML = '';
+      if (trips) {
+        const ordered = [...(state.trips || [])].sort((a, b) => {
+          const aa = normalizeTripStatus(a.status) === 'active' ? 0 : 1;
+          const bb = normalizeTripStatus(b.status) === 'active' ? 0 : 1;
+          if (aa !== bb) return aa - bb;
+          return String(b.startDate || '').localeCompare(String(a.startDate || ''));
+        });
+        ordered.forEach(tr => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          const arch = normalizeTripStatus(tr.status) === 'archived';
+          b.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border active:scale-95 transition cursor-pointer ' +
+            (arch ? 'bg-[#FAF7F2] text-jp-muted border-jp-border' : 'bg-[#F0EAE4] hover:bg-[#e2d7f0] border-jp-border hover:border-jp-terracotta/40 text-jp-text');
+          b.title = state.lang === 'zh' ? '點擊查看結算報告' : 'Click to open settlement report';
+          const tag = arch ? (state.lang === 'zh' ? '封存' : 'Arch') : (state.lang === 'zh' ? '進行中' : 'Active');
+          b.textContent = `✈️ ${tr.name} · ${tag}`;
+          b.onclick = () => openTripDetail(tr.id);
+          trips.appendChild(b);
+        });
+        if (!state.trips.length) trips.innerHTML = `<span class="text-xs text-jp-subtle">${escHtml(t('none'))}</span>`;
+      }
 
       const rules = document.getElementById('settings-rules');
-      rules.innerHTML = '';
-      (state.recurringRules || []).forEach(r => {
-        const rType = r.type || 'EXPENSE';
-        const icon = rType === 'INCOME' ? '💵' : rType === 'TRANSFER' ? '↔️' : '💳';
-        const paused = r.enabled === false;
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-jp-border hover:border-jp-terracotta/40 active:scale-95 transition cursor-pointer ' + (paused ? 'bg-[#FAF7F2] hover:bg-[#F0EAE4] text-jp-subtle line-through' : 'bg-[#F0EAE4] hover:bg-[#e2d7f0] text-jp-text');
-        b.title = state.lang === 'zh' ? '點擊編輯循環規則' : 'Click to edit recurring rule';
-        b.textContent = `${icon} ${r.title}`;
-        b.onclick = () => openRule(r.id);
-        rules.appendChild(b);
-      });
-      if (!(state.recurringRules || []).length) rules.innerHTML = `<span class="text-xs text-jp-subtle">${escHtml(t('none'))}</span>`;
+      if (rules) rules.innerHTML = '';
+      if (rules) {
+        (state.recurringRules || []).forEach(r => {
+          const rType = r.type || 'EXPENSE';
+          const icon = rType === 'INCOME' ? '💵' : rType === 'TRANSFER' ? '↔️' : '💳';
+          const paused = r.enabled === false;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-jp-border hover:border-jp-terracotta/40 active:scale-95 transition cursor-pointer ' + (paused ? 'bg-[#FAF7F2] hover:bg-[#F0EAE4] text-jp-subtle line-through' : 'bg-[#F0EAE4] hover:bg-[#e2d7f0] text-jp-text');
+          b.title = state.lang === 'zh' ? '點擊編輯循環規則' : 'Click to edit recurring rule';
+          b.textContent = `${icon} ${r.title}`;
+          b.onclick = () => openRule(r.id);
+          rules.appendChild(b);
+        });
+        if (!(state.recurringRules || []).length) rules.innerHTML = `<span class="text-xs text-jp-subtle">${escHtml(t('none'))}</span>`;
+      }
 
       const pinStatus = document.getElementById('pin-status');
       const btnSetup = document.getElementById('btn-pin-setup');
       const btnChange = document.getElementById('btn-pin-change');
       const btnRemove = document.getElementById('btn-pin-remove');
+      const pinSection = document.getElementById('settings-pin-section');
+      if (pinSection) pinSection.classList.remove('hidden');
       if (state.pinHash) {
-        pinStatus.textContent = t('pinActive');
-        pinStatus.className = 'text-xs font-semibold text-jp-sage';
-        btnSetup.classList.add('hidden');
-        btnChange.classList.remove('hidden');
-        btnRemove.classList.remove('hidden');
+        if (pinStatus) { pinStatus.textContent = t('pinActive'); pinStatus.className = 'text-xs font-semibold text-jp-sage'; }
+        if (btnSetup) btnSetup.classList.add('hidden');
+        if (btnChange) btnChange.classList.remove('hidden');
+        if (btnRemove) btnRemove.classList.remove('hidden');
       } else {
-        pinStatus.textContent = t('noPin');
-        pinStatus.className = 'text-xs text-jp-muted';
-        btnSetup.classList.remove('hidden');
-        btnChange.classList.add('hidden');
-        btnRemove.classList.add('hidden');
+        if (pinStatus) { pinStatus.textContent = t('noPin'); pinStatus.className = 'text-xs text-jp-muted'; }
+        if (btnSetup) btnSetup.classList.remove('hidden');
+        if (btnChange) btnChange.classList.add('hidden');
+        if (btnRemove) btnRemove.classList.add('hidden');
       }
     }
 
@@ -4051,7 +4275,68 @@
       fillGroupedAccountsSelect(document.getElementById('tx-account'), tx?.accountId, null, order);
       fillGroupedAccountsSelect(document.getElementById('tx-from'), tx?.fromAccountId, null, order);
       fillGroupedAccountsSelect(document.getElementById('tx-to'), tx?.toAccountId, null, order);
-      fillSelect(document.getElementById('tx-trip'), [{ id: '', name: 'None (Household)' }, ...state.trips.filter(t => t.status === 'Active')], t => t.id, t => t.name || t.id, tx?.tripId || '');
+      // Trip options: chip-eligible active trips + current trip if editing archived
+      const tripChoices = state.trips.filter(t => isTripChipEligible(t) || (tx && tx.tripId === t.id));
+      let selectedTripId = tx?.tripId || '';
+      if (!selectedTripId) {
+        const eligible = state.trips.filter(t => isTripChipEligible(t));
+        if (eligible.length === 1) selectedTripId = eligible[0].id;
+        else if (state.ui && state.ui.lastTripId && eligible.some(t => t.id === state.ui.lastTripId)) selectedTripId = state.ui.lastTripId;
+      }
+      const tripSel = document.getElementById('tx-trip');
+      fillSelect(tripSel, [{ id: '', name: state.lang === 'zh' ? '無（家庭）' : 'None (Household)' }, ...tripChoices], t => t.id, t => t.name || t.id, selectedTripId);
+      const renderTxTripChips = () => {
+        const box = document.getElementById('tx-trip-chips');
+        if (!box) return;
+        box.innerHTML = '';
+        const mk = (id, label) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          const on = (tripSel.value || '') === id;
+          b.className = 'px-2.5 py-1 rounded-xl text-[11px] font-bold border transition ' + (on ? 'bg-jp-terracotta text-white border-jp-terracotta' : 'bg-white text-jp-text border-purple-200');
+          b.textContent = label;
+          b.onclick = () => { tripSel.value = id; renderTxTripChips(); syncTxTripSplitOpts(); };
+          box.appendChild(b);
+        };
+        mk('', state.lang === 'zh' ? '無' : 'None');
+        tripChoices.forEach(tr => mk(tr.id, '✈️ ' + (tr.name || tr.id)));
+      };
+      const syncTxTripSplitOpts = () => {
+        const wrap = document.getElementById('tx-trip-split-opts');
+        const tid = tripSel.value || '';
+        if (wrap) wrap.classList.toggle('hidden', !tid || txType === 'TRANSFER');
+        if (!tid) return;
+        const tr = getTrip(tid);
+        const paidSel = document.getElementById('tx-trip-paid-by');
+        if (paidSel && tr) {
+          paidSel.innerHTML = '';
+          (tr.memberIds || []).forEach(mid => {
+            const m = getMember(mid);
+            const o = document.createElement('option');
+            o.value = 'm:' + mid;
+            o.textContent = m ? `${m.avatar || ''} ${m.name}` : mid;
+            paidSel.appendChild(o);
+          });
+          (tr.guests || []).forEach(g => {
+            const o = document.createElement('option');
+            o.value = 'g:' + g.id;
+            o.textContent = (state.lang === 'zh' ? '訪客 · ' : 'Guest · ') + g.displayName;
+            paidSel.appendChild(o);
+          });
+          if (tx && tx.tripPaidBy && tx.tripPaidBy.id) {
+            paidSel.value = (tx.tripPaidBy.type === 'guest' ? 'g:' : 'm:') + tx.tripPaidBy.id;
+          } else if (txMembers[0]) {
+            paidSel.value = 'm:' + txMembers[0];
+          }
+        }
+        const excl = document.getElementById('tx-exclude-trip-split');
+        if (excl) excl.checked = !!(tx && tx.excludeFromTripSplit);
+        const mode = document.getElementById('tx-trip-split-mode');
+        if (mode) mode.value = (tx && tx.tripSplitIds && tx.tripSplitIds.length) ? 'custom' : 'all_trip';
+      };
+      if (tripSel) tripSel.onchange = () => { renderTxTripChips(); syncTxTripSplitOpts(); };
+      renderTxTripChips();
+      syncTxTripSplitOpts();
       if (txType === 'TRANSFER') {
         document.getElementById('tx-trn-amount').value = tx?.amount != null ? formatMoneyInput(tx.amount) : '';
         document.getElementById('tx-amount').value = '';
@@ -4098,9 +4383,15 @@
       fillGroupedAccountsSelect(document.getElementById('tx-from'), keepFrom, null, order);
       fillGroupedAccountsSelect(document.getElementById('tx-to'), keepTo, null, order);
       updateTxFxHint();
+      const splitOpts = document.getElementById('tx-trip-split-opts');
+      const tripSel = document.getElementById('tx-trip');
+      if (splitOpts) {
+        const tid = tripSel && tripSel.value;
+        splitOpts.classList.toggle('hidden', type === 'TRANSFER' || !tid);
+      }
     }
 
-        function openAccount(id) {
+    function openAccount(id) {
       const acc = id ? state.accounts.find(a => a.id === id) : null;
       document.getElementById('account-title').textContent = acc ? (state.lang==='zh'?'編輯戶口':'Edit Account') : t('addAccount');
       document.getElementById('account-id').value = acc ? acc.id : '';
@@ -4503,58 +4794,163 @@
     function openTripDetail(id) {
       const tr = getTrip(id);
       if (!tr) return;
+      const zh = state.lang === 'zh';
       document.getElementById('trip-detail-title').textContent = '✈️ ' + tr.name;
       document.getElementById('trip-detail-sub').textContent = (tr.destination || '') + ' · ' + tr.startDate + ' → ' + tr.endDate + ' · 1 ' + tr.currency + ' = ' + tr.lockedRate + ' HKD';
 
-      const txs = state.transactions.filter(tx => tx.tripId === id);
-      let spent = 0;
-      const byMember = {};
-      (tr.memberIds || []).forEach(mid => { byMember[mid] = 0; });
-      txs.forEach(tx => {
-        if (tx.type !== 'EXPENSE') return;
-        const hkd = convertToHKD(tx.amount, tx.currency || tr.currency, id);
-        spent += hkd;
-        const ids = tx.memberIds && tx.memberIds.length ? tx.memberIds : ['common'];
-        const share = hkd / ids.length;
-        ids.forEach(mid => { byMember[mid] = (byMember[mid] || 0) + share; });
-      });
+      const stBadge = document.getElementById('trip-detail-status-badge');
+      const lockBadge = document.getElementById('trip-detail-lock-badge');
+      const isArch = normalizeTripStatus(tr.status) === 'archived';
+      if (stBadge) {
+        stBadge.textContent = isArch ? (zh ? '已封存' : 'Archived') : (zh ? '進行中' : 'Active');
+        stBadge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold ' + (isArch ? 'bg-[#F0EAE4] text-jp-muted' : 'bg-[#DFD3DF] text-jp-terracotta');
+      }
+      if (lockBadge) lockBadge.classList.toggle('hidden', !tr.locked);
+
+      const settle = computeTripSettlement(tr);
       const budget = Number(tr.tripBudgetHKD) || 0;
-      document.getElementById('trip-detail-spent').textContent = formatMoney(spent);
-      const left = budget - spent;
+      document.getElementById('trip-detail-spent').textContent = formatMoney(settle.spent);
+      const left = budget - settle.spent;
       const leftEl = document.getElementById('trip-detail-left');
       leftEl.textContent = formatMoney(left);
       leftEl.className = 'text-lg font-extrabold ' + (left >= 0 ? 'text-jp-sage' : 'text-rose-600');
 
       const splitEl = document.getElementById('trip-detail-split');
       splitEl.innerHTML = '';
-      const entries = Object.entries(byMember).sort((a, b) => b[1] - a[1]);
-      if (!entries.length) splitEl.innerHTML = '<p class="text-xs text-jp-subtle">No expenses tagged yet.</p>';
-      else {
-        const max = entries[0][1] || 1;
-        entries.forEach(([mid, val]) => {
-          const m = getMember(mid);
-          const pct = Math.round((val / max) * 100);
+      if (!settle.rows.length) {
+        splitEl.innerHTML = '<p class="text-xs text-jp-subtle">' + (zh ? '尚未有可分攤的支出。' : 'No expenses in settlement yet.') + '</p>';
+      } else {
+        settle.rows.forEach(r => {
+          const netCls = r.net > 0.005 ? 'text-jp-sage' : (r.net < -0.005 ? 'text-rose-600' : 'text-jp-muted');
+          const netStr = (r.net >= 0 ? '+' : '') + formatMoney(r.net);
           const row = document.createElement('div');
-          row.className = 'space-y-1';
-          row.innerHTML = `<div class="flex justify-between text-xs font-semibold"><span class="flex items-center gap-1.5"><span class="w-6 h-6 rounded-full text-white text-[10px] flex items-center justify-center" style="background:${escHtml(m.color)}">${escHtml(m.avatar)}</span>${escHtml(m.name)}</span><span>${escHtml(formatMoney(val))}</span></div><div class="w-full h-2 bg-[#F0EAE4] rounded-full overflow-hidden"><div class="h-full bg-jp-terracotta rounded-full" style="width:${pct}%"></div></div>`;
+          row.className = 'bg-[#FAF7F2] rounded-xl border border-jp-border px-3 py-2 text-xs';
+          row.innerHTML = `<div class="flex justify-between font-bold text-jp-text"><span>${escHtml(r.label)}</span><span class="${netCls}">${escHtml(netStr)}</span></div>
+            <div class="flex justify-between text-[10px] text-jp-muted mt-0.5"><span>${zh ? '已付' : 'Paid'} ${escHtml(formatMoney(r.paid))}</span><span>${zh ? '應分' : 'Share'} ${escHtml(formatMoney(r.share))}</span></div>`;
           splitEl.appendChild(row);
         });
       }
 
+      const sugEl = document.getElementById('trip-detail-suggest');
+      if (sugEl) {
+        sugEl.innerHTML = '';
+        if (!settle.suggestions.length) {
+          sugEl.innerHTML = '<p class="text-xs text-jp-subtle">' + (zh ? '無需互找（或尚無資料）' : 'Nothing to settle (or no data yet)') + '</p>';
+        } else {
+          settle.suggestions.forEach(s => {
+            const row = document.createElement('div');
+            row.className = 'flex justify-between bg-[#FAF7F2] border border-jp-border rounded-lg px-2.5 py-1.5';
+            row.innerHTML = `<span class="font-semibold text-jp-text">${escHtml(s.from)} → ${escHtml(s.to)}</span><span class="font-extrabold text-jp-terracotta">${escHtml(formatMoney(s.amount))}</span>`;
+            sugEl.appendChild(row);
+          });
+        }
+      }
+
+      const txs = state.transactions.filter(tx => tx.tripId === id);
       const txEl = document.getElementById('trip-detail-txs');
       txEl.innerHTML = '';
-      if (!txs.length) txEl.innerHTML = '<p class="text-xs text-jp-subtle">No transactions on this trip.</p>';
+      if (!txs.length) txEl.innerHTML = '<p class="text-xs text-jp-subtle">' + (zh ? '此旅程尚無交易。' : 'No transactions on this trip.') + '</p>';
       else {
-        [...txs].sort((a, b) => b.date.localeCompare(a.date)).forEach(tx => {
+        [...txs].sort((a, b) => b.date.localeCompare(a.date) || String(b.time||'').localeCompare(String(a.time||''))).forEach(tx => {
           const cat = getCategory(tx.categoryId);
+          const excl = tx.excludeFromTripSplit ? (zh ? ' · 不入結算' : ' · excl. settle') : '';
           const row = document.createElement('div');
-          row.className = 'flex justify-between py-2 border-b border-jp-border/40 text-xs';
-          row.innerHTML = `<span>${escHtml(cat.icon || '📝')} ${escHtml(tx.note || cat.name)} <span class="text-jp-muted">${escHtml(tx.date)}</span></span><span class="font-bold">${escHtml(formatMoney(tx.amount, tx.currency || tr.currency))}</span>`;
+          row.className = 'flex justify-between py-2 border-b border-jp-border/40 text-xs cursor-pointer hover:bg-[#FAF7F2]';
+          row.onclick = () => { hideModal('modal-trip-detail'); openTx(tx.id); };
+          row.innerHTML = `<span>${escHtml(cat.icon || '📝')} ${escHtml(tx.note || cat.name || tx.type)} <span class="text-jp-muted">${escHtml(tx.date)}${excl}</span></span><span class="font-bold">${escHtml(formatMoney(tx.amount, tx.currency || tr.currency))}</span>`;
           txEl.appendChild(row);
         });
       }
 
+      const summaryText = () => {
+        const lines = [
+          tr.name + ' (' + tr.startDate + ' → ' + tr.endDate + ')',
+          (zh ? '總支出 ' : 'Total spend ') + formatMoney(settle.spent),
+          (zh ? '結算（港元）' : 'Settlement (HKD)')
+        ];
+        settle.rows.forEach(r => {
+          lines.push(`${r.label}: paid ${formatMoney(r.paid)} / share ${formatMoney(r.share)} / net ${r.net >= 0 ? '+' : ''}${formatMoney(r.net)}`);
+        });
+        if (settle.suggestions.length) {
+          lines.push(zh ? '建議過數：' : 'Suggested:');
+          settle.suggestions.forEach(s => lines.push(`  ${s.from} → ${s.to}: ${formatMoney(s.amount)}`));
+        }
+        lines.push(zh ? '（僅供參考，不會自動改動戶口餘額）' : '(Report only — does not move account balances)');
+        return lines.join('\n');
+      };
+
+      const btnCopy = document.getElementById('btn-trip-copy-settle');
+      if (btnCopy) btnCopy.textContent = zh ? '複製摘要' : 'Copy summary';
+      const btnCsvLbl = document.getElementById('btn-trip-csv-settle');
+      if (btnCsvLbl) btnCsvLbl.textContent = zh ? '匯出 CSV' : 'Export CSV';
+      const btnArchLbl = document.getElementById('btn-trip-archive');
+      if (btnArchLbl) btnArchLbl.textContent = zh ? '封存並鎖定' : 'Archive & lock';
+      const btnRestLbl = document.getElementById('btn-trip-restore');
+      if (btnRestLbl) btnRestLbl.textContent = zh ? '恢復為進行中' : 'Restore to Active';
+      if (btnCopy) btnCopy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(summaryText());
+          toast(zh ? '已複製摘要' : 'Summary copied', 'success');
+        } catch (_) {
+          toast(zh ? '無法複製' : 'Copy failed', 'error');
+        }
+      };
+      const btnCsv = document.getElementById('btn-trip-csv-settle');
+      if (btnCsv) btnCsv.onclick = () => {
+        const header = 'name,paid_hkd,share_hkd,net_hkd\n';
+        const body = settle.rows.map(r => `"${String(r.label).replace(/"/g,'""')}",${r.paid.toFixed(2)},${r.share.toFixed(2)},${r.net.toFixed(2)}`).join('\n');
+        const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `trip_settle_${(tr.name || 'trip').replace(/\s+/g,'_')}.csv`;
+        a.click();
+        toast(zh ? '已匯出 CSV' : 'CSV exported', 'success');
+      };
+      const btnArch = document.getElementById('btn-trip-archive');
+      const btnRest = document.getElementById('btn-trip-restore');
+      if (btnArch) {
+        btnArch.classList.toggle('hidden', isArch);
+        btnArch.onclick = () => {
+          confirmDialog({
+            title: zh ? '封存旅程' : 'Archive trip',
+            message: zh ? '封存後會鎖定編輯，並從「進行中」列表及新增記錄的旅程晶片移除。結算報告仍可查看。' : 'Archiving locks editing and removes this trip from Active lists and Add Record chips. Settlement remains available.',
+            onOk: () => {
+              tr.status = 'archived';
+              tr.locked = true;
+              saveState();
+              openTripDetail(id);
+              renderAll();
+              toast(zh ? '已封存並鎖定' : 'Archived & locked', 'success');
+            }
+          });
+        };
+      }
+      if (btnRest) {
+        btnRest.classList.toggle('hidden', !isArch);
+        btnRest.onclick = () => {
+          tr.status = 'active';
+          tr.locked = false;
+          saveState();
+          openTripDetail(id);
+          renderAll();
+          toast(zh ? '已恢復為進行中' : 'Restored to Active', 'success');
+        };
+      }
+
       document.getElementById('btn-trip-detail-edit').onclick = () => {
+        if (tr.locked) {
+          confirmDialog({
+            title: zh ? '旅程已鎖定' : 'Trip locked',
+            message: zh ? '要暫時解鎖以編輯嗎？' : 'Unlock temporarily to edit?',
+            onOk: () => {
+              tr.locked = false;
+              saveState();
+              hideModal('modal-trip-detail');
+              setTimeout(() => openTrip(id, () => { if (getTrip(id)) openTripDetail(id); }), 220);
+            }
+          });
+          return;
+        }
         hideModal('modal-trip-detail');
         setTimeout(() => openTrip(id, () => { if (getTrip(id)) openTripDetail(id); }), 220);
       };
@@ -4578,6 +4974,7 @@
       document.getElementById('trip-end').value = tr ? tr.endDate : localDateStr(end);
       document.getElementById('trip-exclude').checked = tr ? !!tr.excludeFromMonthlyBudget : true;
       tripMembers = tr && tr.memberIds ? [...tr.memberIds] : state.members.map(m => m.id);
+      window.__tripGuests = tr && Array.isArray(tr.guests) ? tr.guests.map(g => ({ ...g })) : [];
       const toggleTripMember = (mid) => {
         if (tripMembers.includes(mid)) tripMembers = tripMembers.filter(x => x !== mid);
         else tripMembers.push(mid);
@@ -4585,6 +4982,57 @@
         memberChips('trip-members', tripMembers, toggleTripMember);
       };
       memberChips('trip-members', tripMembers, toggleTripMember);
+      const renderTripGuests = () => {
+        const box = document.getElementById('trip-guests');
+        if (!box) return;
+        box.innerHTML = '';
+        (window.__tripGuests || []).forEach(g => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-semibold bg-white border border-jp-border text-jp-text';
+          chip.innerHTML = escHtml(g.displayName) + ' <span class="text-jp-muted">×</span>';
+          chip.onclick = () => {
+            window.__tripGuests = window.__tripGuests.filter(x => x.id !== g.id);
+            renderTripGuests();
+          };
+          box.appendChild(chip);
+        });
+        if (!(window.__tripGuests || []).length) {
+          box.innerHTML = '<span class="text-[10px] text-jp-subtle">' + (state.lang === 'zh' ? '尚未加入訪客' : 'No guests yet') + '</span>';
+        }
+      };
+      renderTripGuests();
+      const addGuestBtn = document.getElementById('btn-trip-add-guest');
+      const addTripGuest = () => {
+        const inp = document.getElementById('trip-guest-input');
+        const name = (inp && inp.value || '').trim();
+        if (!name) return;
+        window.__tripGuests = window.__tripGuests || [];
+        if (window.__tripGuests.some(g => String(g.displayName).toLowerCase() === name.toLowerCase())) {
+          toast(state.lang === 'zh' ? '訪客名稱已存在' : 'Guest name already added', 'info');
+          return;
+        }
+        window.__tripGuests.push({ id: uid('guest'), displayName: name });
+        if (inp) inp.value = '';
+        renderTripGuests();
+      };
+      if (addGuestBtn) addGuestBtn.onclick = addTripGuest;
+      const guestInp = document.getElementById('trip-guest-input');
+      if (guestInp) {
+        guestInp.onkeydown = (ev) => {
+          if (ev.key === 'Enter') { ev.preventDefault(); addTripGuest(); }
+        };
+      }
+      const archOpts = document.getElementById('trip-archive-opts');
+      if (archOpts) archOpts.classList.toggle('hidden', !tr);
+      const lockCb = document.getElementById('trip-locked');
+      if (lockCb) lockCb.checked = tr ? !!tr.locked : false;
+      const stHint = document.getElementById('trip-status-hint');
+      if (stHint && tr) {
+        stHint.textContent = (normalizeTripStatus(tr.status) === 'archived'
+          ? (state.lang === 'zh' ? '狀態：已封存' : 'Status: Archived')
+          : (state.lang === 'zh' ? '狀態：進行中' : 'Status: Active'));
+      }
       document.getElementById('btn-trip-delete').classList.toggle('hidden', !tr);
       showModal('modal-trip');
     }
@@ -4753,9 +5201,28 @@
         btn.textContent = t('updateChecking');
       }
       try {
-        const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
+        // Resolve version.json relative to the app (works with subpath hosting)
+        const base = (document.querySelector('base') && document.querySelector('base').href)
+          || (window.location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''));
+        const candidates = [
+          `./version.json?t=${Date.now()}`,
+          new URL('version.json', base).href + `?t=${Date.now()}`,
+          `version.json?t=${Date.now()}`
+        ];
+        let data = null;
+        let lastErr = null;
+        for (const url of candidates) {
+          try {
+            const res = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
+            if (!res.ok) { lastErr = new Error('HTTP ' + res.status); continue; }
+            data = await res.json();
+            break;
+          } catch (e) {
+            lastErr = e;
+          }
+        }
+        if (!data) throw lastErr || new Error('version.json unreachable');
+
         const remoteVer = String(data?.version || '').trim();
         if (remoteVer && isRemoteVersionNewer(remoteVer, APP_VERSION)) {
           latestRemoteBuild = {
@@ -4774,6 +5241,7 @@
           if (manual) toast(`${t('updateUpToDate')} (${APP_VERSION})`, 'success');
         }
       } catch (err) {
+        console.warn('Update check failed:', err);
         if (manual) toast(t('updateCheckFailed'), 'error');
       } finally {
         if (manual && btn) {
@@ -4931,29 +5399,121 @@
         else if (typeof renderTutorial === 'function') { renderTutorial(); showModal('modal-tutorial'); }
       };
 
-      // PWA install prompt
+      // PWA install prompt + dashboard install tip
       let deferredInstallPrompt = null;
+      const INSTALL_TIP_KEY = 'catbutler_hide_install_tip';
       const btnInstallPwa = document.getElementById('btn-install-pwa');
+
+      function isStandalonePwa() {
+        return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+          || window.navigator.standalone === true
+          || document.referrer.includes('android-app://');
+      }
+
+      function getHideInstallTip() {
+        try { return localStorage.getItem(INSTALL_TIP_KEY) === '1'; } catch (_) { return false; }
+      }
+      function setHideInstallTip(v) {
+        try { localStorage.setItem(INSTALL_TIP_KEY, v ? '1' : '0'); } catch (_) {}
+      }
+
+      function showInstallTipIfNeeded() {
+        const tip = document.getElementById('install-tip-banner');
+        if (!tip) return;
+        if (isStandalonePwa() || getHideInstallTip()) {
+          tip.classList.add('hidden');
+          return;
+        }
+        // Only show on dashboard page
+        if (typeof currentPage !== 'undefined' && currentPage !== 'dashboard') {
+          tip.classList.add('hidden');
+          return;
+        }
+        tip.classList.remove('hidden');
+      }
+
+      function dismissInstallTip(permanent) {
+        const tip = document.getElementById('install-tip-banner');
+        if (tip) tip.classList.add('hidden');
+        const cb = document.getElementById('install-tip-dont-show');
+        if (permanent || (cb && cb.checked)) setHideInstallTip(true);
+      }
+
+      async function triggerInstallFlow() {
+        if (isStandalonePwa()) {
+          toast(state.lang === 'zh' ? '應用程式已安裝' : 'App is already installed', 'info');
+          return;
+        }
+        if (deferredInstallPrompt) {
+          try {
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+              toast(t('pwaInstalledToast'), 'success');
+              setHideInstallTip(true);
+              const tip = document.getElementById('install-tip-banner');
+              if (tip) tip.classList.add('hidden');
+            }
+          } catch (err) {
+            console.warn('Install prompt error', err);
+          }
+          deferredInstallPrompt = null;
+          return;
+        }
+        // Fallback instructions when browser has no beforeinstallprompt
+        const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+        if (isIOS) {
+          toast(state.lang === 'zh'
+            ? '請在 Safari 選單點「分享」→「加入主畫面」'
+            : 'On Safari: tap Share → Add to Home Screen', 'info');
+        } else if (window.location.protocol === 'file:') {
+          toast(state.lang === 'zh'
+            ? '請透過 HTTPS 網站開啟後再安裝'
+            : 'Open this app via HTTPS hosting to install as PWA', 'info');
+        } else {
+          toast(state.lang === 'zh'
+            ? '請使用瀏覽器選單「安裝應用程式」或「加入主畫面」'
+            : 'Use your browser menu: Install app / Add to Home Screen', 'info');
+        }
+      }
+
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
-        if (btnInstallPwa) btnInstallPwa.classList.remove('hidden');
+        if (btnInstallPwa) {
+          btnInstallPwa.classList.remove('hidden');
+          btnInstallPwa.disabled = false;
+        }
+        showInstallTipIfNeeded();
       });
+
       if (btnInstallPwa) {
-        btnInstallPwa.onclick = async () => {
-          if (!deferredInstallPrompt) return;
-          deferredInstallPrompt.prompt();
-          const choice = await deferredInstallPrompt.userChoice;
-          if (choice && choice.outcome === 'accepted') {
-            toast(t('pwaInstalledToast'), 'success');
-          }
-          deferredInstallPrompt = null;
-          btnInstallPwa.classList.add('hidden');
-        };
+        btnInstallPwa.onclick = () => triggerInstallFlow();
       }
+
+      const btnTipGo = document.getElementById('btn-install-tip-go');
+      if (btnTipGo) btnTipGo.onclick = () => triggerInstallFlow();
+      const btnTipClose = document.getElementById('btn-install-tip-close');
+      if (btnTipClose) btnTipClose.onclick = () => {
+        const cb = document.getElementById('install-tip-dont-show');
+        dismissInstallTip(!!(cb && cb.checked));
+      };
+
       window.addEventListener('appinstalled', () => {
-        if (btnInstallPwa) btnInstallPwa.classList.add('hidden');
+        deferredInstallPrompt = null;
+        setHideInstallTip(true);
+        const tip = document.getElementById('install-tip-banner');
+        if (tip) tip.classList.add('hidden');
+        if (btnInstallPwa) {
+          btnInstallPwa.textContent = state.lang === 'zh' ? '✓ 已安裝' : '✓ Installed';
+          btnInstallPwa.disabled = true;
+        }
       });
+
+      // Show tip shortly after load (dashboard)
+      setTimeout(showInstallTipIfNeeded, 800);
+      // Re-evaluate when navigating pages
+      window.__showInstallTipIfNeeded = showInstallTipIfNeeded;
 
       document.getElementById('onboard-lang-en').onclick = () => {
         state.lang = 'en';
@@ -5266,9 +5826,38 @@
             toast(state.lang === 'zh' ? '請先新增並選擇一個戶口' : 'Please add and select an account first', 'error');
             return;
           }
+          if (tripId) {
+            const trLock = getTrip(tripId);
+            if (trLock && trLock.locked && !(existingTx && existingTx.tripId === tripId)) {
+              toast(state.lang === 'zh' ? '此旅程已鎖定，無法標記新交易。請先解鎖或恢復。' : 'This trip is locked. Unlock or restore it before tagging new transactions.', 'error');
+              return;
+            }
+            if (trLock && normalizeTripStatus(trLock.status) === 'archived' && !(existingTx && existingTx.tripId === tripId)) {
+              toast(state.lang === 'zh' ? '已封存的旅程不能加入新交易。' : 'Cannot tag new transactions to an archived trip.', 'error');
+              return;
+            }
+          }
+          let tripPaidBy = null;
+          let tripSplitIds = null;
+          let excludeFromTripSplit = false;
+          if (tripId) {
+            excludeFromTripSplit = !!(document.getElementById('tx-exclude-trip-split') && document.getElementById('tx-exclude-trip-split').checked);
+            const paidVal = document.getElementById('tx-trip-paid-by') && document.getElementById('tx-trip-paid-by').value;
+            if (paidVal) {
+              tripPaidBy = paidVal.startsWith('g:')
+                ? { type: 'guest', id: paidVal.slice(2) }
+                : { type: 'member', id: paidVal.startsWith('m:') ? paidVal.slice(2) : paidVal };
+            }
+            const modeEl = document.getElementById('tx-trip-split-mode');
+            if (modeEl && modeEl.value === 'custom') {
+              tripSplitIds = txMembers.map(mid => tripPartyKey('member', mid));
+            }
+            if (state.ui) state.ui.lastTripId = tripId;
+          }
           rec = {
             id: id || uid('tx'), type: txType, amount, categoryId, accountId,
-            currency: acc.currency || 'HKD', date, time, note, memberIds: [...txMembers], tripId
+            currency: acc.currency || 'HKD', date, time, note, memberIds: [...txMembers], tripId,
+            excludeFromTripSplit, tripPaidBy, tripSplitIds
           };
         }
 
@@ -5689,24 +6278,59 @@
 
       // Trips
       document.getElementById('btn-dash-new-trip').onclick = () => openTrip(null);
-      openTripsListModal = () => {
-        const titleEl = document.getElementById('modal-trips-list-title');
-        if (titleEl) titleEl.textContent = t('travelTrips');
+      let tripsListTab = 'active';
+      const renderTripsListBody = () => {
         const list = document.getElementById('trips-list');
+        if (!list) return;
         list.innerHTML = '';
-        if (!state.trips.length) list.innerHTML = `<p class="text-xs text-jp-subtle text-center py-6">${state.lang === 'zh' ? '尚未建立旅程。' : 'No trips yet.'}</p>`;
-        state.trips.forEach(tr => {
+        const filtered = (state.trips || []).filter(tr => normalizeTripStatus(tr.status) === tripsListTab);
+        if (!filtered.length) {
+          list.innerHTML = `<p class="text-xs text-jp-subtle text-center py-6">${state.lang === 'zh' ? '此分類尚無旅程。' : 'No trips in this tab.'}</p>`;
+          return;
+        }
+        filtered.sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || ''))).forEach(tr => {
           const row = document.createElement('div');
-          row.className = 'flex justify-between items-center p-3 bg-[#FAF7F2] rounded-xl border border-jp-border';
-          row.innerHTML = `<div><div class="text-sm font-bold">✈️ ${escHtml(tr.name)}</div><div class="text-[11px] text-jp-muted">${escHtml(tr.status)} · ${escHtml(tr.startDate)} → ${escHtml(tr.endDate)}</div></div><button class="px-3 py-1 text-xs border border-jp-border bg-white rounded-lg hover:bg-[#F0EAE4]" data-tid="${escHtml(tr.id)}">${escHtml(t('edit'))}</button>`;
+          row.className = 'flex justify-between items-center gap-2 p-3 bg-[#FAF7F2] rounded-xl border border-jp-border';
+          const lock = tr.locked ? (state.lang === 'zh' ? ' · 鎖定' : ' · Locked') : '';
+          row.innerHTML = `<div class="min-w-0 cursor-pointer flex-1" data-view="${escHtml(tr.id)}"><div class="text-sm font-bold truncate">✈️ ${escHtml(tr.name)}</div><div class="text-[11px] text-jp-muted">${escHtml(normalizeTripStatus(tr.status))}${lock} · ${escHtml(tr.startDate)} → ${escHtml(tr.endDate)}</div></div>
+            <button type="button" class="px-2.5 py-1 text-xs border border-jp-border bg-white rounded-lg" data-report="${escHtml(tr.id)}">${state.lang === 'zh' ? '結算' : 'Report'}</button>
+            <button type="button" class="px-2.5 py-1 text-xs border border-jp-border bg-white rounded-lg" data-tid="${escHtml(tr.id)}">${escHtml(t('edit'))}</button>`;
           list.appendChild(row);
+        });
+        list.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
+          hideModal('modal-trips-list');
+          setTimeout(() => openTripDetail(b.dataset.view), 220);
+        });
+        list.querySelectorAll('[data-report]').forEach(b => b.onclick = () => {
+          hideModal('modal-trips-list');
+          setTimeout(() => openTripDetail(b.dataset.report), 220);
         });
         list.querySelectorAll('[data-tid]').forEach(b => b.onclick = () => {
           hideModal('modal-trips-list');
           setTimeout(() => openTrip(b.dataset.tid, openTripsListModal), 220);
         });
+      };
+      const syncTripsTabs = () => {
+        const a = document.getElementById('tab-trips-active');
+        const b = document.getElementById('tab-trips-archived');
+        if (a) a.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border ' + (tripsListTab === 'active' ? 'bg-white shadow-sm border-jp-border text-jp-text' : 'text-jp-muted border-transparent');
+        if (b) b.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border ' + (tripsListTab === 'archived' ? 'bg-white shadow-sm border-jp-border text-jp-text' : 'text-jp-muted border-transparent');
+      };
+      openTripsListModal = () => {
+        const titleEl = document.getElementById('modal-trips-list-title');
+        if (titleEl) titleEl.textContent = t('travelTrips');
+        const tabA = document.getElementById('tab-trips-active');
+        const tabB = document.getElementById('tab-trips-archived');
+        if (tabA) tabA.textContent = state.lang === 'zh' ? '進行中' : 'Active';
+        if (tabB) tabB.textContent = state.lang === 'zh' ? '已封存' : 'Archived';
+        syncTripsTabs();
+        renderTripsListBody();
         showModal('modal-trips-list');
       };
+      const tabA = document.getElementById('tab-trips-active');
+      const tabB = document.getElementById('tab-trips-archived');
+      if (tabA) tabA.onclick = () => { tripsListTab = 'active'; syncTripsTabs(); renderTripsListBody(); };
+      if (tabB) tabB.onclick = () => { tripsListTab = 'archived'; syncTripsTabs(); renderTripsListBody(); };
       document.getElementById('btn-manage-trips').onclick = () => openTripsListModal();
       document.getElementById('btn-add-trip').onclick = () => {
         hideModal('modal-trips-list');
@@ -5729,8 +6353,10 @@
           startDate: document.getElementById('trip-start').value,
           endDate: document.getElementById('trip-end').value,
           memberIds: [...tripMembers],
+          guests: (window.__tripGuests || []).map(g => ({ id: g.id, displayName: g.displayName })),
           excludeFromMonthlyBudget: document.getElementById('trip-exclude').checked,
-          status: 'Active'
+          status: id ? normalizeTripStatus((state.trips.find(t => t.id === id) || {}).status) : 'active',
+          locked: !!(document.getElementById('trip-locked') && document.getElementById('trip-locked').checked)
         };
         if (id) { const i = state.trips.findIndex(t => t.id === id); if (i >= 0) state.trips[i] = { ...state.trips[i], ...rec }; }
         else state.trips.push(rec);
@@ -5908,27 +6534,49 @@
         }});
       };
 
-      // PIN
-      document.getElementById('btn-pin-setup').onclick = () => {
-        document.getElementById('pin-setup-title').textContent = 'Setup PIN';
-        document.getElementById('pin-setup-input').value = '';
+      // PIN (null-safe bindings)
+      const elPinSetup = document.getElementById('btn-pin-setup');
+      if (elPinSetup) elPinSetup.onclick = () => {
+        const title = document.getElementById('pin-setup-title');
+        const input = document.getElementById('pin-setup-input');
+        if (title) title.textContent = state.lang === 'zh' ? '設定 PIN' : 'Setup PIN';
+        if (input) input.value = '';
         showModal('modal-pin-setup');
       };
-      document.getElementById('btn-pin-change').onclick = () => requirePin(() => {
-        document.getElementById('pin-setup-title').textContent = 'Change PIN';
-        document.getElementById('pin-setup-input').value = '';
+      const elPinChange = document.getElementById('btn-pin-change');
+      if (elPinChange) elPinChange.onclick = () => requirePin(() => {
+        const title = document.getElementById('pin-setup-title');
+        const input = document.getElementById('pin-setup-input');
+        if (title) title.textContent = state.lang === 'zh' ? '更改 PIN' : 'Change PIN';
+        if (input) input.value = '';
         showModal('modal-pin-setup');
       });
-      document.getElementById('btn-pin-remove').onclick = () => requirePin(() => {
-        confirmDialog({ title: 'Remove PIN', message: 'Disable PIN protection?', onOk: () => {
-          state.pinHash = ''; saveState(); renderSettings(); toast('PIN removed', 'info');
-        }});
+      const elPinRemove = document.getElementById('btn-pin-remove');
+      if (elPinRemove) elPinRemove.onclick = () => requirePin(() => {
+        confirmDialog({
+          title: state.lang === 'zh' ? '移除 PIN' : 'Remove PIN',
+          message: state.lang === 'zh' ? '停用 PIN 保護？' : 'Disable PIN protection?',
+          onOk: () => {
+            state.pinHash = '';
+            saveState();
+            renderSettings();
+            toast(state.lang === 'zh' ? '已移除 PIN' : 'PIN removed', 'info');
+          }
+        });
       });
-      document.getElementById('btn-pin-save').onclick = async () => {
-        const v = document.getElementById('pin-setup-input').value;
-        if (!/^\d{6}$/.test(v)) { toast('PIN must be 6 digits', 'error'); return; }
+      const elPinSave = document.getElementById('btn-pin-save');
+      if (elPinSave) elPinSave.onclick = async () => {
+        const input = document.getElementById('pin-setup-input');
+        const v = input ? input.value : '';
+        if (!/^\d{6}$/.test(v)) {
+          toast(state.lang === 'zh' ? 'PIN 必須為 6 位數字' : 'PIN must be 6 digits', 'error');
+          return;
+        }
         state.pinHash = await hashPin(v);
-        saveState(); hideModal('modal-pin-setup'); renderSettings(); toast('PIN saved', 'success');
+        saveState();
+        hideModal('modal-pin-setup');
+        renderSettings();
+        toast(state.lang === 'zh' ? 'PIN 已儲存' : 'PIN saved', 'success');
       };
 
       // Data
@@ -6170,6 +6818,19 @@
       setTxt('btn-update-dismiss', 'updateLaterBtn');
       setTxt('btn-check-update', 'checkUpdateBtn');
       setTxt('btn-install-pwa', 'installPwaBtn');
+      // Install tip banner i18n
+      const itTitle = document.getElementById('lbl-install-tip-title');
+      if (itTitle) itTitle.textContent = state.lang === 'zh' ? '安裝 貓管家 CatButler' : 'Install CatButler';
+      const itDesc = document.getElementById('lbl-install-tip-desc');
+      if (itDesc) itDesc.textContent = state.lang === 'zh'
+        ? '將本應用加入主畫面，可離線使用並獲得全螢幕體驗。亦可隨時在「設定」安裝。'
+        : 'Add this app to your Home Screen for offline access and a full-screen experience. You can also install anytime from Settings.';
+      const itDont = document.getElementById('lbl-install-tip-dont');
+      if (itDont) itDont.textContent = state.lang === 'zh' ? '下次不再顯示' : "Don't show this again";
+      const itGo = document.getElementById('btn-install-tip-go');
+      if (itGo) itGo.textContent = state.lang === 'zh' ? '安裝' : 'Install';
+      const itClose = document.getElementById('btn-install-tip-close');
+      if (itClose) itClose.textContent = state.lang === 'zh' ? '關閉' : 'Close';
       if (latestRemoteBuild) renderUpdateBanner();
 
       // Demo Banner & Onboarding
