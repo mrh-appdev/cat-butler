@@ -858,59 +858,62 @@
           <button type="button" data-txtype="INCOME" class="tx-type-btn py-2 text-xs font-bold rounded-lg text-jp-muted">Income</button>
           <button type="button" data-txtype="TRANSFER" class="tx-type-btn py-2 text-xs font-bold rounded-lg text-jp-muted">Transfer</button>
         </div>
-        <div id="tx-std">
-          <div class="mb-3">
-            <label class="block text-xs font-bold text-jp-muted mb-1">Amount</label>
-            <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="tx-amount" class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold" placeholder="0.00">
+        <div id="tx-std" class="space-y-3">
+          <div class="bg-[#FAF7F2] rounded-2xl border border-jp-border p-4">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1" id="lbl-tx-amount">Amount</label>
+            <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="tx-amount" class="w-full px-1 py-1 bg-transparent border-0 text-3xl font-extrabold text-jp-text tracking-tight focus:outline-none focus:ring-0" placeholder="0.00">
           </div>
-          <div class="mb-3">
-            <label class="block text-xs font-bold text-jp-muted mb-1">Category</label>
+          <div>
+            <label class="block text-xs font-bold text-jp-muted mb-1" id="lbl-tx-category">Category</label>
             <select id="tx-category" class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm"></select>
           </div>
-          <div class="mb-3">
-            <label class="block text-xs font-bold text-jp-muted mb-1">Account</label>
+          <div>
+            <label class="block text-xs font-bold text-jp-muted mb-1" id="lbl-tx-account">Account</label>
             <select id="tx-account" class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm"></select>
           </div>
-          <div class="mb-3 bg-purple-50/70 p-3 rounded-xl border border-purple-200/70 space-y-2">
-            <label class="block text-xs font-bold text-purple-900 mb-1" id="lbl-tx-trip">✈️ Trip (optional)</label>
+          <div class="bg-purple-50/70 p-3 rounded-xl border border-purple-200/70 space-y-2">
+            <label class="block text-xs font-bold text-purple-900 mb-1" id="lbl-tx-trip">Trip (optional)</label>
             <div id="tx-trip-chips" class="flex flex-wrap gap-1.5"></div>
             <select id="tx-trip" class="hidden" aria-hidden="true" tabindex="-1"></select>
             <div id="tx-trip-split-opts" class="hidden space-y-2 pt-2 border-t border-purple-200/80">
               <label class="flex items-center gap-2 text-[11px] font-semibold text-purple-900">
-                <input type="checkbox" id="tx-exclude-trip-split" class="rounded"> Exclude from trip settlement (personal)
+                <input type="checkbox" id="tx-exclude-trip-split" class="rounded"> <span id="lbl-tx-exclude-split">Exclude from trip settlement (personal)</span>
               </label>
               <div>
-                <label class="block text-[10px] font-bold uppercase tracking-wider text-purple-900/80 mb-1">Economic payer (settlement)</label>
-                <select id="tx-trip-paid-by" class="w-full px-2 py-1.5 bg-white border border-purple-200 rounded-lg text-xs"></select>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-purple-900/80 mb-1.5" id="lbl-tx-payer">Payer</label>
+                <div id="tx-trip-payers" class="flex flex-wrap gap-2"></div>
+                <select id="tx-trip-paid-by" class="hidden" aria-hidden="true" tabindex="-1"></select>
               </div>
               <div>
-                <label class="block text-[10px] font-bold uppercase tracking-wider text-purple-900/80 mb-1">Split with</label>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-purple-900/80 mb-1" id="lbl-tx-split-with">Split with</label>
                 <select id="tx-trip-split-mode" class="w-full px-2 py-1.5 bg-white border border-purple-200 rounded-lg text-xs mb-1">
                   <option value="all_trip">Everyone on this trip</option>
                   <option value="custom">Custom (use Members chips above)</option>
                 </select>
-                <p class="text-[10px] text-purple-900/70">Custom uses the Members row as the split set (household only). Guests are included when “Everyone on this trip” is selected.</p>
+                <p class="text-[10px] text-purple-900/70" id="lbl-tx-split-hint">Custom uses the Members row as the split set (household only). Guests are included when “Everyone on this trip” is selected.</p>
               </div>
             </div>
           </div>
         </div>
-        <div id="tx-trn" class="hidden space-y-3 bg-[#FAF7F2] p-4 rounded-xl border border-jp-border">
-          <div>
-            <label class="block text-xs font-bold text-jp-muted mb-1">From</label>
-            <select id="tx-from" class="w-full px-3 py-2 bg-white border border-jp-border rounded-xl text-xs font-semibold"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-jp-muted mb-1">To</label>
-            <select id="tx-to" class="w-full px-3 py-2 bg-white border border-jp-border rounded-xl text-xs font-semibold"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-jp-muted mb-1">Amount</label>
-            <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="tx-trn-amount" class="w-full px-3 py-2 bg-white border border-jp-border rounded-xl text-sm font-bold" placeholder="0.00">
+        <div id="tx-trn" class="hidden space-y-3">
+          <div class="bg-[#FAF7F2] rounded-2xl border border-jp-border p-4">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1" id="lbl-tx-trn-amount">Amount</label>
+            <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="tx-trn-amount" class="w-full px-1 py-1 bg-transparent border-0 text-3xl font-extrabold text-jp-text tracking-tight focus:outline-none focus:ring-0" placeholder="0.00">
             <div id="tx-fx-hint" class="text-xs text-jp-sage mt-1 hidden"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-jp-muted mb-1" id="lbl-tx-from">From</label>
+              <select id="tx-from" class="w-full px-3 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-xs font-semibold"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-jp-muted mb-1" id="lbl-tx-to">To</label>
+              <select id="tx-to" class="w-full px-3 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-xs font-semibold"></select>
+            </div>
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-jp-muted mb-1.5">Members</label>
+          <label class="block text-xs font-bold text-jp-muted mb-1.5" id="lbl-tx-members">Members</label>
           <div id="tx-members" class="flex flex-wrap gap-2"></div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -974,7 +977,6 @@
         </div>
         <div>
           <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1" id="lbl-account-owners">Owners</label>
-          <p class="text-[10px] text-jp-muted mb-1.5" id="lbl-account-owners-hint">Select one or more members. Leave none for shared household account. Ownership does not change past transactions.</p>
           <div id="account-members" class="flex flex-wrap gap-2"></div>
         </div>
         <div id="account-credit-opts" class="hidden space-y-2 bg-rose-50/60 p-3 rounded-xl border border-rose-200/70">
@@ -1004,12 +1006,12 @@
         <button type="button" data-close="modal-asset-detail" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-[#d6c7e8]/80 text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0">&times;</button>
       </div>
       <div class="p-5 space-y-4 overflow-y-auto flex-1">
-        <!-- Member + basic info -->
+        <!-- Type + actions -->
         <div class="flex items-center gap-3">
-          <span id="ad-avatar" class="w-11 h-11 rounded-full text-white text-lg flex items-center justify-center flex-shrink-0 shadow-sm" style="background:#6A4C9C">🏡</span>
+          <span id="ad-avatar" class="hidden"></span>
           <div class="min-w-0 flex-1">
-            <div id="ad-member-name" class="text-sm font-bold text-jp-text truncate">Member</div>
             <div id="ad-type-label" class="text-[11px] text-jp-muted font-semibold">Type</div>
+            <div id="ad-member-name" class="hidden">Member</div>
           </div>
           <div class="flex gap-1.5 flex-shrink-0">
             <button type="button" id="ad-btn-edit" class="px-3 py-1.5 rounded-xl bg-[#DFD3DF] text-jp-terracotta text-xs font-bold border border-[#d6c7e8] hover:bg-[#e5daf3] transition">Edit</button>
@@ -1017,15 +1019,25 @@
           </div>
         </div>
 
+        <!-- Owners (view + edit via chips) -->
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1.5" id="lbl-ad-owners">Owners</label>
+          <div id="ad-owners-view" class="flex flex-wrap gap-2"></div>
+          <div id="ad-owners-edit" class="hidden">
+            <div id="ad-owners-chips" class="flex flex-wrap gap-2"></div>
+            <p class="text-[10px] text-jp-muted mt-1.5" id="lbl-ad-owners-hint">Tap to add or remove owners. Leave none for shared household.</p>
+          </div>
+        </div>
+
         <!-- Currency + Balance (larger) -->
         <div class="bg-[#FAF7F2] rounded-2xl border border-jp-border p-4 flex items-end justify-between gap-3">
           <div>
-            <div class="text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-0.5">Balance</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-0.5" id="lbl-ad-balance">Balance</div>
             <div id="ad-balance-display" class="text-2xl font-extrabold text-jp-text tracking-tight">$0.00</div>
             <input type="text" inputmode="decimal" data-money="1" data-allow-negative="1" id="ad-balance-input" class="hidden w-full mt-1 px-3 py-2 bg-white border border-jp-border rounded-xl text-lg font-extrabold text-jp-text" />
           </div>
           <div class="text-right">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-0.5">Currency</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-0.5" id="lbl-ad-currency">Currency</div>
             <div id="ad-currency-display" class="text-base font-bold text-jp-terracotta">HKD</div>
             <select id="ad-currency-input" class="hidden mt-1 px-2 py-1.5 bg-white border border-jp-border rounded-xl text-sm font-bold"></select>
           </div>
@@ -1034,12 +1046,12 @@
         <!-- Account name + type (editable) -->
         <div class="space-y-3">
           <div>
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Account name</label>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1" id="lbl-ad-name">Account name</label>
             <div id="ad-name-display" class="text-sm font-bold text-jp-text">—</div>
             <input type="text" id="ad-name-input" class="hidden w-full px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold" />
           </div>
           <div id="ad-credit-opts" class="hidden">
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Payment due day</label>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1" id="lbl-ad-due">Payment due day</label>
             <div id="ad-due-display" class="text-sm font-semibold text-jp-text">—</div>
             <input type="number" inputmode="numeric" min="1" max="31" id="ad-due-input" class="hidden w-full px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm" />
           </div>
@@ -1182,8 +1194,19 @@
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-jp-muted mb-1">Notes</label>
+          <label class="block text-xs font-bold text-jp-muted mb-1" id="lbl-member-notes">Notes</label>
           <input type="text" id="member-notes" class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm">
+        </div>
+        <!-- Linked accounts / terms (existing members only) -->
+        <div id="member-linked-section" class="hidden space-y-2 border-t border-jp-border pt-3">
+          <div class="flex items-center justify-between gap-2">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted" id="lbl-member-linked">Linked accounts</label>
+            <div class="flex gap-1.5">
+              <button type="button" id="btn-member-add-acc" class="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-jp-terracotta/10 text-jp-terracotta border border-jp-terracotta/30">+ Account</button>
+              <button type="button" id="btn-member-add-fd" class="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-jp-honey/20 text-amber-800 border border-amber-200">+ Term</button>
+            </div>
+          </div>
+          <div id="member-linked-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
         </div>
         <div class="flex justify-between gap-3">
           <button type="button" id="btn-member-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
@@ -1196,9 +1219,9 @@
     </div>
   </div>
 
-  <!-- Members List Modal (with linked accounts management) -->
+  <!-- Members List Modal -->
   <div id="modal-members-list" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
-    <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-xl border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col">
+    <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-2xl border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col">
       <div class="bg-gradient-to-r from-[#DFD3DF] via-[#fbf6e9] to-[#DFD3DF] px-4 py-3.5 border-b border-[#d6c7e8] flex justify-between items-center gap-3 flex-shrink-0">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-white/90 border border-[#d6c7e8] flex items-center justify-center text-base flex-shrink-0 shadow-sm">👨‍👩‍👧‍👦</div>
@@ -1209,9 +1232,9 @@
           <button type="button" data-close="modal-members-list" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-[#d6c7e8]/80 text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0">&times;</button>
         </div>
       </div>
-      <div id="members-list" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1"></div>
+      <div id="members-list" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1 content-start"></div>
       <div class="px-4 py-3 border-t border-jp-border bg-[#FAF7F2]/80 flex-shrink-0">
-        <p id="lbl-members-link-hint" class="text-[10px] text-jp-muted">Tap a linked item to edit. Use + Account / + Term to link new assets to a member. Ownership changes do not rewrite past transactions.</p>
+        <p id="lbl-members-link-hint" class="text-[10px] text-jp-muted">Tap Edit to manage a member and their linked accounts.</p>
       </div>
     </div>
   </div>
@@ -1556,8 +1579,9 @@
           <select id="rule-dest-cat" class="w-full px-3 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-xs font-semibold"></select>
         </div>
         <div>
-          <label id="lbl-rule-member" class="block text-xs font-bold text-jp-muted mb-1">Member</label>
-          <select id="rule-member" class="w-full px-3 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-xs font-semibold"></select>
+          <label id="lbl-rule-member" class="block text-xs font-bold text-jp-muted mb-1.5">Member</label>
+          <div id="rule-members" class="flex flex-wrap gap-2"></div>
+          <select id="rule-member" class="hidden" aria-hidden="true" tabindex="-1"></select>
         </div>
         <div id="rule-week-wrap" class="hidden">
           <label id="lbl-rule-dow" class="block text-xs font-bold text-jp-muted mb-1">Day of Week</label>
@@ -1824,7 +1848,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.3.1';
+    const APP_VERSION = 'CatButler-5.3.3';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -1961,7 +1985,38 @@
         unlinked: 'Unlinked',
         addAccountShort: 'Account',
         addTermShort: 'Term',
-        membersLinkHint: 'Tap a linked item to edit. Use + Account / + Term to link new assets. Ownership changes do not rewrite past transactions.'
+        membersLinkHint: 'Tap Edit (or the card) to manage a member and linked accounts.',
+        add: 'Add',
+        unknownMember: 'Unknown',
+        relSelf: 'Self / Head',
+        relSpouse: 'Spouse / Partner',
+        relChild: 'Child',
+        relParent: 'Parent',
+        relHousehold: 'Household Common',
+        accountsShort: 'Accounts',
+        termsShort: 'Terms',
+        andMore: '+{n} more',
+        lblName: 'Name',
+        lblRelationship: 'Relationship',
+        lblNotes: 'Notes',
+        lblAmount: 'Amount',
+        lblCategory: 'Category',
+        lblAccount: 'Account',
+        lblMembers: 'Members',
+        lblDate: 'Date',
+        lblTime: 'Time',
+        lblNote: 'Note',
+        lblFrom: 'From',
+        lblTo: 'To',
+        lblType: 'Type',
+        lblBalance: 'Balance',
+        lblCurrency: 'Currency',
+        lblOwners: 'Owners',
+        lblPayer: 'Payer',
+        lblTripOptional: 'Trip (optional)',
+        customEmoji: 'Custom emoji',
+        editMember: 'Edit Member',
+        addMember: 'Add Member'
       },
       zh: {
         appName: '貓管家', familyLedger: '家庭帳簿',
@@ -2080,7 +2135,38 @@
         unlinked: '已解除連結',
         addAccountShort: '戶口',
         addTermShort: '定期',
-        membersLinkHint: '點擊連結項目可編輯。用「+ 戶口／定期」為成員新增資產。變更擁有人不會改寫過往交易。'
+        membersLinkHint: '點擊「編輯」或卡片以管理成員及其連結戶口。',
+        add: '新增',
+        unknownMember: '未知',
+        relSelf: '本人／戶主',
+        relSpouse: '配偶／伴侶',
+        relChild: '子女',
+        relParent: '父母',
+        relHousehold: '全家共同',
+        accountsShort: '戶口',
+        termsShort: '定期',
+        andMore: '另有 {n} 項',
+        lblName: '名稱',
+        lblRelationship: '關係',
+        lblNotes: '備註',
+        lblAmount: '金額',
+        lblCategory: '類別',
+        lblAccount: '戶口',
+        lblMembers: '成員',
+        lblDate: '日期',
+        lblTime: '時間',
+        lblNote: '備註',
+        lblFrom: '轉出',
+        lblTo: '轉入',
+        lblType: '類型',
+        lblBalance: '結餘',
+        lblCurrency: '貨幣',
+        lblOwners: '擁有人',
+        lblPayer: '付款人',
+        lblTripOptional: '旅程（可選）',
+        customEmoji: '自訂表情',
+        editMember: '編輯成員',
+        addMember: '新增成員'
       }
     };
     
@@ -2192,8 +2278,11 @@
     let txType = 'EXPENSE';
     let txMembers = ['common'];
     let accountMembers = [];
+    let adOwners = [];
     let fdMembers = [];
     let tripMembers = [];
+    let txPayers = [];
+    let ruleMembers = [];
     let confirmCb = null;
     let pinCb = null;
     let onboardStep = 0;
@@ -2272,7 +2361,17 @@
       return `${currency === 'HKD' ? 'HKD ' : sym}${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
     function getMember(id) {
-      return state.members.find(m => m.id === id) || { id, name: 'Unknown', avatar: '👤', color: '#9e9690', relationship: '' };
+      return state.members.find(m => m.id === id) || { id, name: t('unknownMember') || 'Unknown', avatar: '👤', color: '#9e9690', relationship: '' };
+    }
+    function localizeRelationship(rel) {
+      const map = {
+        'Self': 'relSelf', 'Self / Head': 'relSelf',
+        'Spouse': 'relSpouse', 'Spouse / Partner': 'relSpouse',
+        'Child': 'relChild', 'Parent': 'relParent',
+        'Household Common': 'relHousehold'
+      };
+      const key = map[rel] || map[String(rel || '').trim()];
+      return key ? t(key) : (rel || '');
     }
     function getCategory(id) {
       return state.categories.find(c => c.id === id) || { id, name: 'Other', icon: '📦', type: 'EXPENSE', budget: 0 };
@@ -4283,7 +4382,7 @@
         b.style.backgroundColor = m.color;
         b.title = state.lang === 'zh' ? '點擊編輯成員檔案' : 'Click to edit member profile';
         b.textContent = `${m.avatar} ${m.name}`;
-        b.onclick = () => requirePin(() => openMember(m.id), state.lang === 'zh' ? '需要 PIN 以編輯成員' : 'PIN to edit member');
+        b.onclick = () => requirePin(() => openMember(m.id, openMembersListModal), state.lang === 'zh' ? '需要 PIN 以編輯成員' : 'PIN to edit member');
         mem.appendChild(b);
       });
 
@@ -4304,7 +4403,7 @@
             (arch ? 'bg-[#FAF7F2] text-jp-muted border-jp-border' : 'bg-[#F0EAE4] hover:bg-[#e2d7f0] border-jp-border hover:border-jp-terracotta/40 text-jp-text');
           b.title = state.lang === 'zh' ? '點擊查看結算報告' : 'Click to open settlement report';
           const tag = arch ? (state.lang === 'zh' ? '封存' : 'Arch') : (state.lang === 'zh' ? '進行中' : 'Active');
-          b.textContent = `✈️ ${tr.name} · ${tag}`;
+          b.textContent = `${tr.name} · ${tag}`;
           b.onclick = () => openTripDetail(tr.id);
           trips.appendChild(b);
         });
@@ -4387,6 +4486,9 @@
       document.getElementById('btn-tx-delete').classList.toggle('hidden', !tx);
       txType = tx ? tx.type : 'EXPENSE';
       txMembers = tx && tx.memberIds ? [...tx.memberIds] : ['common'];
+      txPayers = (tx && Array.isArray(tx.tripPaidByIds) && tx.tripPaidByIds.length)
+        ? [...tx.tripPaidByIds]
+        : (tx && tx.tripPaidBy && tx.tripPaidBy.id && tx.tripPaidBy.type !== 'guest' ? [tx.tripPaidBy.id] : []);
       setTxTypeUI(txType);
       const sortedCats = state.categories
         .filter(c => c.type === (txType === 'INCOME' ? 'INCOME' : 'EXPENSE'))
@@ -4420,7 +4522,7 @@
           box.appendChild(b);
         };
         mk('', state.lang === 'zh' ? '無' : 'None');
-        tripChoices.forEach(tr => mk(tr.id, '✈️ ' + (tr.name || tr.id)));
+        tripChoices.forEach(tr => mk(tr.id, tr.name || tr.id));
       };
       const syncTxTripSplitOpts = () => {
         const wrap = document.getElementById('tx-trip-split-opts');
@@ -4428,26 +4530,47 @@
         if (wrap) wrap.classList.toggle('hidden', !tid || txType === 'TRANSFER');
         if (!tid) return;
         const tr = getTrip(tid);
-        const paidSel = document.getElementById('tx-trip-paid-by');
-        if (paidSel && tr) {
-          paidSel.innerHTML = '';
-          (tr.memberIds || []).forEach(mid => {
+        // Multi-select payer tags (members on this trip)
+        const partyIds = (tr && tr.memberIds && tr.memberIds.length) ? [...tr.memberIds] : state.members.map(x => x.id);
+        if (tx && tx.tripPaidBy && tx.tripPaidBy.id && tx.tripPaidBy.type !== 'guest') {
+          txPayers = [tx.tripPaidBy.id];
+        } else if (tx && Array.isArray(tx.tripPaidByIds) && tx.tripPaidByIds.length) {
+          txPayers = [...tx.tripPaidByIds];
+        } else if (!txPayers.length && txMembers[0] && txMembers[0] !== 'common') {
+          txPayers = [txMembers[0]];
+        } else if (!txPayers.length && partyIds[0]) {
+          txPayers = [partyIds[0]];
+        }
+        const payerBox = document.getElementById('tx-trip-payers');
+        if (payerBox) {
+          payerBox.innerHTML = '';
+          partyIds.forEach(mid => {
             const m = getMember(mid);
-            const o = document.createElement('option');
-            o.value = 'm:' + mid;
-            o.textContent = m ? `${m.avatar || ''} ${m.name}` : mid;
-            paidSel.appendChild(o);
+            const on = txPayers.includes(mid);
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1 ${on ? 'text-white border-transparent' : 'bg-white text-jp-text border-purple-200'}`;
+            if (on) b.style.backgroundColor = m.color || '#6A4C9C';
+            b.innerHTML = `<span>${escHtml(m.avatar || '👤')}</span><span>${escHtml(m.name)}</span>`;
+            b.onclick = () => {
+              if (txPayers.includes(mid)) txPayers = txPayers.filter(x => x !== mid);
+              else txPayers.push(mid);
+              if (!txPayers.length) txPayers = [mid];
+              syncTxTripSplitOpts();
+            };
+            payerBox.appendChild(b);
           });
-          (tr.guests || []).forEach(g => {
-            const o = document.createElement('option');
-            o.value = 'g:' + g.id;
-            o.textContent = (state.lang === 'zh' ? '訪客 · ' : 'Guest · ') + g.displayName;
-            paidSel.appendChild(o);
-          });
-          if (tx && tx.tripPaidBy && tx.tripPaidBy.id) {
-            paidSel.value = (tx.tripPaidBy.type === 'guest' ? 'g:' : 'm:') + tx.tripPaidBy.id;
-          } else if (txMembers[0]) {
-            paidSel.value = 'm:' + txMembers[0];
+          // keep hidden select in sync for form submit compatibility
+          const paidSel = document.getElementById('tx-trip-paid-by');
+          if (paidSel) {
+            paidSel.innerHTML = '';
+            const primary = txPayers[0];
+            if (primary) {
+              const o = document.createElement('option');
+              o.value = 'm:' + primary;
+              o.selected = true;
+              paidSel.appendChild(o);
+            }
           }
         }
         const excl = document.getElementById('tx-exclude-trip-split');
@@ -4548,13 +4671,34 @@
     let _adEditing = false;
     let _adCurrentId = null;
 
+    function renderAdOwnersView(owners) {
+      const box = document.getElementById('ad-owners-view');
+      if (!box) return;
+      box.innerHTML = '';
+      if (!owners.length) {
+        const s = document.createElement('span');
+        s.className = 'text-xs font-semibold text-jp-muted';
+        s.textContent = t('sharedOwnership');
+        box.appendChild(s);
+        return;
+      }
+      owners.forEach(oid => {
+        const m = getMember(oid);
+        const chip = document.createElement('span');
+        chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold text-white shadow-sm';
+        chip.style.backgroundColor = m.color || '#6A4C9C';
+        chip.innerHTML = `<span>${escHtml(m.avatar || '👤')}</span><span>${escHtml(m.name)}</span>`;
+        box.appendChild(chip);
+      });
+    }
+
     function openAssetDetail(id) {
       const acc = state.accounts.find(a => a.id === id);
       if (!acc) return;
       _adCurrentId = id;
       _adEditing = false;
       const owners = getAccountMemberIds(acc);
-      const primary = owners.length ? getMember(owners[0]) : { avatar: '🏡', color: '#6A4C9C', name: t('sharedOwnership') };
+      adOwners = [...owners];
       const kindLabel = acc.kind === 'WALLET' ? t('prepaidWallet')
         : acc.kind === 'CREDIT' ? t('creditCard')
         : t('bankAccount');
@@ -4562,13 +4706,12 @@
 
       document.getElementById('ad-icon').textContent = icon;
       document.getElementById('ad-title').textContent = t('accountDetail');
-      document.getElementById('ad-avatar').textContent = primary.avatar || '🏡';
-      document.getElementById('ad-avatar').style.background = primary.color || '#6A4C9C';
-      const ownerNames = owners.length
-        ? owners.map(oid => getMember(oid).name).join(', ')
-        : t('sharedOwnership');
-      document.getElementById('ad-member-name').textContent = ownerNames;
       document.getElementById('ad-type-label').textContent = kindLabel;
+      renderAdOwnersView(owners);
+      const ownersView = document.getElementById('ad-owners-view');
+      const ownersEdit = document.getElementById('ad-owners-edit');
+      if (ownersView) ownersView.classList.remove('hidden');
+      if (ownersEdit) ownersEdit.classList.add('hidden');
 
       // View mode
       document.getElementById('ad-balance-display').textContent = formatMoney(acc.balance, acc.currency);
@@ -4642,6 +4785,8 @@
       show('ad-edit-actions', on);
       show('ad-btn-edit', !on);
       show('ad-btn-delete', !on);
+      show('ad-owners-view', !on);
+      show('ad-owners-edit', on);
 
       if (on && _adCurrentId) {
         const acc = state.accounts.find(a => a.id === _adCurrentId);
@@ -4651,6 +4796,13 @@
         document.getElementById('ad-name-input').value = acc.name || '';
         document.getElementById('ad-due-input').value = acc.paymentDueDay || '';
         document.getElementById('ad-credit-opts').classList.toggle('hidden', acc.kind !== 'CREDIT');
+        adOwners = [...getAccountMemberIds(acc)];
+        const toggle = (mid) => {
+          if (adOwners.includes(mid)) adOwners = adOwners.filter(x => x !== mid);
+          else adOwners.push(mid);
+          memberChips('ad-owners-chips', adOwners, toggle);
+        };
+        memberChips('ad-owners-chips', adOwners, toggle);
       }
     }
 
@@ -4666,6 +4818,8 @@
       acc.name = name;
       acc.balance = bal;
       acc.currency = document.getElementById('ad-currency-input').value || acc.currency;
+      acc.memberIds = [...(adOwners || [])];
+      syncPrimaryMemberId(acc);
       if (acc.kind === 'CREDIT') {
         const due = parseInt(document.getElementById('ad-due-input').value, 10);
         acc.paymentDueDay = (due >= 1 && due <= 31) ? due : null;
@@ -4795,17 +4949,66 @@
       if (returnTo) modalReturnMap['modal-member'] = returnTo;
       else delete modalReturnMap['modal-member'];
       const m = id ? state.members.find(x => x.id === id) : null;
-      document.getElementById('member-title').textContent = m ? (state.lang==='zh'?'編輯成員':'Edit Member') : (state.lang==='zh'?'新增成員':'Add Member');
+      document.getElementById('member-title').textContent = m ? t('editMember') : t('addMember');
       document.getElementById('member-id').value = m ? m.id : '';
       document.getElementById('member-name').value = m ? m.name : '';
-      document.getElementById('member-rel').value = m ? m.relationship : 'Self';
+      // Localize relationship option labels (values stay stable English keys)
+      const relSel = document.getElementById('member-rel');
+      if (relSel) {
+        const cur = m ? m.relationship : 'Self';
+        const opts = [
+          { v: 'Self', k: 'relSelf' },
+          { v: 'Spouse', k: 'relSpouse' },
+          { v: 'Child', k: 'relChild' },
+          { v: 'Parent', k: 'relParent' },
+          { v: 'Household Common', k: 'relHousehold' }
+        ];
+        relSel.innerHTML = '';
+        opts.forEach(o => {
+          const op = document.createElement('option');
+          op.value = o.v;
+          op.textContent = t(o.k);
+          relSel.appendChild(op);
+        });
+        // map legacy "Self / Head" etc.
+        const legacy = {
+          'Self / Head': 'Self',
+          'Spouse / Partner': 'Spouse'
+        };
+        const normalized = legacy[cur] || cur || 'Self';
+        relSel.value = opts.some(o => o.v === normalized) ? normalized : 'Self';
+      }
       document.getElementById('member-avatar').value = m ? m.avatar : '🏡';
       document.getElementById('member-color').value = m ? m.color : '#6A4C9C';
       document.getElementById('member-notes').value = m ? (m.notes || '') : '';
       document.getElementById('btn-member-delete').classList.toggle('hidden', !m || m.id === 'common');
+      // Form field labels
+      const setLabel = (sel, key) => {
+        const el = typeof sel === 'string' ? document.querySelector(sel) : sel;
+        if (el) el.textContent = t(key);
+      };
+      setLabel('label[for="member-name"], #form-member label:nth-of-type(1)', 'lblName');
+      // robust: walk form labels by input id proximity
+      const form = document.getElementById('form-member');
+      if (form) {
+        form.querySelectorAll('label').forEach(lab => {
+          const txt = lab.textContent.trim();
+          if (txt === 'Name' || txt === '名稱' || lab.htmlFor === 'member-name') lab.textContent = t('lblName');
+          else if (txt === 'Relationship' || txt === '關係') lab.textContent = t('lblRelationship');
+          else if (txt === 'Notes' || txt === '備註' || lab.id === 'lbl-member-notes') lab.textContent = t('lblNotes');
+          else if (lab.id === 'lbl-avatar' || txt === 'Avatar' || txt === '頭像') lab.textContent = t('avatar') || (state.lang==='zh'?'頭像':'Avatar');
+          else if (lab.id === 'lbl-colour' || txt === 'Colour' || txt === 'Color' || txt === '顏色') lab.textContent = t('colour') || (state.lang==='zh'?'顏色':'Colour');
+          else if (lab.id === 'lbl-member-linked' || txt.indexOf('Linked') === 0 || txt.indexOf('連結') === 0) lab.textContent = t('linkedAccounts');
+        });
+      }
+      const btnAddAcc = document.getElementById('btn-member-add-acc');
+      if (btnAddAcc) btnAddAcc.textContent = '+ ' + t('addAccountShort');
+      const btnAddFd = document.getElementById('btn-member-add-fd');
+      if (btnAddFd) btnAddFd.textContent = '+ ' + t('addTermShort');
       const av = document.getElementById('member-avatars');
       const hiddenAv = document.getElementById('member-avatar');
       const customInp = document.getElementById('member-avatar-custom');
+      if (customInp) customInp.placeholder = t('customEmoji');
       const preview = document.getElementById('member-avatar-preview');
       const avLabel = document.getElementById('member-avatar-label');
       const firstGrapheme = (raw) => {
@@ -4895,6 +5098,106 @@
           sw.appendChild(b);
         });
         updateSwatchSelection(colorInput.value);
+      }
+
+      // Linked accounts / terms for existing member
+      const linkedSec = document.getElementById('member-linked-section');
+      const linkedList = document.getElementById('member-linked-list');
+      if (linkedSec && linkedList) {
+        if (m && m.id) {
+          linkedSec.classList.remove('hidden');
+          linkedList.innerHTML = '';
+          const linkedAccs = (state.accounts || []).filter(a => getAccountMemberIds(a).includes(m.id));
+          const linkedFds = (state.fixedDeposits || []).filter(f => getAccountMemberIds(f).includes(m.id));
+          const kindIcon = (k) => k === 'WALLET' ? '👛' : k === 'CREDIT' ? '💳' : '🏦';
+          if (!linkedAccs.length && !linkedFds.length) {
+            linkedList.innerHTML = `<p class="text-[11px] text-jp-subtle">${escHtml(t('noLinkedAccounts'))}</p>`;
+          }
+          linkedAccs.forEach(acc => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-2 bg-[#FAF7F2] rounded-xl border border-jp-border px-2.5 py-2';
+            row.innerHTML = `<span>${kindIcon(acc.kind)}</span><div class="min-w-0 flex-1"><div class="text-xs font-bold truncate">${escHtml(acc.name)}</div><div class="text-[10px] text-jp-muted">${escHtml(formatMoney(acc.balance, acc.currency))}</div></div>`;
+            const actions = document.createElement('div');
+            actions.className = 'flex gap-1';
+            const be = document.createElement('button');
+            be.type = 'button';
+            be.className = 'px-2 py-1 text-[10px] font-bold rounded-lg border border-jp-border bg-white';
+            be.textContent = t('edit');
+            be.onclick = () => { hideModal('modal-member'); setTimeout(() => openAccount(acc.id), 220); };
+            const bu = document.createElement('button');
+            bu.type = 'button';
+            bu.className = 'px-2 py-1 text-[10px] font-bold rounded-lg border border-rose-200 bg-rose-50 text-rose-600';
+            bu.textContent = t('unlink');
+            bu.onclick = () => {
+              acc.memberIds = getAccountMemberIds(acc).filter(x => x !== m.id);
+              syncPrimaryMemberId(acc);
+              saveState();
+              openMember(m.id, returnTo);
+              renderAssets();
+              toast(t('unlinked'), 'info');
+            };
+            actions.appendChild(be); actions.appendChild(bu);
+            row.appendChild(actions);
+            linkedList.appendChild(row);
+          });
+          linkedFds.forEach(fd => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-2 bg-[#FAF7F2] rounded-xl border border-jp-border px-2.5 py-2';
+            row.innerHTML = `<span>📅</span><div class="min-w-0 flex-1"><div class="text-xs font-bold truncate">${escHtml(fd.bank)}</div><div class="text-[10px] text-jp-muted">${escHtml(formatMoney(fd.principal, fd.currency))}</div></div>`;
+            const actions = document.createElement('div');
+            actions.className = 'flex gap-1';
+            const be = document.createElement('button');
+            be.type = 'button';
+            be.className = 'px-2 py-1 text-[10px] font-bold rounded-lg border border-jp-border bg-white';
+            be.textContent = t('edit');
+            be.onclick = () => { hideModal('modal-member'); setTimeout(() => openFd(fd.id), 220); };
+            const bu = document.createElement('button');
+            bu.type = 'button';
+            bu.className = 'px-2 py-1 text-[10px] font-bold rounded-lg border border-rose-200 bg-rose-50 text-rose-600';
+            bu.textContent = t('unlink');
+            bu.onclick = () => {
+              fd.memberIds = getAccountMemberIds(fd).filter(x => x !== m.id);
+              syncPrimaryMemberId(fd);
+              saveState();
+              openMember(m.id, returnTo);
+              renderAssets();
+              toast(t('unlinked'), 'info');
+            };
+            actions.appendChild(be); actions.appendChild(bu);
+            row.appendChild(actions);
+            linkedList.appendChild(row);
+          });
+          const btnAddAcc = document.getElementById('btn-member-add-acc');
+          const btnAddFd = document.getElementById('btn-member-add-fd');
+          if (btnAddAcc) btnAddAcc.onclick = () => {
+            hideModal('modal-member');
+            setTimeout(() => {
+              openAccount(null);
+              accountMembers = [m.id];
+              const toggle = (mid) => {
+                if (accountMembers.includes(mid)) accountMembers = accountMembers.filter(x => x !== mid);
+                else accountMembers.push(mid);
+                memberChips('account-members', accountMembers, toggle);
+              };
+              memberChips('account-members', accountMembers, toggle);
+            }, 220);
+          };
+          if (btnAddFd) btnAddFd.onclick = () => {
+            hideModal('modal-member');
+            setTimeout(() => {
+              openFd(null);
+              fdMembers = [m.id];
+              const toggle = (mid) => {
+                if (fdMembers.includes(mid)) fdMembers = fdMembers.filter(x => x !== mid);
+                else fdMembers.push(mid);
+                memberChips('fd-members', fdMembers, toggle);
+              };
+              memberChips('fd-members', fdMembers, toggle);
+            }, 220);
+          };
+        } else {
+          linkedSec.classList.add('hidden');
+        }
       }
       
       showModal('modal-member');
@@ -5270,7 +5573,29 @@
       }
 
       syncRuleFormUI(rType, r?.sourceAccountId || '', r?.targetAccountId || '', r?.categoryId || '');
-      fillSelect(document.getElementById('rule-member'), state.members, m => m.id, m => `${m.avatar} ${m.name}`, r?.memberId || 'common');
+      ruleMembers = r && r.memberId && r.memberId !== 'common' ? [r.memberId] : (r && Array.isArray(r.memberIds) ? [...r.memberIds] : []);
+      const toggleRuleMember = (mid) => {
+        // single-select for rules (primary owner)
+        ruleMembers = ruleMembers.includes(mid) ? [] : [mid];
+        memberChips('rule-members', ruleMembers, toggleRuleMember);
+        const sel = document.getElementById('rule-member');
+        if (sel) {
+          sel.innerHTML = '';
+          const o = document.createElement('option');
+          o.value = ruleMembers[0] || 'common';
+          o.selected = true;
+          sel.appendChild(o);
+        }
+      };
+      memberChips('rule-members', ruleMembers, toggleRuleMember);
+      const rSel = document.getElementById('rule-member');
+      if (rSel) {
+        rSel.innerHTML = '';
+        const o = document.createElement('option');
+        o.value = ruleMembers[0] || 'common';
+        o.selected = true;
+        rSel.appendChild(o);
+      }
       document.getElementById('rule-dow').value = r?.dayOfWeek != null ? String(r.dayOfWeek) : '1';
       document.getElementById('rule-dom').value = r?.dayOfMonth && r.dayOfMonth !== 'LAST' ? String(r.dayOfMonth) : '1';
       const lastDay = !!(r?.lastDayOfMonth || r?.dayOfMonth === 'LAST');
@@ -5988,15 +6313,22 @@
             }
           }
           let tripPaidBy = null;
+          let tripPaidByIds = [];
           let tripSplitIds = null;
           let excludeFromTripSplit = false;
           if (tripId) {
             excludeFromTripSplit = !!(document.getElementById('tx-exclude-trip-split') && document.getElementById('tx-exclude-trip-split').checked);
-            const paidVal = document.getElementById('tx-trip-paid-by') && document.getElementById('tx-trip-paid-by').value;
-            if (paidVal) {
-              tripPaidBy = paidVal.startsWith('g:')
-                ? { type: 'guest', id: paidVal.slice(2) }
-                : { type: 'member', id: paidVal.startsWith('m:') ? paidVal.slice(2) : paidVal };
+            tripPaidByIds = [...(txPayers || [])];
+            if (tripPaidByIds.length) {
+              tripPaidBy = { type: 'member', id: tripPaidByIds[0] };
+            } else {
+              const paidVal = document.getElementById('tx-trip-paid-by') && document.getElementById('tx-trip-paid-by').value;
+              if (paidVal) {
+                tripPaidBy = paidVal.startsWith('g:')
+                  ? { type: 'guest', id: paidVal.slice(2) }
+                  : { type: 'member', id: paidVal.startsWith('m:') ? paidVal.slice(2) : paidVal };
+                if (tripPaidBy.type === 'member') tripPaidByIds = [tripPaidBy.id];
+              }
             }
             const modeEl = document.getElementById('tx-trip-split-mode');
             if (modeEl && modeEl.value === 'custom') {
@@ -6007,7 +6339,7 @@
           rec = {
             id: id || uid('tx'), type: txType, amount, categoryId, accountId,
             currency: acc.currency || 'HKD', date, time, note, memberIds: [...txMembers], tripId,
-            excludeFromTripSplit, tripPaidBy, tripSplitIds
+            excludeFromTripSplit, tripPaidBy, tripPaidByIds, tripSplitIds
           };
         }
 
@@ -6101,213 +6433,104 @@
         if (titleEl) titleEl.textContent = t('members');
         const hintEl = document.getElementById('lbl-members-link-hint');
         if (hintEl) hintEl.textContent = t('membersLinkHint');
+        const addBtn = document.getElementById('btn-add-member');
+        if (addBtn) addBtn.textContent = '+ ' + t('add');
         const list = document.getElementById('members-list');
         list.innerHTML = '';
         const kindIcon = (k) => k === 'WALLET' ? '👛' : k === 'CREDIT' ? '💳' : '🏦';
-        const kindLabel = (k) => k === 'WALLET' ? t('prepaidWallet') : k === 'CREDIT' ? t('creditCard') : t('bankAccount');
+
+        if (!(state.members || []).length) {
+          list.innerHTML = `<div class="col-span-full text-center text-sm text-jp-muted py-8">${escHtml(t('noData'))}</div>`;
+          showModal('modal-members-list');
+          return;
+        }
 
         state.members.forEach(m => {
           const linkedAccs = (state.accounts || []).filter(a => getAccountMemberIds(a).includes(m.id));
           const linkedFds = (state.fixedDeposits || []).filter(f => getAccountMemberIds(f).includes(m.id));
           const card = document.createElement('div');
-          card.className = 'bg-[#FAF7F2] rounded-2xl border border-jp-border overflow-hidden';
+          card.className = 'bg-white rounded-2xl border border-jp-border shadow-sm p-4 flex flex-col gap-3 hover:border-jp-terracotta/40 hover:shadow-md transition cursor-pointer active:scale-[0.99]';
+          card.style.borderTop = `3px solid ${m.color || '#6A4C9C'}`;
 
-          // Header: member + edit
+          // Header: avatar + name block + edit
           const head = document.createElement('div');
-          head.className = 'flex justify-between items-center p-3 gap-2';
-          head.innerHTML = `<div class="flex items-center gap-2 min-w-0"><span class="w-9 h-9 rounded-full text-white flex items-center justify-center text-sm flex-shrink-0 shadow-sm" style="background:${escHtml(m.color)}">${escHtml(m.avatar)}</span><div class="min-w-0"><div class="text-sm font-bold truncate">${escHtml(m.name)}</div><div class="text-[10px] text-jp-muted truncate">${escHtml(m.relationship || '')}</div></div></div>`;
+          head.className = 'flex items-center gap-3';
+          const av = document.createElement('span');
+          av.className = 'w-12 h-12 rounded-full text-white flex items-center justify-center text-xl flex-shrink-0 shadow';
+          av.style.background = m.color || '#6A4C9C';
+          av.textContent = m.avatar || '👤';
+          const info = document.createElement('div');
+          info.className = 'min-w-0 flex-1';
+          const nameEl = document.createElement('div');
+          nameEl.className = 'text-base font-extrabold text-jp-text truncate leading-tight';
+          nameEl.textContent = m.name || '';
+          const relEl = document.createElement('div');
+          relEl.className = 'text-[11px] text-jp-muted font-semibold mt-0.5 truncate';
+          relEl.textContent = localizeRelationship(m.relationship) || '—';
+          info.appendChild(nameEl);
+          info.appendChild(relEl);
           const editBtn = document.createElement('button');
           editBtn.type = 'button';
-          editBtn.className = 'px-3 py-1.5 text-xs border border-jp-border bg-white rounded-lg hover:bg-[#F0EAE4] flex-shrink-0 font-semibold';
+          editBtn.className = 'px-3 py-1.5 text-[11px] font-bold border border-jp-border bg-[#FAF7F2] rounded-xl hover:bg-[#F0EAE4] flex-shrink-0';
           editBtn.textContent = t('edit');
-          editBtn.onclick = () => {
+          editBtn.onclick = (ev) => {
+            ev.stopPropagation();
             hideModal('modal-members-list');
             setTimeout(() => openMember(m.id, openMembersListModal), 220);
           };
+          head.appendChild(av);
+          head.appendChild(info);
           head.appendChild(editBtn);
           card.appendChild(head);
 
-          // Linked accounts
-          const body = document.createElement('div');
-          body.className = 'px-3 pb-3 space-y-1.5 border-t border-jp-border/60 pt-2';
-          const accTitle = document.createElement('div');
-          accTitle.className = 'text-[10px] font-bold uppercase tracking-wider text-jp-muted';
-          accTitle.textContent = t('linkedAccounts');
-          body.appendChild(accTitle);
+          // Stats row
+          const stats = document.createElement('div');
+          stats.className = 'flex flex-wrap gap-1.5';
+          const mkBadge = (label, val) => {
+            const b = document.createElement('span');
+            b.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-[#FAF7F2] border border-jp-border text-jp-text';
+            b.textContent = `${label} ${val}`;
+            return b;
+          };
+          stats.appendChild(mkBadge(t('accountsShort') || 'Acc', linkedAccs.length));
+          stats.appendChild(mkBadge(t('termsShort') || 'FD', linkedFds.length));
+          card.appendChild(stats);
 
-          if (!linkedAccs.length) {
-            const empty = document.createElement('p');
-            empty.className = 'text-[11px] text-jp-subtle py-1';
+          // Account name chips (show names of linked assets)
+          const details = document.createElement('div');
+          details.className = 'flex flex-wrap gap-1.5';
+          const items = [
+            ...linkedAccs.map(a => ({ icon: kindIcon(a.kind), name: a.name })),
+            ...linkedFds.map(f => ({ icon: '📅', name: f.bank }))
+          ];
+          if (!items.length) {
+            const empty = document.createElement('span');
+            empty.className = 'text-[11px] text-jp-subtle';
             empty.textContent = t('noLinkedAccounts');
-            body.appendChild(empty);
+            details.appendChild(empty);
           } else {
-            linkedAccs.forEach(acc => {
-              const row = document.createElement('div');
-              row.className = 'flex items-center gap-2 bg-white rounded-xl border border-jp-border px-2.5 py-2';
-              const owners = getAccountMemberIds(acc);
-              const shared = owners.length > 1 ? ` · +${owners.length - 1}` : '';
-              row.innerHTML = `<span class="text-sm">${kindIcon(acc.kind)}</span>
-                <div class="min-w-0 flex-1"><div class="text-xs font-bold truncate">${escHtml(acc.name)}</div>
-                <div class="text-[10px] text-jp-muted truncate">${escHtml(kindLabel(acc.kind))} · ${escHtml(formatMoney(acc.balance, acc.currency))}${escHtml(shared)}</div></div>`;
-              const actions = document.createElement('div');
-              actions.className = 'flex gap-1 flex-shrink-0';
-              const btnEdit = document.createElement('button');
-              btnEdit.type = 'button';
-              btnEdit.className = 'px-2 py-1 text-[10px] font-bold rounded-lg border border-jp-border bg-[#FAF7F2] hover:bg-[#F0EAE4]';
-              btnEdit.textContent = t('edit');
-              btnEdit.onclick = () => {
-                hideModal('modal-members-list');
-                setTimeout(() => openAccount(acc.id), 220);
-              };
-              const btnUnlink = document.createElement('button');
-              btnUnlink.type = 'button';
-              btnUnlink.className = 'px-2 py-1 text-[10px] font-bold rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100';
-              btnUnlink.textContent = t('unlink');
-              btnUnlink.onclick = () => {
-                const ids = getAccountMemberIds(acc).filter(id => id !== m.id);
-                acc.memberIds = ids;
-                syncPrimaryMemberId(acc);
-                saveState();
-                openMembersListModal();
-                renderAssets();
-                toast(t('unlinked'), 'info');
-              };
-              actions.appendChild(btnEdit);
-              actions.appendChild(btnUnlink);
-              row.appendChild(actions);
-              body.appendChild(row);
+            items.slice(0, 5).forEach(it => {
+              const chip = document.createElement('span');
+              chip.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold bg-[#FAF7F2] text-jp-text border border-jp-border/80 max-w-full';
+              chip.innerHTML = `<span>${escHtml(it.icon)}</span><span class="truncate">${escHtml(it.name)}</span>`;
+              details.appendChild(chip);
             });
+            if (items.length > 5) {
+              const more = document.createElement('span');
+              more.className = 'text-[10px] text-jp-muted font-semibold self-center';
+              more.textContent = t('andMore').replace('{n}', String(items.length - 5));
+              details.appendChild(more);
+            }
           }
+          card.appendChild(details);
 
-          // Linked term deposits
-          const fdTitle = document.createElement('div');
-          fdTitle.className = 'text-[10px] font-bold uppercase tracking-wider text-jp-muted pt-1.5';
-          fdTitle.textContent = t('linkedTerms');
-          body.appendChild(fdTitle);
-          if (!linkedFds.length) {
-            const empty = document.createElement('p');
-            empty.className = 'text-[11px] text-jp-subtle py-1';
-            empty.textContent = t('noLinkedTerms');
-            body.appendChild(empty);
-          } else {
-            linkedFds.forEach(fd => {
-              const row = document.createElement('div');
-              row.className = 'flex items-center gap-2 bg-white rounded-xl border border-jp-border px-2.5 py-2';
-              row.innerHTML = `<span class="text-sm">📅</span>
-                <div class="min-w-0 flex-1"><div class="text-xs font-bold truncate">${escHtml(fd.bank)}</div>
-                <div class="text-[10px] text-jp-muted truncate">${escHtml(formatMoney(fd.principal, fd.currency))} · ${escHtml(fd.dueDate || '')}</div></div>`;
-              const actions = document.createElement('div');
-              actions.className = 'flex gap-1 flex-shrink-0';
-              const btnEdit = document.createElement('button');
-              btnEdit.type = 'button';
-              btnEdit.className = 'px-2 py-1 text-[10px] font-bold rounded-lg border border-jp-border bg-[#FAF7F2] hover:bg-[#F0EAE4]';
-              btnEdit.textContent = t('edit');
-              btnEdit.onclick = () => {
-                hideModal('modal-members-list');
-                setTimeout(() => openFd(fd.id), 220);
-              };
-              const btnUnlink = document.createElement('button');
-              btnUnlink.type = 'button';
-              btnUnlink.className = 'px-2 py-1 text-[10px] font-bold rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100';
-              btnUnlink.textContent = t('unlink');
-              btnUnlink.onclick = () => {
-                const ids = getAccountMemberIds(fd).filter(id => id !== m.id);
-                fd.memberIds = ids;
-                syncPrimaryMemberId(fd);
-                saveState();
-                openMembersListModal();
-                renderAssets();
-                toast(t('unlinked'), 'info');
-              };
-              actions.appendChild(btnEdit);
-              actions.appendChild(btnUnlink);
-              row.appendChild(actions);
-              body.appendChild(row);
-            });
-          }
-
-          // Add buttons for this member
-          const addRow = document.createElement('div');
-          addRow.className = 'flex flex-wrap gap-1.5 pt-1';
-          const btnAddAcc = document.createElement('button');
-          btnAddAcc.type = 'button';
-          btnAddAcc.className = 'px-2.5 py-1 text-[10px] font-bold rounded-lg bg-jp-terracotta/10 text-jp-terracotta border border-jp-terracotta/30 hover:bg-jp-terracotta/20';
-          btnAddAcc.textContent = '+ ' + t('addAccountShort');
-          btnAddAcc.onclick = () => {
+          card.addEventListener('click', (ev) => {
+            if (ev.target.closest('button')) return;
             hideModal('modal-members-list');
-            setTimeout(() => {
-              openAccount(null);
-              // Pre-select this member as owner
-              accountMembers = [m.id];
-              const toggle = (mid) => {
-                if (accountMembers.includes(mid)) accountMembers = accountMembers.filter(x => x !== mid);
-                else accountMembers.push(mid);
-                memberChips('account-members', accountMembers, toggle);
-              };
-              memberChips('account-members', accountMembers, toggle);
-            }, 220);
-          };
-          const btnAddFd = document.createElement('button');
-          btnAddFd.type = 'button';
-          btnAddFd.className = 'px-2.5 py-1 text-[10px] font-bold rounded-lg bg-jp-honey/20 text-amber-800 border border-amber-200 hover:bg-jp-honey/30';
-          btnAddFd.textContent = '+ ' + t('addTermShort');
-          btnAddFd.onclick = () => {
-            hideModal('modal-members-list');
-            setTimeout(() => {
-              openFd(null);
-              fdMembers = [m.id];
-              const toggle = (mid) => {
-                if (fdMembers.includes(mid)) fdMembers = fdMembers.filter(x => x !== mid);
-                else fdMembers.push(mid);
-                memberChips('fd-members', fdMembers, toggle);
-              };
-              memberChips('fd-members', fdMembers, toggle);
-            }, 220);
-          };
-          addRow.appendChild(btnAddAcc);
-          addRow.appendChild(btnAddFd);
-          body.appendChild(addRow);
-
-          card.appendChild(body);
+            setTimeout(() => openMember(m.id, openMembersListModal), 220);
+          });
           list.appendChild(card);
         });
-
-        // Shared accounts section
-        const sharedAccs = (state.accounts || []).filter(a => isSharedOwnership(a));
-        const sharedFds = (state.fixedDeposits || []).filter(f => isSharedOwnership(f));
-        if (sharedAccs.length || sharedFds.length) {
-          const sharedCard = document.createElement('div');
-          sharedCard.className = 'bg-[#FAF7F2] rounded-2xl border border-dashed border-jp-border overflow-hidden';
-          sharedCard.innerHTML = `<div class="p-3"><div class="text-sm font-bold text-jp-text">${escHtml(t('sharedOwnership'))}</div><div class="text-[10px] text-jp-muted">${escHtml(t('sharedOwnershipHint'))}</div></div>`;
-          const sBody = document.createElement('div');
-          sBody.className = 'px-3 pb-3 space-y-1.5 border-t border-jp-border/60 pt-2';
-          sharedAccs.forEach(acc => {
-            const row = document.createElement('div');
-            row.className = 'flex items-center gap-2 bg-white rounded-xl border border-jp-border px-2.5 py-2';
-            row.innerHTML = `<span class="text-sm">${kindIcon(acc.kind)}</span><div class="min-w-0 flex-1"><div class="text-xs font-bold truncate">${escHtml(acc.name)}</div><div class="text-[10px] text-jp-muted">${escHtml(formatMoney(acc.balance, acc.currency))}</div></div>`;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'px-2 py-1 text-[10px] font-bold rounded-lg border border-jp-border bg-[#FAF7F2] hover:bg-[#F0EAE4]';
-            btn.textContent = t('edit');
-            btn.onclick = () => { hideModal('modal-members-list'); setTimeout(() => openAccount(acc.id), 220); };
-            row.appendChild(btn);
-            sBody.appendChild(row);
-          });
-          sharedFds.forEach(fd => {
-            const row = document.createElement('div');
-            row.className = 'flex items-center gap-2 bg-white rounded-xl border border-jp-border px-2.5 py-2';
-            row.innerHTML = `<span class="text-sm">📅</span><div class="min-w-0 flex-1"><div class="text-xs font-bold truncate">${escHtml(fd.bank)}</div><div class="text-[10px] text-jp-muted">${escHtml(formatMoney(fd.principal, fd.currency))}</div></div>`;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'px-2 py-1 text-[10px] font-bold rounded-lg border border-jp-border bg-[#FAF7F2] hover:bg-[#F0EAE4]';
-            btn.textContent = t('edit');
-            btn.onclick = () => { hideModal('modal-members-list'); setTimeout(() => openFd(fd.id), 220); };
-            row.appendChild(btn);
-            sBody.appendChild(row);
-          });
-          sharedCard.appendChild(sBody);
-          list.appendChild(sharedCard);
-        }
 
         showModal('modal-members-list');
       };
@@ -7360,10 +7583,14 @@
           'From': 'from', 'To': 'to', 'Type': 'type', 'Name': 'name', 'Currency': 'currency',
           'Members': 'members', 'Member': 'member', 'Relationship': 'relationship', 'Avatar': 'avatar', 'Colour': 'colour', 'Color': 'colour',
           'Notes': 'notes', 'Payment Due Day (1–31)': 'paymentDueDay',
+          'Owners': 'lblOwners', 'Payer': 'lblPayer', 'Trip (optional)': 'lblTripOptional',
+          'Balance': 'lblBalance', 'Account name': 'lblName', 'Payment due day': 'paymentDueDay',
+          'Linked accounts': 'linkedAccounts',
           '金額': 'amount', '類別': 'category', '戶口': 'account', '日期': 'date', '時間': 'time', '備註': 'note',
-          '由': 'from', '至': 'to', '類型': 'type', '名稱': 'name', '貨幣': 'currency',
+          '由': 'from', '至': 'to', '轉出': 'from', '轉入': 'to', '類型': 'type', '名稱': 'name', '貨幣': 'currency',
           '家庭成員': 'members', '成員': 'member', '關係': 'relationship', '頭像': 'avatar', '顏色': 'colour',
-          '付款到期日（1–31）': 'paymentDueDay'
+          '付款到期日（1–31）': 'paymentDueDay', '擁有人': 'lblOwners', '付款人': 'lblPayer',
+          '旅程（可選）': 'lblTripOptional', '結餘': 'lblBalance', '連結戶口': 'linkedAccounts'
         };
         if (!lab.dataset.i18nKey) {
           const raw = lab.textContent.trim();
