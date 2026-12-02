@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-4.3.1",
-  "notes": "v4.3.1: Fully offline-capable — local Tailwind, system fonts, no CDN required. SW caches entire app shell including JS.",
-  "notesZh": "v4.3.1：完整離線可用——本地 Tailwind、系統字體、無需 CDN。Service Worker 快取整個應用殼層（含 JS）。"
+  "version": "CatButler-4.3.2",
+  "notes": "v4.3.2: Contrast & readability fixes (opaque cards, solid buttons); purple cat app icon; Beni-imo palette enforced via CSS fallbacks.",
+  "notesZh": "v4.3.2：對比度與可讀性修復（不透明卡片、實色按鈕）；紫色貓圖示；以 CSS 後備強制紅芋色盤。"
 }
