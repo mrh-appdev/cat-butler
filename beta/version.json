@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.3.14",
-  "notes": "v5.3.14: Fixed broken Cancel/Close/Done buttons (icon styles no longer applied to text footer actions).",
-  "notesZh": "v5.3.14：修復取消／關閉／完成按鈕被誤套成圓形圖示樣式的問題。"
+  "version": "CatButler-5.3.15",
+  "notes": "v5.3.15: Add Record defaults trip to None (household); no auto-select of active/last trip.",
+  "notesZh": "v5.3.15：新增紀錄預設「無／家庭」旅程；不再自動選取進行中或上次的旅程。"
 }

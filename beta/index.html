@@ -2054,7 +2054,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.3.14';
+    const APP_VERSION = 'CatButler-5.3.15';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -4795,13 +4795,9 @@
       fillGroupedAccountsSelect(document.getElementById('tx-from'), tx?.fromAccountId, null, order, txMembers);
       fillGroupedAccountsSelect(document.getElementById('tx-to'), tx?.toAccountId, null, order, txMembers);
       // Trip options: chip-eligible active trips + current trip if editing archived
+      // New records always default to None (household) — never auto-link to an active trip
       const tripChoices = state.trips.filter(t => isTripChipEligible(t) || (tx && tx.tripId === t.id));
       let selectedTripId = tx?.tripId || '';
-      if (!selectedTripId) {
-        const eligible = state.trips.filter(t => isTripChipEligible(t));
-        if (eligible.length === 1) selectedTripId = eligible[0].id;
-        else if (state.ui && state.ui.lastTripId && eligible.some(t => t.id === state.ui.lastTripId)) selectedTripId = state.ui.lastTripId;
-      }
       const tripSel = document.getElementById('tx-trip');
       fillSelect(tripSel, [{ id: '', name: state.lang === 'zh' ? '無（家庭）' : 'None (Household)' }, ...tripChoices], t => t.id, t => t.name || t.id, selectedTripId);
       const renderTxTripChips = () => {
