@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.3.5",
-  "notes": "v5.3.5: Apple-inspired UX — Settings as navigation groups, avatar-only asset owners, calmer member previews, progressive trip options, smoother modals.",
-  "notesZh": "v5.3.5：介面精簡——設定頁改為分組導覽、資產卡片僅顯示擁有人頭像、成員預覽更簡潔、旅程選項分層、彈窗更順暢。"
+  "version": "CatButler-5.3.6",
+  "notes": "v5.3.6: Scrollable Add Account/Term with sticky Save; Account/Term tabs from Edit Member; trip payers include guests; clearer equal split; fixed return path bugs.",
+  "notesZh": "v5.3.6：新增戶口／定期可捲動並固定儲存列；成員頁以分頁新增；旅程付款人含訪客；均分更清晰；修正返回路徑。"
 }

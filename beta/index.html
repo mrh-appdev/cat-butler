@@ -880,8 +880,8 @@
   <!-- ===================== MODALS ===================== -->
 
   <!-- Transaction Modal -->
-  <div id="modal-tx" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
-    <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[90vh] overflow-y-auto">
+  <div id="modal-tx" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+    <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col">
       <div class="bg-gradient-to-r from-[#DFD3DF] via-[#fbf6e9] to-[#DFD3DF] px-4 py-3.5 border-b border-[#d6c7e8] flex justify-between items-center gap-3 flex-shrink-0 sticky top-0 z-10">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-white/90 border border-[#d6c7e8] flex items-center justify-center text-base flex-shrink-0 shadow-sm">📝</div>
@@ -889,7 +889,7 @@
         </div>
         <button type="button" data-close="modal-tx" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-[#d6c7e8]/80 text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0">&times;</button>
       </div>
-      <form id="form-tx" class="p-5 space-y-4">
+      <form id="form-tx" class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1 min-h-0">
         <input type="hidden" id="tx-id">
         <div class="grid grid-cols-3 gap-1 bg-[#F0EAE4] p-1 rounded-xl">
           <button type="button" data-txtype="EXPENSE" class="tx-type-btn py-2 text-xs font-bold rounded-lg bg-white text-rose-600 shadow-sm">Expense</button>
@@ -909,32 +909,33 @@
             <label class="block text-xs font-bold text-jp-muted mb-1" id="lbl-tx-account">Account</label>
             <select id="tx-account" class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm"></select>
           </div>
-          <div class="bg-purple-50/50 p-3 rounded-xl border border-purple-200/60 space-y-2">
-            <label class="block text-xs font-bold text-purple-900" id="lbl-tx-trip">Trip (optional)</label>
+          <div class="bg-[#FAF7F2] p-3 rounded-xl border border-jp-border space-y-2">
+            <label class="block text-[11px] font-semibold text-jp-muted" id="lbl-tx-trip">Trip (optional)</label>
             <div id="tx-trip-chips" class="flex flex-wrap gap-1.5"></div>
             <select id="tx-trip" class="hidden" aria-hidden="true" tabindex="-1"></select>
-            <div id="tx-trip-split-opts" class="hidden space-y-2">
-              <button type="button" id="btn-tx-trip-advanced" class="text-[11px] font-semibold text-purple-800 underline-offset-2 hover:underline">
-                <span id="lbl-tx-trip-advanced">Settlement options</span>
-              </button>
-              <div id="tx-trip-advanced-panel" class="hidden space-y-2 pt-2 border-t border-purple-200/80">
-                <label class="flex items-center gap-2 text-[11px] font-semibold text-purple-900">
-                  <input type="checkbox" id="tx-exclude-trip-split" class="rounded"> <span id="lbl-tx-exclude-split">Exclude from trip settlement (personal)</span>
-                </label>
-                <div>
-                  <label class="block text-[10px] font-bold uppercase tracking-wider text-purple-900/80 mb-1.5" id="lbl-tx-payer">Payer</label>
-                  <div id="tx-trip-payers" class="flex flex-wrap gap-2"></div>
-                  <select id="tx-trip-paid-by" class="hidden" aria-hidden="true" tabindex="-1"></select>
-                </div>
-                <div>
-                  <label class="block text-[10px] font-bold uppercase tracking-wider text-purple-900/80 mb-1" id="lbl-tx-split-with">Split with</label>
-                  <select id="tx-trip-split-mode" class="w-full px-2 py-1.5 bg-white border border-purple-200 rounded-lg text-xs mb-1">
-                    <option value="all_trip">Everyone on this trip</option>
-                    <option value="custom">Custom (use Members chips above)</option>
-                  </select>
-                  <p class="text-[10px] text-purple-900/70" id="lbl-tx-split-hint">Custom uses the Members row as the split set.</p>
+            <div id="tx-trip-split-opts" class="hidden space-y-3 pt-1">
+              <label class="flex items-center gap-2 text-[11px] font-semibold text-jp-text">
+                <input type="checkbox" id="tx-exclude-trip-split" class="rounded"> <span id="lbl-tx-exclude-split">Personal — exclude from settlement</span>
+              </label>
+              <div id="tx-trip-people-wrap" class="space-y-1.5">
+                <label class="block text-[11px] font-semibold text-jp-muted" id="lbl-tx-payer">Who paid? (tap to select)</label>
+                <div id="tx-trip-payers" class="flex flex-wrap gap-2"></div>
+                <select id="tx-trip-paid-by" class="hidden" aria-hidden="true" tabindex="-1"></select>
+                <p class="text-[10px] text-jp-subtle" id="lbl-tx-payer-hint">Includes household members and trip guests.</p>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-jp-muted mb-1" id="lbl-tx-split-with">Split</label>
+                <select id="tx-trip-split-mode" class="w-full px-3 py-2.5 bg-white border border-jp-border rounded-xl text-xs font-semibold mb-1.5">
+                  <option value="all_trip">Equal · everyone on this trip</option>
+                  <option value="custom">Equal · custom people</option>
+                </select>
+                <div id="tx-trip-split-custom" class="hidden space-y-1.5">
+                  <div id="tx-trip-split-chips" class="flex flex-wrap gap-2"></div>
+                  <p class="text-[10px] text-jp-subtle" id="lbl-tx-split-hint">Equal shares among selected people. Ratio splits are not supported yet.</p>
                 </div>
               </div>
+              <button type="button" id="btn-tx-trip-advanced" class="hidden"></button>
+              <div id="tx-trip-advanced-panel" class="hidden"></div>
             </div>
           </div>
         </div>
@@ -985,55 +986,59 @@
   </div>
 
   <!-- Account Modal -->
-  <div id="modal-account" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
-    <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden transform scale-95 transition-transform">
-      <div class="bg-gradient-to-r from-[#DFD3DF] via-[#fbf6e9] to-[#DFD3DF] px-4 py-3.5 border-b border-[#d6c7e8] flex justify-between items-center gap-3 flex-shrink-0">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-white/90 border border-[#d6c7e8] flex items-center justify-center text-base flex-shrink-0 shadow-sm">🏦</div>
-          <h3 id="account-title" class="text-base font-extrabold text-jp-terracotta truncate">Add Account</h3>
+  <div id="modal-account" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+    <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col">
+      <div class="px-4 pt-3 pb-2 border-b border-jp-border flex-shrink-0 bg-jp-card">
+        <div class="flex justify-between items-center gap-3 mb-2">
+          <h3 id="account-title" class="text-[17px] font-bold text-jp-text truncate">Add Account</h3>
+          <button type="button" data-close="modal-account" class="w-8 h-8 rounded-full bg-[#F0EAE4] text-jp-muted hover:text-jp-text flex items-center justify-center text-lg font-bold transition flex-shrink-0">&times;</button>
         </div>
-        <button type="button" data-close="modal-account" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-[#d6c7e8]/80 text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0">&times;</button>
+        <div id="asset-type-tabs" class="grid grid-cols-2 gap-1 p-1 bg-[#F0EAE4] rounded-xl">
+          <button type="button" id="tab-asset-account" class="asset-type-tab py-2 text-xs font-bold rounded-lg bg-white text-jp-text shadow-sm">Account</button>
+          <button type="button" id="tab-asset-term" class="asset-type-tab py-2 text-xs font-bold rounded-lg text-jp-muted">Term</button>
+        </div>
       </div>
-      <form id="form-account" class="p-5 space-y-4">
+      <form id="form-account" class="p-4 space-y-4 overflow-y-auto flex-1 min-h-0">
         <input type="hidden" id="account-id">
         <div>
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Type</label>
-          <select id="account-kind" class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold">
+          <label class="block text-[11px] font-semibold text-jp-muted mb-1.5">Type</label>
+          <select id="account-kind" class="w-full px-4 py-3 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold">
             <option value="BANK">Liquid Bank / Savings</option>
             <option value="WALLET">Prepaid Wallet / Float</option>
             <option value="CREDIT">Credit Card</option>
           </select>
         </div>
         <div>
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Name</label>
-          <input type="text" id="account-name" required class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold" placeholder="e.g. HSBC, Octopus">
+          <label class="block text-[11px] font-semibold text-jp-muted mb-1.5">Name</label>
+          <input type="text" id="account-name" required class="w-full px-4 py-3 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold" placeholder="e.g. HSBC, Octopus">
         </div>
-        <div class="bg-[#FAF7F2] rounded-2xl border border-jp-border p-4 grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Balance</label>
-            <input type="text" inputmode="decimal" data-money="1" data-allow-negative="1" autocomplete="off" id="account-balance" required class="w-full px-3 py-2.5 bg-white border border-jp-border rounded-xl text-base font-extrabold text-jp-text" placeholder="0.00">
+            <label class="block text-[11px] font-semibold text-jp-muted mb-1.5">Balance</label>
+            <input type="text" inputmode="decimal" data-money="1" data-allow-negative="1" autocomplete="off" id="account-balance" required class="w-full px-3 py-3 bg-[#FAF7F2] border border-jp-border rounded-xl text-base font-extrabold text-jp-text" placeholder="0.00">
           </div>
           <div>
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Currency</label>
-            <select id="account-currency" class="w-full px-3 py-2.5 bg-white border border-jp-border rounded-xl text-sm font-bold"></select>
+            <label class="block text-[11px] font-semibold text-jp-muted mb-1.5">Currency</label>
+            <select id="account-currency" class="w-full px-3 py-3 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-bold"></select>
           </div>
         </div>
         <div>
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1" id="lbl-account-owners">Owners</label>
+          <label class="block text-[11px] font-semibold text-jp-muted mb-1.5" id="lbl-account-owners">Owners</label>
           <div id="account-members" class="flex flex-wrap gap-2"></div>
         </div>
         <div id="account-credit-opts" class="hidden space-y-2 bg-rose-50/60 p-3 rounded-xl border border-rose-200/70">
-          <label class="block text-xs font-bold text-jp-muted mb-1">Payment Due Day (1–31)</label>
-          <input type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="31" id="account-due-day" class="w-full px-4 py-2.5 bg-white border border-jp-border rounded-xl text-sm" placeholder="28">
+          <label class="block text-[11px] font-semibold text-jp-muted mb-1.5">Payment Due Day (1–31)</label>
+          <input type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="31" id="account-due-day" class="w-full px-4 py-3 bg-white border border-jp-border rounded-xl text-sm" placeholder="28">
         </div>
-        <div class="flex justify-between gap-3">
-          <button type="button" id="btn-account-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
-          <div class="flex gap-2 ml-auto">
-            <button type="button" data-close="modal-account" class="px-4 py-2.5 border border-jp-border text-jp-muted text-xs font-semibold rounded-xl">Cancel</button>
-            <button type="submit" class="px-5 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl shadow">Save</button>
-          </div>
-        </div>
+        <div class="h-2"></div>
       </form>
+      <div class="px-4 py-3 border-t border-jp-border flex justify-between gap-3 flex-shrink-0 bg-jp-card">
+        <button type="button" id="btn-account-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
+        <div class="flex gap-2 ml-auto">
+          <button type="button" data-close="modal-account" class="px-4 py-2.5 text-jp-muted text-xs font-semibold rounded-xl">Cancel</button>
+          <button type="submit" form="form-account" class="px-5 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl shadow">Save</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1202,7 +1207,7 @@
         </div>
         <button type="button" data-close="modal-member" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-[#d6c7e8]/80 text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0">&times;</button>
       </div>
-      <form id="form-member" class="p-5 space-y-4">
+      <form id="form-member" class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1 min-h-0">
         <input type="hidden" id="member-id">
         <div>
           <label class="block text-xs font-bold text-jp-muted mb-1">Name</label>
@@ -1243,10 +1248,10 @@
         <!-- Linked accounts / terms (existing members only) -->
         <div id="member-linked-section" class="hidden space-y-2 border-t border-jp-border pt-3">
           <div class="flex items-center justify-between gap-2">
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted" id="lbl-member-linked">Linked accounts</label>
+            <label class="block text-[11px] font-semibold text-jp-muted" id="lbl-member-linked">Linked accounts</label>
             <div class="flex gap-1.5">
-              <button type="button" id="btn-member-add-acc" class="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-jp-terracotta/10 text-jp-terracotta border border-jp-terracotta/30">+ Account</button>
-              <button type="button" id="btn-member-add-fd" class="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-jp-honey/20 text-amber-800 border border-amber-200">+ Term</button>
+              <button type="button" id="btn-member-add-acc" class="px-3 py-1.5 text-[11px] font-bold rounded-lg bg-jp-terracotta text-white shadow-sm">+ Account / Term</button>
+              <button type="button" id="btn-member-add-fd" class="hidden">+ Term</button>
             </div>
           </div>
           <div id="member-linked-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
@@ -1369,68 +1374,70 @@
   </div>
 
   <!-- FD Modal -->
-  <div id="modal-fd" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
-    <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden transform scale-95 transition-transform">
-      <div class="bg-gradient-to-r from-[#DFD3DF] via-[#fbf6e9] to-[#DFD3DF] px-4 py-3.5 border-b border-[#d6c7e8] flex justify-between items-center gap-3 flex-shrink-0">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-white/90 border border-[#d6c7e8] flex items-center justify-center text-base flex-shrink-0 shadow-sm">📈</div>
-          <h3 id="fd-title" class="text-base font-extrabold text-jp-terracotta truncate">Term Investment</h3>
+  <div id="modal-fd" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+    <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col">
+      <div class="px-4 pt-3 pb-2 border-b border-jp-border flex-shrink-0 bg-jp-card">
+        <div class="flex justify-between items-center gap-3 mb-2">
+          <h3 id="fd-title" class="text-[17px] font-bold text-jp-text truncate">Term Investment</h3>
+          <button type="button" data-close="modal-fd" class="w-8 h-8 rounded-full bg-[#F0EAE4] text-jp-muted hover:text-jp-text flex items-center justify-center text-lg font-bold transition flex-shrink-0">&times;</button>
         </div>
-        <button type="button" data-close="modal-fd" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-[#d6c7e8]/80 text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0">&times;</button>
+        <div id="fd-type-tabs" class="grid grid-cols-2 gap-1 p-1 bg-[#F0EAE4] rounded-xl">
+          <button type="button" id="tab-fd-account" class="asset-type-tab py-2 text-xs font-bold rounded-lg text-jp-muted">Account</button>
+          <button type="button" id="tab-fd-term" class="asset-type-tab py-2 text-xs font-bold rounded-lg bg-white text-jp-text shadow-sm">Term</button>
+        </div>
       </div>
-      <form id="form-fd" class="p-5 space-y-4">
+      <form id="form-fd" class="p-4 space-y-4 overflow-y-auto flex-1 min-h-0">
         <input type="hidden" id="fd-id">
         <div>
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Bank / Institution</label>
-          <input type="text" id="fd-bank" required class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold">
+          <label class="block text-[11px] font-semibold text-jp-muted mb-1.5">Bank / Institution</label>
+          <input type="text" id="fd-bank" required class="w-full px-4 py-3 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold">
         </div>
-        <div class="bg-[#FAF7F2] rounded-2xl border border-jp-border p-4 grid grid-cols-3 gap-3">
+        <div class="grid grid-cols-3 gap-3">
           <div class="col-span-2">
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Principal</label>
-            <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="fd-principal" required class="w-full px-3 py-2.5 bg-white border border-jp-border rounded-xl text-base font-extrabold text-jp-text" placeholder="0.00">
+            <label class="block text-[11px] font-semibold text-jp-muted mb-1.5">Principal</label>
+            <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="fd-principal" required class="w-full px-3 py-3 bg-[#FAF7F2] border border-jp-border rounded-xl text-base font-extrabold text-jp-text" placeholder="0.00">
           </div>
           <div>
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1">Currency</label>
-            <select id="fd-currency" class="w-full px-2 py-2.5 bg-white border border-jp-border rounded-xl text-xs font-bold"></select>
+            <label class="block text-[11px] font-semibold text-jp-muted mb-1.5">Currency</label>
+            <select id="fd-currency" class="w-full px-2 py-3 bg-[#FAF7F2] border border-jp-border rounded-xl text-xs font-bold"></select>
           </div>
         </div>
         <div id="fd-source-wrap">
-          <label class="block text-xs font-bold text-jp-muted mb-1" id="lbl-fd-source">From liquid account (optional)</label>
-          <select id="fd-source-account" class="w-full px-3 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold"></select>
-          <p class="text-[10px] text-jp-muted mt-1" id="fd-source-hint">New FD: optionally debit a liquid account (auto FX conversion). On maturity principal returns (not income); interest as income.</p>
+          <label class="block text-[11px] font-semibold text-jp-muted mb-1.5" id="lbl-fd-source">From liquid account (optional)</label>
+          <select id="fd-source-account" class="w-full px-3 py-3 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold"></select>
+          <p class="text-[10px] text-jp-muted mt-1.5 leading-relaxed" id="fd-source-hint">New FD: optionally debit a liquid account. On maturity, principal returns; interest is income.</p>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-jp-muted mb-1.5" id="lbl-fd-return">Expected return</label>
+          <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="fd-expected-return" required class="w-full px-4 py-3 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold" value="0.00" placeholder="0.00">
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-jp-muted mb-1.5" id="lbl-fd-owners">Owners</label>
+          <div id="fd-members" class="flex flex-wrap gap-2"></div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-jp-muted mb-1" id="lbl-fd-return">Expected return</label>
-            <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="fd-expected-return" required class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold" value="0.00" placeholder="0.00">
+            <label class="block text-[11px] font-semibold text-jp-muted mb-1.5">Start</label>
+            <input type="date" id="fd-start" required class="w-full px-3 py-3 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm">
           </div>
           <div>
-            <label class="block text-xs font-bold text-jp-muted mb-1" id="lbl-fd-owners">Owners</label>
-            <div id="fd-members" class="flex flex-wrap gap-2 mt-1"></div>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-jp-muted mb-1">Start</label>
-            <input type="date" id="fd-start" required class="w-full px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl text-xs">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-jp-muted mb-1">Maturity</label>
-            <input type="date" id="fd-due" required class="w-full px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl text-xs">
+            <label class="block text-[11px] font-semibold text-jp-muted mb-1.5">Maturity</label>
+            <input type="date" id="fd-due" required class="w-full px-3 py-3 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm">
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-jp-muted mb-1">Notes</label>
-          <input type="text" id="fd-notes" class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm">
+          <label class="block text-[11px] font-semibold text-jp-muted mb-1.5">Notes</label>
+          <input type="text" id="fd-notes" class="w-full px-4 py-3 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm">
         </div>
-        <div class="flex justify-between gap-3">
-          <button type="button" id="btn-fd-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
-          <div class="flex gap-2 ml-auto">
-            <button type="button" data-close="modal-fd" class="px-4 py-2.5 border border-jp-border text-jp-muted text-xs font-semibold rounded-xl">Cancel</button>
-            <button type="submit" class="px-5 py-2.5 bg-jp-honey text-white text-xs font-semibold rounded-xl shadow">Save</button>
-          </div>
-        </div>
+        <div class="h-2"></div>
       </form>
+      <div class="px-4 py-3 border-t border-jp-border flex justify-between gap-3 flex-shrink-0 bg-jp-card">
+        <button type="button" id="btn-fd-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
+        <div class="flex gap-2 ml-auto">
+          <button type="button" data-close="modal-fd" class="px-4 py-2.5 text-jp-muted text-xs font-semibold rounded-xl">Cancel</button>
+          <button type="submit" form="form-fd" class="px-5 py-2.5 bg-jp-honey text-white text-xs font-semibold rounded-xl shadow">Save</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1891,7 +1898,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.3.5';
+    const APP_VERSION = 'CatButler-5.3.6';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -2339,6 +2346,8 @@
     let fdMembers = [];
     let tripMembers = [];
     let txPayers = [];
+    let txPayerKeys = [];
+    let txSplitKeys = [];
     let ruleMembers = [];
     let confirmCb = null;
     let pinCb = null;
@@ -4587,35 +4596,49 @@
         mk('', state.lang === 'zh' ? '無' : 'None');
         tripChoices.forEach(tr => mk(tr.id, tr.name || tr.id));
       };
+      // Payer keys use trip party keys: m:<id> or g:<id>
+      txPayerKeys = [];
+      txSplitKeys = [];
       const syncTxTripSplitOpts = () => {
         const wrap = document.getElementById('tx-trip-split-opts');
         const tid = tripSel.value || '';
         if (wrap) wrap.classList.toggle('hidden', !tid || txType === 'TRANSFER');
         if (!tid) return;
         const tr = getTrip(tid);
-        const partyIds = (tr && tr.memberIds && tr.memberIds.length) ? [...tr.memberIds] : state.members.map(x => x.id);
-        // Only seed payers once per open when empty
-        if (!txPayers.length) {
-          if (tx && Array.isArray(tx.tripPaidByIds) && tx.tripPaidByIds.length) txPayers = [...tx.tripPaidByIds];
-          else if (tx && tx.tripPaidBy && tx.tripPaidBy.id && tx.tripPaidBy.type !== 'guest') txPayers = [tx.tripPaidBy.id];
-          else if (txMembers[0] && txMembers[0] !== 'common') txPayers = [txMembers[0]];
-          else if (partyIds[0]) txPayers = [partyIds[0]];
+        const partyKeys = tripPartyKeys(tr);
+        // Seed payers
+        if (!txPayerKeys.length) {
+          if (tx && tx.tripPaidBy && tx.tripPaidBy.id) {
+            txPayerKeys = [tripPartyKey(tx.tripPaidBy.type === 'guest' ? 'guest' : 'member', tx.tripPaidBy.id)];
+          } else if (tx && Array.isArray(tx.tripPaidByIds) && tx.tripPaidByIds.length) {
+            txPayerKeys = tx.tripPaidByIds.map(id => tripPartyKey('member', id));
+          } else if (txMembers[0] && txMembers[0] !== 'common') {
+            txPayerKeys = [tripPartyKey('member', txMembers[0])];
+          } else if (partyKeys[0]) {
+            txPayerKeys = [partyKeys[0]];
+          }
+        }
+        if (!txSplitKeys.length && tx && Array.isArray(tx.tripSplitIds) && tx.tripSplitIds.length) {
+          txSplitKeys = tx.tripSplitIds.map(String);
         }
         const payerBox = document.getElementById('tx-trip-payers');
         if (payerBox) {
           payerBox.innerHTML = '';
-          partyIds.forEach(mid => {
-            const m = getMember(mid);
-            const on = txPayers.includes(mid);
+          partyKeys.forEach(key => {
+            const label = getTripPartyLabel(tr, key);
+            const on = txPayerKeys.includes(key);
             const b = document.createElement('button');
             b.type = 'button';
-            b.className = `chip-btn px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1 ${on ? 'text-white border-transparent' : 'bg-white text-jp-text border-purple-200'}`;
-            if (on) b.style.backgroundColor = m.color || '#6A4C9C';
-            b.innerHTML = `<span>${escHtml(m.avatar || '👤')}</span><span>${escHtml(m.name)}</span>`;
+            b.className = `chip-btn px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1 ${on ? 'bg-jp-terracotta text-white border-jp-terracotta' : 'bg-white text-jp-text border-jp-border'}`;
+            const isGuest = String(key).startsWith('g:');
+            b.innerHTML = `<span>${isGuest ? '🧳' : '👤'}</span><span>${escHtml(label)}</span>`;
             b.onclick = () => {
-              if (txPayers.includes(mid)) txPayers = txPayers.filter(x => x !== mid);
-              else txPayers.push(mid);
-              if (!txPayers.length) txPayers = [mid];
+              // single primary payer for clarity; allow multi by toggle
+              if (txPayerKeys.includes(key)) txPayerKeys = txPayerKeys.filter(x => x !== key);
+              else txPayerKeys = [key]; // primary single select feels clearer
+              if (!txPayerKeys.length) txPayerKeys = [key];
+              // keep legacy txPayers in sync for member-only paths
+              txPayers = txPayerKeys.filter(k => k.startsWith('m:')).map(k => k.slice(2));
               syncTxTripSplitOpts();
             };
             payerBox.appendChild(b);
@@ -4623,10 +4646,10 @@
           const paidSel = document.getElementById('tx-trip-paid-by');
           if (paidSel) {
             paidSel.innerHTML = '';
-            const primary = txPayers[0];
+            const primary = txPayerKeys[0];
             if (primary) {
               const o = document.createElement('option');
-              o.value = 'm:' + primary;
+              o.value = primary;
               o.selected = true;
               paidSel.appendChild(o);
             }
@@ -4636,25 +4659,34 @@
         if (excl && !excl.dataset.touched) excl.checked = !!(tx && tx.excludeFromTripSplit);
         const mode = document.getElementById('tx-trip-split-mode');
         if (mode && !mode.dataset.touched) mode.value = (tx && tx.tripSplitIds && tx.tripSplitIds.length) ? 'custom' : 'all_trip';
-        // Auto-open advanced panel when editing a trip tx with non-default settlement
-        const adv = document.getElementById('tx-trip-advanced-panel');
-        const hasAdvanced = !!(tx && (tx.excludeFromTripSplit || (tx.tripSplitIds && tx.tripSplitIds.length) || (tx.tripPaidByIds && tx.tripPaidByIds.length > 1)));
-        if (adv && hasAdvanced) adv.classList.remove('hidden');
+        const customWrap = document.getElementById('tx-trip-split-custom');
+        if (customWrap) customWrap.classList.toggle('hidden', !(mode && mode.value === 'custom'));
+        const splitBox = document.getElementById('tx-trip-split-chips');
+        if (splitBox && mode && mode.value === 'custom') {
+          if (!txSplitKeys.length) txSplitKeys = [...partyKeys];
+          splitBox.innerHTML = '';
+          partyKeys.forEach(key => {
+            const label = getTripPartyLabel(tr, key);
+            const on = txSplitKeys.includes(key);
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `chip-btn px-3 py-1.5 rounded-xl text-xs font-semibold border ${on ? 'bg-jp-sage text-white border-jp-sage' : 'bg-white text-jp-text border-jp-border'}`;
+            b.textContent = label;
+            b.onclick = () => {
+              if (txSplitKeys.includes(key)) txSplitKeys = txSplitKeys.filter(x => x !== key);
+              else txSplitKeys.push(key);
+              if (!txSplitKeys.length) txSplitKeys = [key];
+              syncTxTripSplitOpts();
+            };
+            splitBox.appendChild(b);
+          });
+        }
       };
-      const advBtn = document.getElementById('btn-tx-trip-advanced');
-      if (advBtn) {
-        const lab = document.getElementById('lbl-tx-trip-advanced');
-        if (lab) lab.textContent = t('tripAdvanced');
-        advBtn.onclick = () => {
-          const panel = document.getElementById('tx-trip-advanced-panel');
-          if (panel) panel.classList.toggle('hidden');
-        };
-      }
       const exclEl = document.getElementById('tx-exclude-trip-split');
       if (exclEl) exclEl.onchange = () => { exclEl.dataset.touched = '1'; };
       const modeEl = document.getElementById('tx-trip-split-mode');
-      if (modeEl) modeEl.onchange = () => { modeEl.dataset.touched = '1'; };
-      if (tripSel) tripSel.onchange = () => { renderTxTripChips(); syncTxTripSplitOpts(); };
+      if (modeEl) modeEl.onchange = () => { modeEl.dataset.touched = '1'; syncTxTripSplitOpts(); };
+      if (tripSel) tripSel.onchange = () => { txPayerKeys = []; txSplitKeys = []; renderTxTripChips(); syncTxTripSplitOpts(); };
       renderTxTripChips();
       syncTxTripSplitOpts();
       if (txType === 'TRANSFER') {
@@ -4722,15 +4754,20 @@
       }
     }
 
-    function openAccount(id) {
+    function openAccount(id, opts = {}) {
       const acc = id ? state.accounts.find(a => a.id === id) : null;
-      document.getElementById('account-title').textContent = acc ? (state.lang==='zh'?'編輯戶口':'Edit Account') : t('addAccount');
+      const showTabs = !!(opts.showTabs && !acc);
+      const tabs = document.getElementById('asset-type-tabs');
+      if (tabs) tabs.classList.toggle('hidden', !showTabs);
+      if (opts.returnTo) modalReturnMap['modal-account'] = opts.returnTo;
+      else if (!opts.keepReturn) delete modalReturnMap['modal-account'];
+      document.getElementById('account-title').textContent = acc ? (state.lang==='zh'?'編輯戶口':'Edit Account') : (state.lang==='zh'?'新增戶口':'Add Account');
       document.getElementById('account-id').value = acc ? acc.id : '';
       document.getElementById('account-kind').value = acc ? acc.kind : 'BANK';
       document.getElementById('account-name').value = acc ? acc.name : '';
       document.getElementById('account-balance').value = acc ? formatMoneyInput(acc.balance) : '';
       fillSelect(document.getElementById('account-currency'), allCurrencies().map(c => ({ c })), x => x.c, x => x.c, acc?.currency || 'HKD');
-      accountMembers = acc ? [...getAccountMemberIds(acc)] : [];
+      accountMembers = acc ? [...getAccountMemberIds(acc)] : (opts.seedOwners ? [...opts.seedOwners] : []);
       const toggleAccMember = (mid) => {
         if (accountMembers.includes(mid)) accountMembers = accountMembers.filter(x => x !== mid);
         else accountMembers.push(mid);
@@ -4740,6 +4777,20 @@
       document.getElementById('account-due-day').value = acc?.paymentDueDay || '';
       document.getElementById('account-credit-opts').classList.toggle('hidden', (acc?.kind || 'BANK') !== 'CREDIT');
       document.getElementById('btn-account-delete').classList.toggle('hidden', !acc);
+      // Tab: Account active
+      const tabA = document.getElementById('tab-asset-account');
+      const tabT = document.getElementById('tab-asset-term');
+      if (tabA && tabT) {
+        tabA.className = 'asset-type-tab py-2 text-xs font-bold rounded-lg bg-white text-jp-text shadow-sm';
+        tabT.className = 'asset-type-tab py-2 text-xs font-bold rounded-lg text-jp-muted';
+        tabT.onclick = () => {
+          const ret = modalReturnMap['modal-account'];
+          const seeds = [...accountMembers];
+          delete modalReturnMap['modal-account'];
+          hideModal('modal-account');
+          setTimeout(() => openFd(null, { showTabs: true, returnTo: ret, seedOwners: seeds, keepReturn: true }), 200);
+        };
+      }
       showModal('modal-account');
     }
 
@@ -5078,9 +5129,7 @@
         });
       }
       const btnAddAcc = document.getElementById('btn-member-add-acc');
-      if (btnAddAcc) btnAddAcc.textContent = '+ ' + t('addAccountShort');
-      const btnAddFd = document.getElementById('btn-member-add-fd');
-      if (btnAddFd) btnAddFd.textContent = '+ ' + t('addTermShort');
+      if (btnAddAcc) btnAddAcc.textContent = state.lang === 'zh' ? '+ 戶口／定期' : '+ Account / Term';
       const av = document.getElementById('member-avatars');
       const hiddenAv = document.getElementById('member-avatar');
       const customInp = document.getElementById('member-avatar-custom');
@@ -5245,32 +5294,28 @@
           });
           const btnAddAcc = document.getElementById('btn-member-add-acc');
           const btnAddFd = document.getElementById('btn-member-add-fd');
-          if (btnAddAcc) btnAddAcc.onclick = () => {
-            hideModal('modal-member');
+          const openAssetForMember = (kind) => {
+            // Prevent returning to members list mid-flow (that was sending users to Settings)
+            delete modalReturnMap['modal-member'];
+            const memberId = m.id;
+            const ret = returnTo;
+            const resumeMember = () => openMember(memberId, ret);
+            // Hide without returnFn
+            const mm = document.getElementById('modal-member');
+            if (mm) {
+              mm.classList.add('opacity-0', 'pointer-events-none');
+              setTimeout(() => mm.classList.add('hidden'), 200);
+            }
             setTimeout(() => {
-              openAccount(null);
-              accountMembers = [m.id];
-              const toggle = (mid) => {
-                if (accountMembers.includes(mid)) accountMembers = accountMembers.filter(x => x !== mid);
-                else accountMembers.push(mid);
-                memberChips('account-members', accountMembers, toggle);
-              };
-              memberChips('account-members', accountMembers, toggle);
+              if (kind === 'term') {
+                openFd(null, { showTabs: true, returnTo: resumeMember, seedOwners: [memberId] });
+              } else {
+                openAccount(null, { showTabs: true, returnTo: resumeMember, seedOwners: [memberId] });
+              }
             }, 220);
           };
-          if (btnAddFd) btnAddFd.onclick = () => {
-            hideModal('modal-member');
-            setTimeout(() => {
-              openFd(null);
-              fdMembers = [m.id];
-              const toggle = (mid) => {
-                if (fdMembers.includes(mid)) fdMembers = fdMembers.filter(x => x !== mid);
-                else fdMembers.push(mid);
-                memberChips('fd-members', fdMembers, toggle);
-              };
-              memberChips('fd-members', fdMembers, toggle);
-            }, 220);
-          };
+          if (btnAddAcc) btnAddAcc.onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); openAssetForMember('account'); };
+          if (btnAddFd) btnAddFd.onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); openAssetForMember('term'); };
         } else {
           linkedSec.classList.add('hidden');
         }
@@ -5279,9 +5324,14 @@
       showModal('modal-member');
     }
 
-    function openFd(id) {
+    function openFd(id, opts = {}) {
       const fd = id ? state.fixedDeposits.find(f => f.id === id) : null;
-      document.getElementById('fd-title').textContent = fd ? (state.lang==='zh'?'編輯定期':'Edit Term') : t('addTerm');
+      const showTabs = !!(opts.showTabs && !fd);
+      const tabs = document.getElementById('fd-type-tabs');
+      if (tabs) tabs.classList.toggle('hidden', !showTabs);
+      if (opts.returnTo) modalReturnMap['modal-fd'] = opts.returnTo;
+      else if (!opts.keepReturn) delete modalReturnMap['modal-fd'];
+      document.getElementById('fd-title').textContent = fd ? (state.lang==='zh'?'編輯定期':'Edit Term') : (state.lang==='zh'?'新增定期':'Add Term');
       document.getElementById('fd-id').value = fd ? fd.id : '';
       document.getElementById('fd-bank').value = fd ? fd.bank : '';
       document.getElementById('fd-principal').value = fd ? formatMoneyInput(fd.principal) : '';
@@ -5289,7 +5339,7 @@
       const srcSel = document.getElementById('fd-source-account');
       if (srcSel) {
         const liquids = (state.accounts || []).filter(a => a.kind !== 'CREDIT');
-        srcSel.innerHTML = '<option value="">' + (state.lang === 'zh' ? '— 不扣活期（舊有／只登記）—' : '— No liquid debit (register only) —') + '</option>';
+        srcSel.innerHTML = '<option value="">' + (state.lang === 'zh' ? '— 不扣活期（只登記）—' : '— No liquid debit (register only) —') + '</option>';
         liquids.forEach(a => {
           const o = document.createElement('option');
           o.value = a.id;
@@ -5301,11 +5351,11 @@
       }
       const srcHint = document.getElementById('fd-source-hint');
       if (srcHint) srcHint.textContent = state.lang === 'zh'
-        ? '新增定期：可選由活期扣本金（自動按匯率換算）。到期結算時本金退回（唔當收入），利息入收入。刪除未結算定期可退回本金。'
-        : 'New FD: optionally debit a liquid account (auto FX conversion). On maturity, principal returns (not income); interest as income. Deleting an unsettled FD can reverse the debit.';
+        ? '可選由活期扣本金。到期本金退回；利息作收入。刪除未結算可退本金。'
+        : 'Optionally debit a liquid account. On maturity principal returns; interest is income.';
 
       const er = document.getElementById('fd-expected-return'); if (er) er.value = fd ? formatMoneyInput(fd.expectedReturn ?? fd.rate ?? 0) : '0.00';
-      fdMembers = fd ? [...getAccountMemberIds(fd)] : [];
+      fdMembers = fd ? [...getAccountMemberIds(fd)] : (opts.seedOwners ? [...opts.seedOwners] : []);
       const toggleFdMember = (mid) => {
         if (fdMembers.includes(mid)) fdMembers = fdMembers.filter(x => x !== mid);
         else fdMembers.push(mid);
@@ -5316,6 +5366,19 @@
       document.getElementById('fd-due').value = fd ? fd.dueDate : '';
       document.getElementById('fd-notes').value = fd ? (fd.notes || '') : '';
       document.getElementById('btn-fd-delete').classList.toggle('hidden', !fd);
+      const tabA = document.getElementById('tab-fd-account');
+      const tabT = document.getElementById('tab-fd-term');
+      if (tabA && tabT) {
+        tabA.className = 'asset-type-tab py-2 text-xs font-bold rounded-lg text-jp-muted';
+        tabT.className = 'asset-type-tab py-2 text-xs font-bold rounded-lg bg-white text-jp-text shadow-sm';
+        tabA.onclick = () => {
+          const ret = modalReturnMap['modal-fd'];
+          const seeds = [...fdMembers];
+          delete modalReturnMap['modal-fd'];
+          hideModal('modal-fd');
+          setTimeout(() => openAccount(null, { showTabs: true, returnTo: ret, seedOwners: seeds, keepReturn: true }), 200);
+        };
+      }
       showModal('modal-fd');
     }
 
@@ -6394,21 +6457,22 @@
           let excludeFromTripSplit = false;
           if (tripId) {
             excludeFromTripSplit = !!(document.getElementById('tx-exclude-trip-split') && document.getElementById('tx-exclude-trip-split').checked);
-            tripPaidByIds = [...(txPayers || [])];
-            if (tripPaidByIds.length) {
+            const paidVal = (document.getElementById('tx-trip-paid-by') && document.getElementById('tx-trip-paid-by').value)
+              || (txPayerKeys && txPayerKeys[0]) || '';
+            if (paidVal) {
+              tripPaidBy = paidVal.startsWith('g:')
+                ? { type: 'guest', id: paidVal.slice(2) }
+                : { type: 'member', id: paidVal.startsWith('m:') ? paidVal.slice(2) : paidVal };
+              tripPaidByIds = tripPaidBy.type === 'member' ? [tripPaidBy.id] : [];
+            } else if (txPayers && txPayers.length) {
+              tripPaidByIds = [...txPayers];
               tripPaidBy = { type: 'member', id: tripPaidByIds[0] };
-            } else {
-              const paidVal = document.getElementById('tx-trip-paid-by') && document.getElementById('tx-trip-paid-by').value;
-              if (paidVal) {
-                tripPaidBy = paidVal.startsWith('g:')
-                  ? { type: 'guest', id: paidVal.slice(2) }
-                  : { type: 'member', id: paidVal.startsWith('m:') ? paidVal.slice(2) : paidVal };
-                if (tripPaidBy.type === 'member') tripPaidByIds = [tripPaidBy.id];
-              }
             }
             const modeEl = document.getElementById('tx-trip-split-mode');
             if (modeEl && modeEl.value === 'custom') {
-              tripSplitIds = txMembers.map(mid => tripPartyKey('member', mid));
+              tripSplitIds = (txSplitKeys && txSplitKeys.length)
+                ? [...txSplitKeys]
+                : txMembers.map(mid => tripPartyKey('member', mid));
             }
             if (state.ui) state.ui.lastTripId = tripId;
           }
