@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.3.9",
-  "notes": "v5.3.9: Stop modal scroll shake & page zoom; Add Record button uses theme purple.",
-  "notesZh": "v5.3.9：減少表單捲動抖動與頁面縮放；新增按鈕改為主題紫色。"
+  "version": "CatButler-5.3.10",
+  "notes": "v5.3.10: Unified themed modal headers; fixed page scroll stuck after closing dialogs; menu order Add·Home·Records·Assets·Settings.",
+  "notesZh": "v5.3.10：統一主題色表單標題列；修復關閉視窗後無法捲動；選單順序：新增·主頁·紀錄·資產·設定。"
 }
