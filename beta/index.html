@@ -124,6 +124,37 @@
       border-radius: 1rem;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
+
+    /* Sheet modals: reliable height + scroll on iOS Safari */
+    .sheet-modal {
+      display: flex;
+      flex-direction: column;
+      max-height: min(92vh, 92dvh);
+      width: 100%;
+      overflow: hidden;
+    }
+    @media (min-width: 640px) {
+      .sheet-modal { max-height: min(90vh, 90dvh); border-radius: 1rem; }
+    }
+    .sheet-modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .sheet-modal-footer {
+      flex-shrink: 0;
+      border-top: 1px solid #E8E1D5;
+      background: #FFFCFA;
+      padding: 0.75rem 1rem;
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+    .sheet-modal-header {
+      flex-shrink: 0;
+      background: #FFFCFA;
+      border-bottom: 1px solid #E8E1D5;
+    }
     .card-quiet:hover { border-color: rgba(139,107,143,0.35); box-shadow: 0 4px 14px rgba(61,54,50,0.06); }
     .section-stack > * + * { margin-top: 1.25rem; }
     @media (prefers-reduced-motion: reduce) {
@@ -881,15 +912,12 @@
 
   <!-- Transaction Modal -->
   <div id="modal-tx" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
-    <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col">
-      <div class="bg-gradient-to-r from-[#DFD3DF] via-[#fbf6e9] to-[#DFD3DF] px-4 py-3.5 border-b border-[#d6c7e8] flex justify-between items-center gap-3 flex-shrink-0 sticky top-0 z-10">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-white/90 border border-[#d6c7e8] flex items-center justify-center text-base flex-shrink-0 shadow-sm">📝</div>
-          <h3 id="tx-title" class="text-base font-extrabold text-jp-terracotta truncate">Add Record</h3>
-        </div>
-        <button type="button" data-close="modal-tx" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-[#d6c7e8]/80 text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0">&times;</button>
+    <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md border border-jp-border transform scale-95 transition-transform sheet-modal mx-auto">
+      <div class="px-4 py-3.5 flex justify-between items-center gap-3 sheet-modal-header">
+        <h3 id="tx-title" class="text-[17px] font-bold text-jp-text truncate">Add Record</h3>
+        <button type="button" data-close="modal-tx" class="w-8 h-8 rounded-full bg-[#F0EAE4] text-jp-muted hover:text-jp-text flex items-center justify-center text-lg font-bold transition flex-shrink-0">&times;</button>
       </div>
-      <form id="form-tx" class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1 min-h-0">
+      <form id="form-tx" class="p-4 sm:p-5 space-y-4 sheet-modal-body">
         <input type="hidden" id="tx-id">
         <div class="grid grid-cols-3 gap-1 bg-[#F0EAE4] p-1 rounded-xl">
           <button type="button" data-txtype="EXPENSE" class="tx-type-btn py-2 text-xs font-bold rounded-lg bg-white text-rose-600 shadow-sm">Expense</button>
@@ -974,21 +1002,22 @@
           <label class="block text-xs font-bold text-jp-muted mb-1">Note</label>
           <input type="text" id="tx-note" class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm" placeholder="Description">
         </div>
-        <div class="flex justify-between gap-3 pt-1">
-          <button type="button" id="btn-tx-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
-          <div class="flex gap-2 ml-auto">
-            <button type="button" data-close="modal-tx" class="px-4 py-2.5 border border-jp-border text-jp-muted text-xs font-semibold rounded-xl">Cancel</button>
-            <button type="submit" class="px-5 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl shadow">Save</button>
-          </div>
-        </div>
+        <div class="h-1"></div>
       </form>
+      <div class="sheet-modal-footer flex justify-between gap-3">
+        <button type="button" id="btn-tx-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
+        <div class="flex gap-2 ml-auto">
+          <button type="button" data-close="modal-tx" class="px-4 py-2.5 text-jp-muted text-xs font-semibold rounded-xl">Cancel</button>
+          <button type="submit" form="form-tx" class="px-5 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl shadow">Save</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- Account Modal -->
   <div id="modal-account" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
-    <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col">
-      <div class="px-4 pt-3 pb-2 border-b border-jp-border flex-shrink-0 bg-jp-card">
+    <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md border border-jp-border transform scale-95 transition-transform sheet-modal mx-auto">
+      <div class="px-4 pt-3 pb-2 sheet-modal-header">
         <div class="flex justify-between items-center gap-3 mb-2">
           <h3 id="account-title" class="text-[17px] font-bold text-jp-text truncate">Add Account</h3>
           <button type="button" data-close="modal-account" class="w-8 h-8 rounded-full bg-[#F0EAE4] text-jp-muted hover:text-jp-text flex items-center justify-center text-lg font-bold transition flex-shrink-0">&times;</button>
@@ -998,7 +1027,7 @@
           <button type="button" id="tab-asset-term" class="asset-type-tab py-2 text-xs font-bold rounded-lg text-jp-muted">Term</button>
         </div>
       </div>
-      <form id="form-account" class="p-4 space-y-4 overflow-y-auto flex-1 min-h-0">
+      <form id="form-account" class="p-4 space-y-4 sheet-modal-body">
         <input type="hidden" id="account-id">
         <div>
           <label class="block text-[11px] font-semibold text-jp-muted mb-1.5">Type</label>
@@ -1032,7 +1061,7 @@
         </div>
         <div class="h-2"></div>
       </form>
-      <div class="px-4 py-3 border-t border-jp-border flex justify-between gap-3 flex-shrink-0 bg-jp-card">
+      <div class="sheet-modal-footer flex justify-between gap-3">
         <button type="button" id="btn-account-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
         <div class="flex gap-2 ml-auto">
           <button type="button" data-close="modal-account" class="px-4 py-2.5 text-jp-muted text-xs font-semibold rounded-xl">Cancel</button>
@@ -1198,16 +1227,13 @@
   </div>
 
   <!-- Member Modal -->
-  <div id="modal-member" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
-    <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden transform scale-95 transition-transform">
-      <div class="bg-gradient-to-r from-[#DFD3DF] via-[#fbf6e9] to-[#DFD3DF] px-4 py-3.5 border-b border-[#d6c7e8] flex justify-between items-center gap-3 flex-shrink-0">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-white/90 border border-[#d6c7e8] flex items-center justify-center text-base flex-shrink-0 shadow-sm">👤</div>
-          <h3 id="member-title" class="text-base font-extrabold text-jp-terracotta truncate">Member</h3>
-        </div>
-        <button type="button" data-close="modal-member" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-[#d6c7e8]/80 text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0">&times;</button>
+  <div id="modal-member" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+    <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md border border-jp-border transform scale-95 transition-transform sheet-modal mx-auto">
+      <div class="px-4 py-3.5 flex justify-between items-center gap-3 sheet-modal-header">
+        <h3 id="member-title" class="text-[17px] font-bold text-jp-text truncate">Member</h3>
+        <button type="button" data-close="modal-member" class="w-8 h-8 rounded-full bg-[#F0EAE4] text-jp-muted hover:text-jp-text flex items-center justify-center text-lg font-bold transition flex-shrink-0">&times;</button>
       </div>
-      <form id="form-member" class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1 min-h-0">
+      <form id="form-member" class="p-4 sm:p-5 space-y-4 sheet-modal-body">
         <input type="hidden" id="member-id">
         <div>
           <label class="block text-xs font-bold text-jp-muted mb-1">Name</label>
@@ -1256,14 +1282,15 @@
           </div>
           <div id="member-linked-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
         </div>
-        <div class="flex justify-between gap-3">
-          <button type="button" id="btn-member-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
-          <div class="flex gap-2 ml-auto">
-            <button type="button" data-close="modal-member" class="px-4 py-2.5 border border-jp-border text-jp-muted text-xs font-semibold rounded-xl">Cancel</button>
-            <button type="submit" class="px-5 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl shadow">Save</button>
-          </div>
-        </div>
+        <div class="h-1"></div>
       </form>
+      <div class="sheet-modal-footer flex justify-between gap-3">
+        <button type="button" id="btn-member-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
+        <div class="flex gap-2 ml-auto">
+          <button type="button" data-close="modal-member" class="px-4 py-2.5 text-jp-muted text-xs font-semibold rounded-xl">Cancel</button>
+          <button type="submit" form="form-member" class="px-5 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl shadow">Save</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1375,8 +1402,8 @@
 
   <!-- FD Modal -->
   <div id="modal-fd" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
-    <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col">
-      <div class="px-4 pt-3 pb-2 border-b border-jp-border flex-shrink-0 bg-jp-card">
+    <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md border border-jp-border transform scale-95 transition-transform sheet-modal mx-auto">
+      <div class="px-4 pt-3 pb-2 sheet-modal-header">
         <div class="flex justify-between items-center gap-3 mb-2">
           <h3 id="fd-title" class="text-[17px] font-bold text-jp-text truncate">Term Investment</h3>
           <button type="button" data-close="modal-fd" class="w-8 h-8 rounded-full bg-[#F0EAE4] text-jp-muted hover:text-jp-text flex items-center justify-center text-lg font-bold transition flex-shrink-0">&times;</button>
@@ -1386,7 +1413,7 @@
           <button type="button" id="tab-fd-term" class="asset-type-tab py-2 text-xs font-bold rounded-lg bg-white text-jp-text shadow-sm">Term</button>
         </div>
       </div>
-      <form id="form-fd" class="p-4 space-y-4 overflow-y-auto flex-1 min-h-0">
+      <form id="form-fd" class="p-4 space-y-4 sheet-modal-body">
         <input type="hidden" id="fd-id">
         <div>
           <label class="block text-[11px] font-semibold text-jp-muted mb-1.5">Bank / Institution</label>
@@ -1431,7 +1458,7 @@
         </div>
         <div class="h-2"></div>
       </form>
-      <div class="px-4 py-3 border-t border-jp-border flex justify-between gap-3 flex-shrink-0 bg-jp-card">
+      <div class="sheet-modal-footer flex justify-between gap-3">
         <button type="button" id="btn-fd-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
         <div class="flex gap-2 ml-auto">
           <button type="button" data-close="modal-fd" class="px-4 py-2.5 text-jp-muted text-xs font-semibold rounded-xl">Cancel</button>
@@ -1898,7 +1925,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.3.6';
+    const APP_VERSION = 'CatButler-5.3.7';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -4605,7 +4632,7 @@
         if (wrap) wrap.classList.toggle('hidden', !tid || txType === 'TRANSFER');
         if (!tid) return;
         const tr = getTrip(tid);
-        const partyKeys = tripPartyKeys(tr);
+        const partyKeys = getTripDefaultSplitKeys(tr);
         // Seed payers
         if (!txPayerKeys.length) {
           if (tx && tx.tripPaidBy && tx.tripPaidBy.id) {
@@ -4781,6 +4808,8 @@
       const tabA = document.getElementById('tab-asset-account');
       const tabT = document.getElementById('tab-asset-term');
       if (tabA && tabT) {
+        tabA.textContent = state.lang === 'zh' ? '戶口' : 'Account';
+        tabT.textContent = state.lang === 'zh' ? '定期' : 'Term';
         tabA.className = 'asset-type-tab py-2 text-xs font-bold rounded-lg bg-white text-jp-text shadow-sm';
         tabT.className = 'asset-type-tab py-2 text-xs font-bold rounded-lg text-jp-muted';
         tabT.onclick = () => {
@@ -5369,6 +5398,8 @@
       const tabA = document.getElementById('tab-fd-account');
       const tabT = document.getElementById('tab-fd-term');
       if (tabA && tabT) {
+        tabA.textContent = state.lang === 'zh' ? '戶口' : 'Account';
+        tabT.textContent = state.lang === 'zh' ? '定期' : 'Term';
         tabA.className = 'asset-type-tab py-2 text-xs font-bold rounded-lg text-jp-muted';
         tabT.className = 'asset-type-tab py-2 text-xs font-bold rounded-lg bg-white text-jp-text shadow-sm';
         tabA.onclick = () => {
@@ -6237,10 +6268,21 @@
       if (langZh) langZh.onclick = () => { state.lang = 'zh'; saveState(); applyUILanguage(); renderAll(); toast('繁體中文', 'info'); };
 
       document.querySelectorAll('.nav-link').forEach(b => b.onclick = () => switchPage(b.dataset.nav));
-      document.getElementById('btn-add-tx').onclick = () => openTx(null);
+      const safeOpenTx = (id, forceType) => {
+        try {
+          openTx(id);
+          if (forceType) setTxTypeUI(forceType);
+        } catch (err) {
+          console.error('openTx failed', err);
+          toast(state.lang === 'zh' ? '無法開啟紀錄表單' : 'Could not open record form', 'error');
+        }
+      };
+      const btnAddTx = document.getElementById('btn-add-tx');
+      if (btnAddTx) btnAddTx.onclick = () => safeOpenTx(null);
       const btnAddMobile = document.getElementById('btn-add-tx-mobile');
-      if (btnAddMobile) btnAddMobile.onclick = () => openTx(null);
-      document.getElementById('btn-header-transfer').onclick = () => { openTx(null); setTxTypeUI('TRANSFER'); };
+      if (btnAddMobile) btnAddMobile.onclick = () => safeOpenTx(null);
+      const btnTr = document.getElementById('btn-header-transfer');
+      if (btnTr) btnTr.onclick = () => safeOpenTx(null, 'TRANSFER');
       document.getElementById('btn-view-all-tx').onclick = () => switchPage('records');
       document.getElementById('btn-bell').onclick = openTasks;
       document.getElementById('btn-dash-manage-budgets').onclick = () => openCategoriesListModal();

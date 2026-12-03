@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.3.6",
-  "notes": "v5.3.6: Scrollable Add Account/Term with sticky Save; Account/Term tabs from Edit Member; trip payers include guests; clearer equal split; fixed return path bugs.",
-  "notesZh": "v5.3.6：新增戶口／定期可捲動並固定儲存列；成員頁以分頁新增；旅程付款人含訪客；均分更清晰；修正返回路徑。"
+  "version": "CatButler-5.3.7",
+  "notes": "v5.3.7: Fixed Add Record/Transfer crash (missing tripPartyKeys); sheet modals with real iOS scroll + sticky footers; safer open handlers.",
+  "notesZh": "v5.3.7：修復新增紀錄／轉帳失效（tripPartyKeys）；表單改為可捲動 sheet 並固定底部按鈕；開啟流程更穩。"
 }
