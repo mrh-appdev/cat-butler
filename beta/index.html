@@ -66,18 +66,22 @@
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
     }
-    /* Apple-style sheet header: clean, neutral, consistent everywhere */
+    /* Apple-style sheet header: clean, neutral, consistent */
     .sheet-modal-header,
     .modal-header {
       flex-shrink: 0 !important;
+      padding: 0.75rem 1rem !important;
+      background: #FFFCFA !important;
+      border-bottom: 1px solid rgba(0,0,0,0.06) !important;
+      background-image: none !important;
+    }
+    /* Single-row title bars */
+    .sheet-modal-header.header-row,
+    .modal-header.header-row {
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
       gap: 0.75rem !important;
-      padding: 0.875rem 1rem !important;
-      background: #FFFCFA !important;
-      border-bottom: 1px solid rgba(0,0,0,0.06) !important;
-      background-image: none !important;
     }
     .sheet-modal-header h2,
     .sheet-modal-header h3,
@@ -93,7 +97,8 @@
       line-height: 1.3 !important;
     }
     .sheet-modal-header button[data-close],
-    .modal-header button[data-close] {
+    .modal-header button[data-close],
+    [id^="modal-"] button[data-close] {
       width: 1.875rem !important;
       height: 1.875rem !important;
       border-radius: 9999px !important;
@@ -107,6 +112,29 @@
       justify-content: center !important;
       flex-shrink: 0 !important;
       box-shadow: none !important;
+    }
+    /* Segmented control (Account | Term) */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      padding: 3px;
+      background: rgba(0,0,0,0.06);
+      border-radius: 0.65rem;
+    }
+    .segmented button {
+      padding: 0.45rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 0.5rem;
+      color: #8A7F78;
+      border: none;
+      background: transparent;
+    }
+    .segmented button.is-on {
+      background: #fff;
+      color: #1C1C1E;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
     }
     /* Force legacy gradient headers to Apple neutral */
     [id^="modal-"] > div > div:first-child {
@@ -992,7 +1020,7 @@
   <!-- Transaction Modal -->
   <div id="modal-tx" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md border border-jp-border transform scale-95 transition-transform sheet-modal mx-auto">
-      <div class="px-4 py-3.5 flex justify-between items-center gap-3 sheet-modal-header">
+      <div class="sheet-modal-header header-row">
         <h3 id="tx-title" class="text-[17px] font-bold text-jp-text truncate">Add Record</h3>
         <button type="button" data-close="modal-tx" class="w-8 h-8 rounded-full bg-[#F0EAE4] text-jp-muted hover:text-jp-text flex items-center justify-center text-lg font-bold transition flex-shrink-0">&times;</button>
       </div>
@@ -1096,14 +1124,14 @@
   <!-- Account Modal -->
   <div id="modal-account" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md border border-jp-border transform scale-95 transition-transform sheet-modal mx-auto">
-      <div class="px-4 pt-3 pb-2 sheet-modal-header">
-        <div class="flex justify-between items-center gap-3 mb-2">
-          <h3 id="account-title" class="text-[17px] font-bold text-jp-text truncate">Add Account</h3>
-          <button type="button" data-close="modal-account" class="w-8 h-8 rounded-full bg-[#F0EAE4] text-jp-muted hover:text-jp-text flex items-center justify-center text-lg font-bold transition flex-shrink-0">&times;</button>
+      <div class="sheet-modal-header space-y-2.5">
+        <div class="flex items-center justify-between gap-3">
+          <h3 id="account-title" class="text-[17px] font-semibold text-jp-text truncate">Add Account</h3>
+          <button type="button" data-close="modal-account" class="w-8 h-8 rounded-full flex items-center justify-center text-lg font-bold flex-shrink-0" aria-label="Close">&times;</button>
         </div>
-        <div id="asset-type-tabs" class="grid grid-cols-2 gap-1 p-1 bg-[#F0EAE4] rounded-xl">
-          <button type="button" id="tab-asset-account" class="asset-type-tab py-2 text-xs font-bold rounded-lg bg-white text-jp-text shadow-sm">Account</button>
-          <button type="button" id="tab-asset-term" class="asset-type-tab py-2 text-xs font-bold rounded-lg text-jp-muted">Term</button>
+        <div id="asset-type-tabs" class="segmented max-w-xs mx-auto w-full">
+          <button type="button" id="tab-asset-account" class="asset-type-tab is-on">Account</button>
+          <button type="button" id="tab-asset-term" class="asset-type-tab">Term</button>
         </div>
       </div>
       <form id="form-account" class="p-4 space-y-4 sheet-modal-body">
@@ -1308,7 +1336,7 @@
   <!-- Member Modal -->
   <div id="modal-member" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md border border-jp-border transform scale-95 transition-transform sheet-modal mx-auto">
-      <div class="px-4 py-3.5 flex justify-between items-center gap-3 sheet-modal-header">
+      <div class="sheet-modal-header header-row">
         <h3 id="member-title" class="text-[17px] font-bold text-jp-text truncate">Member</h3>
         <button type="button" data-close="modal-member" class="w-8 h-8 rounded-full bg-[#F0EAE4] text-jp-muted hover:text-jp-text flex items-center justify-center text-lg font-bold transition flex-shrink-0">&times;</button>
       </div>
@@ -1482,14 +1510,14 @@
   <!-- FD Modal -->
   <div id="modal-fd" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md border border-jp-border transform scale-95 transition-transform sheet-modal mx-auto">
-      <div class="px-4 pt-3 pb-2 sheet-modal-header">
-        <div class="flex justify-between items-center gap-3 mb-2">
-          <h3 id="fd-title" class="text-[17px] font-bold text-jp-text truncate">Term Investment</h3>
-          <button type="button" data-close="modal-fd" class="w-8 h-8 rounded-full bg-[#F0EAE4] text-jp-muted hover:text-jp-text flex items-center justify-center text-lg font-bold transition flex-shrink-0">&times;</button>
+      <div class="sheet-modal-header space-y-2.5">
+        <div class="flex items-center justify-between gap-3">
+          <h3 id="fd-title" class="text-[17px] font-semibold text-jp-text truncate">Term Investment</h3>
+          <button type="button" data-close="modal-fd" class="w-8 h-8 rounded-full flex items-center justify-center text-lg font-bold flex-shrink-0" aria-label="Close">&times;</button>
         </div>
-        <div id="fd-type-tabs" class="grid grid-cols-2 gap-1 p-1 bg-[#F0EAE4] rounded-xl">
-          <button type="button" id="tab-fd-account" class="asset-type-tab py-2 text-xs font-bold rounded-lg text-jp-muted">Account</button>
-          <button type="button" id="tab-fd-term" class="asset-type-tab py-2 text-xs font-bold rounded-lg bg-white text-jp-text shadow-sm">Term</button>
+        <div id="fd-type-tabs" class="segmented max-w-xs mx-auto w-full">
+          <button type="button" id="tab-fd-account" class="asset-type-tab">Account</button>
+          <button type="button" id="tab-fd-term" class="asset-type-tab is-on">Term</button>
         </div>
       </div>
       <form id="form-fd" class="p-4 space-y-4 sheet-modal-body">
@@ -2004,7 +2032,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.3.12';
+    const APP_VERSION = 'CatButler-5.3.13';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -2074,6 +2102,14 @@
         limit4: 'Manual balances — no bank feed / auto-import',
         copyright: '© 2026 CatButler · Local family ledger · All rights reserved',
         setupWizard: 'Setup wizard', setupWizardSub: 'Re-run guided setup anytime', openWizard: 'Open setup wizard',
+        typeLabel: 'Type', nameLabel: 'Name', balanceLabel: 'Balance', currencyLabel: 'Currency',
+        ownersLabel: 'Owners', noteLabel: 'Note', dateLabel: 'Date', timeLabel: 'Time',
+        categoryLabel: 'Category', amountLabel: 'Amount',
+        liquidBank: 'Liquid Bank / Savings', prepaidWallet: 'Prepaid Wallet / Float', creditCard: 'Credit Card',
+        accountTab: 'Account', termTab: 'Term',
+        cancel: 'Cancel', save: 'Save', delete: 'Delete', close: 'Close',
+        addAccountTitle: 'Add Account', editAccountTitle: 'Edit Account',
+        termInvestment: 'Term Investment',
         firstSetup: 'First-time setup', chooseLang: 'Choose your language', continue: 'Continue',
         monthlyOverview: 'Monthly overview', thisVsLast: 'Current month · % vs last month', expenseChart: 'Expense by category', expenseChartTop10: 'Expense by category (Top 10)', seeAllCategories: 'See all in Categories & Budgets →', seeAllRecords: 'See all in Records →', filterScopeLbl: 'Scope', filterTypeLbl: 'Type', filterMemberLbl: 'Member', allTag: 'All', householdTag: 'Household', tripsTag: 'Trips', allTripsTag: 'All Trips', thisMonthBtn: 'This Month', budgetChartTitle: 'Budget Usage vs Budget', usedLabel: 'Used', budgetLabel: 'Budget', totalBudgetLabel: 'Total',
         year: 'Year', month: 'Month', allMembers: 'All Members', allTypes: 'All Types', allRecords: 'All Records',
@@ -2231,6 +2267,14 @@
         limit4: '結餘需手動更新 — 無銀行自動匯入',
         copyright: '© 2026 貓管家 CatButler · 本機家庭帳簿 · 版權所有',
         setupWizard: '設定精靈', setupWizardSub: '可隨時重新執行引導設定', openWizard: '開啟設定精靈',
+        typeLabel: '類型', nameLabel: '名稱', balanceLabel: '結餘', currencyLabel: '貨幣',
+        ownersLabel: '擁有人', noteLabel: '備註', dateLabel: '日期', timeLabel: '時間',
+        categoryLabel: '分類', amountLabel: '金額',
+        liquidBank: '銀行 / 儲蓄', prepaidWallet: '預付錢包', creditCard: '信用卡',
+        accountTab: '戶口', termTab: '定期',
+        cancel: '取消', save: '儲存', delete: '刪除', close: '關閉',
+        addAccountTitle: '新增戶口', editAccountTitle: '編輯戶口',
+        termInvestment: '定期投資',
         firstSetup: '首次設定', chooseLang: '選擇語言', continue: '繼續',
         monthlyOverview: '每月概覽', thisVsLast: '本月數據 · 對比上月 %', expenseChart: '支出類別圖表', expenseChartTop10: '支出類別圖表（前 10 項）', seeAllCategories: '查看全部類別與預算 →', seeAllRecords: '查看全部紀錄 →', filterScopeLbl: '範圍', filterTypeLbl: '類型', filterMemberLbl: '成員', allTag: '全部', householdTag: '家庭生活', tripsTag: '旅行', allTripsTag: '全部旅程', thisMonthBtn: '本月', budgetChartTitle: '預算使用情況對比', usedLabel: '已使用', budgetLabel: '預算', totalBudgetLabel: '合計',
         year: '年', month: '月', allMembers: '全部成員', allTypes: '全部類型', allRecords: '全部紀錄',
@@ -4955,8 +4999,8 @@
       if (tabA && tabT) {
         tabA.textContent = state.lang === 'zh' ? '戶口' : 'Account';
         tabT.textContent = state.lang === 'zh' ? '定期' : 'Term';
-        tabA.className = 'asset-type-tab py-2 text-xs font-bold rounded-lg bg-white text-jp-text shadow-sm';
-        tabT.className = 'asset-type-tab py-2 text-xs font-bold rounded-lg text-jp-muted';
+        tabA.className = 'asset-type-tab is-on';
+        tabT.className = 'asset-type-tab';
         tabT.onclick = () => {
           const ret = modalReturnMap['modal-account'];
           const seeds = [...accountMembers];
@@ -5545,8 +5589,8 @@
       if (tabA && tabT) {
         tabA.textContent = state.lang === 'zh' ? '戶口' : 'Account';
         tabT.textContent = state.lang === 'zh' ? '定期' : 'Term';
-        tabA.className = 'asset-type-tab py-2 text-xs font-bold rounded-lg text-jp-muted';
-        tabT.className = 'asset-type-tab py-2 text-xs font-bold rounded-lg bg-white text-jp-text shadow-sm';
+        tabA.className = 'asset-type-tab';
+        tabT.className = 'asset-type-tab is-on';
         tabA.onclick = () => {
           const ret = modalReturnMap['modal-fd'];
           const seeds = [...fdMembers];
@@ -7820,6 +7864,43 @@
       Lset('lbl-step-ready', 'stepReady');
       Lset('lbl-wizard-sub', 'setupWizardSub');
       Lset('lbl-fd-return', 'expectedReturn');
+
+
+      // Account / Term form labels
+      const setLbl = (id, key) => { const el = document.getElementById(id); if (el) el.textContent = t(key); };
+      // Labels next to inputs by walking common form labels
+      document.querySelectorAll('#form-account label, #form-fd label, #form-tx label, #form-member label').forEach(lab => {
+        const txt = (lab.textContent || '').trim();
+        const map = {
+          'Type': 'typeLabel', '類型': 'typeLabel',
+          'Name': 'nameLabel', '名稱': 'nameLabel',
+          'Balance': 'balanceLabel', '結餘': 'balanceLabel',
+          'Currency': 'currencyLabel', '貨幣': 'currencyLabel',
+          'Owners': 'ownersLabel', '擁有人': 'ownersLabel',
+          'Note': 'noteLabel', '備註': 'noteLabel', 'Description': 'noteLabel',
+          'Date': 'dateLabel', '日期': 'dateLabel',
+          'Time': 'timeLabel', '時間': 'timeLabel',
+          'Category': 'categoryLabel', '分類': 'categoryLabel',
+          'Amount': 'amountLabel', '金額': 'amountLabel'
+        };
+        if (map[txt]) lab.textContent = t(map[txt]);
+      });
+      // Kind options
+      const kindSel = document.getElementById('account-kind');
+      if (kindSel) {
+        const opts = kindSel.querySelectorAll('option');
+        if (opts[0]) opts[0].textContent = t('liquidBank');
+        if (opts[1]) opts[1].textContent = t('prepaidWallet');
+        if (opts[2]) opts[2].textContent = t('creditCard');
+      }
+      const tabAcc = document.getElementById('tab-asset-account');
+      const tabTerm = document.getElementById('tab-asset-term');
+      if (tabAcc) tabAcc.textContent = t('accountTab');
+      if (tabTerm) tabTerm.textContent = t('termTab');
+      const tabFdA = document.getElementById('tab-fd-account');
+      const tabFdT = document.getElementById('tab-fd-term');
+      if (tabFdA) tabFdA.textContent = t('accountTab');
+      if (tabFdT) tabFdT.textContent = t('termTab');
 
       // Modal footers
       document.querySelectorAll('button[data-close]').forEach(b => {

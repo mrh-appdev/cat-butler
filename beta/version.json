@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.3.12",
-  "notes": "v5.3.12: Fixed page freeze after modals (new open/close + backdrop dismiss); Apple-style neutral modal headers app-wide; removed iOS gesture blockers.",
-  "notesZh": "v5.3.12：修復關閉視窗後頁面凍結；全應用 Apple 風格中性標題列；移除可能造成 iOS 卡死的手勢攔截。"
+  "version": "CatButler-5.3.13",
+  "notes": "v5.3.13: Account/Term header — title left, close right, tabs centered; more EN/ZH labels; safer modal scroll unlock.",
+  "notesZh": "v5.3.13：戶口／定期標題列重排（標題左、關閉右、分頁置中）；更多中英標籤；捲動解鎖更穩。"
 }
