@@ -56,38 +56,73 @@
   </script>
   <script src="./tailwind.min.js"></script>
   <style>
-    html { height: 100%; overflow-x: hidden; touch-action: manipulation; }
-    body { min-height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif; background: #FAF7F2; color: #3D3632; overflow-x: hidden; touch-action: manipulation; }
-    /* Prevent page zoom/shake while scrolling sheets */
-    body.modal-open,
-    html.modal-open {
-      overflow: hidden !important;
-    }
-    [id^="modal-"] {
-      overscroll-behavior: contain;
-    }
+    html { height: 100%; overflow-x: hidden; }
+    body { min-height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: #FAF7F2; color: #3D3632; overflow-x: hidden; }
+    /* Modal scroll containment only — never block the whole page permanently */
+    [id^="modal-"] { overscroll-behavior: contain; }
     [id^="modal-"] .sheet-modal-body,
-    [id^="modal-"] form,
+    [id^="modal-"] form.sheet-modal-body,
     [id^="modal-"] .overflow-y-auto {
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
     }
-    /* Unified modal header (Apple-like, theme palette) */
-    .modal-header,
-    [id^="modal-"] > div > .modal-header,
-    [id^="modal-"] > div > div:first-child.bg-gradient-to-r {
-      flex-shrink: 0;
-      background: linear-gradient(90deg, #DFD3DF 0%, #fbf6e9 55%, #DFD3DF 100%) !important;
-      border-bottom: 1px solid #d6c7e8;
+    /* Apple-style sheet header: clean, neutral, consistent everywhere */
+    .sheet-modal-header,
+    .modal-header {
+      flex-shrink: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 0.75rem !important;
+      padding: 0.875rem 1rem !important;
+      background: #FFFCFA !important;
+      border-bottom: 1px solid rgba(0,0,0,0.06) !important;
+      background-image: none !important;
     }
+    .sheet-modal-header h2,
+    .sheet-modal-header h3,
+    .sheet-modal-header [id$="-title"],
     .modal-header h2,
     .modal-header h3,
+    .modal-header [id$="-title"] {
+      margin: 0 !important;
+      font-size: 1.0625rem !important;
+      font-weight: 600 !important;
+      letter-spacing: -0.01em !important;
+      color: #1C1C1E !important;
+      line-height: 1.3 !important;
+    }
+    .sheet-modal-header button[data-close],
+    .modal-header button[data-close] {
+      width: 1.875rem !important;
+      height: 1.875rem !important;
+      border-radius: 9999px !important;
+      background: rgba(0,0,0,0.06) !important;
+      border: none !important;
+      color: #3C3C43 !important;
+      font-size: 1.125rem !important;
+      line-height: 1 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex-shrink: 0 !important;
+      box-shadow: none !important;
+    }
+    /* Force legacy gradient headers to Apple neutral */
+    [id^="modal-"] > div > div:first-child {
+      background-image: none !important;
+    }
+    [id^="modal-"] > div > div:first-child.bg-gradient-to-r,
+    [id^="modal-"] > div > div:first-child[class*="from-[#DFD3DF]"] {
+      background: #FFFCFA !important;
+      border-bottom: 1px solid rgba(0,0,0,0.06) !important;
+    }
     [id^="modal-"] > div > div:first-child h2,
     [id^="modal-"] > div > div:first-child h3 {
-      color: #8B6B8F !important;
-      font-weight: 800;
+      color: #1C1C1E !important;
+      font-weight: 600 !important;
     }
-    /* iOS: inputs < 16px trigger focus zoom — keep readable size inside sheets */
+    /* iOS input zoom prevention */
     .sheet-modal input,
     .sheet-modal select,
     .sheet-modal textarea,
@@ -139,31 +174,8 @@
     }
     #desktop-floating-nav .dock-label { font-size: 9px; max-width: 3.2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    /* Standard sheet header across all modals */
-    .sheet-modal-header {
-      flex-shrink: 0;
-      background: linear-gradient(90deg, #DFD3DF 0%, #fbf6e9 50%, #DFD3DF 100%);
-      border-bottom: 1px solid #d6c7e8;
-      padding: 0.85rem 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-    .sheet-modal-header h3,
-    .sheet-modal-header [id$="-title"] {
-      font-size: 1.0625rem;
-      font-weight: 800;
-      color: #8B6B8F !important;
-    }
-    .sheet-modal-header button[data-close] {
-      width: 2rem;
-      height: 2rem;
-      border-radius: 9999px;
-      background: rgba(255,255,255,0.85) !important;
-      border: 1px solid rgba(214,199,232,0.8) !important;
-      color: #8A7F78 !important;
-    }
+    /* sheet-modal-header styles defined above */
+
 
     /* Unified primary / secondary buttons */
     .btn-primary {
@@ -1992,7 +2004,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.3.11';
+    const APP_VERSION = 'CatButler-5.3.12';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -3203,34 +3215,38 @@
     let openTripsListModal = () => {};
     let openRulesListModal = () => {};
 
+    let _modalDepth = 0;
     function anyModalOpen() {
       return [...document.querySelectorAll('[id^="modal-"]')].some(el => {
-        if (el.id === 'lock-overlay') return false;
-        if (el.classList.contains('hidden')) return false;
-        if (el.classList.contains('pointer-events-none')) return false;
-        // treat fully transparent / closed as closed
-        if (el.classList.contains('opacity-0')) return false;
-        return true;
+        if (!el || el.id === 'lock-overlay') return false;
+        return !el.classList.contains('hidden') && !el.classList.contains('pointer-events-none');
       });
     }
-    function lockBodyScroll() {
-      document.documentElement.classList.add('modal-open');
-      document.body.classList.add('modal-open', 'overflow-hidden');
-    }
-    function unlockBodyScroll() {
+    function forceCloseAllModals() {
+      document.querySelectorAll('[id^="modal-"]').forEach(el => {
+        if (el.id === 'lock-overlay') return;
+        el.classList.add('hidden', 'opacity-0', 'pointer-events-none');
+        const box = el.querySelector(':scope > div');
+        if (box) { box.classList.add('scale-95'); box.classList.remove('scale-100'); }
+      });
+      _modalDepth = 0;
       document.documentElement.classList.remove('modal-open');
       document.body.classList.remove('modal-open', 'overflow-hidden');
-      document.body.style.top = '';
-      document.body.style.position = '';
-      document.body.style.width = '';
-      document.body.style.height = '';
-      document.body.style.overflow = '';
+      document.body.style.cssText = document.body.style.cssText
+        .replace(/overflow[^;]*;?/g, '')
+        .replace(/position[^;]*;?/g, '')
+        .replace(/top[^;]*;?/g, '')
+        .replace(/width[^;]*;?/g, '')
+        .replace(/height[^;]*;?/g, '');
     }
     function showModal(id) {
       const m = document.getElementById(id);
       if (!m) return;
-      lockBodyScroll();
+      _modalDepth = Math.max(0, _modalDepth) + 1;
+      // Soft lock: only overflow, never position:fixed (avoids permanent freeze)
+      document.body.style.overflow = 'hidden';
       m.classList.remove('hidden');
+      // Ensure overlay can receive clicks (backdrop close)
       requestAnimationFrame(() => {
         m.classList.remove('opacity-0', 'pointer-events-none');
         const box = m.querySelector(':scope > div');
@@ -3240,30 +3256,45 @@
     function hideModal(id) {
       const m = document.getElementById(id);
       if (!m) return;
+      // Immediately stop interaction so the page never stays blocked
+      m.classList.add('opacity-0', 'pointer-events-none');
       const box = m.querySelector(':scope > div');
       if (box) { box.classList.add('scale-95'); box.classList.remove('scale-100'); }
-      m.classList.add('opacity-0', 'pointer-events-none');
       const returnFn = modalReturnMap[id];
       delete modalReturnMap[id];
-      setTimeout(() => {
-        m.classList.add('hidden');
+      const finish = () => {
+        m.classList.add('hidden', 'opacity-0', 'pointer-events-none');
+        _modalDepth = Math.max(0, _modalDepth - 1);
         try { if (typeof returnFn === 'function') returnFn(); } catch (e) { console.error(e); }
-        if (!anyModalOpen()) unlockBodyScroll();
-        // safety: if still locked but no visible modals, force unlock
-        setTimeout(() => { if (!anyModalOpen()) unlockBodyScroll(); }, 50);
-      }, 200);
+        if (!anyModalOpen()) {
+          _modalDepth = 0;
+          document.body.style.overflow = '';
+          document.documentElement.classList.remove('modal-open');
+          document.body.classList.remove('modal-open', 'overflow-hidden');
+        }
+      };
+      setTimeout(finish, 180);
     }
 
-    
+    // Backdrop click closes modal (click on overlay, not inner card)
+    document.addEventListener('click', (e) => {
+      const overlay = e.target.closest('[id^="modal-"]');
+      if (!overlay || overlay.id === 'lock-overlay') return;
+      if (overlay.classList.contains('hidden') || overlay.classList.contains('pointer-events-none')) return;
+      // only when clicking the dimmed backdrop itself
+      if (e.target === overlay) hideModal(overlay.id);
+    }, true);
+
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       const open = [...document.querySelectorAll('[id^="modal-"]')].filter(el =>
-        !el.classList.contains('hidden') && !el.classList.contains('pointer-events-none') && el.id !== 'lock-overlay'
+        el.id !== 'lock-overlay' && !el.classList.contains('hidden') && !el.classList.contains('pointer-events-none')
       );
-      if (!open.length) { unlockBodyScroll(); return; }
-      // close last (topmost) modal
-      const top = open[open.length - 1];
-      hideModal(top.id);
+      if (!open.length) {
+        document.body.style.overflow = '';
+        return;
+      }
+      hideModal(open[open.length - 1].id);
     });
 
     function confirmDialog({ title, message, okText = 'Proceed', onOk }) {
@@ -8256,8 +8287,7 @@ async function init() {
 
     
     // Reduce accidental pinch-zoom / double-tap zoom on iOS
-    document.addEventListener('gesturestart', e => { e.preventDefault(); }, { passive: false });
-    document.addEventListener('gesturechange', e => { e.preventDefault(); }, { passive: false });
+    // (gesture zoom left to browser; blocking it can freeze scrolling on iOS)
 
     document.addEventListener('DOMContentLoaded', init);
   })();
