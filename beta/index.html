@@ -59,24 +59,33 @@
     html { height: 100%; overflow-x: hidden; touch-action: manipulation; }
     body { min-height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif; background: #FAF7F2; color: #3D3632; overflow-x: hidden; touch-action: manipulation; }
     /* Prevent page zoom/shake while scrolling sheets */
-    body.modal-open {
-      overflow: hidden !important;
-      touch-action: none;
-      overscroll-behavior: none;
-    }
+    body.modal-open,
     html.modal-open {
       overflow: hidden !important;
-      overscroll-behavior: none;
     }
     [id^="modal-"] {
-      touch-action: none;
-      overscroll-behavior: none;
+      overscroll-behavior: contain;
     }
-    [id^="modal-"] .sheet-modal,
-    [id^="modal-"] .sheet-modal-body {
-      touch-action: pan-y;
+    [id^="modal-"] .sheet-modal-body,
+    [id^="modal-"] form,
+    [id^="modal-"] .overflow-y-auto {
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
+    }
+    /* Unified modal header (Apple-like, theme palette) */
+    .modal-header,
+    [id^="modal-"] > div > .modal-header,
+    [id^="modal-"] > div > div:first-child.bg-gradient-to-r {
+      flex-shrink: 0;
+      background: linear-gradient(90deg, #DFD3DF 0%, #fbf6e9 55%, #DFD3DF 100%) !important;
+      border-bottom: 1px solid #d6c7e8;
+    }
+    .modal-header h2,
+    .modal-header h3,
+    [id^="modal-"] > div > div:first-child h2,
+    [id^="modal-"] > div > div:first-child h3 {
+      color: #8B6B8F !important;
+      font-weight: 800;
     }
     /* iOS: inputs < 16px trigger focus zoom — keep readable size inside sheets */
     .sheet-modal input,
@@ -1983,7 +1992,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.3.10';
+    const APP_VERSION = 'CatButler-5.3.11';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -3214,6 +3223,8 @@
       document.body.style.top = '';
       document.body.style.position = '';
       document.body.style.width = '';
+      document.body.style.height = '';
+      document.body.style.overflow = '';
     }
     function showModal(id) {
       const m = document.getElementById(id);
@@ -3237,10 +3248,23 @@
       setTimeout(() => {
         m.classList.add('hidden');
         try { if (typeof returnFn === 'function') returnFn(); } catch (e) { console.error(e); }
-        // Always unlock when nothing visible remains (fixes stuck page scroll)
         if (!anyModalOpen()) unlockBodyScroll();
+        // safety: if still locked but no visible modals, force unlock
+        setTimeout(() => { if (!anyModalOpen()) unlockBodyScroll(); }, 50);
       }, 200);
     }
+
+    
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const open = [...document.querySelectorAll('[id^="modal-"]')].filter(el =>
+        !el.classList.contains('hidden') && !el.classList.contains('pointer-events-none') && el.id !== 'lock-overlay'
+      );
+      if (!open.length) { unlockBodyScroll(); return; }
+      // close last (topmost) modal
+      const top = open[open.length - 1];
+      hideModal(top.id);
+    });
 
     function confirmDialog({ title, message, okText = 'Proceed', onOk }) {
       document.getElementById('confirm-title').textContent = title;
@@ -7683,7 +7707,14 @@
 
       // Chart labels handled in renderCharts via t()
       // Labeled static sections
-      const Lset = (id, key) => { const el = document.getElementById(id); if (el) el.textContent = t(key); };
+      const Lset = (id, key) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        // Never replace structured buttons/rows (would wipe icons & children)
+        if (el.tagName === 'BUTTON' && el.children.length > 0) return;
+        if (el.classList.contains('settings-row')) return;
+        el.textContent = t(key);
+      };
       Lset('lbl-monthly-overview', 'monthlyOverview');
       Lset('lbl-this-vs-last', 'thisVsLast');
       Lset('lbl-recent', 'recent');
@@ -7757,7 +7788,6 @@
       Lset('lbl-step-accounts', 'stepAccounts');
       Lset('lbl-step-ready', 'stepReady');
       Lset('lbl-wizard-sub', 'setupWizardSub');
-      Lset('btn-open-wizard', 'openWizard');
       Lset('lbl-fd-return', 'expectedReturn');
 
       // Modal footers
@@ -8085,7 +8115,6 @@
         const radio = card.querySelector('input[type="radio"]');
         if (radio) radio.checked = active;
       });
-      applyUILanguage();
       setOnboardStep(0);
       showModal('modal-onboard');
     }
