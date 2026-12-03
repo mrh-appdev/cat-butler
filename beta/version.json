@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.3.15",
-  "notes": "v5.3.15: Add Record defaults trip to None (household); no auto-select of active/last trip.",
-  "notesZh": "v5.3.15：新增紀錄預設「無／家庭」旅程；不再自動選取進行中或上次的旅程。"
+  "version": "CatButler-5.3.17",
+  "notes": "v5.3.17: Bug report link; Dashboard amount privacy (eye toggle); Add Record calculator.",
+  "notesZh": "v5.3.17：問題回報連結；主頁金額顯示／隱藏（眼睛按鈕）；新增紀錄內建計算機。"
 }

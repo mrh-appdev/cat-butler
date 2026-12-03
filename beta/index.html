@@ -571,12 +571,12 @@
 
         <!-- DASHBOARD -->
         <section id="page-dashboard" class="page-pane space-y-6">
-          <div class="bg-jp-card p-4 rounded-2xl border border-jp-border shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <span class="text-xs font-bold text-jp-muted">👥 Member</span>
+          <div class="bg-jp-card p-4 rounded-2xl border border-jp-border shadow-sm flex flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="text-xs font-bold text-jp-muted flex-shrink-0">👥 Member</span>
               <select id="dash-member-filter" class="px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl text-xs font-bold text-jp-text focus:outline-none focus:ring-2 focus:ring-jp-terracotta"></select>
             </div>
-            <div class="text-xs text-jp-muted">Base: <span class="font-bold text-jp-text">HKD</span> · Month view with MoM</div>
+            <button type="button" id="btn-dash-privacy" class="w-10 h-10 rounded-xl bg-[#F0EAE4] hover:bg-[#E8E1D5] text-lg flex items-center justify-center flex-shrink-0 transition active:scale-95" title="Show/hide amounts" aria-label="Show/hide amounts">👁️</button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -810,7 +810,10 @@
                 <h3 id="lbl-settings-title" class="text-lg font-bold text-jp-text">Settings</h3>
                 <p id="lbl-settings-sub" class="text-xs text-jp-muted">Family, money, travel, security</p>
               </div>
-              <button type="button" id="btn-install-pwa" class="px-3.5 py-2 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-bold rounded-xl shadow flex-shrink-0 transition">📲 Install App</button>
+              <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+                <a id="btn-bug-report" href="https://forms.gle/6CwMfAGnR16WLfVF6" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 bg-white border border-jp-border hover:bg-[#FAF7F2] text-jp-text text-xs font-bold rounded-xl transition">🐛 Bug report</a>
+                <button type="button" id="btn-install-pwa" class="px-3.5 py-2 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-bold rounded-xl shadow transition">📲 Install App</button>
+              </div>
             </div>
 
             <!-- Family -->
@@ -1039,6 +1042,89 @@
 
   <!-- ===================== MODALS ===================== -->
 
+
+
+  <!-- Simple Calculator for Add Record amount -->
+  <div id="modal-calc" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[125] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+    <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-sm border border-jp-border transform scale-95 transition-transform sheet-modal mx-auto">
+      <div class="sheet-modal-header header-row">
+        <h3 id="calc-title" class="text-[17px] font-semibold text-jp-text">Calculator</h3>
+        <button type="button" data-close="modal-calc" class="w-8 h-8 rounded-full flex items-center justify-center text-lg font-bold flex-shrink-0" aria-label="Close">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div id="calc-display" class="w-full px-4 py-4 bg-[#FAF7F2] border border-jp-border rounded-2xl text-right text-2xl font-extrabold text-jp-text tracking-tight min-h-[3.25rem] break-all">0</div>
+        <div class="grid grid-cols-4 gap-2" id="calc-pad">
+          <button type="button" data-calc="C" class="calc-key py-3 rounded-xl bg-[#F0EAE4] text-jp-text text-sm font-bold">C</button>
+          <button type="button" data-calc="(" class="calc-key py-3 rounded-xl bg-[#F0EAE4] text-jp-text text-sm font-bold">(</button>
+          <button type="button" data-calc=")" class="calc-key py-3 rounded-xl bg-[#F0EAE4] text-jp-text text-sm font-bold">)</button>
+          <button type="button" data-calc="/" class="calc-key py-3 rounded-xl bg-[#DFD3DF] text-jp-terracotta text-sm font-bold">÷</button>
+          <button type="button" data-calc="7" class="calc-key py-3 rounded-xl bg-white border border-jp-border text-jp-text text-sm font-bold">7</button>
+          <button type="button" data-calc="8" class="calc-key py-3 rounded-xl bg-white border border-jp-border text-jp-text text-sm font-bold">8</button>
+          <button type="button" data-calc="9" class="calc-key py-3 rounded-xl bg-white border border-jp-border text-jp-text text-sm font-bold">9</button>
+          <button type="button" data-calc="*" class="calc-key py-3 rounded-xl bg-[#DFD3DF] text-jp-terracotta text-sm font-bold">×</button>
+          <button type="button" data-calc="4" class="calc-key py-3 rounded-xl bg-white border border-jp-border text-jp-text text-sm font-bold">4</button>
+          <button type="button" data-calc="5" class="calc-key py-3 rounded-xl bg-white border border-jp-border text-jp-text text-sm font-bold">5</button>
+          <button type="button" data-calc="6" class="calc-key py-3 rounded-xl bg-white border border-jp-border text-jp-text text-sm font-bold">6</button>
+          <button type="button" data-calc="-" class="calc-key py-3 rounded-xl bg-[#DFD3DF] text-jp-terracotta text-sm font-bold">−</button>
+          <button type="button" data-calc="1" class="calc-key py-3 rounded-xl bg-white border border-jp-border text-jp-text text-sm font-bold">1</button>
+          <button type="button" data-calc="2" class="calc-key py-3 rounded-xl bg-white border border-jp-border text-jp-text text-sm font-bold">2</button>
+          <button type="button" data-calc="3" class="calc-key py-3 rounded-xl bg-white border border-jp-border text-jp-text text-sm font-bold">3</button>
+          <button type="button" data-calc="+" class="calc-key py-3 rounded-xl bg-[#DFD3DF] text-jp-terracotta text-sm font-bold">+</button>
+          <button type="button" data-calc="0" class="calc-key py-3 rounded-xl bg-white border border-jp-border text-jp-text text-sm font-bold col-span-2">0</button>
+          <button type="button" data-calc="." class="calc-key py-3 rounded-xl bg-white border border-jp-border text-jp-text text-sm font-bold">.</button>
+          <button type="button" data-calc="=" class="calc-key py-3 rounded-xl bg-jp-terracotta text-white text-sm font-bold">=</button>
+        </div>
+      </div>
+      <div class="sheet-modal-footer flex gap-2">
+        <button type="button" data-close="modal-calc" class="btn-text-close flex-1 py-2.5 rounded-xl border border-jp-border text-jp-muted text-xs font-semibold">Cancel</button>
+        <button type="button" id="btn-calc-use" class="flex-1 py-2.5 rounded-xl bg-jp-terracotta text-white text-xs font-semibold shadow">Use result</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install Guide Modal (PWA / Add to Home Screen) -->
+  <div id="modal-install-guide" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+    <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-md border border-jp-border transform scale-95 transition-transform sheet-modal mx-auto">
+      <div class="sheet-modal-header header-row">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 ring-1 ring-black/5 shadow-sm">
+            <img src="./icons/icon-192.png" alt="" class="w-full h-full object-cover"/>
+          </div>
+          <div class="min-w-0">
+            <h3 id="install-guide-title" class="text-[17px] font-semibold text-jp-text truncate">Install CatButler</h3>
+            <p id="install-guide-sub" class="text-[11px] text-jp-muted leading-snug mt-0.5">Add to Home Screen for offline use and an app-like experience.</p>
+          </div>
+        </div>
+        <button type="button" data-close="modal-install-guide" class="w-8 h-8 rounded-full flex items-center justify-center text-lg font-bold flex-shrink-0" aria-label="Close">&times;</button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-4 sheet-modal-body overflow-y-auto">
+        <div>
+          <p id="install-guide-ios-title" class="text-xs font-bold text-jp-text mb-1.5">iPhone / iPad (Safari)</p>
+          <ol id="install-guide-ios-steps" class="text-[12px] text-jp-muted space-y-1.5 list-decimal list-inside leading-relaxed">
+            <li>Tap the Share button at the bottom (or top)</li>
+            <li>Scroll and choose Add to Home Screen</li>
+            <li>Confirm the name, then tap Add</li>
+          </ol>
+        </div>
+        <div>
+          <p id="install-guide-android-title" class="text-xs font-bold text-jp-text mb-1.5">Android (Chrome, etc.)</p>
+          <ol id="install-guide-android-steps" class="text-[12px] text-jp-muted space-y-1.5 list-decimal list-inside leading-relaxed">
+            <li>Tap the browser menu (⋮) at the top right</li>
+            <li>Choose Install app or Add to Home screen</li>
+            <li>Follow the on-screen prompts</li>
+          </ol>
+        </div>
+        <div id="install-guide-note" class="text-[11px] text-jp-muted leading-relaxed bg-[#FAF7F2] border border-jp-border rounded-xl px-3 py-2.5">
+          Tip: Open the app over HTTPS (or localhost). Opening a pure file:// page usually cannot be installed.
+        </div>
+      </div>
+      <div class="sheet-modal-footer flex gap-2">
+        <button type="button" id="btn-install-guide-native" class="hidden flex-1 py-2.5 rounded-xl bg-jp-terracotta text-white text-xs font-semibold shadow">Install now</button>
+        <button type="button" data-close="modal-install-guide" class="btn-text-close flex-1 py-2.5 rounded-xl border border-jp-border text-jp-text text-xs font-semibold">Got it</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Transaction Modal -->
   <div id="modal-tx" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md border border-jp-border transform scale-95 transition-transform sheet-modal mx-auto">
@@ -1055,7 +1141,10 @@
         </div>
         <div id="tx-std" class="space-y-3">
           <div class="bg-[#FAF7F2] rounded-2xl border border-jp-border p-4">
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1" id="lbl-tx-amount">Amount</label>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted" id="lbl-tx-amount">Amount</label>
+              <button type="button" id="btn-tx-calc" class="w-8 h-8 rounded-lg bg-white border border-jp-border text-sm flex items-center justify-center hover:bg-[#F0EAE4] active:scale-95 transition" title="Calculator" aria-label="Calculator">🧮</button>
+            </div>
             <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="tx-amount" class="w-full px-1 py-1 bg-transparent border-0 text-3xl font-extrabold text-jp-text tracking-tight focus:outline-none focus:ring-0" placeholder="0.00">
           </div>
           <div>
@@ -2054,7 +2143,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.3.15';
+    const APP_VERSION = 'CatButler-5.3.17';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -4170,6 +4259,28 @@
     }
 
 
+    const DASH_PRIVACY_KEY = 'catbutler_dash_privacy_hide';
+    function isDashPrivacyOn() {
+      try { return localStorage.getItem(DASH_PRIVACY_KEY) === '1'; } catch (_) { return false; }
+    }
+    function setDashPrivacy(on) {
+      try { localStorage.setItem(DASH_PRIVACY_KEY, on ? '1' : '0'); } catch (_) {}
+    }
+    function maskMoneyDisplay(formatted) {
+      // Keep currency-ish shape but hide digits: ***,***.**
+      return '***,***.**';
+    }
+    function syncDashPrivacyButton() {
+      const btn = document.getElementById('btn-dash-privacy');
+      if (!btn) return;
+      const hide = isDashPrivacyOn();
+      btn.textContent = hide ? '🙈' : '👁️';
+      btn.title = hide
+        ? (state.lang === 'zh' ? '顯示金額' : 'Show amounts')
+        : (state.lang === 'zh' ? '隱藏金額' : 'Hide amounts');
+      btn.setAttribute('aria-label', btn.title);
+    }
+
     function renderDashboard() {
       const member = state.ui.dashMember || 'ALL';
       const txs = filterTransactions({ member, month: state.ui.filterMonth, trip: 'ALL', type: 'ALL', excludeTripBudget: true });
@@ -4183,14 +4294,17 @@
       lastDashSurplus = surplus;
       const isLoss = surplus < 0;
       const rate = income > 0 ? Math.round((surplus / income) * 100) : 0;
-      document.getElementById('dash-income').textContent = formatMoney(income);
-      document.getElementById('dash-expense').textContent = formatMoney(expense);
+      const hideAmt = isDashPrivacyOn();
+      syncDashPrivacyButton();
+      document.getElementById('dash-income').textContent = hideAmt ? maskMoneyDisplay() : formatMoney(income);
+      document.getElementById('dash-expense').textContent = hideAmt ? maskMoneyDisplay() : formatMoney(expense);
 
       const surpLabel = document.getElementById('lbl-dash-surplus');
       if (surpLabel) surpLabel.textContent = isLoss ? ('📉 ' + t('netLoss')) : ('✨ ' + t('netSurplus'));
       const surpEl = document.getElementById('dash-surplus');
       if (surpEl) {
-        surpEl.textContent = isLoss ? ('-' + formatMoney(Math.abs(surplus))) : formatMoney(surplus);
+        if (hideAmt) surpEl.textContent = maskMoneyDisplay();
+        else surpEl.textContent = isLoss ? ('-' + formatMoney(Math.abs(surplus))) : formatMoney(surplus);
         surpEl.className = 'text-2xl font-extrabold ' + (isLoss ? 'text-rose-600' : 'text-jp-terracotta');
       }
       const rateEl = document.getElementById('savings-rate');
@@ -4206,9 +4320,9 @@
       const bi = momBadge(income, prev.income, false);
       const be = momBadge(expense, prev.expense, true);
       const bs = momBadge(surplus, prev.surplus, false);
-      const mi = document.getElementById('mom-income'); if (mi) { mi.textContent = bi.text; mi.className = 'text-xs mt-1 ' + bi.cls; }
-      const me = document.getElementById('mom-expense'); if (me) { me.textContent = be.text; me.className = 'text-xs mt-1 ' + be.cls; }
-      const ms = document.getElementById('mom-surplus'); if (ms) { ms.textContent = bs.text; ms.className = 'text-xs mt-1 ' + bs.cls; }
+      const mi = document.getElementById('mom-income'); if (mi) { mi.textContent = hideAmt ? '···' : bi.text; mi.className = 'text-xs mt-1 ' + (hideAmt ? 'text-jp-muted' : bi.cls); }
+      const me = document.getElementById('mom-expense'); if (me) { me.textContent = hideAmt ? '···' : be.text; me.className = 'text-xs mt-1 ' + (hideAmt ? 'text-jp-muted' : be.cls); }
+      const ms = document.getElementById('mom-surplus'); if (ms) { ms.textContent = hideAmt ? '···' : bs.text; ms.className = 'text-xs mt-1 ' + (hideAmt ? 'text-jp-muted' : bs.cls); }
 
       // Categories (current & previous month)
       const byCat = {};
@@ -6291,42 +6405,67 @@
         if (permanent || (cb && cb.checked)) setHideInstallTip(true);
       }
 
+      function applyInstallGuideLanguage() {
+        const zh = state.lang === 'zh';
+        const set = (id, en, zhs) => { const el = document.getElementById(id); if (el) el.textContent = zh ? zhs : en; };
+        set('install-guide-title', 'Install CatButler to Home Screen', '安裝貓管家 CatButler 至主畫面');
+        set('install-guide-sub', 'Install for offline launch and an app icon on your Home Screen / bookmarks.', '安裝後可像一般應用一樣離線開啟，並在主畫面顯示應用圖示。');
+        set('install-guide-ios-title', 'iPhone / iPad (Safari)', 'iPhone / iPad（Safari）');
+        set('install-guide-android-title', 'Android (Chrome, etc.)', 'Android（Chrome 等）');
+        const ios = document.getElementById('install-guide-ios-steps');
+        if (ios) ios.innerHTML = zh
+          ? '<li>點底部（或頂部）的「分享」按鈕</li><li>向下滑動選單，選擇「加入主畫面」</li><li>確認名稱後按「加入」</li>'
+          : '<li>Tap the Share button at the bottom (or top)</li><li>Scroll and choose Add to Home Screen</li><li>Confirm the name, then tap Add</li>';
+        const andr = document.getElementById('install-guide-android-steps');
+        if (andr) andr.innerHTML = zh
+          ? '<li>點瀏覽器右上角選單（⋮）</li><li>選擇「安裝應用程式」或「加到主畫面」</li><li>依畫面提示完成安裝</li>'
+          : '<li>Tap the browser menu (⋮) at the top right</li><li>Choose Install app or Add to Home screen</li><li>Follow the on-screen prompts</li>';
+        const note = document.getElementById('install-guide-note');
+        if (note) note.textContent = zh
+          ? '提示：必須以 https 或本機伺服器開啟；純 file:// 檔案模式通常無法安裝。'
+          : 'Tip: Open over HTTPS or localhost. A pure file:// page usually cannot be installed.';
+        const got = document.querySelector('#modal-install-guide .sheet-modal-footer [data-close]');
+        if (got) got.textContent = zh ? '知道了' : 'Got it';
+        const nat = document.getElementById('btn-install-guide-native');
+        if (nat) nat.textContent = zh ? '立即安裝' : 'Install now';
+      }
+
+      function openInstallGuide() {
+        applyInstallGuideLanguage();
+        const nat = document.getElementById('btn-install-guide-native');
+        if (nat) nat.classList.toggle('hidden', !deferredInstallPrompt);
+        showModal('modal-install-guide');
+      }
+
+      async function runNativeInstallPrompt() {
+        if (!deferredInstallPrompt) return false;
+        try {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            toast(t('pwaInstalledToast'), 'success');
+            setHideInstallTip(true);
+            const tip = document.getElementById('install-tip-banner');
+            if (tip) tip.classList.add('hidden');
+            hideModal('modal-install-guide');
+          }
+        } catch (err) {
+          console.warn('Install prompt error', err);
+        }
+        deferredInstallPrompt = null;
+        const nat = document.getElementById('btn-install-guide-native');
+        if (nat) nat.classList.add('hidden');
+        return true;
+      }
+
       async function triggerInstallFlow() {
         if (isStandalonePwa()) {
           toast(state.lang === 'zh' ? '應用程式已安裝' : 'App is already installed', 'info');
           return;
         }
-        if (deferredInstallPrompt) {
-          try {
-            deferredInstallPrompt.prompt();
-            const choice = await deferredInstallPrompt.userChoice;
-            if (choice && choice.outcome === 'accepted') {
-              toast(t('pwaInstalledToast'), 'success');
-              setHideInstallTip(true);
-              const tip = document.getElementById('install-tip-banner');
-              if (tip) tip.classList.add('hidden');
-            }
-          } catch (err) {
-            console.warn('Install prompt error', err);
-          }
-          deferredInstallPrompt = null;
-          return;
-        }
-        // Fallback instructions when browser has no beforeinstallprompt
-        const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
-        if (isIOS) {
-          toast(state.lang === 'zh'
-            ? '請在 Safari 選單點「分享」→「加入主畫面」'
-            : 'On Safari: tap Share → Add to Home Screen', 'info');
-        } else if (window.location.protocol === 'file:') {
-          toast(state.lang === 'zh'
-            ? '請透過 HTTPS 網站開啟後再安裝'
-            : 'Open this app via HTTPS hosting to install as PWA', 'info');
-        } else {
-          toast(state.lang === 'zh'
-            ? '請使用瀏覽器選單「安裝應用程式」或「加入主畫面」'
-            : 'Use your browser menu: Install app / Add to Home Screen', 'info');
-        }
+        // Always show the step-by-step guide on mobile-style browsers;
+        // if the browser supports a native install prompt, offer it inside the guide too.
+        openInstallGuide();
       }
 
       window.addEventListener('beforeinstallprompt', (e) => {
@@ -6343,8 +6482,83 @@
         btnInstallPwa.onclick = () => triggerInstallFlow();
       }
 
+      const btnDashPrivacy = document.getElementById('btn-dash-privacy');
+      if (btnDashPrivacy) {
+        btnDashPrivacy.onclick = () => {
+          setDashPrivacy(!isDashPrivacyOn());
+          syncDashPrivacyButton();
+          try { renderDashboard(); } catch (e) { console.error(e); }
+        };
+        syncDashPrivacyButton();
+      }
+
+      // Amount calculator
+      let calcExpr = '0';
+      const calcDisplay = () => {
+        const el = document.getElementById('calc-display');
+        if (el) el.textContent = calcExpr || '0';
+      };
+      function safeCalcEval(expr) {
+        const cleaned = String(expr || '').replace(/[^0-9+\-*/().]/g, '');
+        if (!cleaned || !/^[0-9+\-*/().]+$/.test(cleaned)) throw new Error('bad');
+        if (/[+/\-*.]{2,}/.test(cleaned.replace(/\(/g,'').replace(/\)/g,''))) {
+          // allow -- etc carefully; still rely on Function only with whitelist
+        }
+        // eslint-disable-next-line no-new-func
+        const val = Function('"use strict"; return (' + cleaned + ')')();
+        if (typeof val !== 'number' || !isFinite(val)) throw new Error('nan');
+        return val;
+      }
+      function openTxCalculator() {
+        const amt = document.getElementById('tx-amount');
+        const cur = amt ? parseMoneyInput(amt.value) : 0;
+        calcExpr = (cur && !isNaN(cur)) ? String(cur) : '0';
+        calcDisplay();
+        const title = document.getElementById('calc-title');
+        if (title) title.textContent = state.lang === 'zh' ? '計算機' : 'Calculator';
+        const useBtn = document.getElementById('btn-calc-use');
+        if (useBtn) useBtn.textContent = state.lang === 'zh' ? '使用結果' : 'Use result';
+        showModal('modal-calc');
+      }
+      document.getElementById('calc-pad')?.querySelectorAll('[data-calc]').forEach(btn => {
+        btn.onclick = () => {
+          const k = btn.getAttribute('data-calc');
+          if (k === 'C') { calcExpr = '0'; calcDisplay(); return; }
+          if (k === '=') {
+            try {
+              const v = safeCalcEval(calcExpr);
+              calcExpr = String(Math.round(v * 100) / 100);
+            } catch (_) {
+              toast(state.lang === 'zh' ? '無法計算' : 'Invalid expression', 'error');
+            }
+            calcDisplay();
+            return;
+          }
+          if (calcExpr === '0' && /[0-9]/.test(k)) calcExpr = k;
+          else if (calcExpr === '0' && k === '.') calcExpr = '0.';
+          else calcExpr += k;
+          calcDisplay();
+        };
+      });
+      const btnTxCalc = document.getElementById('btn-tx-calc');
+      if (btnTxCalc) btnTxCalc.onclick = () => openTxCalculator();
+      const btnCalcUse = document.getElementById('btn-calc-use');
+      if (btnCalcUse) btnCalcUse.onclick = () => {
+        try {
+          const v = safeCalcEval(calcExpr);
+          const amt = document.getElementById('tx-amount');
+          if (amt) amt.value = formatMoneyInput(Math.abs(v));
+          hideModal('modal-calc');
+        } catch (_) {
+          toast(state.lang === 'zh' ? '無法計算' : 'Invalid expression', 'error');
+        }
+      };
+
+
       const btnTipGo = document.getElementById('btn-install-tip-go');
       if (btnTipGo) btnTipGo.onclick = () => triggerInstallFlow();
+      const btnInstallNative = document.getElementById('btn-install-guide-native');
+      if (btnInstallNative) btnInstallNative.onclick = () => { runNativeInstallPrompt(); };
       const btnTipClose = document.getElementById('btn-install-tip-close');
       if (btnTipClose) btnTipClose.onclick = () => {
         const cb = document.getElementById('install-tip-dont-show');
@@ -7717,6 +7931,8 @@
       setTxt('btn-update-dismiss', 'updateLaterBtn');
       setTxt('btn-check-update', 'checkUpdateBtn');
       setTxt('btn-install-pwa', 'installPwaBtn');
+      const bugA = document.getElementById('btn-bug-report');
+      if (bugA) bugA.textContent = state.lang === 'zh' ? '🐛 回報問題' : '🐛 Bug report';
       // Install tip banner i18n
       const itTitle = document.getElementById('lbl-install-tip-title');
       if (itTitle) itTitle.textContent = state.lang === 'zh' ? '安裝 貓管家 CatButler' : 'Install CatButler';
