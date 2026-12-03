@@ -576,7 +576,7 @@
               <span class="text-xs font-bold text-jp-muted flex-shrink-0">👥 Member</span>
               <select id="dash-member-filter" class="px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl text-xs font-bold text-jp-text focus:outline-none focus:ring-2 focus:ring-jp-terracotta"></select>
             </div>
-            <button type="button" id="btn-dash-privacy" class="w-10 h-10 rounded-xl bg-[#F0EAE4] hover:bg-[#E8E1D5] text-lg flex items-center justify-center flex-shrink-0 transition active:scale-95" title="Show/hide amounts" aria-label="Show/hide amounts">👁️</button>
+            <button type="button" id="btn-dash-privacy" class="w-10 h-10 rounded-xl bg-[#F0EAE4] hover:bg-[#E8E1D5] text-jp-terracotta flex items-center justify-center flex-shrink-0 transition active:scale-95 border border-transparent hover:border-[#d6c7e8]" title="Show/hide amounts" aria-label="Show/hide amounts" data-icon="eye"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#8B6B8F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2" fill="#DFD3DF" stroke="#8B6B8F"/></svg></button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -1143,7 +1143,7 @@
           <div class="bg-[#FAF7F2] rounded-2xl border border-jp-border p-4">
             <div class="flex items-center justify-between gap-2 mb-1">
               <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted" id="lbl-tx-amount">Amount</label>
-              <button type="button" id="btn-tx-calc" class="w-8 h-8 rounded-lg bg-white border border-jp-border text-sm flex items-center justify-center hover:bg-[#F0EAE4] active:scale-95 transition" title="Calculator" aria-label="Calculator">🧮</button>
+              <button type="button" id="btn-tx-calc" class="w-8 h-8 rounded-lg bg-white border border-jp-border flex items-center justify-center hover:bg-[#F0EAE4] active:scale-95 transition text-jp-terracotta" title="Calculator" aria-label="Calculator"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="3.5" fill="#F0EAE4" stroke="#8B6B8F" stroke-width="1.6"/><rect x="7" y="5" width="10" height="4" rx="1.2" fill="#FFFCFA" stroke="#8B6B8F" stroke-width="1.2"/><circle cx="8.5" cy="13" r="1.15" fill="#8B6B8F"/><circle cx="12" cy="13" r="1.15" fill="#8B6B8F"/><circle cx="15.5" cy="13" r="1.15" fill="#8B6B8F"/><circle cx="8.5" cy="16.8" r="1.15" fill="#8B6B8F"/><circle cx="12" cy="16.8" r="1.15" fill="#8B6B8F"/><circle cx="15.5" cy="16.8" r="1.15" fill="#C9A227"/></svg></button>
             </div>
             <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="tx-amount" class="w-full px-1 py-1 bg-transparent border-0 text-3xl font-extrabold text-jp-text tracking-tight focus:outline-none focus:ring-0" placeholder="0.00">
           </div>
@@ -1222,12 +1222,9 @@
         </div>
         <div class="h-1"></div>
       </form>
-      <div class="sheet-modal-footer flex justify-between gap-3">
-        <button type="button" id="btn-tx-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
-        <div class="flex gap-2 ml-auto">
-          <button type="button" data-close="modal-tx" class="btn-text-close px-4 py-2.5 text-jp-muted text-xs font-semibold rounded-xl">Cancel</button>
-          <button type="submit" form="form-tx" class="px-5 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl shadow">Save</button>
-        </div>
+      <div class="sheet-modal-footer flex justify-end gap-3">
+        <button type="button" data-close="modal-tx" class="btn-text-close px-4 py-2.5 text-jp-muted text-xs font-semibold rounded-xl">Cancel</button>
+        <button type="submit" form="form-tx" class="px-5 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl shadow">Save</button>
       </div>
     </div>
   </div>
@@ -2143,7 +2140,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.3.17';
+    const APP_VERSION = 'CatButler-5.3.18';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -4274,7 +4271,9 @@
       const btn = document.getElementById('btn-dash-privacy');
       if (!btn) return;
       const hide = isDashPrivacyOn();
-      btn.textContent = hide ? '🙈' : '👁️';
+      btn.innerHTML = hide
+        ? `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#8A7F78" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M9.88 9.88A3.2 3.2 0 0012 15.2c.7 0 1.35-.22 1.88-.6"/><path d="M6.1 6.3C4.2 7.7 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.9 0 3.6-.5 5-1.3"/><path d="M14.2 5.6A9 9 0 0112 5.5C6 5.5 2.5 12 2.5 12"/><path d="M17.5 9.5C19.4 10.8 21.5 12 21.5 12s-1.3 2.4-3.5 4.2"/></svg>`
+        : `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#8B6B8F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2" fill="#DFD3DF" stroke="#8B6B8F"/></svg>`;
       btn.title = hide
         ? (state.lang === 'zh' ? '顯示金額' : 'Show amounts')
         : (state.lang === 'zh' ? '隱藏金額' : 'Hide amounts');
@@ -4886,7 +4885,7 @@
       document.getElementById('tx-date').value = tx ? tx.date : localDateStr();
       document.getElementById('tx-time').value = tx ? (tx.time || localTimeStr()) : localTimeStr();
       document.getElementById('tx-note').value = tx ? (tx.note || '') : '';
-      document.getElementById('btn-tx-delete').classList.toggle('hidden', !tx);
+      const _txDel = document.getElementById('btn-tx-delete'); if (_txDel) _txDel.classList.toggle('hidden', !tx);
       txType = tx ? tx.type : 'EXPENSE';
       txMembers = tx && tx.memberIds ? [...tx.memberIds] : ['common'];
       txPayers = (tx && Array.isArray(tx.tripPaidByIds) && tx.tripPaidByIds.length)
@@ -6959,7 +6958,8 @@
 
         saveState(); renderAll(); hideModal('modal-tx'); toast(t('saved'), 'success');
       };
-      document.getElementById('btn-tx-delete').onclick = () => {
+      const _btnTxDel = document.getElementById('btn-tx-delete');
+      if (_btnTxDel) _btnTxDel.onclick = () => {
         const id = document.getElementById('tx-id').value;
         confirmDialog({ title: state.lang === 'zh' ? '刪除紀錄' : 'Delete Record', message: state.lang === 'zh' ? '確定刪除此交易並還原戶口結餘？' : 'Delete this transaction and restore account balance?', onOk: () => {
           const oldTx = state.transactions.find(t => t.id === id);
