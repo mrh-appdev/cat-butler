@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.3.1",
-  "notes": "v5.3.1: Removed ownership lock (history independent); Members window manages linked accounts/terms with edit/unlink/add; Update button beside Version header; Trip dropdown removed (chips only); multi-owner avatars+names on asset cards; more i18n keys.",
-  "notesZh": "v5.3.1：移除擁有權鎖定（歷史交易獨立）；成員視窗可管理連結戶口／定期（編輯／解除／新增）；更新按鈕移至版本標題旁；旅程改僅晶片；資產卡顯示多名擁有人頭像與姓名；補齊中英字串。"
+  "version": "CatButler-5.3.15",
+  "notes": "v5.3.15: Add Record defaults trip to None (household); no auto-select of active/last trip.",
+  "notesZh": "v5.3.15：新增紀錄預設「無／家庭」旅程；不再自動選取進行中或上次的旅程。"
 }
