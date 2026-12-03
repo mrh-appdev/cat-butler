@@ -116,6 +116,41 @@
       flex-shrink: 0 !important;
       box-shadow: none !important;
     }
+    /* Standard modal action buttons (theme) */
+    .btn-modal-secondary {
+      padding: 0.625rem 1rem !important;
+      border-radius: 9999px !important;
+      border: 1px solid #E8E1D5 !important;
+      background: #FFFCFA !important;
+      color: #8A7F78 !important;
+      font-size: 0.75rem !important;
+      font-weight: 600 !important;
+      box-shadow: none !important;
+      line-height: 1.25 !important;
+    }
+    .btn-modal-secondary:active { transform: scale(0.98); }
+    .btn-modal-primary {
+      padding: 0.625rem 1.25rem !important;
+      border-radius: 9999px !important;
+      border: none !important;
+      background: #8B6B8F !important;
+      color: #fff !important;
+      font-size: 0.75rem !important;
+      font-weight: 700 !important;
+      box-shadow: 0 1px 2px rgba(139,107,143,0.28) !important;
+      line-height: 1.25 !important;
+    }
+    .btn-modal-primary:active { transform: scale(0.98); opacity: 0.95; }
+    .btn-modal-danger {
+      padding: 0.625rem 1rem !important;
+      border-radius: 9999px !important;
+      border: none !important;
+      background: transparent !important;
+      color: #e11d48 !important;
+      font-size: 0.75rem !important;
+      font-weight: 600 !important;
+      box-shadow: none !important;
+    }
     /* Footer text actions */
     .sheet-modal-footer button[data-close],
     [id^="modal-"] .sheet-modal-footer button,
@@ -600,15 +635,19 @@
             </div>
           </div>
 
-          <div id="dash-trips-section" class="hidden bg-jp-card p-5 rounded-2xl border border-jp-border shadow-sm space-y-3">
-            <div class="flex items-center justify-between">
-              <div>
+          <div id="dash-trips-section" class="space-y-3">
+            <div class="flex items-center justify-between gap-2 px-0.5">
+              <div class="min-w-0">
                 <h3 id="lbl-active-trips" class="text-base font-bold text-jp-text">✈️ Active Trips</h3>
-                <p id="lbl-active-trips-sub" class="text-xs text-jp-muted">Overseas sandboxes with locked FX</p>
+                <p id="lbl-active-trips-sub" class="text-xs text-jp-muted">Cover cards · tap to open</p>
               </div>
-              <button id="btn-dash-new-trip" class="px-3 py-2 bg-[#DFD3DF] hover:bg-[#E8E1D5] text-jp-terracotta text-xs font-bold rounded-xl">+ New Trip</button>
+              <button id="btn-dash-new-trip" class="px-3 py-2 bg-[#DFD3DF] hover:bg-[#E8E1D5] text-jp-terracotta text-xs font-bold rounded-xl flex-shrink-0">+ New Trip</button>
             </div>
-            <div id="dash-trips" class="space-y-2"></div>
+            <div id="dash-trips" class="grid grid-cols-4 md:grid-cols-6 xl:grid-cols-8 gap-2"></div>
+            <div id="dash-trips-empty" class="hidden bg-jp-card border border-dashed border-jp-border rounded-2xl p-5 text-center">
+              <p class="text-xs text-jp-muted mb-3" id="lbl-dash-trips-empty">No active trips yet</p>
+              <button type="button" id="btn-dash-new-trip-empty" class="px-3 py-2 bg-jp-terracotta text-white text-xs font-bold rounded-xl">+ New Trip</button>
+            </div>
           </div>
 
           <div class="bg-jp-card p-5 rounded-2xl border border-jp-border shadow-sm" id="card-budget-jump">
@@ -811,7 +850,7 @@
                 <p id="lbl-settings-sub" class="text-xs text-jp-muted">Family, money, travel, security</p>
               </div>
               <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
-                <a id="btn-bug-report" href="https://forms.gle/6CwMfAGnR16WLfVF6" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 bg-white border border-jp-border hover:bg-[#FAF7F2] text-jp-text text-xs font-bold rounded-xl transition">🐛 Bug report</a>
+                <a id="btn-bug-report" href="https://forms.gle/F6GQaBneSXsLqEKs8" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 bg-white border border-jp-border hover:bg-[#FAF7F2] text-jp-text text-xs font-bold rounded-xl transition">🐛 Bug report</a>
                 <button type="button" id="btn-install-pwa" class="px-3.5 py-2 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-bold rounded-xl shadow transition">📲 Install App</button>
               </div>
             </div>
@@ -941,11 +980,12 @@
               <div class="rounded-2xl border border-jp-border bg-[#FAF7F2]/50 p-4 space-y-3">
                 <div class="flex items-start justify-between gap-3 flex-wrap">
                   <div class="min-w-0">
-                    <p class="text-xs text-jp-text"><strong id="lbl-build-prefix">Build:</strong> <span id="settings-build-label">CatButler</span></p>
+                    <p class="text-xs text-jp-text"><strong id="lbl-build-prefix">Version:</strong> <span id="settings-build-label" class="font-bold text-jp-terracotta">CatButler-5.3.27</span></p>
+                    <p class="text-[11px] text-jp-muted mt-0.5"><span id="lbl-build-num-prefix">Build</span> <span id="settings-build-num" class="font-semibold text-jp-text">5.3.27</span></p>
                     <p id="lbl-update-status" class="text-[11px] text-jp-muted mt-0.5">—</p>
                     <p class="text-[10px] text-jp-subtle mt-1">Designed by Mr H · Non-commercial / educational use</p>
                   </div>
-                  <button type="button" id="btn-check-update" class="px-3.5 py-2 bg-white border border-jp-border text-jp-text text-[11px] font-bold rounded-xl flex-shrink-0">🔄 Check</button>
+                  <button type="button" id="btn-check-update" class="btn-modal-secondary flex-shrink-0">🔄 Check</button>
                 </div>
               </div>
             </div>
@@ -1075,9 +1115,9 @@
           <button type="button" data-calc="=" class="calc-key py-3 rounded-xl bg-jp-terracotta text-white text-sm font-bold">=</button>
         </div>
       </div>
-      <div class="sheet-modal-footer flex gap-2">
-        <button type="button" data-close="modal-calc" class="btn-text-close flex-1 py-2.5 rounded-xl border border-jp-border text-jp-muted text-xs font-semibold">Cancel</button>
-        <button type="button" id="btn-calc-use" class="flex-1 py-2.5 rounded-xl bg-jp-terracotta text-white text-xs font-semibold shadow">Use result</button>
+      <div class="sheet-modal-footer flex items-center gap-2">
+        <button type="button" data-close="modal-calc" class="btn-modal-secondary">Cancel</button>
+        <button type="button" id="btn-calc-use" class="btn-modal-primary ml-auto">Use result</button>
       </div>
     </div>
   </div>
@@ -1118,9 +1158,9 @@
           Tip: Open the app over HTTPS (or localhost). Opening a pure file:// page usually cannot be installed.
         </div>
       </div>
-      <div class="sheet-modal-footer flex gap-2">
-        <button type="button" id="btn-install-guide-native" class="hidden flex-1 py-2.5 rounded-xl bg-jp-terracotta text-white text-xs font-semibold shadow">Install now</button>
-        <button type="button" data-close="modal-install-guide" class="btn-text-close flex-1 py-2.5 rounded-xl border border-jp-border text-jp-text text-xs font-semibold">Got it</button>
+      <div class="sheet-modal-footer flex items-center gap-2">
+        <button type="button" id="btn-install-guide-native" class="btn-modal-secondary hidden">Install now</button>
+        <button type="button" data-close="modal-install-guide" class="btn-modal-primary ml-auto">Got it</button>
       </div>
     </div>
   </div>
@@ -1223,8 +1263,8 @@
         <div class="h-1"></div>
       </form>
       <div class="sheet-modal-footer flex justify-end gap-3">
-        <button type="button" data-close="modal-tx" class="btn-text-close px-4 py-2.5 text-jp-muted text-xs font-semibold rounded-xl">Cancel</button>
-        <button type="submit" form="form-tx" class="px-5 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl shadow">Save</button>
+        <button type="button" data-close="modal-tx" class="btn-modal-secondary">Cancel</button>
+        <button type="submit" form="form-tx" class="btn-modal-primary">Save</button>
       </div>
     </div>
   </div>
@@ -1279,8 +1319,8 @@
       <div class="sheet-modal-footer flex justify-between gap-3">
         <button type="button" id="btn-account-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
         <div class="flex gap-2 ml-auto">
-          <button type="button" data-close="modal-account" class="btn-text-close px-4 py-2.5 text-jp-muted text-xs font-semibold rounded-xl">Cancel</button>
-          <button type="submit" form="form-account" class="px-5 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl shadow">Save</button>
+          <button type="button" data-close="modal-account" class="btn-modal-secondary">Cancel</button>
+          <button type="submit" form="form-account" class="btn-modal-primary">Save</button>
         </div>
       </div>
     </div>
@@ -1502,8 +1542,8 @@
       <div class="sheet-modal-footer flex justify-between gap-3">
         <button type="button" id="btn-member-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
         <div class="flex gap-2 ml-auto">
-          <button type="button" data-close="modal-member" class="btn-text-close px-4 py-2.5 text-jp-muted text-xs font-semibold rounded-xl">Cancel</button>
-          <button type="submit" form="form-member" class="px-5 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl shadow">Save</button>
+          <button type="button" data-close="modal-member" class="btn-modal-secondary">Cancel</button>
+          <button type="submit" form="form-member" class="btn-modal-primary">Save</button>
         </div>
       </div>
     </div>
@@ -1563,8 +1603,8 @@
         <div class="flex justify-between gap-3">
           <button type="button" id="btn-cat-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
           <div class="flex gap-2 ml-auto">
-            <button type="button" data-close="modal-category" class="btn-text-close px-4 py-2.5 border border-jp-border text-jp-muted text-xs font-semibold rounded-xl">Cancel</button>
-            <button type="submit" class="px-5 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl shadow">Save</button>
+            <button type="button" data-close="modal-category" class="btn-modal-secondary">Cancel</button>
+            <button type="submit" class="btn-modal-primary">Save</button>
           </div>
         </div>
       </form>
@@ -1676,86 +1716,155 @@
       <div class="sheet-modal-footer flex justify-between gap-3">
         <button type="button" id="btn-fd-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
         <div class="flex gap-2 ml-auto">
-          <button type="button" data-close="modal-fd" class="btn-text-close px-4 py-2.5 text-jp-muted text-xs font-semibold rounded-xl">Cancel</button>
+          <button type="button" data-close="modal-fd" class="btn-modal-secondary">Cancel</button>
           <button type="submit" form="form-fd" class="px-5 py-2.5 bg-jp-honey text-white text-xs font-semibold rounded-xl shadow">Save</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Trip Edit Modal -->
-  <div id="modal-trip" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
-    <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[90vh] overflow-y-auto">
-      <div class="bg-gradient-to-r from-[#DFD3DF] via-[#fbf6e9] to-[#DFD3DF] px-4 py-3.5 border-b border-[#d6c7e8] flex justify-between items-center gap-3 flex-shrink-0 sticky top-0 z-10">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-white/90 border border-[#d6c7e8] flex items-center justify-center text-base flex-shrink-0 shadow-sm">✈️</div>
-          <h3 id="trip-title" class="text-base font-extrabold text-jp-terracotta truncate">Travel Trip</h3>
+  <!-- Trip Wizard / Edit Modal -->
+  <div id="modal-trip" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+    <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col sheet-modal mx-auto">
+      <!-- CREATE: onboarding-style hero -->
+      <!-- Shared header: Add trip / Edit trip -->
+      <div id="trip-wiz-hero" class="flex-shrink-0 border-b border-jp-border bg-[#FFFCFA]">
+        <div class="sheet-modal-header header-row !border-b-0">
+          <h3 id="trip-title-create" class="text-[17px] font-semibold text-jp-text truncate">Add trip</h3>
+          <h3 id="trip-title-edit" class="hidden text-[17px] font-semibold text-jp-text truncate">Edit trip</h3>
+          <button type="button" data-close="modal-trip" class="w-8 h-8 rounded-full bg-[#F0EAE4] text-jp-muted hover:text-jp-text flex items-center justify-center text-lg font-bold transition flex-shrink-0" aria-label="Close">&times;</button>
         </div>
-        <button type="button" data-close="modal-trip" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-[#d6c7e8]/80 text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0">&times;</button>
+        <div id="trip-wizard-dots-wrap" class="px-4 pb-3">
+          <div id="trip-wizard-dots" class="flex gap-1.5">
+            <span data-trip-dot="1" class="h-1 flex-1 rounded-full bg-jp-terracotta"></span>
+            <span data-trip-dot="2" class="h-1 flex-1 rounded-full bg-[#E8E1D5]"></span>
+            <span data-trip-dot="3" class="h-1 flex-1 rounded-full bg-[#E8E1D5]"></span>
+            <span data-trip-dot="4" class="h-1 flex-1 rounded-full bg-[#E8E1D5]"></span>
+          </div>
+        </div>
+        <p id="trip-sub-create" class="hidden"></p>
       </div>
-      <form id="form-trip" class="p-5 space-y-4">
+      <div id="trip-edit-header" class="hidden"></div>
+      <form id="form-trip" class="flex-1 flex flex-col min-h-0">
         <input type="hidden" id="trip-id">
-        <div>
-          <label class="block text-xs font-bold text-jp-muted mb-1">Name *</label>
-          <input type="text" id="trip-name" required class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-semibold" placeholder="Tokyo Autumn Trip">
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-jp-muted mb-1">Destination</label>
-          <input type="text" id="trip-dest" class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm" placeholder="Tokyo, Japan">
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-jp-muted mb-1">Currency</label>
-            <select id="trip-currency" class="w-full px-3 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-xs font-bold"></select>
+        <input type="hidden" id="trip-cover-data" value="">
+        <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 sheet-modal-body bg-[#FFFCFA]">
+          <!-- Step 1: Basics -->
+          <div id="trip-step-1" class="trip-wiz-step space-y-4">
+            <div>
+              <h4 id="lbl-trip-step1-title" class="text-sm font-bold text-jp-text">1. Basic information</h4>
+              <p id="lbl-trip-step1-sub" class="text-xs text-jp-muted mt-0.5">Cover, name, destination and emoji</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-jp-muted mb-1.5">Cover image</label>
+              <div id="trip-cover-preview" class="relative h-36 sm:h-40 rounded-2xl overflow-hidden border border-jp-border bg-[#F3D5C8] flex items-center justify-center touch-none select-none">
+                <img id="trip-cover-preview-img" class="absolute inset-0 w-full h-full object-cover hidden cursor-grab active:cursor-grabbing" alt="" draggable="false"/>
+                <span id="trip-cover-preview-emoji" class="text-5xl relative z-[1] pointer-events-none">✈️</span>
+                <div id="trip-cover-reposition-hint" class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 z-[2] px-2.5 py-1 rounded-full bg-black/45 text-white text-[10px] font-semibold pointer-events-none">Drag to reposition</div>
+                <button type="button" id="btn-trip-cover-clear" class="hidden absolute top-2 right-2 z-[2] px-2 py-1 rounded-lg bg-white/90 text-[10px] font-bold text-jp-muted">Remove</button>
+              </div>
+              <div class="mt-2 flex flex-wrap items-center gap-2">
+                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-jp-border bg-white text-xs font-semibold text-jp-terracotta cursor-pointer hover:bg-[#FAF7F2]">
+                  <input type="file" id="trip-cover-file" accept="image/*" class="hidden"/>
+                  <span id="lbl-trip-cover-pick">+ Upload cover</span>
+                </label>
+                <span id="lbl-trip-cover-hint" class="text-[10px] text-jp-muted">Optional · auto-cropped</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-[4.5rem_1fr] gap-3">
+              <div>
+                <label class="block text-xs font-bold text-jp-muted mb-1">Emoji</label>
+                <input type="text" id="trip-emoji" maxlength="8" class="w-full px-2 py-3 bg-[#FAF7F2] border border-jp-border rounded-2xl text-center text-xl" placeholder="✈️" value="✈️">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-jp-muted mb-1">Trip name *</label>
+                <input type="text" id="trip-name" required class="w-full px-4 py-3 bg-[#FAF7F2] border border-jp-border rounded-2xl text-sm font-semibold" placeholder="Tokyo Autumn Trip">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-jp-muted mb-1">Destination</label>
+              <input type="text" id="trip-dest" class="w-full px-4 py-3 bg-[#FAF7F2] border border-jp-border rounded-2xl text-sm" placeholder="Tokyo, Japan">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-jp-muted mb-1">Start</label>
+                <input type="date" id="trip-start" required class="w-full px-3 py-3 bg-[#FAF7F2] border border-jp-border rounded-2xl text-xs">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-jp-muted mb-1">End</label>
+                <input type="date" id="trip-end" required class="w-full px-3 py-3 bg-[#FAF7F2] border border-jp-border rounded-2xl text-xs">
+              </div>
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-jp-muted mb-1">Locked Rate (vs HKD)</label>
-            <input type="number" inputmode="decimal" step="0.0001" id="trip-rate" required class="w-full px-3 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-xs font-bold" value="0.052">
+          <!-- Step 2: Money -->
+          <div id="trip-step-2" class="trip-wiz-step hidden space-y-4">
+            <div>
+              <h4 id="lbl-trip-step2-title" class="text-sm font-bold text-jp-text">2. Currency &amp; budget</h4>
+              <p id="lbl-trip-step2-sub" class="text-xs text-jp-muted mt-0.5">Rates and how much to spend</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-jp-muted mb-1">Currency</label>
+                <select id="trip-currency" class="w-full px-3 py-3 bg-[#FAF7F2] border border-jp-border rounded-2xl text-xs font-bold"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-jp-muted mb-1">Locked Rate (vs HKD)</label>
+                <input type="number" inputmode="decimal" step="0.0001" id="trip-rate" required class="w-full px-3 py-3 bg-[#FAF7F2] border border-jp-border rounded-2xl text-xs font-bold" value="0.052">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-jp-muted mb-1">Budget (HKD)</label>
+              <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="trip-budget" required class="w-full px-4 py-3.5 bg-[#FAF7F2] border border-jp-border rounded-2xl text-base font-extrabold" value="25,000.00" placeholder="0.00">
+            </div>
+            <label class="flex items-start gap-2 bg-[#FAF7F2] p-3 rounded-2xl border border-jp-border">
+              <input type="checkbox" id="trip-exclude" checked class="mt-0.5">
+              <span class="text-xs font-semibold text-jp-text">Exclude from regular monthly living budget</span>
+            </label>
+            <div id="trip-archive-opts" class="hidden space-y-2 bg-[#FAF7F2] p-3 rounded-2xl border border-jp-border">
+              <label class="flex items-center gap-2 text-xs font-semibold text-jp-text">
+                <input type="checkbox" id="trip-locked" class="rounded"> Lock editing
+              </label>
+              <p id="trip-status-hint" class="text-[10px] text-jp-muted"></p>
+            </div>
+          </div>
+          <!-- Step 3: People -->
+          <div id="trip-step-3" class="trip-wiz-step hidden space-y-4">
+            <div>
+              <h4 id="lbl-trip-step3-title" class="text-sm font-bold text-jp-text">3. People on this trip</h4>
+              <p id="lbl-trip-step3-sub" class="text-xs text-jp-muted mt-0.5">Household members and friends</p>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1.5">Household participants</label>
+              <div id="trip-members" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1.5">Friends on this trip (not in household)</label>
+              <p class="text-[10px] text-jp-subtle mb-1.5">Guests appear in settlement only — no wallet / net worth.</p>
+              <div id="trip-guests" class="flex flex-wrap gap-2 mb-2"></div>
+              <div class="flex gap-2">
+                <input type="text" id="trip-guest-input" class="flex-1 px-3 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-2xl text-xs" placeholder="Guest name">
+                <button type="button" id="btn-trip-add-guest" class="px-3 py-2 bg-[#DFD3DF] text-jp-terracotta text-xs font-bold rounded-xl border border-[#d6c7e8]">+ Add</button>
+              </div>
+            </div>
+          </div>
+          <!-- Step 4: Success -->
+          <div id="trip-step-4" class="trip-wiz-step hidden space-y-4 text-center py-6">
+            <div class="text-5xl" id="trip-success-emoji">✨</div>
+            <h4 id="trip-success-title" class="text-base font-bold text-jp-text">Trip is ready</h4>
+            <p id="trip-success-msg" class="text-xs text-jp-muted leading-relaxed px-2">You can open the trip and start tagging expenses.</p>
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-jp-muted mb-1">Budget (HKD)</label>
-          <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="trip-budget" required class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-bold" value="25,000.00" placeholder="0.00">
+        <!-- CREATE footer: onboarding style -->
+        <div id="trip-wiz-footer-create" class="p-4 border-t border-jp-border flex items-center gap-2 bg-[#FAF7F2] flex-shrink-0">
+          <button type="button" id="btn-trip-wiz-back" class="btn-modal-secondary">Back</button>
+          <button type="button" id="btn-trip-wiz-next" class="btn-modal-primary ml-auto">Next</button>
+          <button type="button" id="btn-trip-wiz-done" class="btn-modal-primary ml-auto hidden">View trip</button>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-jp-muted mb-1">Start</label>
-            <input type="date" id="trip-start" required class="w-full px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl text-xs">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-jp-muted mb-1">End</label>
-            <input type="date" id="trip-end" required class="w-full px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl text-xs">
-          </div>
-        </div>
-        <div>
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1.5">Household participants</label>
-          <div id="trip-members" class="flex flex-wrap gap-2"></div>
-        </div>
-        <div>
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1.5">Friends on this trip (not in household)</label>
-          <p class="text-[10px] text-jp-subtle mb-1.5">Guests appear in settlement only — no wallet / net worth.</p>
-          <div id="trip-guests" class="flex flex-wrap gap-2 mb-2"></div>
-          <div class="flex gap-2">
-            <input type="text" id="trip-guest-input" class="flex-1 px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl text-xs" placeholder="Guest name">
-            <button type="button" id="btn-trip-add-guest" class="px-3 py-2 bg-[#DFD3DF] text-jp-terracotta text-xs font-bold rounded-xl border border-[#d6c7e8]">+ Add</button>
-          </div>
-        </div>
-        <label class="flex items-start gap-2 bg-purple-50/70 p-3 rounded-xl border border-purple-200/70">
-          <input type="checkbox" id="trip-exclude" checked class="mt-0.5">
-          <span class="text-xs font-semibold text-purple-900">Exclude from regular monthly living budget</span>
-        </label>
-        <div id="trip-archive-opts" class="hidden space-y-2 bg-[#FAF7F2] p-3 rounded-xl border border-jp-border">
-          <label class="flex items-center gap-2 text-xs font-semibold text-jp-text">
-            <input type="checkbox" id="trip-locked" class="rounded"> Lock editing (prevent new tags / edits)
-          </label>
-          <p id="trip-status-hint" class="text-[10px] text-jp-muted"></p>
-        </div>
-        <div class="flex justify-between gap-3">
-          <button type="button" id="btn-trip-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
-          <div class="flex gap-2 ml-auto">
-            <button type="button" data-close="modal-trip" class="btn-text-close px-4 py-2.5 border border-jp-border text-jp-muted text-xs font-semibold rounded-xl">Cancel</button>
-            <button type="submit" class="px-5 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl shadow">Save</button>
-          </div>
+        <!-- EDIT footer: Add Member style -->
+        <div id="trip-wiz-footer-edit" class="sheet-modal-footer hidden flex items-center gap-2 flex-shrink-0">
+          <button type="button" id="btn-trip-delete" class="btn-modal-danger">Delete</button>
+          <button type="button" data-close="modal-trip" id="btn-trip-wiz-cancel" class="btn-modal-secondary ml-auto">Cancel</button>
+          <button type="button" id="btn-trip-wiz-save" class="btn-modal-primary">Save</button>
         </div>
       </form>
     </div>
@@ -1912,8 +2021,8 @@
         <div class="flex justify-between gap-3">
           <button type="button" id="btn-rule-delete" class="hidden px-4 py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-xl">Delete</button>
           <div class="flex gap-2 ml-auto">
-            <button type="button" data-close="modal-rule" class="btn-text-close px-4 py-2.5 border border-jp-border text-jp-muted text-xs font-semibold rounded-xl">Cancel</button>
-            <button type="submit" class="px-5 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl shadow">Save</button>
+            <button type="button" data-close="modal-rule" class="btn-modal-secondary">Cancel</button>
+            <button type="submit" class="btn-modal-primary">Save</button>
           </div>
         </div>
       </form>
@@ -2045,10 +2154,10 @@
         </div>
       </div>
       <div class="p-4 border-t border-jp-border flex justify-between gap-2 bg-[#FAF7F2]">
-        <button type="button" id="btn-onboard-back" class="px-4 py-2.5 rounded-xl border border-jp-border text-xs font-semibold text-jp-muted hidden">Back</button>
-        <button type="button" id="btn-onboard-close" class="px-4 py-2.5 rounded-xl border border-jp-border text-xs font-semibold text-jp-muted hidden">Close</button>
-        <button type="button" id="btn-onboard-skip" class="px-4 py-2.5 rounded-xl border border-jp-border text-xs font-semibold text-jp-muted hidden">Skip setup</button>
-        <button type="button" id="btn-onboard-next" class="ml-auto px-5 py-2.5 rounded-xl bg-jp-terracotta text-white text-xs font-bold shadow">Next</button>
+        <button type="button" id="btn-onboard-back" class="btn-modal-secondary hidden">Back</button>
+        <button type="button" id="btn-onboard-close" class="btn-modal-secondary hidden">Close</button>
+        <button type="button" id="btn-onboard-skip" class="btn-modal-secondary hidden">Skip setup</button>
+        <button type="button" id="btn-onboard-next" class="btn-modal-primary ml-auto">Next</button>
       </div>
     </div>
   </div>
@@ -2074,52 +2183,64 @@
       </div>
       <div id="tutorial-body" class="p-5 overflow-y-auto flex-1 min-h-[280px]"></div>
       <div class="p-4 border-t border-jp-border flex justify-between gap-2 bg-[#FAF7F2]">
-        <button type="button" id="btn-tutorial-back" class="px-4 py-2.5 rounded-xl border border-jp-border text-xs font-semibold text-jp-muted hidden">Back</button>
+        <button type="button" id="btn-tutorial-back" class="btn-modal-secondary hidden">Back</button>
         <button type="button" id="btn-tutorial-next" class="ml-auto px-5 py-2.5 rounded-xl bg-jp-terracotta text-white text-xs font-bold shadow">Next</button>
       </div>
     </div>
   </div>
 
   <!-- TRIP DETAIL / COST SPLIT -->
-  <div id="modal-trip-detail" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
-    <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[90vh] overflow-y-auto">
-      <div class="bg-gradient-to-r from-[#DFD3DF] via-[#fbf6e9] to-[#DFD3DF] px-4 py-3.5 border-b border-[#d6c7e8] flex justify-between items-center gap-3 flex-shrink-0 sticky top-0 z-10">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-white/90 border border-[#d6c7e8] flex items-center justify-center text-base flex-shrink-0 shadow-sm">✈️</div>
-          <div class="min-w-0">
-            <h3 id="trip-detail-title" class="text-base font-extrabold text-jp-terracotta truncate">Trip Report</h3>
-            <p id="trip-detail-sub" class="text-xs text-jp-muted leading-snug"></p>
+  <div id="modal-trip-detail" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+    <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col sheet-modal mx-auto">
+      <!-- Magazine hero cover -->
+      <div id="trip-detail-hero" class="relative flex-shrink-0 h-56 sm:h-72 bg-[#F3D5C8] overflow-hidden">
+        <img id="trip-detail-cover-img" alt="" class="absolute inset-0 w-full h-full object-cover hidden"/>
+        <div id="trip-detail-cover-fallback" class="absolute inset-0 flex items-center justify-center">
+          <span id="trip-detail-cover-emoji" class="text-6xl sm:text-7xl drop-shadow-sm select-none">✈️</span>
+        </div>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent pointer-events-none"></div>
+        <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10">
+          <button type="button" data-close="modal-trip-detail" class="w-9 h-9 rounded-full bg-white/90 backdrop-blur text-jp-text flex items-center justify-center text-lg font-bold shadow-sm border border-white/50">&times;</button>
+          <div class="flex items-center gap-2">
+            <label class="w-9 h-9 rounded-full bg-white/90 backdrop-blur text-jp-text flex items-center justify-center shadow-sm border border-white/50 cursor-pointer active:scale-95 transition" title="Cover image">
+              <input type="file" id="trip-detail-cover-file" accept="image/*" class="hidden"/>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#8B6B8F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg>
+            </label>
+            <button type="button" id="btn-trip-detail-edit" class="h-9 px-3 rounded-full bg-white/90 backdrop-blur text-[11px] font-bold text-jp-terracotta shadow-sm border border-white/50">Edit</button>
           </div>
         </div>
-        <button type="button" data-close="modal-trip-detail" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-[#d6c7e8]/80 text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0">&times;</button>
+        <div class="absolute bottom-3 left-4 right-4 z-10">
+          <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+            <span id="trip-detail-status-badge" class="px-2 py-0.5 rounded-full bg-white/90 text-jp-terracotta text-[10px] font-bold">Active</span>
+            <span id="trip-detail-lock-badge" class="hidden px-2 py-0.5 rounded-full bg-white/80 text-jp-muted text-[10px] font-bold">Locked</span>
+          </div>
+          <h3 id="trip-detail-title" class="text-xl sm:text-2xl font-bold text-white tracking-tight drop-shadow truncate">Trip</h3>
+          <p id="trip-detail-sub" class="text-[11px] sm:text-xs text-white/90 leading-snug mt-0.5 line-clamp-2"></p>
+        </div>
       </div>
-      <div class="p-5 space-y-5">
-        <div class="flex flex-wrap gap-2 text-[10px] font-bold">
-          <span id="trip-detail-status-badge" class="px-2 py-0.5 rounded-lg bg-[#DFD3DF] text-jp-terracotta">Active</span>
-          <span id="trip-detail-lock-badge" class="hidden px-2 py-0.5 rounded-lg bg-[#F0EAE4] text-jp-muted">Locked</span>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div class="bg-[#FAF7F2] p-3 rounded-xl border border-jp-border">
-            <div class="text-[10px] font-bold uppercase text-jp-muted">Total spend (HKD)</div>
-            <div id="trip-detail-spent" class="text-lg font-extrabold text-jp-text">$0</div>
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 sheet-modal-body">
+        <div class="grid grid-cols-2 gap-3 -mt-1">
+          <div class="bg-[#FAF7F2] p-3.5 rounded-2xl border border-jp-border">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-jp-muted">Total spend</div>
+            <div id="trip-detail-spent" class="text-lg font-extrabold text-jp-text mt-0.5">$0</div>
           </div>
-          <div class="bg-[#FAF7F2] p-3 rounded-xl border border-jp-border">
-            <div class="text-[10px] font-bold uppercase text-jp-muted">Budget left</div>
-            <div id="trip-detail-left" class="text-lg font-extrabold text-jp-sage">$0</div>
+          <div class="bg-[#FAF7F2] p-3.5 rounded-2xl border border-jp-border">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-jp-muted">Budget left</div>
+            <div id="trip-detail-left" class="text-lg font-extrabold text-jp-sage mt-0.5">$0</div>
           </div>
         </div>
-        <p class="text-[10px] text-jp-muted leading-snug">Settlement is a share report only — it does not move wallet balances. Only expenses logged on tracked household accounts are included.</p>
+        <p id="trip-detail-settle-note" class="text-[10px] text-jp-muted leading-snug">Settlement is a share report only — it does not move wallet balances.</p>
         <div>
-          <h4 class="text-sm font-bold text-jp-text mb-2">Settlement (paid · share · net)</h4>
+          <h4 class="text-sm font-semibold text-jp-text mb-2" id="lbl-trip-settle">Settlement</h4>
           <div id="trip-detail-split" class="space-y-2"></div>
         </div>
         <div>
-          <h4 class="text-sm font-bold text-jp-text mb-2">Suggested payments</h4>
+          <h4 class="text-sm font-semibold text-jp-text mb-2" id="lbl-trip-suggest">Suggested payments</h4>
           <div id="trip-detail-suggest" class="space-y-1.5 text-xs"></div>
         </div>
         <div>
-          <h4 class="text-sm font-bold text-jp-text mb-2">Transactions</h4>
-          <div id="trip-detail-txs" class="space-y-2 max-h-48 overflow-y-auto"></div>
+          <h4 class="text-sm font-semibold text-jp-text mb-2" id="lbl-trip-txs">Transactions</h4>
+          <div id="trip-detail-txs" class="space-y-2 max-h-52 overflow-y-auto"></div>
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" id="btn-trip-copy-settle" class="px-3 py-2.5 border border-jp-border text-jp-text text-xs font-semibold rounded-xl">Copy summary</button>
@@ -2127,10 +2248,9 @@
           <button type="button" id="btn-trip-archive" class="px-3 py-2.5 bg-[#DFD3DF] text-jp-terracotta text-xs font-bold rounded-xl border border-[#d6c7e8]">Archive &amp; lock</button>
           <button type="button" id="btn-trip-restore" class="hidden px-3 py-2.5 bg-[#e8f0ea] text-[#4c6e55] text-xs font-bold rounded-xl">Restore to Active</button>
         </div>
-        <div class="flex justify-end gap-2">
-          <button id="btn-trip-detail-edit" class="px-4 py-2.5 border border-jp-border text-jp-text text-xs font-semibold rounded-xl">Edit trip</button>
-          <button data-close="modal-trip-detail" class="btn-text-close px-4 py-2.5 bg-jp-terracotta text-white text-xs font-semibold rounded-xl">Close</button>
-        </div>
+      </div>
+      <div class="sheet-modal-footer flex justify-end gap-2 flex-shrink-0">
+        <button type="button" data-close="modal-trip-detail" class="btn-modal-primary">Close</button>
       </div>
     </div>
   </div>
@@ -2140,7 +2260,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.3.18';
+    const APP_VERSION = 'CatButler-5.3.27';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -2973,6 +3093,8 @@
         });
         if (!state.members.length) seedDefaults();
         migrateTripsTierM();
+      try { migrateTripCovers(); } catch (_) {}
+
         migrateOwnershipModel();
       } catch (e) {
         console.warn('Load failed', e);
@@ -4372,25 +4494,42 @@
       });
       if (!recent.children.length) recent.innerHTML = '<p class="text-xs text-jp-subtle">' + t('noRecent') + '</p>';
 
-      // Trips
+      // Active trip widgets (magazine cover cards)
       const tripSection = document.getElementById('dash-trips-section');
       const tripEl = document.getElementById('dash-trips');
+      const tripEmpty = document.getElementById('dash-trips-empty');
       const active = (state.trips || []).filter(t => isTripActive(t));
       if (tripSection) {
-        if (!active.length) {
-          tripSection.classList.add('hidden');
-        } else {
-          tripSection.classList.remove('hidden');
-          if (tripEl) {
-            tripEl.innerHTML = '';
-            active.forEach(tr => {
-              const d = document.createElement('div');
-              d.className = 'bg-[#FAF7F2] p-3 rounded-xl border border-jp-border flex justify-between items-center';
-              d.innerHTML = `<div><div class="text-sm font-bold">✈️ ${escHtml(tr.name)}</div><div class="text-[11px] text-jp-muted">${escHtml(tr.destination || '')} · ${escHtml(tr.startDate)} → ${escHtml(tr.endDate)}</div></div><button class="px-3 py-1.5 bg-jp-terracotta text-white text-xs font-bold rounded-xl">${t('view')}</button>`;
-              d.querySelector('button').onclick = () => openTripDetail(tr.id);
-              tripEl.appendChild(d);
-            });
-          }
+        tripSection.classList.remove('hidden');
+        if (tripEmpty) tripEmpty.classList.toggle('hidden', active.length > 0);
+        if (tripEl) {
+          tripEl.classList.toggle('hidden', !active.length);
+          tripEl.innerHTML = '';
+          active.forEach(tr => {
+            ensureTripCoverFields(tr);
+            const settle = computeTripSettlement(tr);
+            const budget = Number(tr.tripBudgetHKD) || 0;
+            const left = budget - settle.spent;
+            const hideAmt = typeof isDashPrivacyOn === 'function' && isDashPrivacyOn();
+            const spentStr = hideAmt ? '***,***.**' : formatMoney(settle.spent);
+            const leftStr = hideAmt ? '***,***.**' : formatMoney(left);
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'relative text-left rounded-xl overflow-hidden border border-jp-border/80 shadow-sm aspect-square group focus:outline-none focus:ring-2 focus:ring-jp-terracotta/40';
+            const bgStyle = tr.coverImage
+              ? `background-image:url('${String(tr.coverImage).replace(/'/g, "\'")}');background-size:cover;background-position:${tr.coverPosition || '50% 50%'};`
+              : `background:${tr.coverColor || pickTripCoverColor(tr.id)};`;
+            card.innerHTML = `
+              <div class="absolute inset-0" style="${bgStyle}"></div>
+              ${tr.coverImage ? '' : `<div class="absolute inset-0 flex items-center justify-center text-4xl opacity-90">${escHtml(tr.emoji || '✈️')}</div>`}
+              <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-black/5"></div>
+              <div class="absolute inset-x-0 bottom-0 p-1.5 text-white">
+                <div class="text-[8px] font-bold leading-snug line-clamp-2">${escHtml(tr.emoji || '')} ${escHtml(tr.name)}</div>
+                <div class="mt-0.5 text-[7px] font-semibold text-white/90 truncate">${escHtml(spentStr)}</div>
+              </div>`;
+            card.onclick = () => openTripDetail(tr.id);
+            tripEl.appendChild(card);
+          });
         }
       }
     }
@@ -5734,12 +5873,79 @@
     }
 
     
+
+    const TRIP_COVER_COLORS = ['#EBC3A7','#F8F4EC','#D6B48E','#D9A796','#F3D5C8','#FAF6F0','#D9BA98','#E8B59B','#DFD3DF','#FAF7F2','#E2CCB2','#E8E1D5'];
+    function pickTripCoverColor(seed) {
+      const s = String(seed || 'x');
+      let h = 0;
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return TRIP_COVER_COLORS[h % TRIP_COVER_COLORS.length];
+    }
+    function ensureTripCoverFields(tr) {
+      if (!tr) return tr;
+      if (!tr.emoji) tr.emoji = '✈️';
+      if (!tr.coverColor) tr.coverColor = pickTripCoverColor(tr.id || tr.name);
+      if (tr.coverImage == null) tr.coverImage = '';
+      return tr;
+    }
+    function readImageAsDataURL(file, maxSide = 1280, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+          reject(new Error('not image'));
+          return;
+        }
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            const scale = Math.min(1, maxSide / Math.max(w, h));
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const data = canvas.toDataURL('image/jpeg', quality);
+            URL.revokeObjectURL(url);
+            resolve(data);
+          } catch (e) {
+            URL.revokeObjectURL(url);
+            reject(e);
+          }
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('load')); };
+        img.src = url;
+      });
+    }
+
+    
+    function migrateTripCovers() {
+      (state.trips || []).forEach(tr => ensureTripCoverFields(tr));
+    }
+
     function openTripDetail(id) {
-      const tr = getTrip(id);
+      const tr = ensureTripCoverFields(getTrip(id));
       if (!tr) return;
       const zh = state.lang === 'zh';
-      document.getElementById('trip-detail-title').textContent = '✈️ ' + tr.name;
-      document.getElementById('trip-detail-sub').textContent = (tr.destination || '') + ' · ' + tr.startDate + ' → ' + tr.endDate + ' · 1 ' + tr.currency + ' = ' + tr.lockedRate + ' HKD';
+      document.getElementById('trip-detail-title').textContent = tr.name || (zh ? '旅程' : 'Trip');
+      document.getElementById('trip-detail-sub').textContent = [tr.destination, tr.startDate + ' → ' + tr.endDate, tr.currency ? ('1 ' + tr.currency + ' = ' + tr.lockedRate + ' HKD') : ''].filter(Boolean).join(' · ');
+      const emojiEl = document.getElementById('trip-detail-cover-emoji');
+      if (emojiEl) emojiEl.textContent = tr.emoji || '✈️';
+      const hero = document.getElementById('trip-detail-hero');
+      const imgEl = document.getElementById('trip-detail-cover-img');
+      const fb = document.getElementById('trip-detail-cover-fallback');
+      if (tr.coverImage) {
+        if (imgEl) { imgEl.src = tr.coverImage; imgEl.style.objectPosition = tr.coverPosition || '50% 50%'; imgEl.classList.remove('hidden'); }
+        if (fb) fb.classList.add('hidden');
+        if (hero) hero.style.background = '';
+      } else {
+        if (imgEl) { imgEl.removeAttribute('src'); imgEl.classList.add('hidden'); }
+        if (fb) fb.classList.remove('hidden');
+        if (hero) hero.style.background = tr.coverColor || pickTripCoverColor(tr.id);
+      }
 
       const stBadge = document.getElementById('trip-detail-status-badge');
       const lockBadge = document.getElementById('trip-detail-lock-badge');
@@ -5897,18 +6103,246 @@
         hideModal('modal-trip-detail');
         setTimeout(() => openTrip(id, () => { if (getTrip(id)) openTripDetail(id); }), 220);
       };
-      showModal('modal-trip-detail');
+      
+      const coverInput = document.getElementById('trip-detail-cover-file');
+      if (coverInput) {
+        coverInput.value = '';
+        coverInput.onchange = async () => {
+          const file = coverInput.files && coverInput.files[0];
+          if (!file) return;
+          try {
+            const dataUrl = await readImageAsDataURL(file, 1400, 0.7);
+            const t = getTrip(id);
+            if (!t) return;
+            ensureTripCoverFields(t);
+            t.coverImage = dataUrl;
+            saveState();
+            openTripDetail(id);
+            toast(state.lang === 'zh' ? '已更新封面' : 'Cover updated', 'success');
+          } catch (e) {
+            console.warn(e);
+            toast(state.lang === 'zh' ? '無法讀取圖片' : 'Could not read image', 'error');
+          }
+        };
+      }
+
+showModal('modal-trip-detail');
     }
 
+
+    let tripWizardStep = 1;
+    let tripWizardMode = 'create'; // create | edit
+    let lastCreatedTripId = null;
+    window.__tripCoverDraft = '';
+
+    function syncTripCoverPreview() {
+      const img = document.getElementById('trip-cover-preview-img');
+      const emoji = document.getElementById('trip-cover-preview-emoji');
+      const clearBtn = document.getElementById('btn-trip-cover-clear');
+      const hint = document.getElementById('trip-cover-reposition-hint');
+      const box = document.getElementById('trip-cover-preview');
+      const data = window.__tripCoverDraft || '';
+      const em = (document.getElementById('trip-emoji')?.value || '✈️').trim() || '✈️';
+      const pos = window.__tripCoverPos || '50% 50%';
+      if (emoji) emoji.textContent = em;
+      if (data) {
+        if (img) {
+          img.src = data;
+          img.style.objectPosition = pos;
+          img.classList.remove('hidden');
+        }
+        if (emoji) emoji.classList.add('hidden');
+        if (clearBtn) clearBtn.classList.remove('hidden');
+        if (hint) hint.classList.remove('hidden');
+        if (box) box.style.background = '';
+      } else {
+        if (img) { img.removeAttribute('src'); img.classList.add('hidden'); }
+        if (emoji) emoji.classList.remove('hidden');
+        if (clearBtn) clearBtn.classList.add('hidden');
+        if (hint) hint.classList.add('hidden');
+        if (box) box.style.background = pickTripCoverColor(document.getElementById('trip-id')?.value || em);
+      }
+      const hidden = document.getElementById('trip-cover-data');
+      if (hidden) hidden.value = data;
+    }
+
+    function bindTripCoverDrag() {
+      const img = document.getElementById('trip-cover-preview-img');
+      const box = document.getElementById('trip-cover-preview');
+      if (!img || !box || box.dataset.dragBound === '1') return;
+      box.dataset.dragBound = '1';
+      let dragging = false, startX = 0, startY = 0, origX = 50, origY = 50;
+      const readPos = () => {
+        const m = String(window.__tripCoverPos || '50% 50%').match(/([\d.]+)%\s+([\d.]+)%/);
+        return m ? { x: parseFloat(m[1]), y: parseFloat(m[2]) } : { x: 50, y: 50 };
+      };
+      const onDown = (clientX, clientY) => {
+        if (!window.__tripCoverDraft) return;
+        dragging = true;
+        const p = readPos();
+        origX = p.x; origY = p.y;
+        startX = clientX; startY = clientY;
+      };
+      const onMove = (clientX, clientY) => {
+        if (!dragging) return;
+        const rect = box.getBoundingClientRect();
+        const dx = ((clientX - startX) / Math.max(rect.width, 1)) * 100;
+        const dy = ((clientY - startY) / Math.max(rect.height, 1)) * 100;
+        // drag image under the frame: invert direction for natural feel
+        let nx = Math.max(0, Math.min(100, origX - dx));
+        let ny = Math.max(0, Math.min(100, origY - dy));
+        window.__tripCoverPos = nx.toFixed(1) + '% ' + ny.toFixed(1) + '%';
+        img.style.objectPosition = window.__tripCoverPos;
+      };
+      const onUp = () => { dragging = false; };
+      box.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('#btn-trip-cover-clear')) return;
+        onDown(e.clientX, e.clientY);
+        try { box.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      box.addEventListener('pointermove', (e) => onMove(e.clientX, e.clientY));
+      box.addEventListener('pointerup', onUp);
+      box.addEventListener('pointercancel', onUp);
+    }
+
+    function setTripWizardStep(step) {
+      tripWizardStep = step;
+      const zh = state.lang === 'zh';
+      const isCreate = tripWizardMode === 'create';
+      const hero = document.getElementById('trip-wiz-hero');
+      const editHead = document.getElementById('trip-edit-header');
+      const footCreate = document.getElementById('trip-wiz-footer-create');
+      const footEdit = document.getElementById('trip-wiz-footer-edit');
+      const back = document.getElementById('btn-trip-wiz-back');
+      const next = document.getElementById('btn-trip-wiz-next');
+      const done = document.getElementById('btn-trip-wiz-done');
+      
+      document.querySelectorAll('.trip-wiz-step').forEach(el => el.classList.add('hidden'));
+
+      if (!isCreate) {
+        // Edit: same chrome as Add, title only changes; hide progress segments
+        if (hero) hero.classList.remove('hidden');
+        if (editHead) editHead.classList.add('hidden');
+        if (footCreate) footCreate.classList.add('hidden');
+        if (footEdit) footEdit.classList.remove('hidden');
+        const dotsWrap = document.getElementById('trip-wizard-dots-wrap');
+        if (dotsWrap) dotsWrap.classList.add('hidden');
+        ['trip-step-1','trip-step-2','trip-step-3'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove('hidden');
+        });
+        const tc = document.getElementById('trip-title-create');
+        const te = document.getElementById('trip-title-edit');
+        if (tc) tc.classList.add('hidden');
+        if (te) { te.classList.remove('hidden'); te.textContent = zh ? '編輯旅程' : 'Edit trip'; }
+        return;
+      }
+
+      if (hero) hero.classList.remove('hidden');
+      if (editHead) editHead.classList.add('hidden');
+      if (footCreate) footCreate.classList.remove('hidden');
+      if (footEdit) footEdit.classList.add('hidden');
+
+      const pane = document.getElementById('trip-step-' + Math.min(step, 4));
+      if (pane) pane.classList.remove('hidden');
+
+      const dotsWrap = document.getElementById('trip-wizard-dots-wrap');
+      if (dotsWrap) dotsWrap.classList.remove('hidden');
+      document.querySelectorAll('#trip-wizard-dots [data-trip-dot]').forEach(dot => {
+        const n = parseInt(dot.getAttribute('data-trip-dot'), 10);
+        const filled = n <= Math.min(step, 4);
+        dot.className = 'h-1 flex-1 rounded-full ' + (filled ? 'bg-jp-terracotta' : 'bg-[#E8E1D5]');
+      });
+
+      const tc = document.getElementById('trip-title-create');
+      const te = document.getElementById('trip-title-edit');
+      if (tc) { tc.classList.remove('hidden'); tc.textContent = zh ? '新增旅程' : 'Add trip'; }
+      if (te) te.classList.add('hidden');
+
+      if (back) {
+        back.classList.toggle('hidden', step <= 1 || step >= 4);
+        back.textContent = zh ? '上一步' : 'Back';
+      }
+      if (next) {
+        next.classList.toggle('hidden', step >= 4);
+        if (step >= 3) next.textContent = zh ? '建立旅程' : 'Create trip';
+        else next.textContent = zh ? '下一步' : 'Next';
+      }
+      if (done) {
+        done.classList.toggle('hidden', step < 4);
+        done.textContent = zh ? '查看旅程' : 'View trip';
+      }
+    }
+
+    function validateTripWizardStep(step) {
+      const zh = state.lang === 'zh';
+      if (step === 1) {
+        const name = (document.getElementById('trip-name')?.value || '').trim();
+        if (!name) { toast(zh ? '請輸入旅程名稱' : 'Please enter a trip name', 'error'); return false; }
+        const start = document.getElementById('trip-start')?.value;
+        const end = document.getElementById('trip-end')?.value;
+        if (!start || !end) { toast(zh ? '請選擇日期' : 'Please set start and end dates', 'error'); return false; }
+        if (end < start) { toast(zh ? '結束日期不可早於開始' : 'End date must be on or after start', 'error'); return false; }
+        const rate = parseFloat(document.getElementById('trip-rate')?.value);
+        if (!(rate > 0)) { toast(zh ? '請輸入有效匯率' : 'Enter a valid locked rate', 'error'); return false; }
+      }
+      if (step === 2) {
+        const budget = parseMoneyInput(document.getElementById('trip-budget')?.value);
+        if (!(budget >= 0)) { toast(zh ? '請輸入預算' : 'Enter a budget amount', 'error'); return false; }
+      }
+      if (step === 3) {
+        if (!tripMembers || !tripMembers.length) {
+          tripMembers = state.members.map(m => m.id);
+          if (!tripMembers.length) tripMembers = ['common'];
+        }
+      }
+      return true;
+    }
+
+    function collectTripRecord(id) {
+      const existing = id ? getTrip(id) : null;
+      const emojiRaw = (document.getElementById('trip-emoji')?.value || '✈️').trim() || '✈️';
+      const cover = window.__tripCoverDraft || existing?.coverImage || '';
+      return {
+        id: id || uid('trip'),
+        name: (document.getElementById('trip-name').value || '').trim(),
+        emoji: emojiRaw,
+        coverImage: cover,
+        coverPosition: window.__tripCoverPos || existing?.coverPosition || '50% 50%',
+        coverColor: existing?.coverColor || pickTripCoverColor(id || Math.random()),
+        destination: document.getElementById('trip-dest').value,
+        currency: document.getElementById('trip-currency').value,
+        lockedRate: parseFloat(document.getElementById('trip-rate').value) || 1,
+        tripBudgetHKD: parseMoneyInput(document.getElementById('trip-budget').value),
+        startDate: document.getElementById('trip-start').value,
+        endDate: document.getElementById('trip-end').value,
+        memberIds: [...tripMembers],
+        guests: (window.__tripGuests || []).map(g => ({ id: g.id, displayName: g.displayName })),
+        excludeFromMonthlyBudget: document.getElementById('trip-exclude').checked,
+        status: id ? normalizeTripStatus((state.trips.find(t => t.id === id) || {}).status) : 'active',
+        locked: !!(document.getElementById('trip-locked') && document.getElementById('trip-locked').checked)
+      };
+    }
 
     function openTrip(id, returnTo = null) {
       if (returnTo) modalReturnMap['modal-trip'] = returnTo;
       else delete modalReturnMap['modal-trip'];
-      const tr = id ? state.trips.find(x => x.id === id) : null;
-      document.getElementById('trip-title').textContent = tr ? (state.lang==='zh'?'編輯旅程':'Edit Trip') : (state.lang==='zh'?'新增旅程':'New Trip');
+      const tr = id ? ensureTripCoverFields(state.trips.find(x => x.id === id)) : null;
+      tripWizardMode = tr ? 'edit' : 'create';
+      lastCreatedTripId = null;
+      const zh = state.lang === 'zh';
+      const titleEdit = document.getElementById('trip-title-edit');
+      if (titleEdit) titleEdit.textContent = zh ? '編輯旅程' : 'Edit trip';
+      const titleCreate = document.getElementById('trip-title-create');
+      if (titleCreate) titleCreate.textContent = zh ? '新增旅程' : 'Add trip';
       document.getElementById('trip-id').value = tr ? tr.id : '';
       document.getElementById('trip-name').value = tr ? tr.name : '';
+      const te = document.getElementById('trip-emoji'); if (te) te.value = (tr && tr.emoji) ? tr.emoji : '✈️';
       document.getElementById('trip-dest').value = tr ? (tr.destination || '') : '';
+      window.__tripCoverDraft = tr && tr.coverImage ? tr.coverImage : '';
+      window.__tripCoverPos = (tr && tr.coverPosition) ? tr.coverPosition : '50% 50%';
+      syncTripCoverPreview();
+      bindTripCoverDrag();
       fillSelect(document.getElementById('trip-currency'), allCurrencies().map(c => ({ c })), x => x.c, x => x.c, tr?.currency || 'JPY');
       document.getElementById('trip-rate').value = tr ? tr.lockedRate : (state.fxRates.JPY || 0.052);
       document.getElementById('trip-budget').value = formatMoneyInput(tr ? tr.tripBudgetHKD : 25000);
@@ -5941,10 +6375,11 @@
           box.appendChild(chip);
         });
         if (!(window.__tripGuests || []).length) {
-          box.innerHTML = '<span class="text-[10px] text-jp-subtle">' + (state.lang === 'zh' ? '尚未加入訪客' : 'No guests yet') + '</span>';
+          box.innerHTML = '<span class="text-[10px] text-jp-subtle">' + (zh ? '尚未加入訪客' : 'No guests yet') + '</span>';
         }
       };
       renderTripGuests();
+      window.__renderTripGuests = renderTripGuests;
       const addGuestBtn = document.getElementById('btn-trip-add-guest');
       const addTripGuest = () => {
         const inp = document.getElementById('trip-guest-input');
@@ -5952,7 +6387,7 @@
         if (!name) return;
         window.__tripGuests = window.__tripGuests || [];
         if (window.__tripGuests.some(g => String(g.displayName).toLowerCase() === name.toLowerCase())) {
-          toast(state.lang === 'zh' ? '訪客名稱已存在' : 'Guest name already added', 'info');
+          toast(zh ? '訪客名稱已存在' : 'Guest name already added', 'info');
           return;
         }
         window.__tripGuests.push({ id: uid('guest'), displayName: name });
@@ -5973,10 +6408,35 @@
       const stHint = document.getElementById('trip-status-hint');
       if (stHint && tr) {
         stHint.textContent = (normalizeTripStatus(tr.status) === 'archived'
-          ? (state.lang === 'zh' ? '狀態：已封存' : 'Status: Archived')
-          : (state.lang === 'zh' ? '狀態：進行中' : 'Status: Active'));
+          ? (zh ? '狀態：已封存' : 'Status: Archived')
+          : (zh ? '狀態：進行中' : 'Status: Active'));
       }
-      document.getElementById('btn-trip-delete').classList.toggle('hidden', !tr);
+      const del = document.getElementById('btn-trip-delete');
+      if (del) del.classList.toggle('hidden', !tr);
+      const coverFile = document.getElementById('trip-cover-file');
+      if (coverFile) {
+        coverFile.value = '';
+        coverFile.onchange = async () => {
+          const file = coverFile.files && coverFile.files[0];
+          if (!file) return;
+          try {
+            window.__tripCoverDraft = await readImageAsDataURL(file, 1400, 0.7);
+            syncTripCoverPreview();
+            toast(zh ? '已選擇封面' : 'Cover selected', 'success');
+          } catch (err) {
+            console.warn(err);
+            toast(zh ? '無法讀取圖片' : 'Could not read image', 'error');
+          }
+        };
+      }
+      const clearCover = document.getElementById('btn-trip-cover-clear');
+      if (clearCover) clearCover.onclick = () => {
+        window.__tripCoverDraft = '';
+        syncTripCoverPreview();
+      };
+      const emojiInp = document.getElementById('trip-emoji');
+      if (emojiInp) emojiInp.oninput = () => syncTripCoverPreview();
+      setTripWizardStep(1);
       showModal('modal-trip');
     }
 
@@ -7396,7 +7856,10 @@
       };
 
       // Trips
-      document.getElementById('btn-dash-new-trip').onclick = () => openTrip(null);
+      const _btnDashTrip = document.getElementById('btn-dash-new-trip');
+      if (_btnDashTrip) _btnDashTrip.onclick = () => openTrip(null);
+      const _btnDashTripEmpty = document.getElementById('btn-dash-new-trip-empty');
+      if (_btnDashTripEmpty) _btnDashTripEmpty.onclick = () => openTrip(null);
       let tripsListTab = 'active';
       const renderTripsListBody = () => {
         const list = document.getElementById('trips-list');
@@ -7459,27 +7922,64 @@
         const rate = state.fxRates[e.target.value];
         if (rate) document.getElementById('trip-rate').value = rate;
       };
-      document.getElementById('form-trip').onsubmit = e => {
-        e.preventDefault();
+      document.getElementById('form-trip').onsubmit = e => { e.preventDefault(); };
+
+      const saveTripFromWizard = (goSuccess) => {
+        const zh = state.lang === 'zh';
+        if (!validateTripWizardStep(1) || !validateTripWizardStep(2) || !validateTripWizardStep(3)) return null;
         const id = document.getElementById('trip-id').value;
-        const rec = {
-          id: id || uid('trip'),
-          name: document.getElementById('trip-name').value,
-          destination: document.getElementById('trip-dest').value,
-          currency: document.getElementById('trip-currency').value,
-          lockedRate: parseFloat(document.getElementById('trip-rate').value) || 1,
-          tripBudgetHKD: parseMoneyInput(document.getElementById('trip-budget').value),
-          startDate: document.getElementById('trip-start').value,
-          endDate: document.getElementById('trip-end').value,
-          memberIds: [...tripMembers],
-          guests: (window.__tripGuests || []).map(g => ({ id: g.id, displayName: g.displayName })),
-          excludeFromMonthlyBudget: document.getElementById('trip-exclude').checked,
-          status: id ? normalizeTripStatus((state.trips.find(t => t.id === id) || {}).status) : 'active',
-          locked: !!(document.getElementById('trip-locked') && document.getElementById('trip-locked').checked)
-        };
-        if (id) { const i = state.trips.findIndex(t => t.id === id); if (i >= 0) state.trips[i] = { ...state.trips[i], ...rec }; }
-        else state.trips.push(rec);
-        saveState(); populateFilters(); renderAll(); hideModal('modal-trip'); toast('Trip saved', 'success');
+        const rec = collectTripRecord(id || null);
+        if (id) {
+          const i = state.trips.findIndex(t => t.id === id);
+          if (i >= 0) state.trips[i] = { ...state.trips[i], ...rec };
+        } else {
+          state.trips.push(rec);
+        }
+        saveState();
+        populateFilters();
+        renderAll();
+        lastCreatedTripId = rec.id;
+        if (goSuccess && tripWizardMode === 'create') {
+          const em = document.getElementById('trip-success-emoji');
+          if (em) em.textContent = rec.emoji || '✨';
+          const title = document.getElementById('trip-success-title');
+          if (title) title.textContent = zh ? '旅程已建立' : 'Trip is ready';
+          const msg = document.getElementById('trip-success-msg');
+          if (msg) msg.textContent = zh
+            ? `「${rec.name}」已就緒。可開始為支出加上此旅程標籤。`
+            : `"${rec.name}" is set up. You can start tagging expenses to this trip.`;
+          setTripWizardStep(4);
+          toast(zh ? '旅程已建立' : 'Trip created', 'success');
+        } else {
+          hideModal('modal-trip');
+          toast(zh ? '已儲存旅程' : 'Trip saved', 'success');
+        }
+        return rec;
+      };
+
+      const btnWizNext = document.getElementById('btn-trip-wiz-next');
+      if (btnWizNext) btnWizNext.onclick = () => {
+        if (!validateTripWizardStep(tripWizardStep)) return;
+        if (tripWizardStep < 3) {
+          setTripWizardStep(tripWizardStep + 1);
+          return;
+        }
+        saveTripFromWizard(true);
+      };
+      const btnWizSave = document.getElementById('btn-trip-wiz-save');
+      if (btnWizSave) btnWizSave.onclick = () => {
+        if (!validateTripWizardStep(1) || !validateTripWizardStep(2) || !validateTripWizardStep(3)) return;
+        saveTripFromWizard(false);
+      };
+      const btnWizBack = document.getElementById('btn-trip-wiz-back');
+      if (btnWizBack) btnWizBack.onclick = () => {
+        if (tripWizardStep > 1 && tripWizardStep < 4) setTripWizardStep(tripWizardStep - 1);
+      };
+      const btnWizDone = document.getElementById('btn-trip-wiz-done');
+      if (btnWizDone) btnWizDone.onclick = () => {
+        const tid = lastCreatedTripId || document.getElementById('trip-id').value;
+        hideModal('modal-trip');
+        if (tid && getTrip(tid)) setTimeout(() => openTripDetail(tid), 220);
       };
       document.getElementById('btn-trip-delete').onclick = () => {
         const id = document.getElementById('trip-id').value;
@@ -7930,6 +8430,11 @@
       setTxt('btn-update-refresh', 'updateRefreshBtn');
       setTxt('btn-update-dismiss', 'updateLaterBtn');
       setTxt('btn-check-update', 'checkUpdateBtn');
+      const sbl = document.getElementById('settings-build-label');
+      if (sbl) sbl.textContent = APP_VERSION;
+      const sbn = document.getElementById('settings-build-num');
+      if (sbn) sbn.textContent = String(APP_VERSION).replace(/^CatButler-/, '');
+
       setTxt('btn-install-pwa', 'installPwaBtn');
       const bugA = document.getElementById('btn-bug-report');
       if (bugA) bugA.textContent = state.lang === 'zh' ? '🐛 回報問題' : '🐛 Bug report';

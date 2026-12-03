@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.3.18",
-  "notes": "v5.3.18: Theme SVG icons for privacy & calculator; removed Delete on Add/Edit Record.",
-  "notesZh": "v5.3.18：隱私與計算機改為主題色 SVG 圖示；新增／編輯紀錄移除刪除按鈕。"
+  "version": "CatButler-5.3.27",
+  "notes": "v5.3.27: Standard modal buttons; version shown in Settings; install guide Got it on the right.",
+  "notesZh": "v5.3.27：統一彈窗按鈕；設定頁顯示版本號；安裝指引「知道了」靠右。"
 }
