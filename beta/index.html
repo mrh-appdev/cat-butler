@@ -2,7 +2,7 @@
 <html lang="en" class="min-h-screen bg-[#FAF7F2]">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <!--
     App Icons (Option C: Single-File HTML + Hosted Icons)
     1) Inline SVG favicon below works offline in desktop browser tabs & bookmarks.
@@ -56,8 +56,37 @@
   </script>
   <script src="./tailwind.min.js"></script>
   <style>
-    html { height: 100%; overflow-x: hidden; }
-    body { min-height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif; background: #FAF7F2; color: #3D3632; overflow-x: hidden; }
+    html { height: 100%; overflow-x: hidden; touch-action: manipulation; }
+    body { min-height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif; background: #FAF7F2; color: #3D3632; overflow-x: hidden; touch-action: manipulation; }
+    /* Prevent page zoom/shake while scrolling sheets */
+    body.modal-open {
+      overflow: hidden !important;
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    body.modal-open #app-root,
+    body.modal-open .min-h-full { touch-action: none; }
+    [id^="modal-"] {
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+    [id^="modal-"] .sheet-modal,
+    [id^="modal-"] .sheet-modal-body {
+      touch-action: pan-y;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    /* iOS: inputs < 16px trigger focus zoom — keep readable size inside sheets */
+    .sheet-modal input,
+    .sheet-modal select,
+    .sheet-modal textarea,
+    [id^="modal-"] input,
+    [id^="modal-"] select,
+    [id^="modal-"] textarea {
+      font-size: 16px !important;
+    }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #F0EAE4; }
     ::-webkit-scrollbar-thumb { background: #DFD3DF; border-radius: 4px; }
@@ -142,9 +171,14 @@
       padding: 0.625rem 1rem;
     }
     .btn-add-fab {
-      background: #6B8F71 !important;
+      background: #8B6B8F !important;
       color: #fff !important;
     }
+    .dock-add {
+      background: #8B6B8F !important;
+      box-shadow: 0 4px 14px rgba(139,107,143,0.35);
+    }
+    .dock-add:hover { background: #7A5A7E !important; }
 
     .header-safe { padding-top: calc(1rem + env(safe-area-inset-top, 0px)); }
     .pt-header-safe { padding-top: calc(5.75rem + env(safe-area-inset-top, 0px)) !important; }
@@ -367,7 +401,7 @@
     <!-- Tablet / Desktop Floating Left Dock (vertically centered, iOS glass style) -->
     <!-- Tablet / Desktop compact floating dock: Add · Records · Assets · Settings -->
     <aside id="desktop-floating-nav" class="hidden md:flex flex-col items-center gap-2 fixed z-40 p-2 rounded-[1.75rem]" style="left: 0.85rem;">
-      <button type="button" id="btn-add-tx-desktop" class="dock-add w-12 h-12 rounded-2xl bg-[#6B8F71] hover:bg-[#5A7A60] text-white flex items-center justify-center shadow-md active:scale-95 transition" title="Add Record" aria-label="Add Record">
+      <button type="button" id="btn-add-tx-desktop" class="dock-add w-12 h-12 rounded-2xl bg-jp-terracotta hover:bg-jp-terracottaHover text-white flex items-center justify-center shadow-md active:scale-95 transition" title="Add Record" aria-label="Add Record">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 5v14m-7-7h14"/></svg>
       </button>
       <nav class="flex flex-col items-center gap-1 p-1.5 rounded-[1.35rem] bg-white/75 border border-white/70 shadow-lg backdrop-blur-xl">
@@ -904,7 +938,7 @@
 
     <!-- Mobile Floating Nav — iOS glass style -->
     <nav id="mobile-floating-nav" class="md:hidden fixed z-40 left-3 right-3 flex items-center justify-around gap-1 px-2 py-1.5 rounded-[1.75rem]" style="bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));">
-      <button type="button" id="btn-add-tx-mobile" class="flex flex-col items-center justify-center w-12 h-12 rounded-2xl bg-[#6B8F71] text-white shadow-md active:scale-95 transition-transform" aria-label="Add Record">
+      <button type="button" id="btn-add-tx-mobile" class="flex flex-col items-center justify-center w-12 h-12 rounded-2xl bg-jp-terracotta text-white shadow-md active:scale-95 transition-transform" aria-label="Add Record">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 5v14m-7-7h14"/></svg>
       </button>
       <button data-nav="records" class="nav-link active flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[10px] font-semibold min-w-[3.25rem] transition-all">
@@ -1939,7 +1973,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.3.8';
+    const APP_VERSION = 'CatButler-5.3.9';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -3155,16 +3189,21 @@
         el.id !== 'lock-overlay' && !el.classList.contains('hidden') && !el.classList.contains('pointer-events-none')
       );
     }
+    let _scrollY = 0;
     function showModal(id) {
       const m = document.getElementById(id);
       if (!m) return;
+      if (!document.body.classList.contains('modal-open')) {
+        _scrollY = window.scrollY || window.pageYOffset || 0;
+        document.body.style.top = '-' + _scrollY + 'px';
+        document.body.classList.add('modal-open', 'overflow-hidden');
+      }
       m.classList.remove('hidden');
       requestAnimationFrame(() => {
         m.classList.remove('opacity-0', 'pointer-events-none');
         const box = m.querySelector(':scope > div');
         if (box) { box.classList.remove('scale-95'); box.classList.add('scale-100'); }
       });
-      document.body.classList.add('overflow-hidden');
     }
     function hideModal(id) {
       const m = document.getElementById(id);
@@ -3179,7 +3218,9 @@
         if (typeof returnFn === 'function') {
           returnFn();
         } else if (!anyModalOpen()) {
-          document.body.classList.remove('overflow-hidden');
+          document.body.classList.remove('modal-open', 'overflow-hidden');
+          document.body.style.top = '';
+          window.scrollTo(0, _scrollY || 0);
         }
       }, 200);
     }
@@ -8166,6 +8207,11 @@ async function init() {
         document.body.classList.add('overflow-hidden');
       }
     }
+
+    
+    // Reduce accidental pinch-zoom / double-tap zoom on iOS
+    document.addEventListener('gesturestart', e => { e.preventDefault(); }, { passive: false });
+    document.addEventListener('gesturechange', e => { e.preventDefault(); }, { passive: false });
 
     document.addEventListener('DOMContentLoaded', init);
   })();

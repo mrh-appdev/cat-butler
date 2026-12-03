@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.3.8",
-  "notes": "v5.3.8: Compact floating dock (Add·Records·Assets·Settings); removed Profiles badge; top-center themed toasts; app icon in header; cleaner payer chips; consistent sheet headers.",
-  "notesZh": "v5.3.8：精簡浮動選單（新增·紀錄·資產·設定）；移除成員徽章；通知改置頂中並配合主題色；標題列用 App 圖示；付款人選項更簡潔；表單標題列統一。"
+  "version": "CatButler-5.3.9",
+  "notes": "v5.3.9: Stop modal scroll shake & page zoom; Add Record button uses theme purple.",
+  "notesZh": "v5.3.9：減少表單捲動抖動與頁面縮放；新增按鈕改為主題紫色。"
 }
