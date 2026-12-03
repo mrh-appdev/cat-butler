@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.3.27",
-  "notes": "v5.3.27: Standard modal buttons; version shown in Settings; install guide Got it on the right.",
-  "notesZh": "v5.3.27：統一彈窗按鈕；設定頁顯示版本號；安裝指引「知道了」靠右。"
+  "version": "CatButler-5.3.28",
+  "notes": "v5.3.28: Edit trip lock moved below guests; modal button styles unified; bug audit.",
+  "notesZh": "v5.3.28：編輯旅程「鎖定」移至訪客區塊下方；統一彈窗按鈕；程式檢查。"
 }

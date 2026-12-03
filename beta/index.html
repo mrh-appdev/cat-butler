@@ -141,6 +141,58 @@
       line-height: 1.25 !important;
     }
     .btn-modal-primary:active { transform: scale(0.98); opacity: 0.95; }
+
+    /* Force consistent modal/dialog primary & secondary actions */
+    [id^="modal-"] .sheet-modal-footer button.btn-modal-primary,
+    [id^="modal-"] button.btn-modal-primary {
+      background: #8B6B8F !important;
+      color: #fff !important;
+      border-radius: 9999px !important;
+      border: none !important;
+      font-weight: 700 !important;
+      font-size: 0.75rem !important;
+      padding: 0.625rem 1.25rem !important;
+      box-shadow: 0 1px 2px rgba(139,107,143,0.28) !important;
+    }
+    [id^="modal-"] .sheet-modal-footer button.btn-modal-secondary,
+    [id^="modal-"] button.btn-modal-secondary {
+      background: #FFFCFA !important;
+      color: #8A7F78 !important;
+      border: 1px solid #E8E1D5 !important;
+      border-radius: 9999px !important;
+      font-weight: 600 !important;
+      font-size: 0.75rem !important;
+      padding: 0.625rem 1rem !important;
+      box-shadow: none !important;
+    }
+    /* Map common legacy modal action buttons to the same language */
+    [id^="modal-"] .sheet-modal-footer button[type="submit"],
+    [id^="modal-"] .sheet-modal-footer button.bg-jp-terracotta,
+    [id^="modal-"] form .sheet-modal-footer button.bg-jp-terracotta {
+      background: #8B6B8F !important;
+      color: #fff !important;
+      border-radius: 9999px !important;
+      border: none !important;
+      font-weight: 700 !important;
+      font-size: 0.75rem !important;
+      padding: 0.625rem 1.25rem !important;
+      box-shadow: 0 1px 2px rgba(139,107,143,0.28) !important;
+    }
+    [id^="modal-"] .sheet-modal-footer button.btn-text-close,
+    [id^="modal-"] .sheet-modal-footer button[data-close]:not([class*="w-8"]):not([class*="w-9"]) {
+      background: #FFFCFA !important;
+      color: #8A7F78 !important;
+      border: 1px solid #E8E1D5 !important;
+      border-radius: 9999px !important;
+      font-weight: 600 !important;
+      font-size: 0.75rem !important;
+      padding: 0.625rem 1rem !important;
+      box-shadow: none !important;
+      width: auto !important;
+      height: auto !important;
+      min-width: 0 !important;
+    }
+
     .btn-modal-danger {
       padding: 0.625rem 1rem !important;
       border-radius: 9999px !important;
@@ -448,8 +500,8 @@
       <div class="p-5 sm:p-6">
         <p id="confirm-msg" class="text-sm text-jp-muted mb-6">Are you sure?</p>
         <div class="flex justify-end gap-3">
-          <button id="btn-confirm-cancel" class="px-4 py-2.5 rounded-xl border border-jp-border text-jp-muted text-sm font-medium hover:bg-[#E8E1D5]">Cancel</button>
-          <button id="btn-confirm-ok" class="px-4 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-medium hover:bg-rose-700">Proceed</button>
+          <button id="btn-confirm-cancel" class="btn-modal-secondary">Cancel</button>
+          <button id="btn-confirm-ok" class="btn-modal-primary" style="background:#e11d48!important">Proceed</button>
         </div>
       </div>
     </div>
@@ -470,7 +522,7 @@
         <input type="password" inputmode="numeric" pattern="[0-9]*" id="pin-input" maxlength="6" class="w-40 text-center text-xl font-mono tracking-[0.4em] px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl mb-4 focus:outline-none focus:ring-2 focus:ring-jp-terracotta" placeholder="••••••">
         <div class="flex gap-3">
           <button id="btn-pin-cancel" class="flex-1 py-2.5 rounded-xl border border-jp-border text-jp-muted text-xs font-semibold">Cancel</button>
-          <button id="btn-pin-ok" class="flex-1 py-2.5 rounded-xl bg-jp-terracotta text-white text-xs font-semibold">Verify</button>
+          <button id="btn-pin-ok" class="btn-modal-primary flex-1">Verify</button>
         </div>
       </div>
     </div>
@@ -500,7 +552,7 @@
         </label>
         <div class="flex gap-2">
           <button type="button" data-close="modal-fd-settle" class="btn-text-close flex-1 py-2.5 rounded-xl border border-jp-border text-xs font-semibold">Cancel</button>
-          <button type="button" id="btn-fd-settle-confirm" class="flex-1 py-2.5 rounded-xl bg-jp-terracotta text-white text-xs font-semibold">Confirm</button>
+          <button type="button" id="btn-fd-settle-confirm" class="btn-modal-primary flex-1">Confirm</button>
         </div>
       </div>
     </div>
@@ -793,7 +845,7 @@
                 <h3 id="lbl-liquid-assets" class="text-xl font-bold text-jp-text">Liquid Assets & Cards</h3>
                 <p id="lbl-liquid-sub" class="text-xs text-jp-muted">Banks, wallets/floats, and credit cards</p>
               </div>
-              <button id="btn-add-account" class="px-4 py-2.5 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-bold rounded-xl shadow">+ Add Account / Card</button>
+              <button id="btn-add-account" class="btn-modal-primary">+ Add Account / Card</button>
             </div>
             <div class="bg-[#FAF7F2] p-4 rounded-2xl border border-jp-border">
               <span id="lbl-assets-net" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted">Net Liquid</span>
@@ -980,7 +1032,7 @@
               <div class="rounded-2xl border border-jp-border bg-[#FAF7F2]/50 p-4 space-y-3">
                 <div class="flex items-start justify-between gap-3 flex-wrap">
                   <div class="min-w-0">
-                    <p class="text-xs text-jp-text"><strong id="lbl-build-prefix">Version:</strong> <span id="settings-build-label" class="font-bold text-jp-terracotta">CatButler-5.3.27</span></p>
+                    <p class="text-xs text-jp-text"><strong id="lbl-build-prefix">Version:</strong> <span id="settings-build-label" class="font-bold text-jp-terracotta">CatButler-5.3.28</span></p>
                     <p class="text-[11px] text-jp-muted mt-0.5"><span id="lbl-build-num-prefix">Build</span> <span id="settings-build-num" class="font-semibold text-jp-text">5.3.27</span></p>
                     <p id="lbl-update-status" class="text-[11px] text-jp-muted mt-0.5">—</p>
                     <p class="text-[10px] text-jp-subtle mt-1">Designed by Mr H · Non-commercial / educational use</p>
@@ -994,7 +1046,7 @@
               <h4 id="lbl-manual" class="text-base font-bold text-jp-text">User Manual</h4>
               <p id="lbl-manual-sub" class="text-xs text-jp-muted">Collapsible guide & quick tutorial</p>
               <div class="flex flex-wrap gap-2 mb-3">
-                <button type="button" id="btn-open-tutorial" class="px-4 py-2.5 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-semibold rounded-xl shadow">📖 Open Quick Tutorial</button>
+                <button type="button" id="btn-open-tutorial" class="btn-modal-primary">📖 Open Quick Tutorial</button>
               </div>
               <details class="bg-[#FAF7F2] rounded-xl border border-jp-border p-3" open>
                 <summary class="text-xs font-bold text-jp-text cursor-pointer" data-i18n-sum="guideStart">Getting started</summary>
@@ -1820,12 +1872,6 @@
               <input type="checkbox" id="trip-exclude" checked class="mt-0.5">
               <span class="text-xs font-semibold text-jp-text">Exclude from regular monthly living budget</span>
             </label>
-            <div id="trip-archive-opts" class="hidden space-y-2 bg-[#FAF7F2] p-3 rounded-2xl border border-jp-border">
-              <label class="flex items-center gap-2 text-xs font-semibold text-jp-text">
-                <input type="checkbox" id="trip-locked" class="rounded"> Lock editing
-              </label>
-              <p id="trip-status-hint" class="text-[10px] text-jp-muted"></p>
-            </div>
           </div>
           <!-- Step 3: People -->
           <div id="trip-step-3" class="trip-wiz-step hidden space-y-4">
@@ -1843,10 +1889,17 @@
               <div id="trip-guests" class="flex flex-wrap gap-2 mb-2"></div>
               <div class="flex gap-2">
                 <input type="text" id="trip-guest-input" class="flex-1 px-3 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-2xl text-xs" placeholder="Guest name">
-                <button type="button" id="btn-trip-add-guest" class="px-3 py-2 bg-[#DFD3DF] text-jp-terracotta text-xs font-bold rounded-xl border border-[#d6c7e8]">+ Add</button>
+                <button type="button" id="btn-trip-add-guest" class="btn-modal-secondary">+ Add</button>
               </div>
             </div>
           </div>
+            <div id="trip-archive-opts" class="hidden space-y-2 bg-[#FAF7F2] p-3 rounded-2xl border border-jp-border">
+              <label class="flex items-center gap-2 text-xs font-semibold text-jp-text">
+                <input type="checkbox" id="trip-locked" class="rounded"> Lock editing
+              </label>
+              <p id="trip-status-hint" class="text-[10px] text-jp-muted"></p>
+            </div>
+
           <!-- Step 4: Success -->
           <div id="trip-step-4" class="trip-wiz-step hidden space-y-4 text-center py-6">
             <div class="text-5xl" id="trip-success-emoji">✨</div>
@@ -2260,7 +2313,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.3.27';
+    const APP_VERSION = 'CatButler-5.3.28';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
