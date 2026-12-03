@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.3.7",
-  "notes": "v5.3.7: Fixed Add Record/Transfer crash (missing tripPartyKeys); sheet modals with real iOS scroll + sticky footers; safer open handlers.",
-  "notesZh": "v5.3.7：修復新增紀錄／轉帳失效（tripPartyKeys）；表單改為可捲動 sheet 並固定底部按鈕；開啟流程更穩。"
+  "version": "CatButler-5.3.8",
+  "notes": "v5.3.8: Compact floating dock (Add·Records·Assets·Settings); removed Profiles badge; top-center themed toasts; app icon in header; cleaner payer chips; consistent sheet headers.",
+  "notesZh": "v5.3.8：精簡浮動選單（新增·紀錄·資產·設定）；移除成員徽章；通知改置頂中並配合主題色；標題列用 App 圖示；付款人選項更簡潔；表單標題列統一。"
 }
