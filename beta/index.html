@@ -1111,7 +1111,7 @@
         <section id="page-dashboard" class="page-pane space-y-5">
           <!-- Member filter bar (avatar chips + month + privacy) -->
           <div class="cb-card px-3.5 py-3 rounded-2xl flex flex-wrap items-center gap-2.5 sm:gap-3">
-            <span id="lbl-dash-member-filter" class="text-xs font-bold text-jp-muted flex-shrink-0">Member filter</span>
+            <span id="lbl-dash-member-filter" class="text-xs font-bold text-jp-muted flex-shrink-0">Member</span>
             <div id="dash-member-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0 flex-1 py-0.5"></div>
             <select id="dash-member-filter" class="hidden" aria-hidden="true" tabindex="-1"></select>
             <div class="flex items-center gap-1.5 flex-shrink-0 ml-auto">
@@ -2367,7 +2367,7 @@
         <div id="trip-wiz-footer-create" class="p-4 border-t border-jp-border flex items-center gap-2 bg-[#FAF7F2] flex-shrink-0">
           <button type="button" id="btn-trip-wiz-back" class="btn-modal-secondary hidden">Back</button>
           <button type="button" id="btn-trip-wiz-next" class="btn-modal-primary ml-auto">Next</button>
-          <button type="button" id="btn-trip-wiz-done" class="btn-modal-primary mx-auto hidden">View trip</button>
+          <button type="button" id="btn-trip-wiz-done" class="btn-modal-primary mx-auto hidden">Close</button>
         </div>
         <!-- EDIT footer: Add Member style -->
         <div id="trip-wiz-footer-edit" class="sheet-modal-footer hidden items-center gap-2 flex-shrink-0">
@@ -2583,6 +2583,12 @@
               <button type="button" id="onboard-lang-zh" class="py-2.5 rounded-xl border border-jp-border bg-[#FAF7F2] text-jp-text text-sm font-bold">繁體中文</button>
             </div>
           </div>
+          <div id="onboard-currency-wrap">
+            <p id="lbl-onboard-currency" class="text-xs font-bold text-jp-muted mb-2">Default currency</p>
+            <p id="lbl-onboard-currency-hint" class="text-[11px] text-jp-muted mb-2 leading-snug">Used for reports, budgets and the home total. You can change FX rates later in Settings.</p>
+            <div id="onboard-currency-chips" class="grid grid-cols-3 gap-2"></div>
+            <input type="hidden" id="onboard-currency" value="HKD" />
+          </div>
           <div>
             <p id="lbl-onboard-choice-title" class="text-xs font-bold text-jp-muted mb-2">Choose how you'd like to begin</p>
             <div class="space-y-2" id="onboard-start-choices">
@@ -2792,7 +2798,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.5.9';
+    const APP_VERSION = 'CatButler-5.6.1';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -2817,7 +2823,7 @@
         dashboard: 'Dashboard', records: 'Records', assets: 'Assets', settings: 'Settings',
         home: 'Home', addRecord: 'Add Record', transfer: 'Transfer', dueTasks: 'Due Tasks',
         income: 'Income', expenses: 'Expenses', surplus: 'Surplus', netSurplus: 'Net Surplus', netLoss: 'Net Loss', savingsRate: 'Savings Rate',
-        activeTrips: 'Active Trips', memberFilter: 'Member filter', totalIncome: 'Total Income', totalExpenses: 'Total Expenses', categoryBudgets: 'Category Budgets', manage: 'Manage',
+        activeTrips: 'Active Trips', memberFilter: 'Member', onboardCurrency: 'Default currency', onboardCurrencyHint: 'Used for reports, budgets and the home total. You can change FX rates later in Settings.', totalIncome: 'Total Income', totalExpenses: 'Total Expenses', categoryBudgets: 'Category Budgets', manage: 'Manage',
         expenseBreakdown: 'Expense Breakdown', recent: 'Recent (max 5)', viewAll: 'View All',
         noExpenses: 'No expenses this month.', noBudgets: 'No budgets set.', noRecent: 'No recent activity.', noTrips: 'No active trips.',
         members: 'Household Members', categoriesBudgets: 'Categories & Budgets', fxRates: 'FX Rates (vs 1 HKD)',
@@ -2915,7 +2921,7 @@
         tripFriends: 'Friends on this trip (not in household)',
         tripFriendsHint: 'Guests appear in settlement only — no wallet / net worth.',
         tripAddGuest: '+ Add', tripGuestName: 'Guest name', tripCreate: 'Create trip',
-        tripViewTrip: 'View trip', tripSpent: 'Spent', tripLeft: 'Left',
+        tripViewTrip: 'View trip', tripWizClose: 'Close', tripSpent: 'Spent', tripLeft: 'Left',
         tripTotalSpend: 'Total spend', tripBudgetLeft: 'Budget left', tripBudgetUsage: 'Budget usage',
         tripSettlement: 'Settlement', tripSuggested: 'Suggested payments', tripTxs: 'Transactions',
         tripAddExpense: 'Add expense to this trip', tripSettleNote: 'Settlement is a share report only — it does not move wallet balances.', tripNoSettle: 'No expenses in settlement yet.', tripNothingSettle: 'Nothing to settle (or no data yet)', tripNoTx: 'No transactions on this trip.',
@@ -3016,7 +3022,7 @@
         dashboard: '總覽', records: '紀錄', assets: '資產', settings: '設定',
         home: '主頁', addRecord: '新增紀錄', transfer: '轉帳', dueTasks: '待辦事項',
         income: '收入', expenses: '支出', surplus: '結餘', netSurplus: '淨結餘', netLoss: '淨虧損', savingsRate: '儲蓄率',
-        activeTrips: '進行中旅程', memberFilter: '成員篩選', totalIncome: '總收入', totalExpenses: '總支出', categoryBudgets: '類別預算', manage: '管理',
+        activeTrips: '進行中旅程', memberFilter: '成員', onboardCurrency: '預設貨幣', onboardCurrencyHint: '用於報表、預算與首頁總額。匯率可稍後在設定中調整。', totalIncome: '總收入', totalExpenses: '總支出', categoryBudgets: '類別預算', manage: '管理',
         expenseBreakdown: '支出分佈', recent: '最近紀錄（最多5筆）', viewAll: '查看全部',
         noExpenses: '本月尚無支出。', noBudgets: '尚未設定預算。', noRecent: '暫無最近活動。', noTrips: '沒有進行中的旅程。',
         members: '家庭成員', categoriesBudgets: '類別與預算', fxRates: '匯率（相對 1 港元）',
@@ -3114,7 +3120,7 @@
         tripFriends: '旅伴（非家庭成員）',
         tripFriendsHint: '訪客只出現在分攤結算 — 不計入錢包／淨資產。',
         tripAddGuest: '+ 新增', tripGuestName: '訪客名稱', tripCreate: '建立旅程',
-        tripViewTrip: '查看旅程', tripSpent: '已用', tripLeft: '剩餘',
+        tripViewTrip: '查看旅程', tripWizClose: '關閉', tripSpent: '已用', tripLeft: '剩餘',
         tripTotalSpend: '總支出', tripBudgetLeft: '剩餘預算', tripBudgetUsage: '預算使用',
         tripSettlement: '分攤結算', tripSuggested: '建議轉帳', tripTxs: '交易紀錄',
         tripAddExpense: '新增此旅程支出', tripSettleNote: '結算僅為分攤報告，不會移動錢包餘額。', tripNoSettle: '尚未有可分攤的支出。', tripNothingSettle: '無需互找（或尚無資料）', tripNoTx: '此旅程尚無交易。',
@@ -3349,6 +3355,47 @@
       const e = parseLocalDate(b); e.setHours(0,0,0,0);
       return Math.round((e - s) / 86400000);
     }
+
+    /** Internal pivot rates: 1 unit of code = fxRates[code] HKD. */
+    function rateToHkd(code) {
+      const c = code || 'HKD';
+      if (c === 'HKD') return 1;
+      const r = Number(state.fxRates && state.fxRates[c]);
+      return (r > 0) ? r : 1;
+    }
+    /** 1 unit of `code` expressed in baseCurrency. */
+    function rateVsBase(code) {
+      const base = state.baseCurrency || 'HKD';
+      const from = rateToHkd(code);
+      const to = rateToHkd(base);
+      return to > 0 ? (from / to) : from;
+    }
+    /** Persist a rate entered as "1 code = value baseCurrency" into HKD-pivot storage. */
+    function setRateFromBase(code, valueInBase) {
+      const base = state.baseCurrency || 'HKD';
+      const v = Number(valueInBase);
+      if (!(v > 0)) return;
+      if (!state.fxRates) state.fxRates = { HKD: 1 };
+      state.fxRates.HKD = 1;
+      if (code === 'HKD') {
+        // editing HKD vs base ⇒ adjust implied: 1 HKD = v base ⇒ 1 base = 1/v HKD
+        if (base === 'HKD') { state.fxRates.HKD = 1; return; }
+        state.fxRates[base] = 1 / v;
+        return;
+      }
+      if (code === base) {
+        // base vs base is always 1; keep pivot consistent
+        return;
+      }
+      // 1 code = v base, 1 base = rateToHkd(base) HKD ⇒ 1 code = v * rateToHkd(base) HKD
+      state.fxRates[code] = v * rateToHkd(base);
+    }
+    function fxRatesTitle() {
+      const base = state.baseCurrency || 'HKD';
+      if (state.lang === 'zh') return `匯率（相對 1 ${base}）`;
+      return `FX Rates (vs 1 ${base})`;
+    }
+
     function convertToHKD(amount, currency, tripId) {
       const n = Number(amount) || 0;
       const cur = currency || 'HKD';
@@ -7088,7 +7135,7 @@
       // Step 1: Cancel + Next
       // Step 2: Back + Next
       // Step 3: Back + Create trip
-      // Step 4: View trip only (centered)
+      // Step 4: Close only (centered)
       if (cancelCreate) {
         cancelCreate.classList.toggle('hidden', step !== 1);
         cancelCreate.textContent = t('cancel');
@@ -7106,7 +7153,7 @@
       }
       if (done) {
         done.classList.toggle('hidden', step < 4);
-        done.textContent = t('tripViewTrip');
+        done.textContent = t('tripWizClose');
       }
       if (footCreate) {
         if (step >= 4) {
@@ -7188,7 +7235,7 @@
       syncTripCoverPreview();
       bindTripCoverDrag();
       fillSelect(document.getElementById('trip-currency'), allCurrencies().map(c => ({ c })), x => x.c, x => x.c, tr?.currency || 'JPY');
-      document.getElementById('trip-rate').value = tr ? tr.lockedRate : (state.fxRates.JPY || 0.052);
+      document.getElementById('trip-rate').value = tr ? tr.lockedRate : (Math.round(rateVsBase(document.getElementById('trip-currency')?.value || 'JPY') * 1e6) / 1e6);
       document.getElementById('trip-budget').value = formatMoneyInput(tr ? tr.tripBudgetHKD : 25000);
       document.getElementById('trip-start').value = tr ? tr.startDate : localDateStr();
       const end = new Date(); end.setDate(end.getDate() + 7);
@@ -7926,6 +7973,7 @@
           if (onboardChoice === 'demo') {
             const hasRealData = !state.isDemoMode && (state.accounts.length > 0 || state.transactions.length > 0);
             const launchDemo = () => {
+              applyOnboardCurrencyChoice();
               seedDemoData(state.lang);
               populateFilters();
               hideModal('modal-onboard');
@@ -7953,6 +8001,7 @@
             return;
           }
           // Fresh setup chosen
+          applyOnboardCurrencyChoice();
           if (state.isDemoMode) {
             clearDemoAndStartWizard();
             return;
@@ -8654,16 +8703,28 @@
       const _el_36 = document.getElementById('btn-manage-fx');
       if (_el_36) _el_36.onclick = () => {
         const fxTitle = document.getElementById('modal-fx-title');
-        if (fxTitle) fxTitle.textContent = t('fxRates');
+        if (fxTitle) fxTitle.textContent = fxRatesTitle();
         const list = document.getElementById('fx-list');
         list.innerHTML = '';
+        const base = state.baseCurrency || 'HKD';
         allCurrencies().forEach(code => {
           const row = document.createElement('div');
           row.className = 'flex items-center gap-2';
-          row.innerHTML = `<span class="w-14 text-xs font-bold">${code}</span><input type="number" inputmode="decimal" step="0.0001" data-fx="${code}" value="${state.fxRates[code] || 1}" class="flex-1 px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-lg text-xs font-bold">${code !== 'HKD' && !PREDEFINED_CURRENCIES.includes(code) ? `<button data-rmfx="${code}" class="text-rose-600 text-xs font-bold px-2">×</button>` : ''}`;
+          const vsBase = rateVsBase(code);
+          const isBase = code === base;
+          const disp = isBase ? '1' : (Math.round(vsBase * 1e6) / 1e6);
+          const ro = isBase ? 'readonly' : '';
+          const rm = (!isBase && code !== 'HKD' && !(PREDEFINED_CURRENCIES || []).includes(code))
+            ? `<button data-rmfx="${code}" class="text-rose-600 text-xs font-bold px-2">×</button>` : '';
+          row.innerHTML = `<span class="w-14 text-xs font-bold">${code}</span><input type="number" inputmode="decimal" step="0.0001" data-fx="${code}" value="${disp}" ${ro} class="flex-1 px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-lg text-xs font-bold ${isBase ? 'opacity-60' : ''}"><span class="text-[10px] text-jp-muted w-10 flex-shrink-0">${base}</span>${rm}`;
           list.appendChild(row);
         });
-        list.querySelectorAll('[data-fx]').forEach(inp => inp.onchange = () => { state.fxRates[inp.dataset.fx] = parseFloat(inp.value) || 1; saveState(); });
+        list.querySelectorAll('[data-fx]').forEach(inp => inp.onchange = () => {
+          const code = inp.dataset.fx;
+          if (code === (state.baseCurrency || 'HKD')) return;
+          setRateFromBase(code, parseFloat(inp.value));
+          saveState();
+        });
         list.querySelectorAll('[data-rmfx]').forEach(b => b.onclick = () => {
           state.customCurrencies = state.customCurrencies.filter(c => c !== b.dataset.rmfx);
           delete state.fxRates[b.dataset.rmfx];
@@ -8677,7 +8738,7 @@
         const rate = parseFloat(document.getElementById('fx-new-rate').value);
         if (!code || code.length < 3 || !(rate > 0)) { toast('Invalid currency', 'error'); return; }
         if (!state.customCurrencies.includes(code) && !PREDEFINED_CURRENCIES.includes(code)) state.customCurrencies.push(code);
-        state.fxRates[code] = rate;
+        setRateFromBase(code, rate);
         saveState(); document.getElementById('fx-new-code').value = ''; document.getElementById('fx-new-rate').value = '';
         document.getElementById('btn-manage-fx').click(); toast('Currency added', 'success');
       };
@@ -8912,11 +8973,22 @@
       if (btnWizBack) btnWizBack.onclick = () => {
         if (tripWizardStep > 1 && tripWizardStep < 4) setTripWizardStep(tripWizardStep - 1);
       };
+      
+      // Keep suggested locked rate in step with base currency
+      const tripCurSel = document.getElementById('trip-currency');
+      if (tripCurSel && !tripCurSel.dataset.rateSync) {
+        tripCurSel.dataset.rateSync = '1';
+        tripCurSel.addEventListener('change', () => {
+          const id = document.getElementById('trip-id')?.value;
+          if (id) return; // don't overwrite when editing existing
+          const rateEl = document.getElementById('trip-rate');
+          if (rateEl) rateEl.value = String(Math.round(rateVsBase(tripCurSel.value) * 1e6) / 1e6);
+        });
+      }
+
       const btnWizDone = document.getElementById('btn-trip-wiz-done');
       if (btnWizDone) btnWizDone.onclick = () => {
-        const tid = lastCreatedTripId || document.getElementById('trip-id').value;
         hideModal('modal-trip');
-        if (tid && getTrip(tid)) setTimeout(() => openTripDetail(tid), 220);
       };
       const _el_44 = document.getElementById('btn-trip-delete');
       if (_el_44) _el_44.onclick = () => {
@@ -9505,7 +9577,7 @@
       Lset('lbl-tx-members', 'lblMembers');
       Lset('lbl-cat-budgets', 'categoriesBudgets');
       Lset('lbl-cat-sub', 'catSub');
-      Lset('lbl-fx', 'fxRates');
+      const fxLbl = document.getElementById('lbl-fx'); if (fxLbl) fxLbl.textContent = fxRatesTitle();
       Lset('lbl-fx-sub', 'fxSubFull');
       Lset('lbl-travel', 'travelTrips');
       Lset('lbl-travel-sub', 'travelSubFull');
@@ -9586,6 +9658,11 @@
       const gl = document.getElementById('guide-limits');
       if (gl) gl.innerHTML = t('guideLimitsBody').split('·').map(x => '<li>' + x.trim() + '</li>').join('');
 
+      const oc = document.getElementById('lbl-onboard-currency');
+      if (oc) oc.textContent = t('onboardCurrency');
+      const och = document.getElementById('lbl-onboard-currency-hint');
+      if (och) och.textContent = t('onboardCurrencyHint');
+      try { renderOnboardCurrencyChips(); } catch (_) {}
       Lset('lbl-step-members', 'stepMembers');
       Lset('lbl-step-budgets', 'stepBudgets');
       Lset('lbl-step-accounts', 'stepAccounts');
@@ -9709,6 +9786,60 @@
       }
     }
 
+
+
+    function renderOnboardCurrencyChips() {
+      const box = document.getElementById('onboard-currency-chips');
+      const hid = document.getElementById('onboard-currency');
+      if (!box) return;
+      const cur = (hid && hid.value) || state.baseCurrency || 'HKD';
+      const labels = {
+        HKD: state.lang === 'zh' ? '港元 HKD' : 'HKD',
+        USD: state.lang === 'zh' ? '美元 USD' : 'USD',
+        CNY: state.lang === 'zh' ? '人民幣 CNY' : 'CNY',
+        JPY: state.lang === 'zh' ? '日圓 JPY' : 'JPY',
+        EUR: state.lang === 'zh' ? '歐元 EUR' : 'EUR',
+        AUD: state.lang === 'zh' ? '澳元 AUD' : 'AUD'
+      };
+      box.innerHTML = '';
+      (PREDEFINED_CURRENCIES || ['HKD','USD','CNY','JPY','EUR','AUD']).forEach(code => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.currency = code;
+        const on = code === cur;
+        btn.className = on
+          ? 'py-2.5 px-1 rounded-xl border-2 border-jp-terracotta bg-purple-50 text-jp-text text-xs font-bold'
+          : 'py-2.5 px-1 rounded-xl border border-jp-border bg-[#FAF7F2] text-jp-text text-xs font-bold hover:border-jp-terracotta/50';
+        btn.textContent = labels[code] || code;
+        btn.onclick = () => {
+          if (hid) hid.value = code;
+          state.baseCurrency = code;
+          // Ensure FX table has this code as 1 if it is base-like HKD
+          if (!state.fxRates) state.fxRates = {};
+          if (code === 'HKD') state.fxRates.HKD = 1;
+          else if (state.fxRates[code] == null) state.fxRates[code] = state.fxRates[code] || 1;
+          renderOnboardCurrencyChips();
+          try { saveState(); } catch (_) {}
+        };
+        box.appendChild(btn);
+      });
+    }
+    function applyOnboardCurrencyChoice() {
+      const hid = document.getElementById('onboard-currency');
+      const code = (hid && hid.value) || state.baseCurrency || 'HKD';
+      state.baseCurrency = code;
+      if (!state.fxRates) state.fxRates = { HKD: 1, USD: 7.82, CNY: 1.08, JPY: 0.052, EUR: 8.45, AUD: 5.10 };
+      state.fxRates.HKD = 1;
+      // Ensure every predefined code has a positive pivot rate (still HKD-based internally)
+      (PREDEFINED_CURRENCIES || []).forEach(cc => {
+        if (!(Number(state.fxRates[cc]) > 0)) {
+          const defaults = { HKD: 1, USD: 7.82, CNY: 1.08, JPY: 0.052, EUR: 8.45, AUD: 5.10 };
+          state.fxRates[cc] = defaults[cc] || 1;
+        }
+      });
+      try { saveState(); } catch (_) {}
+      return code;
+    }
 
     function setOnboardStep(n) {
       onboardStep = Math.max(0, Math.min(4, n));
@@ -9941,6 +10072,12 @@
 
     function openOnboarding() {
       onboardChoice = 'fresh';
+      try {
+        const hid = document.getElementById('onboard-currency');
+        if (hid) hid.value = state.baseCurrency || 'HKD';
+        renderOnboardCurrencyChips();
+      } catch (_) {}
+
       const cards = {
         fresh: document.getElementById('card-choice-fresh'),
         demo: document.getElementById('card-choice-demo'),

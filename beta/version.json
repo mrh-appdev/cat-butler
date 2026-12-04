@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.5.9",
-  "notes": "v5.5.9: Fix Active Trips vertical stack — horizontal swipe rail CSS was missing; enforce flex row + fixed card width.",
-  "notesZh": "v5.5.9：修復進行中旅程直向堆疊 — 補上橫向滑動 CSS，強制單列固定寬卡片。"
+  "version": "CatButler-5.6.1",
+  "notes": "v5.6.1: Trip wizard final button is Close; FX rates display/edit relative to selected base currency.",
+  "notesZh": "v5.6.1：旅程精靈最後一步改為關閉；匯率按預設貨幣自動換算顯示與編輯。"
 }
