@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.5.7",
-  "notes": "v5.5.7: Mobile active-trip widgets — 2 per row, more compact cards.",
-  "notesZh": "v5.5.7：手機進行中旅程改為每行兩個、卡片更精簡。"
+  "version": "CatButler-5.5.8",
+  "notes": "v5.5.8: Active Trips in cream card; horizontal swipe rail (one row, scroll left/right).",
+  "notesZh": "v5.5.8：進行中旅程放入奶白卡片；改為單列橫向滑動瀏覽。"
 }
