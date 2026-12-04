@@ -24,6 +24,49 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
+
+  <!-- Fast offline boot: register SW early + instant splash -->
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function () {});
+      });
+    }
+  </script>
+  <style id="cb-boot-css">
+    #cb-boot-splash {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: #FAF7F2; color: #2E2240;
+      font-family: system-ui, -apple-system, sans-serif;
+      transition: opacity 0.25s ease;
+    }
+    #cb-boot-splash.cb-boot-hide { opacity: 0; pointer-events: none; }
+    #cb-boot-splash .cb-boot-mark {
+      width: 64px; height: 64px; border-radius: 18px;
+      background: linear-gradient(145deg, #6D3A9B, #8B6B8F);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 24px rgba(109,58,155,0.25);
+      margin-bottom: 1rem;
+    }
+    #cb-boot-splash .cb-boot-mark span { font-size: 1.75rem; }
+    #cb-boot-splash .cb-boot-title { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; }
+    #cb-boot-splash .cb-boot-sub { margin-top: 0.35rem; font-size: 0.75rem; color: #7A7082; font-weight: 600; }
+    #cb-boot-splash .cb-boot-bar {
+      margin-top: 1.25rem; width: 120px; height: 3px; border-radius: 999px;
+      background: #E8E1D5; overflow: hidden;
+    }
+    #cb-boot-splash .cb-boot-bar > i {
+      display: block; height: 100%; width: 40%; border-radius: 999px;
+      background: #6D3A9B;
+      animation: cb-boot-slide 0.9s ease-in-out infinite;
+    }
+    @keyframes cb-boot-slide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(280%); }
+    }
+  </style>
+
   <!-- Offline-first: config first, then local Tailwind script (no CDN) -->
   <script>
     window.tailwind = window.tailwind || {};
@@ -340,6 +383,24 @@
       body.cb-context-open header.header-safe {
         right: min(420px, 36vw) !important;
       }
+    }
+
+    
+    /* Nested forms above onboarding / tutorial (never under the wizard scrim) */
+    body.cb-onboard-stack #modal-member,
+    body.cb-onboard-stack #modal-account,
+    body.cb-onboard-stack #modal-category,
+    body.cb-onboard-stack #modal-tx,
+    body.cb-onboard-stack #modal-fd,
+    body.cb-onboard-stack #modal-trip,
+    body.cb-onboard-stack #modal-project,
+    body.cb-onboard-stack #modal-rules-list,
+    body.cb-onboard-stack #modal-rule,
+    body.cb-onboard-stack #modal-trips-list,
+    body.cb-onboard-stack #modal-projects-list,
+    body.cb-onboard-stack #modal-members-list,
+    body.cb-onboard-stack #modal-confirm {
+      z-index: 130 !important;
     }
 
     /* Context pane host (for future non-modal mounts) */
@@ -929,6 +990,8 @@
   </style>
 </head>
 <body class="min-h-screen bg-cb-bg antialiased selection:bg-cb-secondary selection:text-cb-text">
+  <div id="cb-boot-splash" aria-live="polite" aria-busy="true"><div class="cb-boot-mark"><span>🐱</span></div><div class="cb-boot-title">貓管家 CatButler</div><div class="cb-boot-sub">Loading…</div><div class="cb-boot-bar"><i></i></div></div>
+
 
   <!-- Toast -->
   <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[200] flex flex-col items-center gap-2 w-[min(92vw,24rem)] pointer-events-none px-3"></div>
@@ -1132,6 +1195,9 @@
                 <span id="dash-month-label">—</span>
                 <svg class="w-3.5 h-3.5 text-jp-muted" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.25 7.5L10 12.25 14.75 7.5"/></svg>
               </button>
+              <button type="button" id="btn-dash-include-plans" class="h-9 px-2.5 rounded-full bg-[#FAF7F2] border border-jp-border text-[10px] font-bold text-jp-muted hover:bg-[#F0EAE4] transition active:scale-95 flex items-center gap-1" title="Include trip & project in living totals" aria-pressed="false">
+                <span id="lbl-dash-include-plans">Trip/Proj</span>
+              </button>
               <button type="button" id="btn-dash-privacy" class="w-9 h-9 rounded-full bg-[#F0EAE4] hover:bg-[#E8E1D5] text-jp-terracotta flex items-center justify-center transition active:scale-95" title="Show/hide amounts" aria-label="Show/hide amounts" data-icon="eye"><svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="#6D3A9B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2" fill="#E5D9F2" stroke="#6D3A9B"/></svg></button>
             </div>
           </div>
@@ -1159,6 +1225,8 @@
               <div id="mom-expense" class="text-[11px] font-semibold text-jp-muted mt-1">--</div>
             </div>
           </div>
+
+          <p id="dash-living-note" class="hidden text-[11px] text-jp-muted px-1 -mt-2 leading-snug"></p>
 
           <!-- Active Trips magazine cards — white card + horizontal swipe row -->
           <div id="dash-trips-section" class="cb-card p-4 sm:p-5 rounded-2xl space-y-3">
@@ -2834,7 +2902,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.3';
+    const APP_VERSION = 'CatButler-6.0.7';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -3551,6 +3619,21 @@
       const d = new Date(y, m - 2, 1);
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
     }
+
+    /** Txns tagged to a trip/project with excludeFromMonthlyBudget (for living vs ledger explainers). */
+    function isExcludedFromLivingBudget(tx) {
+      if (!tx) return false;
+      if (tx.tripId) {
+        const t = getTrip(tx.tripId);
+        if (t && t.excludeFromMonthlyBudget) return true;
+      }
+      if (tx.projectId) {
+        const p = getProject(tx.projectId);
+        if (p && p.excludeFromMonthlyBudget) return true;
+      }
+      return false;
+    }
+
     function sumByType(txs) {
       let income = 0, expense = 0;
       txs.forEach(tx => {
@@ -4578,7 +4661,7 @@
     const PANE_MODAL_IDS = [
       'modal-trip-detail', 'modal-project-detail',
       'modal-tx', 'modal-account', 'modal-asset-detail', 'modal-fd-detail', 'modal-fd',
-      'modal-member', 'modal-members-list', 'modal-category',
+      'modal-member', 'modal-members-list', 'modal-category', 'modal-categories-list', 'modal-fx',
       'modal-trips-list', 'modal-projects-list', 'modal-rules-list', 'modal-rule',
       'modal-trip', 'modal-project', 'modal-tasks'
     ];
@@ -4591,8 +4674,18 @@
       // Tablet / iPad / PC — enable three-column context pane
       return window.matchMedia && window.matchMedia('(min-width: 768px)').matches;
     }
+    function isBlockingOverlayOpen() {
+      // Full-screen wizards must not be paired with a right-column pane (z-index conflict)
+      return ['modal-onboard', 'modal-tutorial', 'modal-pin', 'modal-pin-setup'].some(oid => {
+        const el = document.getElementById(oid);
+        return el && !el.classList.contains('hidden');
+      });
+    }
     function isPaneEligible(id) {
-      return isWideLayout() && PANE_MODAL_IDS.includes(id);
+      if (!isWideLayout() || !PANE_MODAL_IDS.includes(id)) return false;
+      // During onboarding / tutorial / PIN, force centered sheets above the wizard
+      if (isBlockingOverlayOpen()) return false;
+      return true;
     }
     function softHidePaneModal(id) {
       const m = document.getElementById(id);
@@ -4615,11 +4708,11 @@
         const m = document.getElementById(id);
         if (!m || m.classList.contains('hidden')) return;
         const isPane = m.classList.contains('cb-pane-mode');
-        if (wantPane && !isPane) {
+        if (wantPane && !isPane && !isBlockingOverlayOpen()) {
           m.classList.add('cb-pane-mode');
           document.body.classList.add('cb-context-open');
           document.body.style.overflow = '';
-        } else if (!wantPane && isPane) {
+        } else if ((!wantPane || isBlockingOverlayOpen()) && isPane) {
           m.classList.remove('cb-pane-mode');
           if (!anyPaneModalOpen()) document.body.classList.remove('cb-context-open');
           if (!anyModalOpen()) document.body.style.overflow = 'hidden';
@@ -4630,6 +4723,12 @@
       const m = document.getElementById(id);
       if (!m) return;
       _modalDepth = Math.max(0, _modalDepth) + 1;
+      if (id === 'modal-onboard' || id === 'modal-tutorial') {
+        document.body.classList.add('cb-onboard-stack');
+      }
+      if (isBlockingOverlayOpen()) {
+        document.body.classList.add('cb-onboard-stack');
+      }
       const paneMode = isPaneEligible(id);
       if (paneMode) {
         // One right-column pane at a time — soft-hide other content panes
@@ -4675,11 +4774,14 @@
         _modalDepth = Math.max(0, _modalDepth - 1);
         if (!anyPaneModalOpen()) document.body.classList.remove('cb-context-open');
         try { if (typeof returnFn === 'function') returnFn(); } catch (e) { console.error(e); }
+        if (!isBlockingOverlayOpen()) {
+          document.body.classList.remove('cb-onboard-stack');
+        }
         if (!anyModalOpen()) {
           _modalDepth = 0;
           document.body.style.overflow = '';
           document.documentElement.classList.remove('modal-open');
-          document.body.classList.remove('modal-open', 'overflow-hidden', 'cb-context-open');
+          document.body.classList.remove('modal-open', 'overflow-hidden', 'cb-context-open', 'cb-onboard-stack');
         }
         // Restore trip detail after editing/adding a transaction from a trip
         if (id === 'modal-tx' && window.__returnToTripId) {
@@ -5531,6 +5633,28 @@
 
 
     const DASH_PRIVACY_KEY = 'catbutler_dash_privacy_hide';
+    const DASH_INCLUDE_PLANS_KEY = 'catbutler_dash_include_plans';
+    function isDashIncludePlans() {
+      try { return localStorage.getItem(DASH_INCLUDE_PLANS_KEY) === '1'; } catch (_) { return false; }
+    }
+    function setDashIncludePlans(on) {
+      try { localStorage.setItem(DASH_INCLUDE_PLANS_KEY, on ? '1' : '0'); } catch (_) {}
+    }
+    function syncDashIncludePlansButton() {
+      const btn = document.getElementById('btn-dash-include-plans');
+      const lbl = document.getElementById('lbl-dash-include-plans');
+      if (!btn) return;
+      const on = isDashIncludePlans();
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.className = 'h-9 px-2.5 rounded-full border text-[10px] font-bold transition active:scale-95 flex items-center gap-1 ' +
+        (on ? 'bg-[#E5D9F2] border-jp-terracotta/40 text-jp-terracotta' : 'bg-[#FAF7F2] border-jp-border text-jp-muted hover:bg-[#F0EAE4]');
+      const zh = state.lang === 'zh';
+      if (lbl) lbl.textContent = on ? (zh ? '含旅程專案' : 'Incl. plans') : (zh ? '僅生活' : 'Living');
+      btn.title = on
+        ? (zh ? '目前：主頁合計包含旅程／專案（點按改回僅生活）' : 'Now: Dashboard includes trip/project (tap for living only)')
+        : (zh ? '目前：主頁僅計日常生活（點按加入旅程／專案）' : 'Now: living only (tap to include trip/project)');
+    }
+
     function isDashPrivacyOn() {
       try { return localStorage.getItem(DASH_PRIVACY_KEY) === '1'; } catch (_) { return false; }
     }
@@ -5591,7 +5715,8 @@
       const member = state.ui.dashMember || 'ALL';
       try { renderDashMemberChips(); } catch (_) {}
       try { updateDashMonthLabel(); } catch (_) {}
-      const txs = filterTransactions({ member, month: state.ui.filterMonth, trip: 'ALL', type: 'ALL', excludeTripBudget: true });
+      const excludePlans = !isDashIncludePlans();
+      const txs = filterTransactions({ member, month: state.ui.filterMonth, trip: 'ALL', type: 'ALL', excludeTripBudget: excludePlans });
       let income = 0, expense = 0;
       txs.forEach(tx => {
         const hkd = convertToHKD(tx.amount, tx.currency || 'HKD', tx.tripId);
@@ -5633,10 +5758,36 @@
         rateEl.textContent = rate + '%';
         rateEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold ' + (isLoss ? 'bg-rose-50 text-rose-600' : 'bg-[#FBF0D0] text-[#9A7817]');
       }
+      // Living / include-plans status
+      try {
+        syncDashIncludePlansButton();
+        const note = document.getElementById('dash-living-note');
+        if (note) {
+          const zh = state.lang === 'zh';
+          if (excludePlans) {
+            const month = state.ui.filterMonth || localMonthStr();
+            const allMonth = filterTransactions({ member, month, trip: 'ALL', type: 'ALL', excludeTripBudget: false });
+            const exclN = allMonth.filter(isExcludedFromLivingBudget).length;
+            if (exclN > 0) {
+              note.classList.remove('hidden');
+              note.textContent = zh
+                ? `僅日常生活 · 另有 ${exclN} 筆旅程／專案未計入（可點「僅生活／含旅程專案」切換）`
+                : `Living only · ${exclN} trip/project txn(s) not counted (use Living / Incl. plans toggle)`;
+            } else {
+              note.classList.add('hidden');
+              note.textContent = '';
+            }
+          } else {
+            note.classList.remove('hidden');
+            note.textContent = zh ? '合計已包含旅程與專案' : 'Totals include trips & projects';
+          }
+        }
+      } catch (_) {}
+
 
       // Stronger MoM
       const prevKey = prevMonthKey(state.ui.filterMonth);
-      const prevTxs = filterTransactions({ member, month: prevKey, trip: 'ALL', type: 'ALL', excludeTripBudget: true });
+      const prevTxs = filterTransactions({ member, month: prevKey, trip: 'ALL', type: 'ALL', excludeTripBudget: excludePlans });
       const prev = sumByType(prevTxs);
       const bi = momBadge(income, prev.income, false);
       const be = momBadge(expense, prev.expense, true);
@@ -5963,13 +6114,21 @@
         const totals = sumByType(txs);
         const netCls = totals.surplus < 0 ? 'text-[#9c4964]' : 'text-jp-terracotta';
         const netStr = totals.surplus < 0 ? ('-' + formatMoney(Math.abs(totals.surplus))) : formatMoney(totals.surplus);
+        const exclN = txs.filter(isExcludedFromLivingBudget).length;
+        const zh = state.lang === 'zh';
+        const hint = exclN
+          ? (`<div class="w-full text-[10px] font-semibold text-jp-muted mt-1">${zh
+              ? `含 ${exclN} 筆已標記「不計入生活預算」的旅程／專案（主頁總覽不會計入）`
+              : `Includes ${exclN} trip/project txn(s) excluded from Dashboard living totals`}</div>`)
+          : '';
         sumBar.innerHTML = `
+          <div class="w-full flex flex-wrap items-center justify-between gap-2">
           <span class="font-bold text-jp-muted">${txs.length} ${escHtml(t('recordsCount'))}</span>
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-bold">
             <span class="text-jp-sage"><span class="text-[10px] font-semibold uppercase tracking-wide opacity-80">${escHtml(t('income'))}</span> +${escHtml(formatMoney(totals.income).replace('HKD ', ''))}</span>
             <span class="text-[#9c4964]"><span class="text-[10px] font-semibold uppercase tracking-wide opacity-80">${escHtml(t('expenses'))}</span> -${escHtml(formatMoney(totals.expense).replace('HKD ', ''))}</span>
             <span class="${netCls}"><span class="text-[10px] font-semibold uppercase tracking-wide opacity-80">${escHtml(t('surplus'))}</span> ${escHtml(netStr.replace('HKD ', ''))}</span>
-          </div>`;
+          </div></div>${hint}`;
       }
       const pageSize = state.ui.recordsPageSize || 20;
       const total = txs.length;
@@ -8322,6 +8481,15 @@
         btnInstallPwa.onclick = () => triggerInstallFlow();
       }
 
+      const btnDashIncl = document.getElementById('btn-dash-include-plans');
+      if (btnDashIncl) {
+        btnDashIncl.onclick = () => {
+          setDashIncludePlans(!isDashIncludePlans());
+          syncDashIncludePlansButton();
+          try { renderDashboard(); } catch (e) { console.error(e); }
+        };
+        syncDashIncludePlansButton();
+      }
       const btnDashPrivacy = document.getElementById('btn-dash-privacy');
       if (btnDashPrivacy) {
         btnDashPrivacy.onclick = () => {
@@ -10816,6 +10984,14 @@ async function init() {
         o.classList.add('opacity-100');
         document.body.classList.add('overflow-hidden');
       }
+      try {
+        const splash = document.getElementById('cb-boot-splash');
+        if (splash) {
+          splash.classList.add('cb-boot-hide');
+          splash.setAttribute('aria-busy', 'false');
+          setTimeout(() => { try { splash.remove(); } catch (_) {} }, 280);
+        }
+      } catch (_) {}
     }
 
     

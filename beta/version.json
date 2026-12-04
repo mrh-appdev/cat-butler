@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.0.3",
-  "notes": "v6.0.3: Three-column pane mode on tablet/iPad/PC for settings lists, rules, trips, projects, records, and details — right column instead of centered popups.",
-  "notesZh": "v6.0.3：平板／iPad／電腦三欄佈局 — 設定列表、規則、旅程、專案、紀錄與詳情改於右側欄開啟，不再置中彈窗。"
+  "version": "CatButler-6.0.7",
+  "notes": "v6.0.7: Faster offline open (cache-first shell + boot splash); audit pass.",
+  "notesZh": "v6.0.7：離線開啟更快（快取優先殼層 + 啟動畫面）；全面檢查。"
 }
