@@ -864,8 +864,7 @@
         <p id="pin-desc" class="text-xs text-jp-muted mb-4">Enter your 6-digit PIN</p>
         <input type="password" inputmode="numeric" pattern="[0-9]*" id="pin-input" maxlength="6" class="w-40 text-center text-xl font-mono tracking-[0.4em] px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl mb-4 focus:outline-none focus:ring-2 focus:ring-jp-terracotta" placeholder="••••••">
         <div class="flex gap-3">
-          <button id="btn-pin-cancel" class="btn-modal-secondary flex-1">Cancel</button>
-          <button id="btn-pin-ok" class="btn-modal-primary flex-1">Verify</button>
+          <button id="btn-pin-ok" class="btn-modal-primary w-full">Verify</button>
         </div>
       </div>
     </div>
@@ -894,8 +893,7 @@
           <span class="text-xs"><strong id="fd-mode-mark-title">Mark only</strong><br><span class="text-jp-muted" id="fd-mode-mark-desc">No balance change.</span></span>
         </label>
         <div class="flex gap-2">
-          <button type="button" data-close="modal-fd-settle" class="btn-modal-secondary flex-1">Cancel</button>
-          <button type="button" id="btn-fd-settle-confirm" class="btn-modal-primary flex-1">Confirm</button>
+          <button type="button" id="btn-fd-settle-confirm" class="btn-modal-primary w-full">Confirm</button>
         </div>
       </div>
     </div>
@@ -1657,8 +1655,7 @@
       </form>
       <div class="sheet-modal-footer flex items-center gap-2">
         <button type="button" id="btn-tx-delete" class="btn-modal-danger hidden">Delete</button>
-        <button type="button" data-close="modal-tx" class="btn-modal-secondary ml-auto">Cancel</button>
-        <button type="submit" form="form-tx" class="btn-modal-primary">Save</button>
+        <button type="submit" form="form-tx" class="btn-modal-primary ml-auto">Save</button>
       </div>
     </div>
   </div>
@@ -1713,7 +1710,6 @@
       <div class="sheet-modal-footer flex justify-between gap-3">
         <button type="button" id="btn-account-delete" class="btn-modal-danger hidden">Delete</button>
         <div class="flex gap-2 ml-auto">
-          <button type="button" data-close="modal-account" class="btn-modal-secondary">Cancel</button>
           <button type="submit" form="form-account" class="btn-modal-primary">Save</button>
         </div>
       </div>
@@ -1936,7 +1932,6 @@
       <div class="sheet-modal-footer flex justify-between gap-3">
         <button type="button" id="btn-member-delete" class="btn-modal-danger hidden">Delete</button>
         <div class="flex gap-2 ml-auto">
-          <button type="button" data-close="modal-member" class="btn-modal-secondary">Cancel</button>
           <button type="submit" form="form-member" class="btn-modal-primary">Save</button>
         </div>
       </div>
@@ -1997,7 +1992,6 @@
         <div class="flex justify-between gap-3">
           <button type="button" id="btn-cat-delete" class="btn-modal-danger hidden">Delete</button>
           <div class="flex gap-2 ml-auto">
-            <button type="button" data-close="modal-category" class="btn-modal-secondary">Cancel</button>
             <button type="submit" class="btn-modal-primary">Save</button>
           </div>
         </div>
@@ -2110,8 +2104,7 @@
       <div class="sheet-modal-footer flex justify-between gap-3">
         <button type="button" id="btn-fd-delete" class="btn-modal-danger hidden">Delete</button>
         <div class="flex gap-2 ml-auto">
-          <button type="button" data-close="modal-fd" class="btn-modal-secondary">Cancel</button>
-          <button type="submit" form="form-fd" class="px-5 py-2.5 bg-jp-honey text-white text-xs font-semibold rounded-xl shadow">Save</button>
+          <button type="submit" form="form-fd" class="btn-modal-primary">Save</button>
         </div>
       </div>
     </div>
@@ -2251,7 +2244,6 @@
         </div>
         <!-- CREATE footer: onboarding style -->
         <div id="trip-wiz-footer-create" class="p-4 border-t border-jp-border flex items-center gap-2 bg-[#FAF7F2] flex-shrink-0">
-          <button type="button" data-close="modal-trip" id="btn-trip-wiz-cancel-create" class="btn-modal-secondary">Cancel</button>
           <button type="button" id="btn-trip-wiz-back" class="btn-modal-secondary hidden">Back</button>
           <button type="button" id="btn-trip-wiz-next" class="btn-modal-primary ml-auto">Next</button>
           <button type="button" id="btn-trip-wiz-done" class="btn-modal-primary mx-auto hidden">View trip</button>
@@ -2259,8 +2251,7 @@
         <!-- EDIT footer: Add Member style -->
         <div id="trip-wiz-footer-edit" class="sheet-modal-footer hidden items-center gap-2 flex-shrink-0">
           <button type="button" id="btn-trip-delete" class="btn-modal-danger">Delete</button>
-          <button type="button" data-close="modal-trip" id="btn-trip-wiz-cancel" class="btn-modal-secondary ml-auto">Cancel</button>
-          <button type="button" id="btn-trip-wiz-save" class="btn-modal-primary">Save</button>
+          <button type="button" id="btn-trip-wiz-save" class="btn-modal-primary ml-auto">Save</button>
         </div>
       </form>
     </div>
@@ -2305,7 +2296,6 @@
       <div id="tasks-list" class="p-5 max-h-[50vh] overflow-y-auto space-y-3"></div>
       <div class="p-4 bg-[#FAF7F2] border-t border-jp-border flex justify-between">
         <button id="btn-tasks-rules" class="px-3 py-2 text-xs font-semibold border border-jp-border rounded-xl">Manage Rules</button>
-        <button data-close="modal-tasks" class="btn-text-close px-4 py-2 text-xs font-semibold border border-jp-border rounded-xl">Close</button>
       </div>
     </div>
   </div>
@@ -2417,7 +2407,6 @@
         <div class="flex justify-between gap-3">
           <button type="button" id="btn-rule-delete" class="btn-modal-danger hidden">Delete</button>
           <div class="flex gap-2 ml-auto">
-            <button type="button" data-close="modal-rule" class="btn-modal-secondary">Cancel</button>
             <button type="submit" class="btn-modal-primary">Save</button>
           </div>
         </div>
@@ -2439,8 +2428,7 @@
         <p class="text-xs text-jp-muted mb-4">6-digit numeric code</p>
         <input type="password" inputmode="numeric" pattern="[0-9]*" id="pin-setup-input" maxlength="6" class="w-40 text-center text-xl font-mono tracking-[0.4em] px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl mb-4 focus:outline-none focus:ring-2 focus:ring-jp-terracotta" placeholder="••••••">
         <div class="flex gap-3">
-          <button data-close="modal-pin-setup" class="btn-modal-secondary flex-1">Cancel</button>
-          <button id="btn-pin-save" class="flex-1 py-2.5 rounded-xl bg-jp-sage text-white text-xs font-semibold">Save</button>
+          <button id="btn-pin-save" class="w-full py-2.5 rounded-xl bg-jp-sage text-white text-xs font-semibold">Save</button>
         </div>
       </div>
     </div>
@@ -2683,7 +2671,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.5.3';
+    const APP_VERSION = 'CatButler-5.5.4';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
