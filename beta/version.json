@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.4.1",
-  "notes": "v5.4.1: Trip Detail scrollable hero + compact cover on large screens; three-column layout with right context pane for Trip Detail on desktop/iPad landscape.",
-  "notesZh": "v5.4.1：旅程詳情改為可捲動封面、大螢幕精簡封面；桌面／iPad 橫向支援三欄佈局（左側選單｜主頁｜右側旅程面板）。"
+  "version": "CatButler-5.4.2",
+  "notes": "v5.4.2: Trip Detail redesigned in travel-magazine style — full-bleed hero, overlapping content card, title in card, circular frosted controls on photo.",
+  "notesZh": "v5.4.2：旅程詳情改為旅遊雜誌風格 — 全幅封面、內容卡重疊封面、標題置於卡片內、照片上半透明圓形控制鈕。"
 }

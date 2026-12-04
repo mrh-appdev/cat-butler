@@ -86,21 +86,30 @@
     body { min-height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: #FAF7F2; color: #2E2240; overflow-x: hidden; }
     
     
-    /* ========== Trip Detail: scrollable hero (A) + compact on large screens (C) ========== */
+    /* ========== Trip Detail: magazine full-bleed hero + overlapping content card ========== */
     .trip-hero-cover {
-      aspect-ratio: 1 / 1;
-      max-height: min(42vh, 22rem);
+      aspect-ratio: 4 / 3;
+      max-height: min(48vh, 26rem);
+      border-radius: 0;
     }
-    @media (min-width: 768px) {
+    @media (min-width: 640px) {
       .trip-hero-cover {
-        aspect-ratio: 16 / 9;
-        max-height: 11rem;
+        aspect-ratio: 16 / 10;
+        max-height: 16rem;
+        border-radius: 1rem 1rem 0 0;
       }
     }
     @media (min-width: 1024px) {
       .trip-hero-cover {
-        aspect-ratio: 16 / 9;
-        max-height: 9.5rem;
+        aspect-ratio: 16 / 10;
+        max-height: 12rem;
+        border-radius: 0;
+      }
+    }
+    /* Pane mode: panel background matches content card */
+    @media (min-width: 1024px) {
+      #modal-trip-detail.cb-pane-mode > #trip-detail-panel {
+        background: #FFFCFA !important;
       }
     }
 
@@ -409,13 +418,11 @@
     }
 
     #trip-detail-title {
-      color: #ffffff !important;
       font-weight: 800 !important;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.45);
+      /* title lives in the overlapping content card — dark text */
     }
     #trip-detail-sub {
-      color: rgba(255,255,255,0.92) !important;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+      /* muted location line in content card */
     }
     .btn-modal-danger,
     #btn-tx-delete,
@@ -2515,38 +2522,47 @@
 
   <!-- TRIP DETAIL / COST SPLIT -->
   <div id="modal-trip-detail" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
-    <div id="trip-detail-panel" class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col sheet-modal cb-modal-scroll-sheet mx-auto">
-      <!-- Sticky mini chrome (always visible) -->
-      <div class="sheet-modal-header header-row flex-shrink-0 !bg-[#FFFCFA]">
-        <div class="flex items-center gap-2 min-w-0">
-          <h3 id="trip-detail-chrome-title" class="text-[15px] font-bold text-jp-text truncate">Trip</h3>
-          <span id="trip-detail-status-badge" class="px-2 py-0.5 rounded-full bg-[#E5D9F2] text-jp-terracotta text-[10px] font-bold flex-shrink-0">Active</span>
-          <span id="trip-detail-lock-badge" class="hidden px-2 py-0.5 rounded-full bg-[#F0EAE4] text-jp-muted text-[10px] font-bold flex-shrink-0">Locked</span>
-        </div>
-        <div class="flex items-center gap-1.5 flex-shrink-0">
-          <label class="w-8 h-8 rounded-full bg-[#F0EAE4] text-jp-text flex items-center justify-center cursor-pointer active:scale-95 transition" title="Cover image">
-            <input type="file" id="trip-detail-cover-file" accept="image/*" class="hidden"/>
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="#6D3A9B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg>
-          </label>
-          <button type="button" id="btn-trip-detail-edit" class="h-8 px-2.5 rounded-full bg-[#F0EAE4] text-[11px] font-bold text-jp-terracotta">Edit</button>
-          <button type="button" data-close="modal-trip-detail" class="w-8 h-8 rounded-full bg-[#F0EAE4] text-jp-muted hover:text-jp-text flex items-center justify-center text-lg font-bold transition">&times;</button>
-        </div>
-      </div>
-      <!-- Single continuous scroll surface: hero + content (Option A) -->
-      <div class="flex-1 overflow-y-auto sheet-modal-body">
-        <!-- Magazine hero — scrolls away; compact on md+ (Option C) -->
-        <div id="trip-detail-hero" class="relative mx-3 mt-3 sm:mx-4 trip-hero-cover rounded-2xl bg-[#F3D5C8] overflow-hidden">
+    <div id="trip-detail-panel" class="bg-transparent sm:bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-lg border-0 sm:border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[96vh] sm:max-h-[92vh] flex flex-col sheet-modal cb-modal-scroll-sheet mx-auto">
+      <!-- Single scroll: full-bleed hero + overlapping content card (travel magazine style) -->
+      <div class="flex-1 overflow-y-auto sheet-modal-body overscroll-contain">
+        <!-- Full-bleed hero -->
+        <div id="trip-detail-hero" class="relative trip-hero-cover w-full bg-[#F3D5C8] overflow-hidden">
           <img id="trip-detail-cover-img" alt="" class="absolute inset-0 w-full h-full object-cover hidden"/>
           <div id="trip-detail-cover-fallback" class="absolute inset-0 flex items-center justify-center">
-            <span id="trip-detail-cover-emoji" class="text-5xl sm:text-6xl drop-shadow-sm select-none">✈️</span>
+            <span id="trip-detail-cover-emoji" class="text-6xl sm:text-7xl drop-shadow-sm select-none">✈️</span>
           </div>
-          <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent pointer-events-none"></div>
-          <div class="absolute bottom-3 left-4 right-4 z-10">
-            <h3 id="trip-detail-title" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight drop-shadow-md truncate">Trip</h3>
-            <p id="trip-detail-sub" class="text-[11px] sm:text-xs text-white/90 leading-snug mt-0.5 line-clamp-2"></p>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-black/20 pointer-events-none"></div>
+          <!-- Floating circular controls on hero (reference style) -->
+          <div class="absolute top-3 left-3 right-3 flex items-center justify-between z-10 pt-[env(safe-area-inset-top,0px)]">
+            <button type="button" data-close="modal-trip-detail" class="w-10 h-10 rounded-full bg-white/25 backdrop-blur-md text-white flex items-center justify-center shadow-sm border border-white/30 active:scale-95 transition" aria-label="Close">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div class="flex items-center gap-2">
+              <label class="w-10 h-10 rounded-full bg-white/25 backdrop-blur-md text-white flex items-center justify-center shadow-sm border border-white/30 cursor-pointer active:scale-95 transition" title="Cover image">
+                <input type="file" id="trip-detail-cover-file" accept="image/*" class="hidden"/>
+                <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg>
+              </label>
+              <button type="button" id="btn-trip-detail-edit" class="h-10 px-3.5 rounded-full bg-white/25 backdrop-blur-md text-white text-[11px] font-bold shadow-sm border border-white/30 active:scale-95 transition">Edit</button>
+            </div>
           </div>
         </div>
-        <div class="p-4 sm:p-5 space-y-5">
+        <!-- Content card overlapping hero -->
+        <div class="relative -mt-8 sm:-mt-10 bg-[#FFFCFA] rounded-t-[1.75rem] px-5 pt-5 pb-6 space-y-5 shadow-[0_-8px_30px_rgba(46,34,64,0.06)]">
+          <!-- Title block (in card, not on photo) -->
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+              <span id="trip-detail-status-badge" class="px-2 py-0.5 rounded-full bg-[#E5D9F2] text-jp-terracotta text-[10px] font-bold">Active</span>
+              <span id="trip-detail-lock-badge" class="hidden px-2 py-0.5 rounded-full bg-[#F0EAE4] text-jp-muted text-[10px] font-bold">Locked</span>
+            </div>
+            <h3 id="trip-detail-title" class="text-[1.65rem] sm:text-2xl font-extrabold text-jp-text tracking-tight leading-tight">Trip</h3>
+            <p id="trip-detail-sub" class="text-[13px] text-jp-muted leading-snug flex items-start gap-1.5">
+              <span class="inline-block mt-0.5 opacity-70">📍</span>
+              <span id="trip-detail-sub-text"></span>
+            </p>
+            <!-- hidden chrome title kept for JS compatibility -->
+            <span id="trip-detail-chrome-title" class="hidden"></span>
+          </div>
+          <!-- Budget strip -->
           <div class="grid grid-cols-2 gap-3">
             <div class="bg-[#FAF7F2] p-3.5 rounded-2xl border border-jp-border">
               <div id="lbl-trip-detail-spent" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted">Total spend</div>
@@ -2570,7 +2586,7 @@
             <h4 class="text-sm font-semibold text-jp-text mb-2" id="lbl-trip-txs">Transactions</h4>
             <div id="trip-detail-txs" class="space-y-2"></div>
           </div>
-          <div class="flex flex-wrap gap-2 pb-2">
+          <div class="flex flex-wrap gap-2 pt-1">
             <button type="button" id="btn-trip-copy-settle" class="px-3 py-2.5 border border-jp-border text-jp-text text-xs font-semibold rounded-xl">Copy summary</button>
             <button type="button" id="btn-trip-csv-settle" class="px-3 py-2.5 border border-jp-border text-jp-text text-xs font-semibold rounded-xl">Export CSV</button>
             <button type="button" id="btn-trip-archive" class="px-3 py-2.5 bg-[#E5D9F2] text-jp-terracotta text-xs font-bold rounded-xl border border-[#E5D9F2]">Archive &amp; lock</button>
@@ -2578,7 +2594,7 @@
           </div>
         </div>
       </div>
-      <div class="sheet-modal-footer flex justify-end gap-2 flex-shrink-0">
+      <div class="sheet-modal-footer flex justify-end gap-2 flex-shrink-0 bg-[#FFFCFA]">
         <button type="button" data-close="modal-trip-detail" class="btn-modal-primary">Close</button>
       </div>
     </div>
@@ -2589,7 +2605,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.4.1';
+    const APP_VERSION = 'CatButler-5.4.2';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -6370,12 +6386,16 @@
       const titleEl = document.getElementById('trip-detail-title');
       if (titleEl) {
         titleEl.textContent = tr.name || (zh ? '旅程' : 'Trip');
-        titleEl.style.color = '#fff';
+        titleEl.style.color = '';
         titleEl.style.fontWeight = '800';
       }
       const chromeTitle = document.getElementById('trip-detail-chrome-title');
       if (chromeTitle) chromeTitle.textContent = tr.name || (zh ? '旅程' : 'Trip');
-      document.getElementById('trip-detail-sub').textContent = [tr.destination, tr.startDate + ' → ' + tr.endDate, tr.currency ? ('1 ' + tr.currency + ' = ' + tr.lockedRate + ' HKD') : ''].filter(Boolean).join(' · ');
+      const subLine = [tr.destination, tr.startDate + ' → ' + tr.endDate, tr.currency ? ('1 ' + tr.currency + ' = ' + tr.lockedRate + ' HKD') : ''].filter(Boolean).join(' · ');
+      const subEl = document.getElementById('trip-detail-sub');
+      const subText = document.getElementById('trip-detail-sub-text');
+      if (subText) subText.textContent = subLine;
+      else if (subEl) subEl.textContent = subLine;
       const emojiEl = document.getElementById('trip-detail-cover-emoji');
       if (emojiEl) emojiEl.textContent = tr.emoji || '✈️';
       const hero = document.getElementById('trip-detail-hero');
