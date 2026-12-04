@@ -2671,7 +2671,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.5.4';
+    const APP_VERSION = 'CatButler-5.5.5';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -7722,23 +7722,27 @@
       // Re-evaluate when navigating pages
       window.__showInstallTipIfNeeded = showInstallTipIfNeeded;
 
-      document.getElementById('onboard-lang-en').onclick = () => {
+      const _el_0 = document.getElementById('onboard-lang-en');
+      if (_el_0) _el_0.onclick = () => {
         state.lang = 'en';
         applyUILanguage();
         syncOnboardChoiceUI();
         saveState();
       };
-      document.getElementById('onboard-lang-zh').onclick = () => {
+      const _el_1 = document.getElementById('onboard-lang-zh');
+      if (_el_1) _el_1.onclick = () => {
         state.lang = 'zh';
         applyUILanguage();
         syncOnboardChoiceUI();
         saveState();
       };
-      document.getElementById('btn-onboard-back').onclick = () => setOnboardStep(onboardStep - 1);
+      const _el_2 = document.getElementById('btn-onboard-back');
+      if (_el_2) _el_2.onclick = () => setOnboardStep(onboardStep - 1);
       const onboardCloseBtn = document.getElementById('btn-onboard-close');
       if (onboardCloseBtn) onboardCloseBtn.onclick = () => hideModal('modal-onboard');
 
-      document.getElementById('btn-onboard-next').onclick = () => {
+      const _el_3 = document.getElementById('btn-onboard-next');
+      if (_el_3) _el_3.onclick = () => {
         if (onboardStep === 0) {
           if (onboardChoice === 'demo') {
             const hasRealData = !state.isDemoMode && (state.accounts.length > 0 || state.transactions.length > 0);
@@ -7795,15 +7799,19 @@
         }
         setOnboardStep(onboardStep + 1);
       };
-      document.getElementById('btn-onboard-skip').onclick = () => {
+      const _el_4 = document.getElementById('btn-onboard-skip');
+      if (_el_4) _el_4.onclick = () => {
         state.onboarded = true;
         saveState();
         hideModal('modal-onboard');
         renderAll();
       };
-      document.getElementById('onboard-skip-budget').onclick = () => setOnboardStep(3);
-      document.getElementById('onboard-add-member').onclick = () => { try { openMember(null); } catch (e) { console.error(e); } };
-      document.getElementById('onboard-add-account').onclick = () => { try { openAccount(null); } catch (e) { console.error(e); } };
+      const _el_5 = document.getElementById('onboard-skip-budget');
+      if (_el_5) _el_5.onclick = () => setOnboardStep(3);
+      const _el_6 = document.getElementById('onboard-add-member');
+      if (_el_6) _el_6.onclick = () => { try { openMember(null); } catch (e) { console.error(e); } };
+      const _el_7 = document.getElementById('onboard-add-account');
+      if (_el_7) _el_7.onclick = () => { try { openAccount(null); } catch (e) { console.error(e); } };
       bindTutorialEvents();
       const obCat = document.getElementById('onboard-add-category');
       if (obCat) obCat.onclick = () => { try { openCategory(null); } catch (e) { console.error(e); } };
@@ -7849,23 +7857,31 @@
       if (btnHeaderHome) btnHeaderHome.onclick = () => switchPage('dashboard');
       const btnTr = document.getElementById('btn-header-transfer');
       if (btnTr) btnTr.onclick = () => safeOpenTx(null, 'TRANSFER');
-      document.getElementById('btn-view-all-tx').onclick = () => switchPage('records');
-      document.getElementById('btn-bell').onclick = openTasks;
-      document.getElementById('btn-dash-manage-budgets').onclick = () => openCategoriesListModal();
+      const _el_8 = document.getElementById('btn-view-all-tx');
+      if (_el_8) _el_8.onclick = () => switchPage('records');
+      const _el_9 = document.getElementById('btn-bell');
+      if (_el_9) _el_9.onclick = openTasks;
+      const _el_10 = document.getElementById('btn-dash-manage-budgets');
+      if (_el_10) _el_10.onclick = () => openCategoriesListModal();
 
       document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => hideModal(b.dataset.close));
 
-      document.getElementById('btn-confirm-cancel').onclick = () => hideModal('modal-confirm');
-      document.getElementById('btn-confirm-ok').onclick = () => { hideModal('modal-confirm'); if (confirmCb) confirmCb(); };
+      const _el_11 = document.getElementById('btn-confirm-cancel');
+      if (_el_11) _el_11.onclick = () => hideModal('modal-confirm');
+      const _el_12 = document.getElementById('btn-confirm-ok');
+      if (_el_12) _el_12.onclick = () => { hideModal('modal-confirm'); if (confirmCb) confirmCb(); };
 
-      document.getElementById('btn-pin-cancel').onclick = () => hideModal('modal-pin');
-      document.getElementById('btn-pin-ok').onclick = async () => {
+      const _btnPinCancel = document.getElementById('btn-pin-cancel');
+      if (_btnPinCancel) _btnPinCancel.onclick = () => hideModal('modal-pin');
+      const _el_13 = document.getElementById('btn-pin-ok');
+      if (_el_13) _el_13.onclick = async () => {
         const pin = document.getElementById('pin-input').value;
         if (await verifyPin(pin, state.pinHash)) { hideModal('modal-pin'); if (pinCb) pinCb(); }
         else toast('Incorrect PIN', 'error');
       };
 
-      document.getElementById('btn-unlock-app').onclick = async () => {
+      const _el_14 = document.getElementById('btn-unlock-app');
+      if (_el_14) _el_14.onclick = async () => {
         const pin = document.getElementById('lock-pin-input').value;
         if (await verifyPin(pin, state.pinHash)) {
           const o = document.getElementById('lock-overlay');
@@ -7874,11 +7890,13 @@
           toast(state.lang === 'zh' ? '歡迎回來' : 'Welcome back', 'success');
         } else toast(t('incorrectPin'), 'error');
       };
-      document.getElementById('btn-lock-restore').onclick = () => {
+      const _el_15 = document.getElementById('btn-lock-restore');
+      if (_el_15) _el_15.onclick = () => {
         restoringFromLock = true;
         document.getElementById('file-restore').click();
       };
-      document.getElementById('btn-lock-reset').onclick = () => {
+      const _el_16 = document.getElementById('btn-lock-reset');
+      if (_el_16) _el_16.onclick = () => {
         confirmDialog({
           title: state.lang === 'zh' ? '重設全部資料' : 'Reset all data',
           message: state.lang === 'zh'
@@ -7896,19 +7914,22 @@
         closeMonthPicker();
         renderRecords();
       });
-      document.getElementById('btn-month-prev').onclick = () => {
+      const _el_17 = document.getElementById('btn-month-prev');
+      if (_el_17) _el_17.onclick = () => {
         state.ui.filterMonth = shiftMonthStr(state.ui.filterMonth, -1);
         state.ui.recordsPage = 1;
         closeMonthPicker();
         renderAll();
       };
-      document.getElementById('btn-month-next').onclick = () => {
+      const _el_18 = document.getElementById('btn-month-next');
+      if (_el_18) _el_18.onclick = () => {
         state.ui.filterMonth = shiftMonthStr(state.ui.filterMonth, 1);
         state.ui.recordsPage = 1;
         closeMonthPicker();
         renderAll();
       };
-      document.getElementById('btn-month-picker').onclick = (e) => {
+      const _el_19 = document.getElementById('btn-month-picker');
+      if (_el_19) _el_19.onclick = (e) => {
         e.stopPropagation();
         const pop = document.getElementById('month-picker-popover');
         if (!pop) return;
@@ -7921,16 +7942,20 @@
           pop.classList.add('hidden');
         }
       };
-      document.getElementById('mp-prev-year').onclick = (e) => { e.stopPropagation(); monthPickerViewYear--; renderMonthPickerGrid(); };
-      document.getElementById('mp-next-year').onclick = (e) => { e.stopPropagation(); monthPickerViewYear++; renderMonthPickerGrid(); };
-      document.getElementById('mp-this-month').onclick = (e) => {
+      const _el_20 = document.getElementById('mp-prev-year');
+      if (_el_20) _el_20.onclick = (e) => { e.stopPropagation(); monthPickerViewYear--; renderMonthPickerGrid(); };
+      const _el_21 = document.getElementById('mp-next-year');
+      if (_el_21) _el_21.onclick = (e) => { e.stopPropagation(); monthPickerViewYear++; renderMonthPickerGrid(); };
+      const _el_22 = document.getElementById('mp-this-month');
+      if (_el_22) _el_22.onclick = (e) => {
         e.stopPropagation();
         state.ui.filterMonth = localMonthStr();
         state.ui.recordsPage = 1;
         closeMonthPicker();
         renderAll();
       };
-      document.getElementById('mp-close').onclick = (e) => { e.stopPropagation(); closeMonthPicker(); };
+      const _el_23 = document.getElementById('mp-close');
+      if (_el_23) _el_23.onclick = (e) => { e.stopPropagation(); closeMonthPicker(); };
       document.addEventListener('click', (e) => {
         const wrap = document.getElementById('month-picker-wrap');
         if (wrap && !wrap.contains(e.target)) closeMonthPicker();
@@ -7938,13 +7963,15 @@
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMonthPicker(); });
 
       document.getElementById('filter-year').onchange = e => { state.ui.filterYear = e.target.value; state.ui.recordsPage = 1; renderRecords(); };
-      document.getElementById('btn-year-prev').onclick = () => {
+      const _el_24 = document.getElementById('btn-year-prev');
+      if (_el_24) _el_24.onclick = () => {
         const cur = parseInt(state.ui.filterYear, 10) || new Date().getFullYear();
         state.ui.filterYear = String(Math.max(2020, cur - 1));
         state.ui.recordsPage = 1;
         renderRecords();
       };
-      document.getElementById('btn-year-next').onclick = () => {
+      const _el_25 = document.getElementById('btn-year-next');
+      if (_el_25) _el_25.onclick = () => {
         const cur = parseInt(state.ui.filterYear, 10) || new Date().getFullYear();
         state.ui.filterYear = String(Math.min(2032, cur + 1));
         state.ui.recordsPage = 1;
@@ -7993,8 +8020,10 @@
         };
       }
 
-      document.getElementById('btn-records-prev').onclick = () => { state.ui.recordsPage = Math.max(1, (state.ui.recordsPage || 1) - 1); renderRecords(); };
-      document.getElementById('btn-records-next').onclick = () => { state.ui.recordsPage = (state.ui.recordsPage || 1) + 1; renderRecords(); };
+      const _el_26 = document.getElementById('btn-records-prev');
+      if (_el_26) _el_26.onclick = () => { state.ui.recordsPage = Math.max(1, (state.ui.recordsPage || 1) - 1); renderRecords(); };
+      const _el_27 = document.getElementById('btn-records-next');
+      if (_el_27) _el_27.onclick = () => { state.ui.recordsPage = (state.ui.recordsPage || 1) + 1; renderRecords(); };
       document.getElementById('dash-member-filter').onchange = e => {
         state.ui.dashMember = e.target.value;
         state.ui.filterMember = e.target.value;
@@ -8007,7 +8036,8 @@
       document.getElementById('tx-from').onchange = updateTxFxHint;
       document.getElementById('tx-to').onchange = updateTxFxHint;
       document.getElementById('tx-trn-amount').oninput = updateTxFxHint;
-      document.getElementById('form-tx').onsubmit = e => {
+      const _form_0 = document.getElementById('form-tx');
+      if (_form_0) _form_0.onsubmit = e => {
         e.preventDefault();
         const id = document.getElementById('tx-id').value;
         const date = document.getElementById('tx-date').value;
@@ -8112,11 +8142,13 @@
       };
 
             // Account form
-      document.getElementById('btn-add-account').onclick = () => openAccount(null);
+      const _el_28 = document.getElementById('btn-add-account');
+      if (_el_28) _el_28.onclick = () => openAccount(null);
       document.getElementById('account-kind').onchange = e => {
         document.getElementById('account-credit-opts').classList.toggle('hidden', e.target.value !== 'CREDIT');
       };
-      document.getElementById('form-account').onsubmit = e => {
+      const _form_1 = document.getElementById('form-account');
+      if (_form_1) _form_1.onsubmit = e => {
         e.preventDefault();
         const id = document.getElementById('account-id').value;
         const kind = document.getElementById('account-kind').value;
@@ -8134,7 +8166,8 @@
         else state.accounts.push(rec);
         saveState(); renderAssets(); updateBell(); hideModal('modal-account'); if (typeof refreshOnboardAccounts === 'function') refreshOnboardAccounts(); toast(t('saved'), 'success');
       };
-      document.getElementById('btn-account-delete').onclick = () => {
+      const _el_29 = document.getElementById('btn-account-delete');
+      if (_el_29) _el_29.onclick = () => {
         const id = document.getElementById('account-id').value;
         confirmDialog({ title: 'Delete Account', message: 'Remove this account?', onOk: () => {
           state.accounts = state.accounts.filter(a => a.id !== id);
@@ -8220,12 +8253,15 @@
 
         showModal('modal-members-list');
       };
-      document.getElementById('btn-manage-members').onclick = () => requirePin(openMembersListModal, state.lang === 'zh' ? '需要 PIN 以管理成員' : 'PIN to manage members');
-      document.getElementById('btn-add-member').onclick = () => {
+      const _el_30 = document.getElementById('btn-manage-members');
+      if (_el_30) _el_30.onclick = () => requirePin(openMembersListModal, state.lang === 'zh' ? '需要 PIN 以管理成員' : 'PIN to manage members');
+      const _el_31 = document.getElementById('btn-add-member');
+      if (_el_31) _el_31.onclick = () => {
         hideModal('modal-members-list');
         setTimeout(() => openMember(null, openMembersListModal), 220);
       };
-      document.getElementById('form-member').onsubmit = e => {
+      const _form_2 = document.getElementById('form-member');
+      if (_form_2) _form_2.onsubmit = e => {
         e.preventDefault();
         const id = document.getElementById('member-id').value;
         const rec = {
@@ -8240,7 +8276,8 @@
         else state.members.push(rec);
         saveState(); populateFilters(); renderAll(); hideModal('modal-member'); if (typeof refreshOnboardMembers === 'function') refreshOnboardMembers(); if (typeof refreshOnboardAccounts === 'function') refreshOnboardAccounts(); toast(t('saved'), 'success');
       };
-      document.getElementById('btn-member-delete').onclick = () => {
+      const _el_32 = document.getElementById('btn-member-delete');
+      if (_el_32) _el_32.onclick = () => {
         const id = document.getElementById('member-id').value;
         if (id === 'common') return;
         confirmDialog({ title: 'Delete Member', message: 'Remove this profile?', onOk: () => {
@@ -8379,15 +8416,18 @@
         renderCategoriesBudgetModal();
         showModal('modal-categories-list');
       };
-      document.getElementById('btn-manage-categories').onclick = () => openCategoriesListModal();
-      document.getElementById('btn-add-category').onclick = () => {
+      const _el_33 = document.getElementById('btn-manage-categories');
+      if (_el_33) _el_33.onclick = () => openCategoriesListModal();
+      const _el_34 = document.getElementById('btn-add-category');
+      if (_el_34) _el_34.onclick = () => {
         hideModal('modal-categories-list');
         setTimeout(() => {
           openCategory(null, openCategoriesListModal);
           document.getElementById('cat-budget').value = '3,000.00';
         }, 220);
       };
-      document.getElementById('form-category').onsubmit = e => {
+      const _form_3 = document.getElementById('form-category');
+      if (_form_3) _form_3.onsubmit = e => {
         e.preventDefault();
         const id = document.getElementById('cat-id').value;
         const rec = {
@@ -8401,7 +8441,8 @@
         else state.categories.push(rec);
         saveState(); renderAll(); hideModal('modal-category'); if (typeof refreshOnboardBudgets === 'function') refreshOnboardBudgets(); toast(t('saved'), 'success');
       };
-      document.getElementById('btn-cat-delete').onclick = () => {
+      const _el_35 = document.getElementById('btn-cat-delete');
+      if (_el_35) _el_35.onclick = () => {
         const id = document.getElementById('cat-id').value;
         confirmDialog({ title: 'Delete Category', message: 'Remove this category?', onOk: () => {
           state.categories = state.categories.filter(c => c.id !== id);
@@ -8410,7 +8451,8 @@
       };
 
       // FX
-      document.getElementById('btn-manage-fx').onclick = () => {
+      const _el_36 = document.getElementById('btn-manage-fx');
+      if (_el_36) _el_36.onclick = () => {
         const fxTitle = document.getElementById('modal-fx-title');
         if (fxTitle) fxTitle.textContent = t('fxRates');
         const list = document.getElementById('fx-list');
@@ -8429,7 +8471,8 @@
         });
         showModal('modal-fx');
       };
-      document.getElementById('btn-fx-add').onclick = () => {
+      const _el_37 = document.getElementById('btn-fx-add');
+      if (_el_37) _el_37.onclick = () => {
         const code = document.getElementById('fx-new-code').value.trim().toUpperCase();
         const rate = parseFloat(document.getElementById('fx-new-rate').value);
         if (!code || code.length < 3 || !(rate > 0)) { toast('Invalid currency', 'error'); return; }
@@ -8440,10 +8483,14 @@
       };
 
       // FD
-      document.getElementById('btn-add-fd').onclick = () => openFd(null);
-      document.getElementById('tab-fd-active').onclick = () => { state.ui.activeTermTab = 'active'; document.getElementById('tab-fd-active').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white shadow-sm'; document.getElementById('tab-fd-done').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-jp-muted'; renderAssets(); };
-      document.getElementById('tab-fd-done').onclick = () => { state.ui.activeTermTab = 'completed'; document.getElementById('tab-fd-done').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white shadow-sm'; document.getElementById('tab-fd-active').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-jp-muted'; renderAssets(); };
-      document.getElementById('form-fd').onsubmit = e => {
+      const _el_38 = document.getElementById('btn-add-fd');
+      if (_el_38) _el_38.onclick = () => openFd(null);
+      const _el_39 = document.getElementById('tab-fd-active');
+      if (_el_39) _el_39.onclick = () => { state.ui.activeTermTab = 'active'; document.getElementById('tab-fd-active').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white shadow-sm'; document.getElementById('tab-fd-done').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-jp-muted'; renderAssets(); };
+      const _el_40 = document.getElementById('tab-fd-done');
+      if (_el_40) _el_40.onclick = () => { state.ui.activeTermTab = 'completed'; document.getElementById('tab-fd-done').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white shadow-sm'; document.getElementById('tab-fd-active').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-jp-muted'; renderAssets(); };
+      const _form_4 = document.getElementById('form-fd');
+      if (_form_4) _form_4.onsubmit = e => {
         e.preventDefault();
         const id = document.getElementById('fd-id').value;
         const existing = id ? state.fixedDeposits.find(f => f.id === id) : null;
@@ -8504,7 +8551,8 @@
         saveState(); renderAssets(); hideModal('modal-fd');
         toast(state.lang === 'zh' ? '已儲存定期' : 'Term saved', 'success');
       };
-      document.getElementById('btn-fd-delete').onclick = () => {
+      const _el_41 = document.getElementById('btn-fd-delete');
+      if (_el_41) _el_41.onclick = () => {
         const id = document.getElementById('fd-id').value;
         const fd = state.fixedDeposits.find(f => f.id === id);
         const canReverse = fd && !fd.settled && fd.sourceAccountId && (Number(fd.principal) > 0);
@@ -8599,8 +8647,10 @@
       const tabB = document.getElementById('tab-trips-archived');
       if (tabA) tabA.onclick = () => { tripsListTab = 'active'; syncTripsTabs(); renderTripsListBody(); };
       if (tabB) tabB.onclick = () => { tripsListTab = 'archived'; syncTripsTabs(); renderTripsListBody(); };
-      document.getElementById('btn-manage-trips').onclick = () => openTripsListModal();
-      document.getElementById('btn-add-trip').onclick = () => {
+      const _el_42 = document.getElementById('btn-manage-trips');
+      if (_el_42) _el_42.onclick = () => openTripsListModal();
+      const _el_43 = document.getElementById('btn-add-trip');
+      if (_el_43) _el_43.onclick = () => {
         hideModal('modal-trips-list');
         setTimeout(() => openTrip(null, openTripsListModal), 220);
       };
@@ -8608,7 +8658,8 @@
         const rate = state.fxRates[e.target.value];
         if (rate) document.getElementById('trip-rate').value = rate;
       };
-      document.getElementById('form-trip').onsubmit = e => { e.preventDefault(); };
+      const _form_5 = document.getElementById('form-trip');
+      if (_form_5) _form_5.onsubmit = e => { e.preventDefault(); };
 
       const saveTripFromWizard = (goSuccess) => {
         const zh = state.lang === 'zh';
@@ -8667,7 +8718,8 @@
         hideModal('modal-trip');
         if (tid && getTrip(tid)) setTimeout(() => openTripDetail(tid), 220);
       };
-      document.getElementById('btn-trip-delete').onclick = () => {
+      const _el_44 = document.getElementById('btn-trip-delete');
+      if (_el_44) _el_44.onclick = () => {
         const id = document.getElementById('trip-id').value;
         confirmDialog({ title: 'Delete Trip', message: 'Remove this trip? Tags on transactions will be cleared.', onOk: () => {
           state.trips = state.trips.filter(t => t.id !== id);
@@ -8757,12 +8809,15 @@
         renderRulesListModal();
         showModal('modal-rules-list');
       };
-      document.getElementById('btn-manage-rules').onclick = () => openRulesListModal();
-      document.getElementById('btn-tasks-rules').onclick = () => {
+      const _el_45 = document.getElementById('btn-manage-rules');
+      if (_el_45) _el_45.onclick = () => openRulesListModal();
+      const _el_46 = document.getElementById('btn-tasks-rules');
+      if (_el_46) _el_46.onclick = () => {
         hideModal('modal-tasks');
         setTimeout(() => openRulesListModal(), 220);
       };
-      document.getElementById('btn-add-rule').onclick = () => {
+      const _el_47 = document.getElementById('btn-add-rule');
+      if (_el_47) _el_47.onclick = () => {
         hideModal('modal-rules-list');
         setTimeout(() => openRule(null, openRulesListModal), 220);
       };
@@ -8784,7 +8839,8 @@
           }
         };
       }
-      document.getElementById('form-rule').onsubmit = e => {
+      const _form_6 = document.getElementById('form-rule');
+      if (_form_6) _form_6.onsubmit = e => {
         e.preventDefault();
         const id = document.getElementById('rule-id').value;
         const rType = document.getElementById('rule-type').value;
@@ -8831,7 +8887,8 @@
         else state.recurringRules.push(rec);
         saveState(); updateBell(); renderSettings(); hideModal('modal-rule'); toast(t('saved'), 'success');
       };
-      document.getElementById('btn-rule-delete').onclick = () => {
+      const _el_48 = document.getElementById('btn-rule-delete');
+      if (_el_48) _el_48.onclick = () => {
         const id = document.getElementById('rule-id').value;
         confirmDialog({ title: 'Delete Rule', message: 'Remove this rule?', onOk: () => {
           state.recurringRules = state.recurringRules.filter(r => r.id !== id);
@@ -8885,7 +8942,8 @@
       };
 
       // Data
-      document.getElementById('btn-export-json').onclick = () => {
+      const _el_49 = document.getElementById('btn-export-json');
+      if (_el_49) _el_49.onclick = () => {
         if (state.isDemoMode) { toast(t('demoExportBlocked'), 'info'); return; }
         requirePin(() => {
           const blob = new Blob([JSON.stringify({ ...state, ui: undefined, pinHash: undefined }, null, 2)], { type: 'application/json' });
@@ -8896,7 +8954,8 @@
           toast('JSON downloaded', 'success');
         });
       };
-      document.getElementById('btn-backup').onclick = () => {
+      const _el_50 = document.getElementById('btn-backup');
+      if (_el_50) _el_50.onclick = () => {
         if (state.isDemoMode) { toast(t('demoExportBlocked'), 'info'); return; }
         requirePin(() => {
         const pwd = prompt(state.lang === 'zh' ? '輸入加密密碼（請牢記）' : 'Enter encryption password (remember it)');
@@ -8930,7 +8989,8 @@
         })();
         });
       };
-      document.getElementById('btn-restore').onclick = () => requirePin(() => { restoringFromLock = false; document.getElementById('file-restore').click(); });
+      const _el_51 = document.getElementById('btn-restore');
+      if (_el_51) _el_51.onclick = () => requirePin(() => { restoringFromLock = false; document.getElementById('file-restore').click(); });
       document.getElementById('file-restore').onchange = e => {
         const file = e.target.files[0];
         if (!file) return;
@@ -8975,7 +9035,8 @@
       };
       const btnFdConfirm = document.getElementById('btn-fd-settle-confirm');
       if (btnFdConfirm) btnFdConfirm.onclick = () => confirmFdSettle();
-      document.getElementById('btn-reset').onclick = () => {
+      const _el_52 = document.getElementById('btn-reset');
+      if (_el_52) _el_52.onclick = () => {
         const run = () => confirmDialog({
           title: state.lang === 'zh' ? '重設應用' : 'Reset App',
           message: state.lang === 'zh' ? '將刪除本機全部資料與設定（等同首次安裝）。此操作無法復原。' : 'Deletes all local data and settings (same as first install). This cannot be undone.',

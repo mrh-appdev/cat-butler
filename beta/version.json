@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.5.4",
-  "notes": "v5.5.4: Remove redundant bottom Cancel where top-right close exists (FD form, trip wizard create/edit).",
-  "notesZh": "v5.5.4：有右上角關閉鈕的表單移除底部多餘 Cancel（定期、旅程精靈建立／編輯）。"
+  "version": "CatButler-5.5.5",
+  "notes": "v5.5.5: Critical fix — setupEvents aborted on missing btn-pin-cancel; all onclick/onsubmit bindings null-safe so page buttons work again.",
+  "notesZh": "v5.5.5：關鍵修復 — setupEvents 因缺少 btn-pin-cancel 中斷；所有 onclick/onsubmit 改為空值安全，恢復各頁按鈕。"
 }
