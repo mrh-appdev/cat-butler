@@ -86,7 +86,34 @@
     body { min-height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: #FAF7F2; color: #2E2240; overflow-x: hidden; }
     
     
-    /* ========== Trip Detail: magazine full-bleed hero + overlapping content card ========== */
+    
+    /* Accessibility: visible focus rings */
+    button:focus-visible, a:focus-visible, [data-nav]:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid #6D3A9B !important;
+      outline-offset: 2px !important;
+    }
+    /* Hero frosted controls — stronger scrim for contrast on light photos */
+    #trip-detail-hero .absolute.top-3 button,
+    #trip-detail-hero .absolute.top-3 label {
+      background: rgba(30, 24, 38, 0.45) !important;
+      border-color: rgba(255,255,255,0.4) !important;
+      color: #fff !important;
+      backdrop-filter: blur(12px) saturate(160%);
+      -webkit-backdrop-filter: blur(12px) saturate(160%);
+    }
+    #trip-detail-hero .absolute.top-3 button:hover,
+    #trip-detail-hero .absolute.top-3 label:hover {
+      background: rgba(30, 24, 38, 0.6) !important;
+    }
+    /* Empty state utility */
+    .cb-empty {
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+    .cb-empty-icon { font-size: 1.75rem; margin-bottom: 0.35rem; }
+    .cb-empty-text { font-size: 0.75rem; color: #7A7082; }
+
+/* ========== Trip Detail: magazine full-bleed hero + overlapping content card ========== */
     .trip-hero-cover {
       aspect-ratio: 4 / 3;
       max-height: min(48vh, 26rem);
@@ -125,7 +152,11 @@
         padding: 0 !important;
         pointer-events: none !important;
       }
-      #modal-trip-detail.cb-pane-mode > #trip-detail-panel {
+      #modal-trip-detail.cb-pane-mode > #trip-detail-panel,
+      #modal-tx.cb-pane-mode > div,
+      #modal-account.cb-pane-mode > div,
+      #modal-asset-detail.cb-pane-mode > div,
+      #modal-fd-detail.cb-pane-mode > div {
         pointer-events: auto !important;
         width: min(420px, 38vw) !important;
         max-width: 420px !important;
@@ -140,6 +171,19 @@
         box-shadow: -8px 0 32px rgba(46,34,64,0.08) !important;
         transform: none !important;
         scale: 1 !important;
+        background: #FFFCFA !important;
+      }
+      #modal-tx.cb-pane-mode,
+      #modal-account.cb-pane-mode,
+      #modal-asset-detail.cb-pane-mode,
+      #modal-fd-detail.cb-pane-mode {
+        align-items: stretch !important;
+        justify-content: flex-end !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        padding: 0 !important;
+        pointer-events: none !important;
       }
       /* Main content shifts left when context pane is open */
       body.cb-context-open .cb-main-shell {
@@ -547,7 +591,11 @@
     #mobile-floating-nav .nav-link.active {
       background: rgba(109,58,155,0.16) !important;
       color: #6D3A9B !important;
-      border-radius: 9999px;
+      border-radius: 1rem; /* match iPad dock: sharp rounded-2xl, not circle */
+    }
+    #mobile-floating-nav .nav-link:not(.active):active,
+    #mobile-floating-nav .nav-link:not(.active):hover {
+      border-radius: 1rem;
     }
 
     /* Tablet/Desktop floating left dock — vertically centered */
@@ -2573,6 +2621,19 @@
               <div id="trip-detail-left" class="text-lg font-extrabold text-jp-sage mt-0.5">$0</div>
             </div>
           </div>
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-jp-muted" id="lbl-trip-budget-usage">Budget usage</span>
+              <span id="trip-detail-budget-pct" class="text-[10px] font-bold text-jp-muted">—</span>
+            </div>
+            <div class="h-2 bg-[#F0EAE4] rounded-full overflow-hidden">
+              <div id="trip-detail-budget-bar" class="h-full rounded-full bg-[#6D3A9B] transition-all" style="width:0%"></div>
+            </div>
+          </div>
+          <button type="button" id="btn-trip-add-expense" class="w-full py-3 rounded-2xl bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-sm font-bold shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/></svg>
+            <span id="lbl-trip-add-expense">Add expense to this trip</span>
+          </button>
           <p id="trip-detail-settle-note" class="text-[10px] text-jp-muted leading-snug">Settlement is a share report only — it does not move wallet balances.</p>
           <div>
             <h4 class="text-sm font-semibold text-jp-text mb-2" id="lbl-trip-settle">Settlement</h4>
@@ -2594,9 +2655,6 @@
           </div>
         </div>
       </div>
-      <div class="sheet-modal-footer flex justify-end gap-2 flex-shrink-0 bg-[#FFFCFA]">
-        <button type="button" data-close="modal-trip-detail" class="btn-modal-primary">Close</button>
-      </div>
     </div>
   </div>
 
@@ -2605,7 +2663,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.4.2';
+    const APP_VERSION = 'CatButler-5.5.0';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -2729,8 +2787,9 @@
         tripFriendsHint: 'Guests appear in settlement only — no wallet / net worth.',
         tripAddGuest: '+ Add', tripGuestName: 'Guest name', tripCreate: 'Create trip',
         tripViewTrip: 'View trip', tripSpent: 'Spent', tripLeft: 'Left',
-        tripTotalSpend: 'Total spend', tripBudgetLeft: 'Budget left',
+        tripTotalSpend: 'Total spend', tripBudgetLeft: 'Budget left', tripBudgetUsage: 'Budget usage',
         tripSettlement: 'Settlement', tripSuggested: 'Suggested payments', tripTxs: 'Transactions',
+        tripAddExpense: 'Add expense to this trip', tripNoSettle: 'No expenses in settlement yet.', tripNothingSettle: 'Nothing to settle (or no data yet)', tripNoTx: 'No transactions on this trip.',
         tripActive: 'Active', tripArchived: 'Archived', tripLocked: 'Locked',
         dragReposition: 'Drag to reposition', removeCover: 'Remove',
         installGuideTitle: 'Install CatButler to Home Screen',
@@ -2927,8 +2986,9 @@
         tripFriendsHint: '訪客只出現在分攤結算 — 不計入錢包／淨資產。',
         tripAddGuest: '+ 新增', tripGuestName: '訪客名稱', tripCreate: '建立旅程',
         tripViewTrip: '查看旅程', tripSpent: '已用', tripLeft: '剩餘',
-        tripTotalSpend: '總支出', tripBudgetLeft: '剩餘預算',
+        tripTotalSpend: '總支出', tripBudgetLeft: '剩餘預算', tripBudgetUsage: '預算使用',
         tripSettlement: '分攤結算', tripSuggested: '建議轉帳', tripTxs: '交易紀錄',
+        tripAddExpense: '新增此旅程支出', tripNoSettle: '尚未有可分攤的支出。', tripNothingSettle: '無需互找（或尚無資料）', tripNoTx: '此旅程尚無交易。',
         tripActive: '進行中', tripArchived: '已封存', tripLocked: '已鎖定',
         dragReposition: '拖曳調整構圖', removeCover: '移除',
         installGuideTitle: '將貓管家安裝到主畫面',
@@ -3929,26 +3989,31 @@
     }
     // Keep trip detail presentation in sync when rotating / resizing
     window.addEventListener('resize', () => {
-      const m = document.getElementById('modal-trip-detail');
-      if (!m || m.classList.contains('hidden')) return;
+      const paneIds = ['modal-trip-detail', 'modal-tx', 'modal-account', 'modal-asset-detail', 'modal-fd-detail'];
       const wantPane = isWideLayout();
-      const isPane = m.classList.contains('cb-pane-mode');
-      if (wantPane && !isPane) {
-        m.classList.add('cb-pane-mode');
-        document.body.classList.add('cb-context-open');
-        document.body.style.overflow = '';
-      } else if (!wantPane && isPane) {
-        m.classList.remove('cb-pane-mode');
-        document.body.classList.remove('cb-context-open');
-        document.body.style.overflow = 'hidden';
-      }
+      let anyOpen = false;
+      paneIds.forEach(id => {
+        const m = document.getElementById(id);
+        if (!m || m.classList.contains('hidden')) return;
+        anyOpen = true;
+        const isPane = m.classList.contains('cb-pane-mode');
+        if (wantPane && !isPane) {
+          m.classList.add('cb-pane-mode');
+          document.body.classList.add('cb-context-open');
+          document.body.style.overflow = '';
+        } else if (!wantPane && isPane) {
+          m.classList.remove('cb-pane-mode');
+          document.body.classList.remove('cb-context-open');
+          document.body.style.overflow = 'hidden';
+        }
+      });
     });
     function showModal(id) {
       const m = document.getElementById(id);
       if (!m) return;
       _modalDepth = Math.max(0, _modalDepth) + 1;
       // Trip detail on large screens → right context pane (three-column)
-      const paneMode = (id === 'modal-trip-detail' && isWideLayout());
+      const paneMode = ((id === 'modal-trip-detail' || id === 'modal-tx' || id === 'modal-account' || id === 'modal-asset-detail' || id === 'modal-fd-detail') && isWideLayout());
       if (paneMode) {
         m.classList.add('cb-pane-mode');
         document.body.classList.add('cb-context-open');
@@ -3985,7 +4050,7 @@
       const finish = () => {
         m.classList.add('hidden', 'opacity-0', 'pointer-events-none');
         m.classList.remove('cb-pane-mode');
-        if (id === 'modal-trip-detail') document.body.classList.remove('cb-context-open');
+        if (id === 'modal-trip-detail' || id === 'modal-tx' || id === 'modal-account' || id === 'modal-asset-detail' || id === 'modal-fd-detail') document.body.classList.remove('cb-context-open');
         _modalDepth = Math.max(0, _modalDepth - 1);
         try { if (typeof returnFn === 'function') returnFn(); } catch (e) { console.error(e); }
         if (!anyModalOpen()) {
@@ -3993,6 +4058,12 @@
           document.body.style.overflow = '';
           document.documentElement.classList.remove('modal-open');
           document.body.classList.remove('modal-open', 'overflow-hidden', 'cb-context-open');
+        }
+        // Restore trip detail after editing/adding a transaction from a trip
+        if (id === 'modal-tx' && window.__returnToTripId) {
+          const tid = window.__returnToTripId;
+          window.__returnToTripId = null;
+          setTimeout(() => { try { openTripDetail(tid); } catch (e) { console.warn(e); } }, 200);
         }
       };
       setTimeout(finish, 180);
@@ -4652,6 +4723,11 @@
     // =========================================================
     function switchPage(name) {
       currentPage = name;
+      // Close trip detail context pane / modal when changing main sections
+      const tripModal = document.getElementById('modal-trip-detail');
+      if (tripModal && !tripModal.classList.contains('hidden')) {
+        try { hideModal('modal-trip-detail'); } catch (e) {}
+      }
       document.querySelectorAll('.page-pane').forEach(p => p.classList.add('hidden'));
       const pane = document.getElementById('page-' + name);
       if (pane) pane.classList.remove('hidden');
@@ -4661,10 +4737,10 @@
       const iconWrap = document.getElementById('header-page-icon');
       if (iconWrap) {
         const PAGE_HEADER_ICONS = {
-          dashboard: `<svg id="header-page-icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" class="w-full h-full"><defs><linearGradient id="jpBgD" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E5D9F2"/><stop offset="55%" stop-color="#fbf6e9"/><stop offset="100%" stop-color="#e8dcf4"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#jpBgD)"/><rect x="2" y="2" width="36" height="36" rx="10" fill="none" stroke="#E5D9F2" stroke-width="1"/><circle cx="28.5" cy="11.5" r="4.2" fill="#e6c86e" opacity="0.9"/><path d="M7.5 20.5Q20 10.5 32.5 20.5" fill="none" stroke="#6A4C9C" stroke-width="2.4" stroke-linecap="round"/><path d="M10.5 19.5L20 12.2L29.5 19.5V30.5H10.5Z" fill="#6A4C9C"/><rect x="16.2" y="22" width="7.6" height="8.5" rx="1.2" fill="#fbf6e9"/><path d="M20 22v8.5M16.2 26.2h7.6" stroke="#6A4C9C" stroke-width="1"/><circle cx="20" cy="17.5" r="1.6" fill="#c9a227"/><path d="M10.2 10.2c1.2-1.4 3-.8 2.6.8-.4 1.3-2 1.8-3 1 .1-.7.2-1.3.4-1.8z" fill="#c48b9f"/></svg>`,
-          records: `<svg id="header-page-icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" class="w-full h-full"><defs><linearGradient id="jpBgR" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E5D9F2"/><stop offset="55%" stop-color="#fbf6e9"/><stop offset="100%" stop-color="#e8dcf4"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#jpBgR)"/><rect x="2" y="2" width="36" height="36" rx="10" fill="none" stroke="#E5D9F2" stroke-width="1"/><rect x="10" y="8" width="20" height="24" rx="2.5" fill="#6A4C9C"/><rect x="13.5" y="10" width="14.5" height="20" rx="1.2" fill="#fbf6e9"/><path d="M10 13.5h3.5M10 20h3.5M10 26.5h3.5" stroke="#e6c86e" stroke-width="1.3" stroke-linecap="round"/><path d="M16.5 14.5h8.5M16.5 18.5h8.5M16.5 22.5h5.2" stroke="#6A4C9C" stroke-width="1.4" stroke-linecap="round"/><rect x="22.8" y="24.2" width="3.8" height="3.8" rx="0.9" fill="#c48b9f"/><circle cx="24.7" cy="26.1" r="0.8" fill="#fbf6e9"/></svg>`,
-          assets: `<svg id="header-page-icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" class="w-full h-full"><defs><linearGradient id="jpBgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E5D9F2"/><stop offset="55%" stop-color="#fbf6e9"/><stop offset="100%" stop-color="#e8dcf4"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#jpBgA)"/><rect x="2" y="2" width="36" height="36" rx="10" fill="none" stroke="#E5D9F2" stroke-width="1"/><path d="M6 30.5a5 5 0 019 0 5 5 0 0110 0 5 5 0 019 0" fill="none" stroke="#b8a4d4" stroke-width="1.5" stroke-linecap="round"/><path d="M10 33.5a4.5 4.5 0 018 0 4.5 4.5 0 018 0 4.5 4.5 0 014 0" fill="none" stroke="#E5D9F2" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="20" cy="18.5" rx="8.2" ry="10.8" fill="#e6c86e" stroke="#6A4C9C" stroke-width="1.8"/><ellipse cx="20" cy="18.5" rx="5.5" ry="7.8" fill="none" stroke="#c9a227" stroke-width="1"/><rect x="17.6" y="16.1" width="4.8" height="4.8" rx="0.8" fill="#6A4C9C"/><path d="M16.8 13.3h6.4M16.8 23.7h6.4" stroke="#6A4C9C" stroke-width="1.1" stroke-linecap="round"/></svg>`,
-          settings: `<svg id="header-page-icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" class="w-full h-full"><defs><linearGradient id="jpBgS" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E5D9F2"/><stop offset="55%" stop-color="#fbf6e9"/><stop offset="100%" stop-color="#e8dcf4"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#jpBgS)"/><rect x="2" y="2" width="36" height="36" rx="10" fill="none" stroke="#E5D9F2" stroke-width="1"/><g fill="#6A4C9C"><circle cx="20" cy="12" r="4.2"/><circle cx="27.6" cy="17.5" r="4.2"/><circle cx="24.7" cy="26.5" r="4.2"/><circle cx="15.3" cy="26.5" r="4.2"/><circle cx="12.4" cy="17.5" r="4.2"/></g><circle cx="20" cy="20" r="5.2" fill="#fbf6e9" stroke="#c9a227" stroke-width="1.6"/><circle cx="20" cy="20" r="2.1" fill="#6A4C9C"/></svg>`
+          dashboard: `<svg class="header-page-icon-svg w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" class="w-full h-full"><defs><linearGradient id="jpBgD" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E5D9F2"/><stop offset="55%" stop-color="#fbf6e9"/><stop offset="100%" stop-color="#e8dcf4"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#jpBgD)"/><rect x="2" y="2" width="36" height="36" rx="10" fill="none" stroke="#E5D9F2" stroke-width="1"/><circle cx="28.5" cy="11.5" r="4.2" fill="#e6c86e" opacity="0.9"/><path d="M7.5 20.5Q20 10.5 32.5 20.5" fill="none" stroke="#6A4C9C" stroke-width="2.4" stroke-linecap="round"/><path d="M10.5 19.5L20 12.2L29.5 19.5V30.5H10.5Z" fill="#6A4C9C"/><rect x="16.2" y="22" width="7.6" height="8.5" rx="1.2" fill="#fbf6e9"/><path d="M20 22v8.5M16.2 26.2h7.6" stroke="#6A4C9C" stroke-width="1"/><circle cx="20" cy="17.5" r="1.6" fill="#c9a227"/><path d="M10.2 10.2c1.2-1.4 3-.8 2.6.8-.4 1.3-2 1.8-3 1 .1-.7.2-1.3.4-1.8z" fill="#c48b9f"/></svg>`,
+          records: `<svg class="header-page-icon-svg w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" class="w-full h-full"><defs><linearGradient id="jpBgR" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E5D9F2"/><stop offset="55%" stop-color="#fbf6e9"/><stop offset="100%" stop-color="#e8dcf4"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#jpBgR)"/><rect x="2" y="2" width="36" height="36" rx="10" fill="none" stroke="#E5D9F2" stroke-width="1"/><rect x="10" y="8" width="20" height="24" rx="2.5" fill="#6A4C9C"/><rect x="13.5" y="10" width="14.5" height="20" rx="1.2" fill="#fbf6e9"/><path d="M10 13.5h3.5M10 20h3.5M10 26.5h3.5" stroke="#e6c86e" stroke-width="1.3" stroke-linecap="round"/><path d="M16.5 14.5h8.5M16.5 18.5h8.5M16.5 22.5h5.2" stroke="#6A4C9C" stroke-width="1.4" stroke-linecap="round"/><rect x="22.8" y="24.2" width="3.8" height="3.8" rx="0.9" fill="#c48b9f"/><circle cx="24.7" cy="26.1" r="0.8" fill="#fbf6e9"/></svg>`,
+          assets: `<svg class="header-page-icon-svg w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" class="w-full h-full"><defs><linearGradient id="jpBgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E5D9F2"/><stop offset="55%" stop-color="#fbf6e9"/><stop offset="100%" stop-color="#e8dcf4"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#jpBgA)"/><rect x="2" y="2" width="36" height="36" rx="10" fill="none" stroke="#E5D9F2" stroke-width="1"/><path d="M6 30.5a5 5 0 019 0 5 5 0 0110 0 5 5 0 019 0" fill="none" stroke="#b8a4d4" stroke-width="1.5" stroke-linecap="round"/><path d="M10 33.5a4.5 4.5 0 018 0 4.5 4.5 0 018 0 4.5 4.5 0 014 0" fill="none" stroke="#E5D9F2" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="20" cy="18.5" rx="8.2" ry="10.8" fill="#e6c86e" stroke="#6A4C9C" stroke-width="1.8"/><ellipse cx="20" cy="18.5" rx="5.5" ry="7.8" fill="none" stroke="#c9a227" stroke-width="1"/><rect x="17.6" y="16.1" width="4.8" height="4.8" rx="0.8" fill="#6A4C9C"/><path d="M16.8 13.3h6.4M16.8 23.7h6.4" stroke="#6A4C9C" stroke-width="1.1" stroke-linecap="round"/></svg>`,
+          settings: `<svg class="header-page-icon-svg w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" class="w-full h-full"><defs><linearGradient id="jpBgS" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E5D9F2"/><stop offset="55%" stop-color="#fbf6e9"/><stop offset="100%" stop-color="#e8dcf4"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#jpBgS)"/><rect x="2" y="2" width="36" height="36" rx="10" fill="none" stroke="#E5D9F2" stroke-width="1"/><g fill="#6A4C9C"><circle cx="20" cy="12" r="4.2"/><circle cx="27.6" cy="17.5" r="4.2"/><circle cx="24.7" cy="26.5" r="4.2"/><circle cx="15.3" cy="26.5" r="4.2"/><circle cx="12.4" cy="17.5" r="4.2"/></g><circle cx="20" cy="20" r="5.2" fill="#fbf6e9" stroke="#c9a227" stroke-width="1.6"/><circle cx="20" cy="20" r="2.1" fill="#6A4C9C"/></svg>`
         };
         iconWrap.innerHTML = PAGE_HEADER_ICONS[name] || PAGE_HEADER_ICONS.dashboard;
       }
@@ -5500,7 +5576,7 @@
       // Trip options: chip-eligible active trips + current trip if editing archived
       // New records always default to None (household) — never auto-link to an active trip
       const tripChoices = state.trips.filter(t => isTripChipEligible(t) || (tx && tx.tripId === t.id));
-      let selectedTripId = tx?.tripId || '';
+      let selectedTripId = tx?.tripId || (window.__returnToTripId || '');
       const tripSel = document.getElementById('tx-trip');
       fillSelect(tripSel, [{ id: '', name: state.lang === 'zh' ? '無（家庭）' : 'None (Household)' }, ...tripChoices], t => t.id, t => t.name || t.id, selectedTripId);
       const renderTxTripChips = () => {
@@ -5510,8 +5586,9 @@
         const mk = (id, label) => {
           const b = document.createElement('button');
           b.type = 'button';
+          b.setAttribute('data-trip-chip', id);
           const on = (tripSel.value || '') === id;
-          b.className = 'px-2.5 py-1 rounded-xl text-[11px] font-bold border transition ' + (on ? 'bg-jp-terracotta text-white border-jp-terracotta' : 'bg-white text-jp-text border-purple-200');
+          b.className = 'px-2.5 py-1 rounded-xl text-[11px] font-bold border transition ' + (on ? 'bg-jp-terracotta text-white border-jp-terracotta' : 'bg-white text-jp-text border-jp-border');
           b.textContent = label;
           b.onclick = () => { tripSel.value = id; renderTxTripChips(); syncTxTripSplitOpts(); };
           box.appendChild(b);
@@ -6391,7 +6468,8 @@
       }
       const chromeTitle = document.getElementById('trip-detail-chrome-title');
       if (chromeTitle) chromeTitle.textContent = tr.name || (zh ? '旅程' : 'Trip');
-      const subLine = [tr.destination, tr.startDate + ' → ' + tr.endDate, tr.currency ? ('1 ' + tr.currency + ' = ' + tr.lockedRate + ' HKD') : ''].filter(Boolean).join(' · ');
+      const homeCur = state.baseCurrency || 'HKD';
+      const subLine = [tr.destination, tr.startDate + ' → ' + tr.endDate, tr.currency ? ('1 ' + tr.currency + ' = ' + tr.lockedRate + ' ' + homeCur) : ''].filter(Boolean).join(' · ');
       const subEl = document.getElementById('trip-detail-sub');
       const subText = document.getElementById('trip-detail-sub-text');
       if (subText) subText.textContent = subLine;
@@ -6416,7 +6494,7 @@
       const isArch = normalizeTripStatus(tr.status) === 'archived';
       if (stBadge) {
         stBadge.textContent = isArch ? (zh ? '已封存' : 'Archived') : (zh ? '進行中' : 'Active');
-        stBadge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold ' + (isArch ? 'bg-[#F0EAE4] text-jp-muted' : 'bg-[#E5D9F2] text-jp-terracotta');
+        stBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold ' + (isArch ? 'bg-[#F0EAE4] text-jp-muted' : 'bg-[#E5D9F2] text-jp-terracotta');
       }
       if (lockBadge) lockBadge.classList.toggle('hidden', !tr.locked);
 
@@ -6426,34 +6504,81 @@
       const leftLab = document.getElementById('lbl-trip-detail-left');
       if (spendLab) spendLab.textContent = t('tripTotalSpend');
       if (leftLab) leftLab.textContent = t('tripBudgetLeft');
-      document.getElementById('trip-detail-spent').textContent = formatMoney(settle.spent);
+      const spentEl = document.getElementById('trip-detail-spent');
+      if (spentEl) spentEl.textContent = formatMoney(settle.spent);
       const left = budget - settle.spent;
       const leftEl = document.getElementById('trip-detail-left');
-      leftEl.textContent = formatMoney(left);
-      leftEl.className = 'text-lg font-extrabold ' + (left >= 0 ? 'text-jp-sage' : 'text-rose-600');
+      if (leftEl) {
+        leftEl.textContent = formatMoney(left);
+        leftEl.className = 'text-lg font-extrabold mt-0.5 ' + (left >= 0 ? 'text-jp-sage' : 'text-rose-600');
+      }
+      // Budget progress gauge (green → mustard → rose)
+      const pct = budget > 0 ? Math.min(999, (settle.spent / budget) * 100) : 0;
+      const bar = document.getElementById('trip-detail-budget-bar');
+      const pctLbl = document.getElementById('trip-detail-budget-pct');
+      if (bar) {
+        const w = budget > 0 ? Math.min(100, pct) : 0;
+        bar.style.width = w + '%';
+        bar.className = 'h-full rounded-full transition-all ' + (
+          pct > 100 ? 'bg-[#D95368]' : pct >= 80 ? 'bg-[#F5B718]' : 'bg-[#6D3A9B]'
+        );
+      }
+      if (pctLbl) {
+        pctLbl.textContent = budget > 0 ? (Math.round(pct) + '%') : '—';
+        pctLbl.className = 'text-[10px] font-bold ' + (
+          pct > 100 ? 'text-[#D95368]' : pct >= 80 ? 'text-[#9A7817]' : 'text-jp-muted'
+        );
+      }
 
       const splitEl = document.getElementById('trip-detail-split');
       if (!splitEl) { showModal('modal-trip-detail'); return; }
       splitEl.innerHTML = '';
       if (!settle.rows.length) {
-        splitEl.innerHTML = '<p class="text-xs text-jp-subtle">' + (zh ? '尚未有可分攤的支出。' : 'No expenses in settlement yet.') + '</p>';
+        splitEl.innerHTML = '<p class="text-xs text-jp-subtle py-4 text-center">' + t('tripNoSettle') + '</p>';
       } else {
-        settle.rows.forEach(r => {
-          const netCls = r.net > 0.005 ? 'text-jp-sage' : (r.net < -0.005 ? 'text-rose-600' : 'text-jp-muted');
-          const netStr = (r.net >= 0 ? '+' : '') + formatMoney(r.net);
-          const row = document.createElement('div');
-          row.className = 'bg-[#FAF7F2] rounded-xl border border-jp-border px-3 py-2 text-xs';
-          row.innerHTML = `<div class="flex justify-between font-bold text-jp-text"><span>${escHtml(r.label)}</span><span class="${netCls}">${escHtml(netStr)}</span></div>
-            <div class="flex justify-between text-[10px] text-jp-muted mt-0.5"><span>${zh ? '已付' : 'Paid'} ${escHtml(formatMoney(r.paid))}</span><span>${zh ? '應分' : 'Share'} ${escHtml(formatMoney(r.share))}</span></div>`;
-          splitEl.appendChild(row);
-        });
+        // Wide: compact table; narrow: stacked cards
+        const wide = window.matchMedia && window.matchMedia('(min-width: 640px)').matches;
+        if (wide) {
+          const table = document.createElement('div');
+          table.className = 'overflow-x-auto rounded-xl border border-jp-border';
+          table.innerHTML = `<table class="w-full text-xs">
+            <thead><tr class="bg-[#FAF7F2] text-jp-muted text-left">
+              <th class="px-3 py-2 font-bold">${zh ? '成員' : 'Participant'}</th>
+              <th class="px-3 py-2 font-bold text-right">${zh ? '已付' : 'Paid'}</th>
+              <th class="px-3 py-2 font-bold text-right">${zh ? '應分' : 'Share'}</th>
+              <th class="px-3 py-2 font-bold text-right">${zh ? '淨額' : 'Net'}</th>
+            </tr></thead><tbody id="trip-settle-tbody"></tbody></table>`;
+          splitEl.appendChild(table);
+          const tb = table.querySelector('#trip-settle-tbody');
+          settle.rows.forEach(r => {
+            const netCls = r.net > 0.005 ? 'text-jp-sage' : (r.net < -0.005 ? 'text-rose-600' : 'text-jp-muted');
+            const netStr = (r.net >= 0 ? '+' : '') + formatMoney(r.net);
+            const tr = document.createElement('tr');
+            tr.className = 'border-t border-jp-border/60';
+            tr.innerHTML = `<td class="px-3 py-2 font-semibold text-jp-text">${escHtml(r.label)}</td>
+              <td class="px-3 py-2 text-right text-jp-muted">${escHtml(formatMoney(r.paid))}</td>
+              <td class="px-3 py-2 text-right text-jp-muted">${escHtml(formatMoney(r.share))}</td>
+              <td class="px-3 py-2 text-right font-bold ${netCls}">${escHtml(netStr)}</td>`;
+            tb.appendChild(tr);
+          });
+        } else {
+          settle.rows.forEach(r => {
+            const netCls = r.net > 0.005 ? 'text-jp-sage' : (r.net < -0.005 ? 'text-rose-600' : 'text-jp-muted');
+            const netStr = (r.net >= 0 ? '+' : '') + formatMoney(r.net);
+            const row = document.createElement('div');
+            row.className = 'bg-[#FAF7F2] rounded-xl border border-jp-border px-3 py-2 text-xs';
+            row.innerHTML = `<div class="flex justify-between font-bold text-jp-text"><span>${escHtml(r.label)}</span><span class="${netCls}">${escHtml(netStr)}</span></div>
+              <div class="flex justify-between text-[10px] text-jp-muted mt-0.5"><span>${zh ? '已付' : 'Paid'} ${escHtml(formatMoney(r.paid))}</span><span>${zh ? '應分' : 'Share'} ${escHtml(formatMoney(r.share))}</span></div>`;
+            splitEl.appendChild(row);
+          });
+        }
       }
 
       const sugEl = document.getElementById('trip-detail-suggest');
       if (sugEl) {
         sugEl.innerHTML = '';
         if (!settle.suggestions.length) {
-          sugEl.innerHTML = '<p class="text-xs text-jp-subtle">' + (zh ? '無需互找（或尚無資料）' : 'Nothing to settle (or no data yet)') + '</p>';
+          sugEl.innerHTML = '<p class="text-xs text-jp-subtle py-4 text-center">' + t('tripNothingSettle') + '</p>';
         } else {
           settle.suggestions.forEach(s => {
             const row = document.createElement('div');
@@ -6466,19 +6591,21 @@
 
       const txs = state.transactions.filter(tx => tx.tripId === id);
       const txEl = document.getElementById('trip-detail-txs');
+      if (txEl) {
       txEl.innerHTML = '';
-      if (!txs.length) txEl.innerHTML = '<p class="text-xs text-jp-subtle">' + (zh ? '此旅程尚無交易。' : 'No transactions on this trip.') + '</p>';
+      if (!txs.length) txEl.innerHTML = '<div class="text-center py-6"><div class="text-2xl mb-1">🧾</div><p class="text-xs text-jp-subtle">' + t('tripNoTx') + '</p></div>';
       else {
         [...txs].sort((a, b) => b.date.localeCompare(a.date) || String(b.time||'').localeCompare(String(a.time||''))).forEach(tx => {
           const cat = getCategory(tx.categoryId);
           const excl = tx.excludeFromTripSplit ? (zh ? ' · 不入結算' : ' · excl. settle') : '';
           const row = document.createElement('div');
           row.className = 'flex justify-between py-2 border-b border-jp-border/40 text-xs cursor-pointer hover:bg-[#FAF7F2]';
-          row.onclick = () => { hideModal('modal-trip-detail'); openTx(tx.id); };
+          row.onclick = () => { window.__returnToTripId = id; hideModal('modal-trip-detail'); setTimeout(() => openTx(tx.id), 200); };
           row.innerHTML = `<span>${escHtml(cat.icon || '📝')} ${escHtml(tx.note || cat.name || tx.type)} <span class="text-jp-muted">${escHtml(tx.date)}${excl}</span></span><span class="font-bold">${escHtml(formatMoney(tx.amount, tx.currency || tr.currency))}</span>`;
           txEl.appendChild(row);
         });
       }
+      } // end if (txEl)
 
       const summaryText = () => {
         const lines = [
@@ -6595,7 +6722,39 @@
         };
       }
 
-showModal('modal-trip-detail');
+      // Add expense to this trip
+      const addExpBtn = document.getElementById('btn-trip-add-expense');
+      const addExpLbl = document.getElementById('lbl-trip-add-expense');
+      if (addExpLbl) addExpLbl.textContent = t('tripAddExpense');
+      if (addExpBtn) {
+        addExpBtn.classList.toggle('hidden', isArch || !!tr.locked);
+        addExpBtn.onclick = () => {
+          window.__returnToTripId = id;
+          hideModal('modal-trip-detail');
+          setTimeout(() => {
+            openTx(null);
+            setTimeout(() => {
+              try {
+                const tripSel = document.getElementById('tx-trip');
+                if (tripSel) {
+                  tripSel.value = id;
+                  tripSel.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                document.querySelectorAll('[data-trip-chip]').forEach(ch => {
+                  const on = ch.getAttribute('data-trip-chip') === id;
+                  ch.classList.toggle('bg-jp-terracotta', on);
+                  ch.classList.toggle('text-white', on);
+                  ch.classList.toggle('border-jp-terracotta', on);
+                });
+              } catch (e) { console.warn(e); }
+            }, 80);
+          }, 200);
+        };
+      }
+      const budgetUsageLbl = document.getElementById('lbl-trip-budget-usage');
+      if (budgetUsageLbl) budgetUsageLbl.textContent = t('tripBudgetUsage');
+
+      showModal('modal-trip-detail');
     }
 
 

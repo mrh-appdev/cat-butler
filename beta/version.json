@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.4.2",
-  "notes": "v5.4.2: Trip Detail redesigned in travel-magazine style — full-bleed hero, overlapping content card, title in card, circular frosted controls on photo.",
-  "notesZh": "v5.4.2：旅程詳情改為旅遊雜誌風格 — 全幅封面、內容卡重疊封面、標題置於卡片內、照片上半透明圓形控制鈕。"
+  "version": "CatButler-5.5.0",
+  "notes": "v5.5.0: Full audit follow-through — Add-to-trip CTA, return-to-trip after tx, settlement table on wide screens, budget gauge i18n, baseCurrency FX line, focus rings, hero contrast, right-pane for tx/account details, safer empty states.",
+  "notesZh": "v5.5.0：完整稽核跟進 — 旅程內新增支出、交易後返回旅程、寬螢幕結算表、預算進度 i18n、本幣匯率列、焦點環、封面對比、交易／戶口右側面板、強化空狀態。"
 }
