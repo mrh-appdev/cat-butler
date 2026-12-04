@@ -95,15 +95,34 @@
     /* Hero frosted controls — stronger scrim for contrast on light photos */
     #trip-detail-hero .absolute.top-3 button,
     #trip-detail-hero .absolute.top-3 label {
-      background: rgba(30, 24, 38, 0.45) !important;
-      border-color: rgba(255,255,255,0.4) !important;
+      background: rgba(20, 16, 28, 0.5) !important;
+      border: 1px solid rgba(255,255,255,0.55) !important;
       color: #fff !important;
       backdrop-filter: blur(12px) saturate(160%);
       -webkit-backdrop-filter: blur(12px) saturate(160%);
     }
     #trip-detail-hero .absolute.top-3 button:hover,
     #trip-detail-hero .absolute.top-3 label:hover {
-      background: rgba(30, 24, 38, 0.6) !important;
+      background: rgba(20, 16, 28, 0.72) !important;
+    }
+    #trip-detail-hero .absolute.top-3 label svg,
+    #trip-detail-hero .absolute.top-3 button svg {
+      display: block !important;
+      width: 18px !important;
+      height: 18px !important;
+      flex-shrink: 0;
+    }
+    /* sr-only for file input without collapsing the label */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
     }
     /* Empty state utility */
     .cb-empty {
@@ -1470,9 +1489,9 @@
       <div class="p-4 space-y-3">
         <div id="calc-display" class="w-full px-4 py-4 bg-[#FAF7F2] border border-jp-border rounded-2xl text-right text-2xl font-extrabold text-jp-text tracking-tight min-h-[3.25rem] break-all">0</div>
         <div class="grid grid-cols-4 gap-2" id="calc-pad">
-          <button type="button" data-calc="C" class="calc-key py-3 rounded-xl bg-[#F0EAE4] text-jp-text text-sm font-bold col-span-2">C</button>
+          <button type="button" data-calc="C" class="calc-key py-3 rounded-xl bg-[#F0EAE4] text-jp-text text-sm font-bold">C</button>
           <button type="button" data-calc="BS" class="calc-key py-3 rounded-xl bg-[#F0EAE4] text-jp-text text-sm font-bold" title="Backspace" aria-label="Backspace">⌫</button>
-          <button type="button" data-calc="/" class="calc-key py-3 rounded-xl bg-[#E5D9F2] text-jp-terracotta text-sm font-bold">÷</button>
+          <button type="button" data-calc="/" class="calc-key py-3 rounded-xl bg-[#E5D9F2] text-jp-terracotta text-sm font-bold col-span-2">÷</button>
           <button type="button" data-calc="7" class="calc-key py-3 rounded-xl bg-white border border-jp-border text-jp-text text-sm font-bold">7</button>
           <button type="button" data-calc="8" class="calc-key py-3 rounded-xl bg-white border border-jp-border text-jp-text text-sm font-bold">8</button>
           <button type="button" data-calc="9" class="calc-key py-3 rounded-xl bg-white border border-jp-border text-jp-text text-sm font-bold">9</button>
@@ -1491,8 +1510,7 @@
         </div>
       </div>
       <div class="sheet-modal-footer flex items-center gap-2">
-        <button type="button" data-close="modal-calc" class="btn-modal-secondary">Cancel</button>
-        <button type="button" id="btn-calc-use" class="btn-modal-primary ml-auto">Use result</button>
+        <button type="button" id="btn-calc-use" class="btn-modal-primary w-full">Use result</button>
       </div>
     </div>
   </div>
@@ -2585,11 +2603,14 @@
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             </button>
             <div class="flex items-center gap-2">
-              <label class="w-10 h-10 rounded-full bg-white/25 backdrop-blur-md text-white flex items-center justify-center shadow-sm border border-white/30 cursor-pointer active:scale-95 transition" title="Cover image">
-                <input type="file" id="trip-detail-cover-file" accept="image/*" class="hidden"/>
-                <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg>
+              <label id="btn-trip-cover-upload" class="w-10 h-10 min-w-[2.5rem] rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center shadow-sm border border-white/50 cursor-pointer active:scale-95 transition" title="Change cover" aria-label="Change cover photo">
+                <input type="file" id="trip-detail-cover-file" accept="image/*" class="sr-only"/>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M4 8.5A2.5 2.5 0 016.5 6H8l1.2-1.8A1.5 1.5 0 0110.4 3.5h3.2a1.5 1.5 0 011.2.7L16 6h1.5A2.5 2.5 0 0120 8.5v9A2.5 2.5 0 0117.5 20h-11A2.5 2.5 0 014 17.5v-9z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>
+                  <circle cx="12" cy="13" r="3.25" stroke="#FFFFFF" stroke-width="1.8"/>
+                </svg>
               </label>
-              <button type="button" id="btn-trip-detail-edit" class="h-10 px-3.5 rounded-full bg-white/25 backdrop-blur-md text-white text-[11px] font-bold shadow-sm border border-white/30 active:scale-95 transition">Edit</button>
+              <button type="button" id="btn-trip-detail-edit" class="h-10 px-3.5 rounded-full bg-black/40 backdrop-blur-md text-white text-[11px] font-bold shadow-sm border border-white/50 active:scale-95 transition">Edit</button>
             </div>
           </div>
         </div>
@@ -2662,7 +2683,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.5.1';
+    const APP_VERSION = 'CatButler-5.5.3';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -2788,7 +2809,7 @@
         tripViewTrip: 'View trip', tripSpent: 'Spent', tripLeft: 'Left',
         tripTotalSpend: 'Total spend', tripBudgetLeft: 'Budget left', tripBudgetUsage: 'Budget usage',
         tripSettlement: 'Settlement', tripSuggested: 'Suggested payments', tripTxs: 'Transactions',
-        tripAddExpense: 'Add expense to this trip', tripNoSettle: 'No expenses in settlement yet.', tripNothingSettle: 'Nothing to settle (or no data yet)', tripNoTx: 'No transactions on this trip.',
+        tripAddExpense: 'Add expense to this trip', tripSettleNote: 'Settlement is a share report only — it does not move wallet balances.', tripNoSettle: 'No expenses in settlement yet.', tripNothingSettle: 'Nothing to settle (or no data yet)', tripNoTx: 'No transactions on this trip.',
         tripActive: 'Active', tripArchived: 'Archived', tripLocked: 'Locked',
         dragReposition: 'Drag to reposition', removeCover: 'Remove',
         installGuideTitle: 'Install CatButler to Home Screen',
@@ -2987,7 +3008,7 @@
         tripViewTrip: '查看旅程', tripSpent: '已用', tripLeft: '剩餘',
         tripTotalSpend: '總支出', tripBudgetLeft: '剩餘預算', tripBudgetUsage: '預算使用',
         tripSettlement: '分攤結算', tripSuggested: '建議轉帳', tripTxs: '交易紀錄',
-        tripAddExpense: '新增此旅程支出', tripNoSettle: '尚未有可分攤的支出。', tripNothingSettle: '無需互找（或尚無資料）', tripNoTx: '此旅程尚無交易。',
+        tripAddExpense: '新增此旅程支出', tripSettleNote: '結算僅為分攤報告，不會移動錢包餘額。', tripNoSettle: '尚未有可分攤的支出。', tripNothingSettle: '無需互找（或尚無資料）', tripNoTx: '此旅程尚無交易。',
         tripActive: '進行中', tripArchived: '已封存', tripLocked: '已鎖定',
         dragReposition: '拖曳調整構圖', removeCover: '移除',
         installGuideTitle: '將貓管家安裝到主畫面',
@@ -6687,7 +6708,9 @@
         };
       }
 
-      document.getElementById('btn-trip-detail-edit').onclick = () => {
+      const editBtn = document.getElementById('btn-trip-detail-edit');
+      if (editBtn) editBtn.textContent = zh ? '編輯' : 'Edit';
+      if (editBtn) editBtn.onclick = () => {
         if (tr.locked) {
           confirmDialog({
             title: zh ? '旅程已鎖定' : 'Trip locked',
@@ -6758,6 +6781,8 @@
       }
       const budgetUsageLbl = document.getElementById('lbl-trip-budget-usage');
       if (budgetUsageLbl) budgetUsageLbl.textContent = t('tripBudgetUsage');
+      const settleNote = document.getElementById('trip-detail-settle-note');
+      if (settleNote) settleNote.textContent = t('tripSettleNote');
 
       showModal('modal-trip-detail');
     }

@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.5.1",
-  "notes": "v5.5.1: Trip budget bar colors via inline styles (fix dynamic Tailwind classes); remove calculator open-paren key.",
-  "notesZh": "v5.5.1：旅程預算進度條改以行內樣式上色（修正動態 Tailwind 類別無效）；計算機移除左括號鍵。"
+  "version": "CatButler-5.5.3",
+  "notes": "v5.5.3: Calculator — restore backspace key; remove Cancel from sticky footer (close via top × only).",
+  "notesZh": "v5.5.3：計算機恢復退格鍵；移除底部 Cancel（僅用頂部 × 關閉）。"
 }
