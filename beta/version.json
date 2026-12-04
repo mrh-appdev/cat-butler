@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.5.6",
-  "notes": "v5.5.6: Dashboard redesign — avatar member filter, surplus above income/expense row, magazine active-trip cards.",
-  "notesZh": "v5.5.6：儀表板重設計 — 成員頭像篩選、淨結餘置頂、收支同行、雜誌風旅程卡片。"
+  "version": "CatButler-5.5.7",
+  "notes": "v5.5.7: Mobile active-trip widgets — 2 per row, more compact cards.",
+  "notesZh": "v5.5.7：手機進行中旅程改為每行兩個、卡片更精簡。"
 }

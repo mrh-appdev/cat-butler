@@ -136,14 +136,25 @@
       background: rgba(30,24,38,0.55); color: #fff;
       font-size: 0.65rem; font-weight: 700; backdrop-filter: blur(6px);
     }
-    .dash-trip-card .body { padding: 0.85rem 1rem 1rem; }
-    .dash-trip-card .title { font-size: 0.95rem; font-weight: 800; color: #2E2240; }
-    .dash-trip-card .sub { font-size: 0.7rem; color: #7A7082; margin-top: 0.15rem; }
-    .dash-trip-card .bar-track { height: 0.4rem; background: #F0EAE4; border-radius: 9999px; overflow: hidden; margin-top: 0.55rem; }
+    .dash-trip-card .body { padding: 0.55rem 0.65rem 0.7rem; }
+    .dash-trip-card .title { font-size: 0.8rem; font-weight: 800; color: #2E2240; }
+    .dash-trip-card .sub { font-size: 0.62rem; color: #7A7082; margin-top: 0.1rem; }
+    .dash-trip-card .bar-track { height: 0.35rem; background: #F0EAE4; border-radius: 9999px; overflow: hidden; margin-top: 0.4rem; }
     .dash-trip-card .bar-fill { height: 100%; border-radius: 9999px; }
     .dash-trip-card .fx-row {
       display: flex; align-items: center; justify-content: space-between;
-      margin-top: 0.65rem; font-size: 0.7rem; font-weight: 600; color: #7A7082;
+      margin-top: 0.45rem; font-size: 0.62rem; font-weight: 600; color: #7A7082;
+    }
+    .dash-trip-card .cover-badge { font-size: 0.6rem; padding: 0.15rem 0.45rem; top: 0.45rem; left: 0.45rem; max-width: 75%; }
+    .dash-trip-card .cover-pct { font-size: 0.6rem; padding: 0.15rem 0.45rem; left: 0.45rem; bottom: 0.45rem; }
+    @media (min-width: 640px) {
+      .dash-trip-card .body { padding: 0.85rem 1rem 1rem; }
+      .dash-trip-card .title { font-size: 0.95rem; }
+      .dash-trip-card .sub { font-size: 0.7rem; }
+      .dash-trip-card .bar-track { height: 0.4rem; margin-top: 0.55rem; }
+      .dash-trip-card .fx-row { margin-top: 0.65rem; font-size: 0.7rem; }
+      .dash-trip-card .cover-badge { font-size: 0.65rem; padding: 0.2rem 0.55rem; top: 0.65rem; left: 0.65rem; }
+      .dash-trip-card .cover-pct { font-size: 0.65rem; padding: 0.2rem 0.55rem; left: 0.65rem; bottom: 0.65rem; }
     }
 
 /* Accessibility: visible focus rings */
@@ -1105,7 +1116,7 @@
               </div>
               <button id="btn-dash-new-trip" class="btn-modal-secondary flex-shrink-0 text-xs">+ New Trip</button>
             </div>
-            <div id="dash-trips" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+            <div id="dash-trips" class="grid grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-4"></div>
             <div id="dash-trips-empty" class="hidden border border-dashed border-jp-border rounded-2xl p-5 text-center bg-[#FAF7F2]/60">
               <p class="text-xs text-jp-muted mb-3" id="lbl-dash-trips-empty">No active trips yet</p>
               <button type="button" id="btn-dash-new-trip-empty" class="btn-modal-primary">+ New Trip</button>
@@ -2741,7 +2752,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.5.6';
+    const APP_VERSION = 'CatButler-5.5.7';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
