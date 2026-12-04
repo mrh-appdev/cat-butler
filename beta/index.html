@@ -277,10 +277,10 @@
       }
     }
 
-    /* ========== Three-column / right context pane on large screens ========== */
-    /* When trip detail (or future context) is open on lg+, dock it as a right panel */
-    @media (min-width: 1024px) {
-      #modal-trip-detail.cb-pane-mode {
+    /* ========== Three-column / right context pane (tablet ≥768 + PC) ========== */
+    /* Middle column stays interactive; content opens in the right pane instead of a centered popup */
+    @media (min-width: 768px) {
+      [id^="modal-"].cb-pane-mode {
         align-items: stretch !important;
         justify-content: flex-end !important;
         background: transparent !important;
@@ -288,15 +288,12 @@
         -webkit-backdrop-filter: none !important;
         padding: 0 !important;
         pointer-events: none !important;
+        z-index: 90 !important;
       }
-      #modal-trip-detail.cb-pane-mode > #trip-detail-panel,
-      #modal-tx.cb-pane-mode > div,
-      #modal-account.cb-pane-mode > div,
-      #modal-asset-detail.cb-pane-mode > div,
-      #modal-fd-detail.cb-pane-mode > div {
+      [id^="modal-"].cb-pane-mode > div {
         pointer-events: auto !important;
-        width: min(420px, 38vw) !important;
-        max-width: 420px !important;
+        width: min(440px, 42vw) !important;
+        max-width: 440px !important;
         height: 100% !important;
         max-height: 100% !important;
         margin: 0 !important;
@@ -305,35 +302,43 @@
         border-top: none !important;
         border-bottom: none !important;
         border-right: none !important;
-        box-shadow: -8px 0 32px rgba(46,34,64,0.08) !important;
+        box-shadow: -10px 0 36px rgba(46,34,64,0.09) !important;
         transform: none !important;
         scale: 1 !important;
         background: #FFFCFA !important;
       }
-      #modal-tx.cb-pane-mode,
-      #modal-account.cb-pane-mode,
-      #modal-asset-detail.cb-pane-mode,
-      #modal-fd-detail.cb-pane-mode {
-        align-items: stretch !important;
-        justify-content: flex-end !important;
-        background: transparent !important;
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-        padding: 0 !important;
-        pointer-events: none !important;
+      #modal-trip-detail.cb-pane-mode > #trip-detail-panel,
+      #modal-project-detail.cb-pane-mode > #project-detail-panel {
+        background: #FFFCFA !important;
       }
-      /* Main content shifts left when context pane is open */
       body.cb-context-open .cb-main-shell {
-        margin-right: min(420px, 38vw);
+        margin-right: min(440px, 42vw);
         transition: margin-right 0.25s ease;
       }
-      body.cb-context-open #desktop-floating-nav {
-        /* keep dock visible */
-      }
-      /* Header should also respect the pane */
       body.cb-context-open header.header-safe {
-        right: min(420px, 38vw) !important;
+        right: min(440px, 42vw) !important;
         transition: right 0.25s ease;
+      }
+      /* Pane chrome polish */
+      [id^="modal-"].cb-pane-mode .sheet-modal-header,
+      [id^="modal-"].cb-pane-mode .header-row {
+        border-radius: 0 !important;
+      }
+      [id^="modal-"].cb-pane-mode .trip-hero-cover {
+        border-radius: 0 !important;
+        max-height: 11rem !important;
+      }
+    }
+    @media (min-width: 1024px) {
+      [id^="modal-"].cb-pane-mode > div {
+        width: min(420px, 36vw) !important;
+        max-width: 420px !important;
+      }
+      body.cb-context-open .cb-main-shell {
+        margin-right: min(420px, 36vw);
+      }
+      body.cb-context-open header.header-safe {
+        right: min(420px, 36vw) !important;
       }
     }
 
@@ -2829,7 +2834,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.2';
+    const APP_VERSION = 'CatButler-6.0.3';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -4569,18 +4574,46 @@
         .replace(/width[^;]*;?/g, '')
         .replace(/height[^;]*;?/g, '');
     }
+    /** Content modals that dock to the right column on tablet/PC (not system dialogs). */
+    const PANE_MODAL_IDS = [
+      'modal-trip-detail', 'modal-project-detail',
+      'modal-tx', 'modal-account', 'modal-asset-detail', 'modal-fd-detail', 'modal-fd',
+      'modal-member', 'modal-members-list', 'modal-category',
+      'modal-trips-list', 'modal-projects-list', 'modal-rules-list', 'modal-rule',
+      'modal-trip', 'modal-project', 'modal-tasks'
+    ];
+    /** Centered overlays that always stay modal (PIN, confirm, onboarding, etc.). */
+    const CENTER_MODAL_IDS = [
+      'modal-confirm', 'modal-pin', 'modal-pin-setup', 'modal-onboard', 'modal-tutorial',
+      'modal-calc', 'modal-install-guide', 'modal-fd-settle'
+    ];
     function isWideLayout() {
-      return window.matchMedia && window.matchMedia('(min-width: 1024px)').matches;
+      // Tablet / iPad / PC — enable three-column context pane
+      return window.matchMedia && window.matchMedia('(min-width: 768px)').matches;
     }
-    // Keep trip detail presentation in sync when rotating / resizing
+    function isPaneEligible(id) {
+      return isWideLayout() && PANE_MODAL_IDS.includes(id);
+    }
+    function softHidePaneModal(id) {
+      const m = document.getElementById(id);
+      if (!m || m.classList.contains('hidden')) return;
+      m.classList.add('hidden', 'opacity-0', 'pointer-events-none');
+      m.classList.remove('cb-pane-mode');
+      const box = m.querySelector(':scope > div');
+      if (box) { box.classList.add('scale-95'); box.classList.remove('scale-100'); }
+    }
+    function anyPaneModalOpen() {
+      return PANE_MODAL_IDS.some(id => {
+        const m = document.getElementById(id);
+        return m && !m.classList.contains('hidden');
+      });
+    }
+    // Keep pane presentation in sync when rotating / resizing
     window.addEventListener('resize', () => {
-      const paneIds = ['modal-trip-detail', 'modal-tx', 'modal-account', 'modal-asset-detail', 'modal-fd-detail'];
       const wantPane = isWideLayout();
-      let anyOpen = false;
-      paneIds.forEach(id => {
+      PANE_MODAL_IDS.forEach(id => {
         const m = document.getElementById(id);
         if (!m || m.classList.contains('hidden')) return;
-        anyOpen = true;
         const isPane = m.classList.contains('cb-pane-mode');
         if (wantPane && !isPane) {
           m.classList.add('cb-pane-mode');
@@ -4588,8 +4621,8 @@
           document.body.style.overflow = '';
         } else if (!wantPane && isPane) {
           m.classList.remove('cb-pane-mode');
-          document.body.classList.remove('cb-context-open');
-          document.body.style.overflow = 'hidden';
+          if (!anyPaneModalOpen()) document.body.classList.remove('cb-context-open');
+          if (!anyModalOpen()) document.body.style.overflow = 'hidden';
         }
       });
     });
@@ -4597,30 +4630,34 @@
       const m = document.getElementById(id);
       if (!m) return;
       _modalDepth = Math.max(0, _modalDepth) + 1;
-      // Trip detail on large screens → right context pane (three-column)
-      const paneMode = ((id === 'modal-trip-detail' || id === 'modal-tx' || id === 'modal-account' || id === 'modal-asset-detail' || id === 'modal-fd-detail') && isWideLayout());
+      const paneMode = isPaneEligible(id);
       if (paneMode) {
+        // One right-column pane at a time — soft-hide other content panes
+        PANE_MODAL_IDS.forEach(other => {
+          if (other !== id) softHidePaneModal(other);
+        });
         m.classList.add('cb-pane-mode');
         document.body.classList.add('cb-context-open');
-        // Do not lock body scroll — main column stays interactive
         document.body.style.overflow = '';
+        document.documentElement.classList.remove('modal-open');
+        document.body.classList.remove('modal-open');
       } else {
         m.classList.remove('cb-pane-mode');
-        document.body.classList.remove('cb-context-open');
-        document.body.style.overflow = 'hidden';
+        if (!CENTER_MODAL_IDS.includes(id)) {
+          // non-pane on narrow: classic modal scroll lock
+        }
+        if (!isWideLayout() || CENTER_MODAL_IDS.includes(id)) {
+          document.body.style.overflow = 'hidden';
+        }
+        if (!anyPaneModalOpen()) document.body.classList.remove('cb-context-open');
       }
       m.classList.remove('hidden');
       requestAnimationFrame(() => {
         m.classList.remove('opacity-0', 'pointer-events-none');
         const box = m.querySelector(':scope > div');
         if (box) {
-          if (paneMode) {
-            box.classList.remove('scale-95');
-            box.classList.add('scale-100');
-          } else {
-            box.classList.remove('scale-95');
-            box.classList.add('scale-100');
-          }
+          box.classList.remove('scale-95');
+          box.classList.add('scale-100');
         }
       });
     }
@@ -4635,8 +4672,8 @@
       const finish = () => {
         m.classList.add('hidden', 'opacity-0', 'pointer-events-none');
         m.classList.remove('cb-pane-mode');
-        if (id === 'modal-trip-detail' || id === 'modal-tx' || id === 'modal-account' || id === 'modal-asset-detail' || id === 'modal-fd-detail') document.body.classList.remove('cb-context-open');
         _modalDepth = Math.max(0, _modalDepth - 1);
+        if (!anyPaneModalOpen()) document.body.classList.remove('cb-context-open');
         try { if (typeof returnFn === 'function') returnFn(); } catch (e) { console.error(e); }
         if (!anyModalOpen()) {
           _modalDepth = 0;
@@ -4649,6 +4686,11 @@
           const tid = window.__returnToTripId;
           window.__returnToTripId = null;
           setTimeout(() => { try { openTripDetail(tid); } catch (e) { console.warn(e); } }, 200);
+        }
+        if (id === 'modal-tx' && window.__returnToProjectId) {
+          const pid = window.__returnToProjectId;
+          window.__returnToProjectId = null;
+          setTimeout(() => { try { openProjectDetail(pid); } catch (e) { console.warn(e); } }, 200);
         }
       };
       setTimeout(finish, 180);

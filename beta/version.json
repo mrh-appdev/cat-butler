@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.0.2",
-  "notes": "v6.0.2: Theme All chip; half-size trip/project cards; folder icon on projects; trip top spacing; project detail matches trip layout.",
-  "notesZh": "v6.0.2：主題「全部」圖示；旅程／專案小卡約半尺寸；專案標題加資料夾；旅程頂部留白；專案詳情對齊旅程版面。"
+  "version": "CatButler-6.0.3",
+  "notes": "v6.0.3: Three-column pane mode on tablet/iPad/PC for settings lists, rules, trips, projects, records, and details — right column instead of centered popups.",
+  "notesZh": "v6.0.3：平板／iPad／電腦三欄佈局 — 設定列表、規則、旅程、專案、紀錄與詳情改於右側欄開啟，不再置中彈窗。"
 }
