@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.3.34",
-  "notes": "v5.3.34: Fixed trip detail open (Dashboard + Settings); Delete button style; audit.",
-  "notesZh": "v5.3.34：修復主頁／設定開啟旅程詳情；刪除鈕樣式；全面檢查。"
+  "version": "CatButler-5.3.36",
+  "notes": "v5.3.36: Calculator — removed ( button.",
+  "notesZh": "v5.3.36：計算機移除「(」鍵。"
 }
