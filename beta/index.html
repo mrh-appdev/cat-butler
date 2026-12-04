@@ -1164,6 +1164,19 @@
           </div>
 
 
+
+          <!-- Active Projects -->
+          <div id="dash-projects-section" class="hidden cb-card p-4 sm:p-5 rounded-2xl space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <h3 id="lbl-active-projects" class="text-base font-bold text-jp-text">Active Projects</h3>
+                <p id="lbl-active-projects-sub" class="text-xs text-jp-muted">Cover · budget progress</p>
+              </div>
+              <button type="button" id="btn-dash-new-project" class="btn-modal-secondary flex-shrink-0 text-xs">+ Project</button>
+            </div>
+            <div id="dash-projects" class="dash-trips-rail" role="list"></div>
+          </div>
+
           <div class="cb-card p-5 rounded-2xl" id="card-budget-jump">
             <div class="flex items-center justify-between gap-2 mb-3">
               <h3 id="lbl-category-budgets" class="text-base font-bold text-jp-text">🎯 Category Budgets</h3>
@@ -1418,6 +1431,16 @@
                     <div id="lbl-travel" class="text-sm font-bold text-jp-text">Travel Trips</div>
                     <div id="lbl-travel-sub" class="text-[11px] text-jp-muted">Sandboxes with locked rates</div>
                     <div id="settings-trips" class="flex flex-wrap gap-1 mt-1.5"></div>
+                  </div>
+                  <span class="text-jp-subtle text-lg flex-shrink-0">›</span>
+                </button>
+
+                <button type="button" id="btn-manage-projects" class="settings-row w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-white/80 transition">
+                  <span class="w-9 h-9 rounded-xl bg-violet-50 flex items-center justify-center text-base flex-shrink-0">📁</span>
+                  <div class="min-w-0 flex-1">
+                    <div id="lbl-projects" class="text-sm font-bold text-jp-text">Projects</div>
+                    <div id="lbl-projects-sub" class="text-[11px] text-jp-muted">Open-ended budgets for goals & spending</div>
+                    <div id="settings-projects" class="flex flex-wrap gap-1 mt-1.5"></div>
                   </div>
                   <span class="text-jp-subtle text-lg flex-shrink-0">›</span>
                 </button>
@@ -1708,7 +1731,7 @@
             <select id="tx-account" class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm"></select>
           </div>
           <div class="bg-[#FAF7F2] p-3 rounded-xl border border-jp-border space-y-2">
-            <label class="block text-[11px] font-semibold text-jp-muted" id="lbl-tx-trip">Trip (optional)</label>
+            <label class="block text-[11px] font-semibold text-jp-muted" id="lbl-tx-trip">Plan (optional)</label>
             <div id="tx-trip-chips" class="flex flex-wrap gap-1.5"></div>
             <select id="tx-trip" class="hidden" aria-hidden="true" tabindex="-1"></select>
             <div id="tx-trip-split-opts" class="hidden space-y-3 pt-1">
@@ -2798,7 +2821,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.6.1';
+    const APP_VERSION = 'CatButler-6.0.0';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -2827,6 +2850,20 @@
         expenseBreakdown: 'Expense Breakdown', recent: 'Recent (max 5)', viewAll: 'View All',
         noExpenses: 'No expenses this month.', noBudgets: 'No budgets set.', noRecent: 'No recent activity.', noTrips: 'No active trips.',
         members: 'Household Members', categoriesBudgets: 'Categories & Budgets', fxRates: 'FX Rates (vs 1 HKD)',
+
+        projects: 'Projects', activeProjects: 'Active Projects', addProject: 'Add project', editProject: 'Edit project', viewProject: 'View project',
+        manageProjects: 'Manage Projects', projectsSub: 'Open-ended budgets for goals & spending',
+        projectBasics: '1. Basic information', projectBasicsSub: 'Cover, name and start date',
+        projectBudgetStep: '2. Budget', projectBudgetStepSub: 'How much for this project?',
+        projectPeopleStep: '3. Participants', projectPeopleStepSub: 'Household members only',
+        projectReadyTitle: 'Project is ready', projectReadyMsg: 'You can open it and start tagging expenses or income.',
+        projectName: 'Project name *', projectStart: 'Start date', projectOpenEnded: 'Open-ended — runs until you mark it complete',
+        projectBudget: 'Budget', projectExclude: 'Exclude from regular monthly living budget',
+        projectCreate: 'Create project', projectComplete: 'Complete project', projectRestore: 'Restore to Active',
+        projectSpent: 'Spent', projectIncome: 'Income', projectNet: 'Net', projectNoTx: 'No transactions on this project yet.',
+        projectActive: 'Active', projectCompleted: 'Completed', planLabel: 'Plan', planNone: 'None',
+        noProjects: 'No active projects.', addExpenseToProject: 'Add expense',
+
         travelTrips: 'Travel Trips', recurringRules: 'Recurring Rules', pinSecurity: 'PIN & Security',
         dataBackup: 'Data & Backup', downloadJson: 'Download JSON', encryptedBackup: 'Encrypted Backup',
         restore: 'Restore', resetApp: 'Reset App', noPin: 'No PIN set', pinActive: 'PIN protection: ACTIVE',
@@ -3026,6 +3063,20 @@
         expenseBreakdown: '支出分佈', recent: '最近紀錄（最多5筆）', viewAll: '查看全部',
         noExpenses: '本月尚無支出。', noBudgets: '尚未設定預算。', noRecent: '暫無最近活動。', noTrips: '沒有進行中的旅程。',
         members: '家庭成員', categoriesBudgets: '類別與預算', fxRates: '匯率（相對 1 港元）',
+
+        projects: '專案', activeProjects: '進行中的專案', addProject: '新增專案', editProject: '編輯專案', viewProject: '檢視專案',
+        manageProjects: '管理專案', projectsSub: '開放式預算，追蹤目標與開支',
+        projectBasics: '1. 基本資料', projectBasicsSub: '封面、名稱與開始日期',
+        projectBudgetStep: '2. 預算', projectBudgetStepSub: '這個專案預算多少？',
+        projectPeopleStep: '3. 參與成員', projectPeopleStepSub: '僅限家庭成員',
+        projectReadyTitle: '專案已就緒', projectReadyMsg: '可以開啟專案並標記支出或收入。',
+        projectName: '專案名稱 *', projectStart: '開始日期', projectOpenEnded: '無結束日 — 直至你標記完成',
+        projectBudget: '預算', projectExclude: '不計入日常每月生活預算',
+        projectCreate: '建立專案', projectComplete: '完成專案', projectRestore: '恢復為進行中',
+        projectSpent: '已用', projectIncome: '收入', projectNet: '淨額', projectNoTx: '此專案尚無交易。',
+        projectActive: '進行中', projectCompleted: '已完成', planLabel: '計劃', planNone: '無',
+        noProjects: '沒有進行中的專案。', addExpenseToProject: '新增支出',
+
         travelTrips: '旅行專案', recurringRules: '循環規則', pinSecurity: 'PIN 與保安',
         dataBackup: '資料與備份', downloadJson: '下載 JSON', encryptedBackup: '加密備份',
         restore: '還原', resetApp: '重設應用', noPin: '未設定 PIN', pinActive: 'PIN 保護：已啟用',
@@ -3299,6 +3350,7 @@
       accounts: [],
       fixedDeposits: [],
       trips: [],
+      projects: [],
       transactions: [],
       recurringRules: [],
       dismissedTaskKeys: [],
@@ -3590,9 +3642,15 @@
       const excludeTripBudget = !!opts.excludeTripBudget;
 
       return state.transactions.filter(tx => {
-        if (excludeTripBudget && tx.tripId) {
-          const t = getTrip(tx.tripId);
-          if (t && t.excludeFromMonthlyBudget) return false;
+        if (excludeTripBudget) {
+          if (tx.tripId) {
+            const t = getTrip(tx.tripId);
+            if (t && t.excludeFromMonthlyBudget) return false;
+          }
+          if (tx.projectId) {
+            const p = getProject(tx.projectId);
+            if (p && p.excludeFromMonthlyBudget) return false;
+          }
         }
         if (trip && trip !== 'ALL') {
           if (trip === 'HOUSEHOLD' && tx.tripId) return false;
@@ -3682,6 +3740,7 @@
         accounts: state.accounts,
         fixedDeposits: state.fixedDeposits,
         trips: state.trips,
+        projects: state.projects || [],
         transactions: state.transactions,
         recurringRules: state.recurringRules,
         dismissedTaskKeys: state.dismissedTaskKeys,
@@ -3730,6 +3789,7 @@
           accounts: data.accounts || [],
           fixedDeposits: data.fixedDeposits || [],
           trips: data.trips || [],
+          projects: data.projects || [],
           transactions: data.transactions || [],
           recurringRules: data.recurringRules || [],
           dismissedTaskKeys: data.dismissedTaskKeys || [],
@@ -3827,7 +3887,311 @@
       if (changed) saveState();
     }
 
-    function isTripActive(tr) {
+
+    // ─── Projects (v6) ───────────────────────────────────────────
+    const PROJECT_COVER_COLORS = ['#EBC3A7','#F8F4EC','#D6B48E','#D9A796','#F3D5C8','#FAF6F0','#D9BA98','#E8B59B','#DFD3DF','#FAF7F2','#E2CCB2','#E8E1D5'];
+    function pickProjectCoverColor(seed) {
+      const s = String(seed || 'p');
+      let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return PROJECT_COVER_COLORS[h % PROJECT_COVER_COLORS.length];
+    }
+    function getProject(id) { return (state.projects || []).find(p => p.id === id) || null; }
+    function normalizeProjectStatus(s) {
+      const v = String(s || 'active').toLowerCase();
+      return v === 'completed' || v === 'archived' ? 'completed' : 'active';
+    }
+    function isProjectActive(p) { return p && normalizeProjectStatus(p.status) === 'active'; }
+    function ensureProjectCoverFields(p) {
+      if (!p) return p;
+      if (!p.emoji) p.emoji = '📁';
+      if (!p.coverColor) p.coverColor = pickProjectCoverColor(p.id || p.name);
+      if (p.coverImage == null) p.coverImage = '';
+      if (!p.coverPosition) p.coverPosition = '50% 50%';
+      if (!Array.isArray(p.memberIds)) p.memberIds = p.memberId ? [p.memberId] : [];
+      return p;
+    }
+    function computeProjectTotals(p) {
+      if (!p) return { spent: 0, income: 0, net: 0 };
+      let spent = 0, income = 0;
+      (state.transactions || []).forEach(tx => {
+        if (tx.projectId !== p.id) return;
+        const hkd = convertToHKD(tx.amount, tx.currency || state.baseCurrency || 'HKD', null);
+        if (tx.type === 'EXPENSE') spent += hkd;
+        else if (tx.type === 'INCOME') income += hkd;
+      });
+      return { spent, income, net: income - spent };
+    }
+    let projectWizardStep = 1;
+    let projectWizardMode = 'create';
+    let projectMembersSel = [];
+    let lastCreatedProjectId = null;
+    window.__projectCoverDraft = '';
+
+    function syncProjectCoverPreview() {
+      const img = document.getElementById('project-cover-preview-img');
+      const em = document.getElementById('project-cover-preview-emoji');
+      const src = window.__projectCoverDraft || '';
+      if (img) {
+        if (src) { img.src = src; img.classList.remove('hidden'); }
+        else { img.removeAttribute('src'); img.classList.add('hidden'); }
+      }
+      if (em) em.classList.toggle('hidden', !!src);
+    }
+
+    function setProjectWizardStep(step) {
+      projectWizardStep = step;
+      const isCreate = projectWizardMode === 'create';
+      const footC = document.getElementById('proj-wiz-footer-create');
+      const footE = document.getElementById('proj-wiz-footer-edit');
+      const dots = document.getElementById('project-wizard-dots-wrap');
+      const tc = document.getElementById('project-title-create');
+      const te = document.getElementById('project-title-edit');
+      document.querySelectorAll('.proj-wiz-step').forEach(el => el.classList.add('hidden'));
+      if (!isCreate) {
+        if (footC) footC.classList.add('hidden');
+        if (footE) footE.classList.remove('hidden');
+        if (dots) dots.classList.add('hidden');
+        ['proj-step-1','proj-step-2','proj-step-3'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('hidden'); });
+        if (tc) tc.classList.add('hidden');
+        if (te) { te.classList.remove('hidden'); te.textContent = t('editProject'); }
+        return;
+      }
+      if (footC) footC.classList.remove('hidden');
+      if (footE) footE.classList.add('hidden');
+      if (dots) dots.classList.remove('hidden');
+      const pane = document.getElementById('proj-step-' + Math.min(step, 4));
+      if (pane) pane.classList.remove('hidden');
+      document.querySelectorAll('#project-wizard-dots [data-proj-dot]').forEach(dot => {
+        const n = parseInt(dot.getAttribute('data-proj-dot'), 10);
+        dot.className = 'h-1 flex-1 rounded-full ' + (n <= Math.min(step, 4) ? 'bg-jp-terracotta' : 'bg-[#E8E1D5]');
+      });
+      if (tc) { tc.classList.remove('hidden'); tc.textContent = t('addProject'); }
+      if (te) te.classList.add('hidden');
+      const cancel = document.getElementById('btn-proj-wiz-cancel');
+      const back = document.getElementById('btn-proj-wiz-back');
+      const next = document.getElementById('btn-proj-wiz-next');
+      const done = document.getElementById('btn-proj-wiz-done');
+      if (cancel) cancel.classList.toggle('hidden', step !== 1);
+      if (back) { back.classList.toggle('hidden', step <= 1 || step >= 4); back.textContent = t('onboardBack'); }
+      if (next) {
+        next.classList.toggle('hidden', step >= 4);
+        next.textContent = step >= 3 ? t('projectCreate') : t('onboardNext');
+      }
+      if (done) { done.classList.toggle('hidden', step < 4); done.textContent = t('viewProject'); }
+    }
+
+    function renderProjectMemberChips() {
+      const box = document.getElementById('project-members');
+      if (!box) return;
+      box.innerHTML = '';
+      (state.members || []).filter(m => m.id !== 'common').forEach(m => {
+        const on = projectMembersSel.includes(m.id);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition ' + (on ? 'bg-jp-terracotta text-white border-jp-terracotta' : 'bg-white text-jp-text border-jp-border');
+        b.textContent = (m.avatar || '') + ' ' + (m.name || m.id);
+        b.onclick = () => {
+          if (on) projectMembersSel = projectMembersSel.filter(x => x !== m.id);
+          else projectMembersSel.push(m.id);
+          renderProjectMemberChips();
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function collectProjectRecord(id) {
+      const name = (document.getElementById('project-name')?.value || '').trim();
+      const budgetRaw = document.getElementById('project-budget')?.value || '0';
+      const budget = parseFloat(String(budgetRaw).replace(/,/g, '')) || 0;
+      const existing = id ? getProject(id) : null;
+      return {
+        id: id || ('proj_' + Date.now()),
+        name,
+        emoji: (document.getElementById('project-emoji')?.value || '📁').trim() || '📁',
+        startDate: document.getElementById('project-start')?.value || localDateStr(),
+        budgetHKD: budget,
+        excludeFromMonthlyBudget: !!(document.getElementById('project-exclude')?.checked),
+        memberIds: [...projectMembersSel],
+        coverImage: window.__projectCoverDraft || existing?.coverImage || '',
+        coverColor: existing?.coverColor || pickProjectCoverColor(name),
+        coverPosition: existing?.coverPosition || '50% 50%',
+        status: existing ? normalizeProjectStatus(existing.status) : 'active',
+        locked: existing ? !!existing.locked : false
+      };
+    }
+
+    function openProject(id, returnTo) {
+      const p = id ? ensureProjectCoverFields(getProject(id)) : null;
+      projectWizardMode = p ? 'edit' : 'create';
+      lastCreatedProjectId = null;
+      document.getElementById('project-id').value = p ? p.id : '';
+      document.getElementById('project-name').value = p ? p.name : '';
+      document.getElementById('project-emoji').value = p ? (p.emoji || '📁') : '📁';
+      document.getElementById('project-start').value = p ? (p.startDate || localDateStr()) : localDateStr();
+      const bud = document.getElementById('project-budget');
+      if (bud) bud.value = formatMoneyInput ? formatMoneyInput(p ? p.budgetHKD : 10000) : String(p ? p.budgetHKD : 10000);
+      const ex = document.getElementById('project-exclude');
+      if (ex) ex.checked = p ? !!p.excludeFromMonthlyBudget : true;
+      projectMembersSel = p && p.memberIds ? [...p.memberIds] : (state.members || []).filter(m => m.id !== 'common').map(m => m.id);
+      window.__projectCoverDraft = p && p.coverImage ? p.coverImage : '';
+      syncProjectCoverPreview();
+      renderProjectMemberChips();
+      setProjectWizardStep(1);
+      showModal('modal-project');
+      window.__projectReturnTo = returnTo || null;
+    }
+
+    function openProjectDetail(id) {
+      const p = ensureProjectCoverFields(getProject(id));
+      if (!p) return;
+      const zh = state.lang === 'zh';
+      const titleEl = document.getElementById('project-detail-title');
+      if (titleEl) { titleEl.textContent = p.name || t('projects'); titleEl.style.color = '#fff'; titleEl.style.fontWeight = '800'; }
+      const sub = document.getElementById('project-detail-sub');
+      if (sub) sub.textContent = (p.startDate || '') + (zh ? ' · 開放式' : ' · Open-ended');
+      const emojiEl = document.getElementById('project-detail-cover-emoji');
+      if (emojiEl) emojiEl.textContent = p.emoji || '📁';
+      const imgEl = document.getElementById('project-detail-cover-img');
+      const fb = document.getElementById('project-detail-cover-fallback');
+      const hero = document.getElementById('project-detail-hero');
+      if (p.coverImage) {
+        if (imgEl) { imgEl.src = p.coverImage; imgEl.classList.remove('hidden'); }
+        if (fb) fb.classList.add('hidden');
+      } else {
+        if (imgEl) { imgEl.removeAttribute('src'); imgEl.classList.add('hidden'); }
+        if (fb) fb.classList.remove('hidden');
+        if (hero) hero.style.background = p.coverColor || pickProjectCoverColor(p.id);
+      }
+      const isDone = normalizeProjectStatus(p.status) === 'completed';
+      const badge = document.getElementById('project-detail-status-badge');
+      if (badge) {
+        badge.textContent = isDone ? t('projectCompleted') : t('projectActive');
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold ' + (isDone ? 'bg-[#F0EAE4] text-jp-muted' : 'bg-white/90 text-jp-terracotta');
+      }
+      const tot = computeProjectTotals(p);
+      const budget = Number(p.budgetHKD) || 0;
+      const left = budget - tot.spent;
+      document.getElementById('project-detail-spent').textContent = formatMoney(tot.spent);
+      const leftEl = document.getElementById('project-detail-left');
+      leftEl.textContent = formatMoney(left);
+      leftEl.className = 'text-lg font-extrabold ' + (left >= 0 ? 'text-jp-sage' : 'text-rose-600');
+      document.getElementById('project-detail-income').textContent = formatMoney(tot.income);
+      const netEl = document.getElementById('project-detail-net');
+      netEl.textContent = formatMoney(tot.net);
+      netEl.className = 'text-lg font-extrabold ' + (tot.net >= 0 ? 'text-jp-sage' : 'text-rose-600');
+      const pct = budget > 0 ? Math.round((tot.spent / budget) * 100) : 0;
+      const bar = document.getElementById('project-detail-bar');
+      if (bar) { bar.style.width = Math.min(100, Math.max(0, pct)) + '%'; bar.style.background = pct > 100 ? '#D95368' : '#8B6B8F'; }
+      const pctEl = document.getElementById('project-detail-pct');
+      if (pctEl) pctEl.textContent = budget > 0 ? (pct + '% ' + (zh ? '已用' : 'of budget')) : '';
+      const txEl = document.getElementById('project-detail-txs');
+      txEl.innerHTML = '';
+      const txs = (state.transactions || []).filter(tx => tx.projectId === id);
+      if (!txs.length) txEl.innerHTML = '<p class="text-xs text-jp-subtle">' + t('projectNoTx') + '</p>';
+      else {
+        [...txs].sort((a,b) => String(b.date).localeCompare(String(a.date))).forEach(tx => {
+          const cat = getCategory(tx.categoryId) || {};
+          const row = document.createElement('div');
+          row.className = 'flex justify-between py-2 border-b border-jp-border/40 text-xs cursor-pointer hover:bg-[#FAF7F2]';
+          const sign = tx.type === 'INCOME' ? '+' : (tx.type === 'EXPENSE' ? '-' : '');
+          row.innerHTML = `<span>${escHtml(cat.icon || '📝')} ${escHtml(tx.note || cat.name || tx.type)} <span class="text-jp-muted">${escHtml(tx.date)}</span></span><span class="font-bold ${tx.type==='INCOME'?'text-jp-sage':''}">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</span>`;
+          row.onclick = () => { hideModal('modal-project-detail'); setTimeout(() => openTx(tx.id), 200); };
+          txEl.appendChild(row);
+        });
+      }
+      const btnC = document.getElementById('btn-project-detail-complete');
+      const btnR = document.getElementById('btn-project-detail-restore');
+      if (btnC) btnC.classList.toggle('hidden', isDone);
+      if (btnR) btnR.classList.toggle('hidden', !isDone);
+      window.__currentProjectId = id;
+      showModal('modal-project-detail');
+    }
+
+    let projectsListTab = 'active';
+    function renderProjectsListBody() {
+      const list = document.getElementById('projects-list');
+      if (!list) return;
+      list.innerHTML = '';
+      const filtered = (state.projects || []).filter(p => normalizeProjectStatus(p.status) === (projectsListTab === 'completed' ? 'completed' : 'active'));
+      if (!filtered.length) {
+        list.innerHTML = `<p class="text-xs text-jp-subtle text-center py-6">${state.lang==='zh'?'此分類尚無專案。':'No projects in this tab.'}</p>`;
+        return;
+      }
+      filtered.sort((a,b) => String(b.startDate||'').localeCompare(String(a.startDate||''))).forEach(p => {
+        ensureProjectCoverFields(p);
+        const tot = computeProjectTotals(p);
+        const row = document.createElement('div');
+        row.className = 'flex justify-between items-center gap-2 p-3 bg-[#FAF7F2] rounded-xl border border-jp-border';
+        row.innerHTML = `<div class="min-w-0 flex-1 cursor-pointer" data-pview="${escHtml(p.id)}"><div class="text-sm font-bold truncate">${escHtml(p.emoji||'📁')} ${escHtml(p.name)}</div><div class="text-[11px] text-jp-muted">${escHtml(formatMoney(tot.spent))} / ${escHtml(formatMoney(p.budgetHKD||0))}</div></div>
+          <button type="button" class="px-2.5 py-1 text-xs border border-jp-border bg-white rounded-lg" data-pedit="${escHtml(p.id)}">${escHtml(t('edit'))}</button>`;
+        list.appendChild(row);
+      });
+      list.querySelectorAll('[data-pview]').forEach(b => b.onclick = () => {
+        hideModal('modal-projects-list');
+        setTimeout(() => openProjectDetail(b.getAttribute('data-pview')), 220);
+      });
+      list.querySelectorAll('[data-pedit]').forEach(b => b.onclick = () => {
+        hideModal('modal-projects-list');
+        setTimeout(() => openProject(b.getAttribute('data-pedit'), openProjectsListModal), 220);
+      });
+    }
+    function openProjectsListModal() {
+      const title = document.getElementById('modal-projects-list-title');
+      if (title) title.textContent = t('projects');
+      const a = document.getElementById('tab-projects-active');
+      const c = document.getElementById('tab-projects-completed');
+      if (a) a.textContent = t('projectActive');
+      if (c) c.textContent = t('projectCompleted');
+      renderProjectsListBody();
+      showModal('modal-projects-list');
+    }
+
+    function renderDashProjects() {
+      const section = document.getElementById('dash-projects-section');
+      const el = document.getElementById('dash-projects');
+      if (!section || !el) return;
+      const active = (state.projects || []).filter(isProjectActive);
+      if (!active.length) {
+        section.classList.add('hidden');
+        return;
+      }
+      section.classList.remove('hidden');
+      el.className = 'dash-trips-rail';
+      el.style.display = 'flex';
+      el.innerHTML = '';
+      const zh = state.lang === 'zh';
+      active.forEach(p => {
+        ensureProjectCoverFields(p);
+        const tot = computeProjectTotals(p);
+        const budget = Number(p.budgetHKD) || 0;
+        const pct = budget > 0 ? Math.min(999, Math.round((tot.spent / budget) * 100)) : 0;
+        const barW = budget > 0 ? Math.min(100, pct) : 0;
+        let barColor = '#8B6B8F';
+        if (pct > 100) barColor = '#D95368';
+        else if (pct >= 80) barColor = '#F5B718';
+        const bgStyle = p.coverImage
+          ? `background-image:url('${String(p.coverImage).replace(/'/g, "\\'")}');background-size:cover;background-position:${p.coverPosition||'50% 50%'};`
+          : `background:${p.coverColor || pickProjectCoverColor(p.id)};`;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'dash-trip-card focus:outline-none focus:ring-2 focus:ring-jp-terracotta/40';
+        card.style.cssText = 'flex:0 0 auto;width:15.5rem;max-width:78vw;scroll-snap-align:start';
+        card.innerHTML = `
+          <div class="cover" style="${bgStyle}">
+            <span class="cover-badge">${escHtml(p.emoji||'📁')} ${escHtml(p.name||'')}</span>
+            <span class="cover-pct">${budget > 0 ? (pct + '%') : ''}</span>
+          </div>
+          <div class="body">
+            <div class="title truncate">${escHtml(p.name||'')}</div>
+            <div class="sub truncate">${zh?'已用':'Spent'} ${escHtml(formatMoney(tot.spent))}</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${barW}%;background:${barColor}"></div></div>
+          </div>`;
+        card.onclick = (e) => { e.preventDefault(); try { openProjectDetail(p.id); } catch (err) { console.error(err); } };
+        el.appendChild(card);
+      });
+    }
+
+        function isTripActive(tr) {
       return tr && normalizeTripStatus(tr.status) === 'active';
     }
 
@@ -3953,6 +4317,7 @@
       state.accounts = [];
       state.fixedDeposits = [];
       state.trips = [];
+      state.projects = [];
       state.transactions = [];
       state.recurringRules = [];
       state.dismissedTaskKeys = [];
@@ -4025,6 +4390,25 @@
         { id: 'fd_demo_2', bank: 'BOC Hong Kong', principal: 60000, currency: 'HKD', expectedReturn: 1120, memberId: 'mem_mom', memberIds: ['mem_mom'], startDate: fmtOffset(-25), dueDate: fmtOffset(65), notes: zh ? '半年定存' : '6-month FD', settled: false }
       ];
 
+
+      // 5b. Demo Project (open-ended)
+      state.projects = [
+        {
+          id: 'proj_demo_home',
+          name: zh ? '家居更新' : 'Home Refresh',
+          emoji: '🛋️',
+          startDate: fmtOffset(-40),
+          budgetHKD: 30000,
+          excludeFromMonthlyBudget: true,
+          memberIds: ['mem_dad', 'mem_mom'],
+          coverImage: '',
+          coverColor: '#E8B59B',
+          coverPosition: '50% 50%',
+          status: 'active',
+          locked: false
+        }
+      ];
+
       // 5. Active Travel Trip with Locked FX
       state.trips = [
         {
@@ -4068,7 +4452,10 @@
 
         // Active Trip Expenses (JPY, excluded from monthly living budget)
         { id: 'tx_demo_t1', type: 'EXPENSE', amount: 18500, currency: 'JPY', categoryId: 'cat_food', accountId: 'acc_card_red', date: fmtOffset(-1), time: '12:40', note: zh ? '築地壽司午餐' : 'Tsukiji Sushi Lunch', memberIds: ['mem_dad', 'mem_mom', 'mem_kid'], tripId: 'trip_demo_tyo' },
-        { id: 'tx_demo_t2', type: 'EXPENSE', amount: 42000, currency: 'JPY', categoryId: 'cat_shopping', accountId: 'acc_card_red', date: fmtOffset(0), time: '15:10', note: zh ? '藥妝及手信' : 'Souvenirs & Pharmacy', memberIds: ['mem_mom'], tripId: 'trip_demo_tyo' }
+        { id: 'tx_demo_t2', type: 'EXPENSE', amount: 42000, currency: 'JPY', categoryId: 'cat_shopping', accountId: 'acc_card_red', date: fmtOffset(0), time: '15:10', note: zh ? '藥妝及手信' : 'Souvenirs & Pharmacy', memberIds: ['mem_mom'], tripId: 'trip_demo_tyo' },
+        { id: 'tx_demo_proj1', type: 'EXPENSE', amount: 4800, currency: 'HKD', categoryId: 'cat_shopping', accountId: 'acc_hsbc', date: curMonthDay(5), time: '14:00', note: zh ? '油漆材料' : 'Paint & supplies', memberIds: ['mem_dad'], tripId: null, projectId: 'proj_demo_home' },
+        { id: 'tx_demo_proj2', type: 'EXPENSE', amount: 12000, currency: 'HKD', categoryId: 'cat_housing', accountId: 'acc_hsbc', date: curMonthDay(8), time: '11:00', note: zh ? '木工訂金' : 'Carpentry deposit', memberIds: ['mem_dad', 'mem_mom'], tripId: null, projectId: 'proj_demo_home' },
+        { id: 'tx_demo_proj3', type: 'INCOME', amount: 2000, currency: 'HKD', categoryId: 'cat_other_inc', accountId: 'acc_hsbc', date: curMonthDay(9), time: '16:00', note: zh ? '舊家具轉售' : 'Sold old furniture', memberIds: ['mem_mom'], tripId: null, projectId: 'proj_demo_home' }
       ];
 
       // 7. Recurring Rules (Salary already completed this month; Allowance due in 1d & Streaming due in 2d -> appear in Due Tasks)
@@ -5235,12 +5622,15 @@
       const tripEmpty = document.getElementById('dash-trips-empty');
       const active = (state.trips || []).filter(t => isTripActive(t));
       if (tripSection) {
+        if (!active.length) {
+          tripSection.classList.add('hidden');
+        } else {
         tripSection.classList.remove('hidden');
-        if (tripEmpty) tripEmpty.classList.toggle('hidden', active.length > 0);
+        if (tripEmpty) tripEmpty.classList.add('hidden');
         if (tripEl) {
-          tripEl.classList.toggle('hidden', !active.length);
+          tripEl.classList.remove('hidden');
           tripEl.classList.add('dash-trips-rail');
-          tripEl.style.display = active.length ? 'flex' : 'none';
+          tripEl.style.display = 'flex';
           tripEl.innerHTML = '';
           active.forEach(tr => {
             ensureTripCoverFields(tr);
@@ -5292,7 +5682,9 @@
             tripEl.appendChild(card);
           });
         }
+        }
       }
+      try { renderDashProjects(); } catch (e) { console.warn(e); }
     }
 
     let monthPickerViewYear = new Date().getFullYear();
@@ -5807,12 +6199,19 @@
       fillGroupedAccountsSelect(document.getElementById('tx-account'), tx?.accountId, null, order, txMembers);
       fillGroupedAccountsSelect(document.getElementById('tx-from'), tx?.fromAccountId, null, order, txMembers);
       fillGroupedAccountsSelect(document.getElementById('tx-to'), tx?.toAccountId, null, order, txMembers);
-      // Trip options: chip-eligible active trips + current trip if editing archived
-      // New records always default to None (household) — never auto-link to an active trip
+      // Plan: trips + projects (one max). Values: "" | "t:<id>" | "p:<id>"
       const tripChoices = state.trips.filter(t => isTripChipEligible(t) || (tx && tx.tripId === t.id));
-      let selectedTripId = tx?.tripId || (window.__returnToTripId || '');
+      const projectChoices = (state.projects || []).filter(p => isProjectActive(p) || (tx && tx.projectId === p.id));
+      let selectedPlan = '';
+      if (tx && tx.projectId) selectedPlan = 'p:' + tx.projectId;
+      else if (tx && tx.tripId) selectedPlan = 't:' + tx.tripId;
+      else if (window.__returnToProjectId) selectedPlan = 'p:' + window.__returnToProjectId;
+      else if (window.__returnToTripId) selectedPlan = 't:' + window.__returnToTripId;
       const tripSel = document.getElementById('tx-trip');
-      fillSelect(tripSel, [{ id: '', name: state.lang === 'zh' ? '無（家庭）' : 'None (Household)' }, ...tripChoices], t => t.id, t => t.name || t.id, selectedTripId);
+      const planOptions = [{ id: '', name: state.lang === 'zh' ? '無（家庭）' : 'None (Household)' }];
+      tripChoices.forEach(tr => planOptions.push({ id: 't:' + tr.id, name: '✈️ ' + (tr.name || tr.id) }));
+      projectChoices.forEach(pr => planOptions.push({ id: 'p:' + pr.id, name: (pr.emoji || '📁') + ' ' + (pr.name || pr.id) }));
+      fillSelect(tripSel, planOptions, o => o.id, o => o.name, selectedPlan);
       const renderTxTripChips = () => {
         const box = document.getElementById('tx-trip-chips');
         if (!box) return;
@@ -5824,18 +6223,21 @@
           const on = (tripSel.value || '') === id;
           b.className = 'px-2.5 py-1 rounded-xl text-[11px] font-bold border transition ' + (on ? 'bg-jp-terracotta text-white border-jp-terracotta' : 'bg-white text-jp-text border-jp-border');
           b.textContent = label;
-          b.onclick = () => { tripSel.value = id; renderTxTripChips(); syncTxTripSplitOpts(); };
+          b.onclick = () => { tripSel.value = id; renderTxTripChips();
+      window.__returnToProjectId = null; syncTxTripSplitOpts(); };
           box.appendChild(b);
         };
         mk('', state.lang === 'zh' ? '無' : 'None');
-        tripChoices.forEach(tr => mk(tr.id, tr.name || tr.id));
+        tripChoices.forEach(tr => mk('t:' + tr.id, '✈️ ' + (tr.name || tr.id)));
+        projectChoices.forEach(pr => mk('p:' + pr.id, (pr.emoji || '📁') + ' ' + (pr.name || pr.id)));
       };
       // Payer keys use trip party keys: m:<id> or g:<id>
       txPayerKeys = [];
       txSplitKeys = [];
       const syncTxTripSplitOpts = () => {
         const wrap = document.getElementById('tx-trip-split-opts');
-        const tid = tripSel.value || '';
+        const planVal = tripSel.value || '';
+        const tid = planVal.startsWith('t:') ? planVal.slice(2) : '';
         if (wrap) wrap.classList.toggle('hidden', !tid || txType === 'TRANSFER');
         if (!tid) return;
         const tr = getTrip(tid);
@@ -8317,7 +8719,11 @@
           const amount = parseMoneyInput(document.getElementById('tx-amount').value);
           const categoryId = document.getElementById('tx-category').value;
           const accountId = document.getElementById('tx-account').value;
-          const tripId = document.getElementById('tx-trip').value || null;
+          const planRaw = document.getElementById('tx-trip').value || '';
+          let tripId = null, projectId = null;
+          if (planRaw.startsWith('t:')) tripId = planRaw.slice(2);
+          else if (planRaw.startsWith('p:')) projectId = planRaw.slice(2);
+          else if (planRaw && !planRaw.includes(':')) tripId = planRaw; // legacy
           const acc = getAccount(accountId);
           if (!(amount > 0)) {
             toast(state.lang === 'zh' ? '請輸入大於 0 的金額' : 'Please enter an amount greater than 0', 'error');
@@ -8365,7 +8771,7 @@
           }
           rec = {
             id: id || uid('tx'), type: txType, amount, categoryId, accountId,
-            currency: acc.currency || 'HKD', date, time, note, memberIds: [...txMembers], tripId,
+            currency: acc.currency || 'HKD', date, time, note, memberIds: [...txMembers], tripId, projectId,
             excludeFromTripSplit, tripPaidBy, tripPaidByIds, tripSplitIds
           };
         }
@@ -8911,6 +9317,103 @@
       const _el_42 = document.getElementById('btn-manage-trips');
       if (_el_42) _el_42.onclick = () => openTripsListModal();
       const _el_43 = document.getElementById('btn-add-trip');
+
+      // Projects wiring
+      const _btnManageProj = document.getElementById('btn-manage-projects');
+      if (_btnManageProj) _btnManageProj.onclick = () => openProjectsListModal();
+      const _btnDashProj = document.getElementById('btn-dash-new-project');
+      if (_btnDashProj) _btnDashProj.onclick = () => openProject(null);
+      const _btnAddProj = document.getElementById('btn-add-project');
+      if (_btnAddProj) _btnAddProj.onclick = () => { hideModal('modal-projects-list'); setTimeout(() => openProject(null, openProjectsListModal), 220); };
+      const _tabPA = document.getElementById('tab-projects-active');
+      const _tabPC = document.getElementById('tab-projects-completed');
+      if (_tabPA) _tabPA.onclick = () => { projectsListTab = 'active'; renderProjectsListBody(); };
+      if (_tabPC) _tabPC.onclick = () => { projectsListTab = 'completed'; renderProjectsListBody(); };
+      const _projNext = document.getElementById('btn-proj-wiz-next');
+      if (_projNext) _projNext.onclick = () => {
+        if (projectWizardStep === 1) {
+          const name = (document.getElementById('project-name')?.value || '').trim();
+          if (!name) { toast(state.lang==='zh'?'請輸入專案名稱':'Please enter a project name', 'error'); return; }
+        }
+        if (projectWizardStep === 3) {
+          // create
+          const rec = collectProjectRecord(null);
+          if (!rec.name) return;
+          state.projects = state.projects || [];
+          state.projects.push(rec);
+          lastCreatedProjectId = rec.id;
+          saveState(); renderAll();
+          setProjectWizardStep(4);
+          return;
+        }
+        setProjectWizardStep(projectWizardStep + 1);
+      };
+      const _projBack = document.getElementById('btn-proj-wiz-back');
+      if (_projBack) _projBack.onclick = () => { if (projectWizardStep > 1) setProjectWizardStep(projectWizardStep - 1); };
+      const _projDone = document.getElementById('btn-proj-wiz-done');
+      if (_projDone) _projDone.onclick = () => {
+        hideModal('modal-project');
+        if (lastCreatedProjectId) setTimeout(() => openProjectDetail(lastCreatedProjectId), 220);
+      };
+      const _projSave = document.getElementById('btn-proj-wiz-save');
+      if (_projSave) _projSave.onclick = () => {
+        const id = document.getElementById('project-id').value;
+        const rec = collectProjectRecord(id);
+        if (!rec.name) { toast(state.lang==='zh'?'請輸入專案名稱':'Please enter a project name', 'error'); return; }
+        const idx = (state.projects || []).findIndex(p => p.id === id);
+        if (idx >= 0) state.projects[idx] = { ...state.projects[idx], ...rec };
+        else { state.projects = state.projects || []; state.projects.push(rec); }
+        saveState(); renderAll(); hideModal('modal-project'); toast(t('saved'), 'success');
+        if (typeof window.__projectReturnTo === 'function') setTimeout(window.__projectReturnTo, 200);
+      };
+      const _projDel = document.getElementById('btn-project-delete');
+      if (_projDel) _projDel.onclick = () => {
+        const id = document.getElementById('project-id').value;
+        confirmDialog({
+          title: state.lang==='zh'?'刪除專案':'Delete project',
+          message: state.lang==='zh'?'交易會保留但取消專案標記。':'Transactions stay; project tag will be cleared.',
+          onOk: () => {
+            state.projects = (state.projects || []).filter(p => p.id !== id);
+            (state.transactions || []).forEach(tx => { if (tx.projectId === id) tx.projectId = null; });
+            saveState(); renderAll(); hideModal('modal-project'); toast(t('deleted'), 'info');
+          }
+        });
+      };
+      const _pCover = document.getElementById('project-cover-file');
+      if (_pCover) _pCover.onchange = async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try {
+          window.__projectCoverDraft = await readImageAsDataURL(f, 1000, 0.75);
+          syncProjectCoverPreview();
+        } catch (err) { console.warn(err); }
+      };
+      const _pdEdit = document.getElementById('btn-project-detail-edit');
+      if (_pdEdit) _pdEdit.onclick = () => {
+        const id = window.__currentProjectId;
+        hideModal('modal-project-detail');
+        setTimeout(() => openProject(id), 220);
+      };
+      const _pdComplete = document.getElementById('btn-project-detail-complete');
+      if (_pdComplete) _pdComplete.onclick = () => {
+        const p = getProject(window.__currentProjectId);
+        if (!p) return;
+        p.status = 'completed';
+        saveState(); openProjectDetail(p.id); renderAll(); toast(state.lang==='zh'?'已完成':'Completed', 'success');
+      };
+      const _pdRestore = document.getElementById('btn-project-detail-restore');
+      if (_pdRestore) _pdRestore.onclick = () => {
+        const p = getProject(window.__currentProjectId);
+        if (!p) return;
+        p.status = 'active';
+        saveState(); openProjectDetail(p.id); renderAll();
+      };
+      const _pdAdd = document.getElementById('btn-project-detail-add-tx');
+      if (_pdAdd) _pdAdd.onclick = () => {
+        window.__returnToProjectId = window.__currentProjectId;
+        hideModal('modal-project-detail');
+        setTimeout(() => openTx(null), 220);
+      };
       if (_el_43) _el_43.onclick = () => {
         hideModal('modal-trips-list');
         setTimeout(() => openTrip(null, openTripsListModal), 220);
@@ -9555,6 +10058,9 @@
       Lset('lbl-recent', 'recent');
       Lset('lbl-category-budgets', 'categoryBudgets');
       Lset('btn-dash-manage-budgets', 'manageArrow');
+      Lset('lbl-active-projects', 'activeProjects');
+      Lset('lbl-projects', 'projects');
+      Lset('lbl-projects-sub', 'projectsSub');
       Lset('lbl-active-trips', 'activeTrips');
       Lset('lbl-active-trips-sub', 'tripsSub');
       Lset('lbl-liquid-assets', 'liquidAssets');
@@ -10238,5 +10744,175 @@ async function init() {
     document.addEventListener('DOMContentLoaded', init);
   })();
   </script>
+
+  <!-- PROJECTS LIST -->
+  <div id="modal-projects-list" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+    <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden max-h-[85vh] flex flex-col sheet-modal mx-auto">
+      <div class="sheet-modal-header header-row">
+        <h3 id="modal-projects-list-title" class="text-[17px] font-semibold text-jp-text truncate">Projects</h3>
+        <button type="button" data-close="modal-projects-list" class="w-8 h-8 rounded-full bg-[#F0EAE4] text-jp-muted flex items-center justify-center text-lg font-bold">&times;</button>
+      </div>
+      <div class="px-4 py-2 flex gap-2 border-b border-jp-border bg-[#FAF7F2]">
+        <button type="button" id="tab-projects-active" class="px-3 py-1.5 rounded-lg text-xs font-bold border bg-white shadow-sm border-jp-border">Active</button>
+        <button type="button" id="tab-projects-completed" class="px-3 py-1.5 rounded-lg text-xs font-bold border text-jp-muted border-transparent">Completed</button>
+        <button type="button" id="btn-add-project" class="ml-auto btn-modal-primary text-xs">+ Add</button>
+      </div>
+      <div id="projects-list" class="p-4 overflow-y-auto flex-1 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- PROJECT WIZARD / EDIT -->
+  <div id="modal-project" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+    <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col sheet-modal mx-auto">
+      <div class="flex-shrink-0 border-b border-jp-border bg-[#FFFCFA]">
+        <div class="sheet-modal-header header-row !border-b-0">
+          <h3 id="project-title-create" class="text-[17px] font-semibold text-jp-text truncate">Add project</h3>
+          <h3 id="project-title-edit" class="hidden text-[17px] font-semibold text-jp-text truncate">Edit project</h3>
+          <button type="button" data-close="modal-project" class="w-8 h-8 rounded-full bg-[#F0EAE4] text-jp-muted flex items-center justify-center text-lg font-bold">&times;</button>
+        </div>
+        <div id="project-wizard-dots-wrap" class="px-4 pb-3">
+          <div id="project-wizard-dots" class="flex gap-1.5">
+            <span data-proj-dot="1" class="h-1 flex-1 rounded-full bg-jp-terracotta"></span>
+            <span data-proj-dot="2" class="h-1 flex-1 rounded-full bg-[#E8E1D5]"></span>
+            <span data-proj-dot="3" class="h-1 flex-1 rounded-full bg-[#E8E1D5]"></span>
+            <span data-proj-dot="4" class="h-1 flex-1 rounded-full bg-[#E8E1D5]"></span>
+          </div>
+        </div>
+      </div>
+      <form id="form-project" class="flex-1 flex flex-col min-h-0">
+        <input type="hidden" id="project-id">
+        <input type="hidden" id="project-cover-data" value="">
+        <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 sheet-modal-body bg-[#FFFCFA]">
+          <div id="proj-step-1" class="proj-wiz-step space-y-4">
+            <div>
+              <h4 class="text-sm font-bold text-jp-text" id="lbl-proj-step1-title">1. Basic information</h4>
+              <p class="text-xs text-jp-muted mt-0.5" id="lbl-proj-step1-sub">Cover, name and start date</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-jp-muted mb-1.5">Cover image</label>
+              <div id="project-cover-preview" class="relative w-full max-w-[14rem] mx-auto aspect-square rounded-2xl overflow-hidden border border-jp-border bg-[#DFD3DF] flex items-center justify-center">
+                <img id="project-cover-preview-img" class="absolute inset-0 w-full h-full object-cover hidden" alt=""/>
+                <span id="project-cover-preview-emoji" class="text-5xl relative z-[1]">📁</span>
+              </div>
+              <div class="mt-2 flex flex-wrap items-center gap-2">
+                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-jp-border bg-white text-xs font-semibold text-jp-terracotta cursor-pointer">
+                  <input type="file" id="project-cover-file" accept="image/*" class="hidden"/>
+                  <span>+ Upload cover</span>
+                </label>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-jp-muted mb-1" id="lbl-project-name">Project name *</label>
+              <input type="text" id="project-name" required class="w-full px-4 py-3 bg-[#FAF7F2] border border-jp-border rounded-2xl text-sm font-semibold" placeholder="Home refresh">
+            </div>
+            <div class="grid grid-cols-[4.5rem_1fr] gap-3">
+              <div>
+                <label class="block text-xs font-bold text-jp-muted mb-1">Emoji</label>
+                <input type="text" id="project-emoji" maxlength="8" class="w-full px-2 py-3 bg-[#FAF7F2] border border-jp-border rounded-2xl text-center text-xl" value="📁">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-jp-muted mb-1" id="lbl-project-start">Start date</label>
+                <input type="date" id="project-start" required class="w-full px-3 py-3 bg-[#FAF7F2] border border-jp-border rounded-2xl text-xs">
+              </div>
+            </div>
+            <p class="text-[11px] text-jp-muted" id="lbl-project-open">Open-ended — runs until you mark it complete</p>
+          </div>
+          <div id="proj-step-2" class="proj-wiz-step hidden space-y-4">
+            <div>
+              <h4 class="text-sm font-bold text-jp-text" id="lbl-proj-step2-title">2. Budget</h4>
+              <p class="text-xs text-jp-muted mt-0.5" id="lbl-proj-step2-sub">How much for this project?</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-jp-muted mb-1" id="lbl-project-budget">Budget</label>
+              <input type="text" inputmode="decimal" data-money="1" id="project-budget" class="w-full px-4 py-3.5 bg-[#FAF7F2] border border-jp-border rounded-2xl text-base font-extrabold" value="10,000.00">
+            </div>
+            <label class="flex items-start gap-2 bg-[#FAF7F2] p-3 rounded-2xl border border-jp-border">
+              <input type="checkbox" id="project-exclude" checked class="mt-0.5">
+              <span class="text-xs font-semibold text-jp-text" id="lbl-project-exclude">Exclude from regular monthly living budget</span>
+            </label>
+          </div>
+          <div id="proj-step-3" class="proj-wiz-step hidden space-y-4">
+            <div>
+              <h4 class="text-sm font-bold text-jp-text" id="lbl-proj-step3-title">3. Participants</h4>
+              <p class="text-xs text-jp-muted mt-0.5" id="lbl-proj-step3-sub">Household members only</p>
+            </div>
+            <div id="project-members" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div id="proj-step-4" class="proj-wiz-step hidden space-y-4 text-center py-8">
+            <div class="text-5xl">✅</div>
+            <h4 class="text-base font-bold text-jp-text" id="project-success-title">Project is ready</h4>
+            <p class="text-xs text-jp-muted" id="project-success-msg">You can open it and start tagging expenses or income.</p>
+          </div>
+        </div>
+        <div id="proj-wiz-footer-create" class="p-4 border-t border-jp-border flex items-center gap-2 bg-[#FAF7F2] flex-shrink-0">
+          <button type="button" data-close="modal-project" id="btn-proj-wiz-cancel" class="btn-modal-secondary">Cancel</button>
+          <button type="button" id="btn-proj-wiz-back" class="btn-modal-secondary hidden">Back</button>
+          <button type="button" id="btn-proj-wiz-next" class="btn-modal-primary ml-auto">Next</button>
+          <button type="button" id="btn-proj-wiz-done" class="btn-modal-primary mx-auto hidden">View project</button>
+        </div>
+        <div id="proj-wiz-footer-edit" class="sheet-modal-footer hidden items-center gap-2 flex-shrink-0">
+          <button type="button" id="btn-project-delete" class="btn-modal-danger">Delete</button>
+          <button type="button" data-close="modal-project" class="btn-modal-secondary ml-auto">Cancel</button>
+          <button type="button" id="btn-proj-wiz-save" class="btn-modal-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PROJECT DETAIL -->
+  <div id="modal-project-detail" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+    <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col sheet-modal mx-auto">
+      <div id="project-detail-hero" class="relative flex-shrink-0 mx-3 mt-3 sm:mx-4 sm:mt-4 aspect-square max-h-[min(40vh,22rem)] rounded-2xl bg-[#DFD3DF] overflow-hidden">
+        <img id="project-detail-cover-img" alt="" class="absolute inset-0 w-full h-full object-cover hidden"/>
+        <div id="project-detail-cover-fallback" class="absolute inset-0 flex items-center justify-center">
+          <span id="project-detail-cover-emoji" class="text-6xl">📁</span>
+        </div>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent pointer-events-none"></div>
+        <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10">
+          <button type="button" data-close="modal-project-detail" class="w-9 h-9 rounded-full bg-white/90 text-jp-text flex items-center justify-center text-lg font-bold shadow-sm">&times;</button>
+          <button type="button" id="btn-project-detail-edit" class="h-9 px-3 rounded-full bg-white/90 text-[11px] font-bold text-jp-terracotta shadow-sm">Edit</button>
+        </div>
+        <div class="absolute bottom-3 left-4 right-4 z-10">
+          <span id="project-detail-status-badge" class="px-2 py-0.5 rounded-full bg-white/90 text-jp-terracotta text-[10px] font-bold">Active</span>
+          <h3 id="project-detail-title" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight drop-shadow-md truncate mt-1">Project</h3>
+          <p id="project-detail-sub" class="text-[11px] text-white/90 mt-0.5"></p>
+        </div>
+      </div>
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 sheet-modal-body">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-[#FAF7F2] p-3.5 rounded-2xl border border-jp-border">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-jp-muted" id="lbl-proj-det-spent">Spent</div>
+            <div id="project-detail-spent" class="text-lg font-extrabold text-jp-text mt-0.5">$0</div>
+          </div>
+          <div class="bg-[#FAF7F2] p-3.5 rounded-2xl border border-jp-border">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-jp-muted" id="lbl-proj-det-left">Budget left</div>
+            <div id="project-detail-left" class="text-lg font-extrabold text-jp-sage mt-0.5">$0</div>
+          </div>
+          <div class="bg-[#FAF7F2] p-3.5 rounded-2xl border border-jp-border">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-jp-muted" id="lbl-proj-det-income">Income</div>
+            <div id="project-detail-income" class="text-lg font-extrabold text-jp-text mt-0.5">$0</div>
+          </div>
+          <div class="bg-[#FAF7F2] p-3.5 rounded-2xl border border-jp-border">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-jp-muted" id="lbl-proj-det-net">Net</div>
+            <div id="project-detail-net" class="text-lg font-extrabold text-jp-text mt-0.5">$0</div>
+          </div>
+        </div>
+        <div>
+          <div class="h-2 rounded-full bg-[#E8E1D5] overflow-hidden"><div id="project-detail-bar" class="h-full bg-jp-terracotta rounded-full" style="width:0%"></div></div>
+          <p id="project-detail-pct" class="text-[10px] text-jp-muted font-semibold mt-1"></p>
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold text-jp-text mb-2" id="lbl-project-txs">Transactions</h4>
+          <div id="project-detail-txs" class="space-y-1"></div>
+        </div>
+      </div>
+      <div class="sheet-modal-footer flex items-center gap-2 flex-shrink-0">
+        <button type="button" id="btn-project-detail-complete" class="btn-modal-secondary">Complete</button>
+        <button type="button" id="btn-project-detail-restore" class="btn-modal-secondary hidden">Restore</button>
+        <button type="button" id="btn-project-detail-add-tx" class="btn-modal-primary ml-auto">Add expense</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
