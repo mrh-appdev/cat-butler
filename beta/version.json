@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.5.0",
-  "notes": "v5.5.0: Full audit follow-through — Add-to-trip CTA, return-to-trip after tx, settlement table on wide screens, budget gauge i18n, baseCurrency FX line, focus rings, hero contrast, right-pane for tx/account details, safer empty states.",
-  "notesZh": "v5.5.0：完整稽核跟進 — 旅程內新增支出、交易後返回旅程、寬螢幕結算表、預算進度 i18n、本幣匯率列、焦點環、封面對比、交易／戶口右側面板、強化空狀態。"
+  "version": "CatButler-5.5.1",
+  "notes": "v5.5.1: Trip budget bar colors via inline styles (fix dynamic Tailwind classes); remove calculator open-paren key.",
+  "notesZh": "v5.5.1：旅程預算進度條改以行內樣式上色（修正動態 Tailwind 類別無效）；計算機移除左括號鍵。"
 }

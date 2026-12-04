@@ -1470,9 +1470,8 @@
       <div class="p-4 space-y-3">
         <div id="calc-display" class="w-full px-4 py-4 bg-[#FAF7F2] border border-jp-border rounded-2xl text-right text-2xl font-extrabold text-jp-text tracking-tight min-h-[3.25rem] break-all">0</div>
         <div class="grid grid-cols-4 gap-2" id="calc-pad">
-          <button type="button" data-calc="C" class="calc-key py-3 rounded-xl bg-[#F0EAE4] text-jp-text text-sm font-bold">C</button>
+          <button type="button" data-calc="C" class="calc-key py-3 rounded-xl bg-[#F0EAE4] text-jp-text text-sm font-bold col-span-2">C</button>
           <button type="button" data-calc="BS" class="calc-key py-3 rounded-xl bg-[#F0EAE4] text-jp-text text-sm font-bold" title="Backspace" aria-label="Backspace">⌫</button>
-          <button type="button" data-calc="(" class="calc-key py-3 rounded-xl bg-[#F0EAE4] text-jp-text text-sm font-bold">(</button>
           <button type="button" data-calc="/" class="calc-key py-3 rounded-xl bg-[#E5D9F2] text-jp-terracotta text-sm font-bold">÷</button>
           <button type="button" data-calc="7" class="calc-key py-3 rounded-xl bg-white border border-jp-border text-jp-text text-sm font-bold">7</button>
           <button type="button" data-calc="8" class="calc-key py-3 rounded-xl bg-white border border-jp-border text-jp-text text-sm font-bold">8</button>
@@ -2663,7 +2662,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.5.0';
+    const APP_VERSION = 'CatButler-5.5.1';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -6519,15 +6518,21 @@
       if (bar) {
         const w = budget > 0 ? Math.min(100, pct) : 0;
         bar.style.width = w + '%';
-        bar.className = 'h-full rounded-full transition-all ' + (
-          pct > 100 ? 'bg-[#D95368]' : pct >= 80 ? 'bg-[#F5B718]' : 'bg-[#6D3A9B]'
-        );
+        bar.className = 'h-full rounded-full transition-all';
+        // Inline colors — Tailwind does not generate dynamically composed utility classes
+        let barColor = '#6D3A9B';
+        if (pct > 100) barColor = '#D95368';
+        else if (pct >= 80) barColor = '#F5B718';
+        bar.style.backgroundColor = barColor;
       }
       if (pctLbl) {
         pctLbl.textContent = budget > 0 ? (Math.round(pct) + '%') : '—';
-        pctLbl.className = 'text-[10px] font-bold ' + (
-          pct > 100 ? 'text-[#D95368]' : pct >= 80 ? 'text-[#9A7817]' : 'text-jp-muted'
-        );
+        pctLbl.className = 'text-[10px] font-bold';
+        if (budget > 0) {
+          pctLbl.style.color = pct > 100 ? '#D95368' : (pct >= 80 ? '#9A7817' : '#7A7082');
+        } else {
+          pctLbl.style.color = '#7A7082';
+        }
       }
 
       const splitEl = document.getElementById('trip-detail-split');
