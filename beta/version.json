@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.5.5",
-  "notes": "v5.5.5: Critical fix — setupEvents aborted on missing btn-pin-cancel; all onclick/onsubmit bindings null-safe so page buttons work again.",
-  "notesZh": "v5.5.5：關鍵修復 — setupEvents 因缺少 btn-pin-cancel 中斷；所有 onclick/onsubmit 改為空值安全，恢復各頁按鈕。"
+  "version": "CatButler-5.5.6",
+  "notes": "v5.5.6: Dashboard redesign — avatar member filter, surplus above income/expense row, magazine active-trip cards.",
+  "notesZh": "v5.5.6：儀表板重設計 — 成員頭像篩選、淨結餘置頂、收支同行、雜誌風旅程卡片。"
 }

@@ -87,7 +87,66 @@
     
     
     
-    /* Accessibility: visible focus rings */
+    
+    /* Dashboard member chips */
+    #dash-member-chips .dash-mem-chip {
+      display: flex; flex-direction: column; align-items: center; gap: 0.2rem;
+      min-width: 3.25rem; padding: 0.2rem 0.15rem; border-radius: 0.85rem;
+      border: 1.5px solid transparent; background: transparent;
+      transition: all 0.15s ease; cursor: pointer; flex-shrink: 0;
+    }
+    #dash-member-chips .dash-mem-chip .avatar {
+      width: 2.35rem; height: 2.35rem; border-radius: 9999px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.05rem; background: #F0EAE4; border: 2px solid #E8E1D5;
+      overflow: hidden; line-height: 1;
+    }
+    #dash-member-chips .dash-mem-chip .name {
+      font-size: 0.625rem; font-weight: 700; color: #7A7082; max-width: 3.5rem;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    #dash-member-chips .dash-mem-chip.is-on .avatar {
+      border-color: #6D3A9B; box-shadow: 0 0 0 2px rgba(109,58,155,0.2);
+    }
+    #dash-member-chips .dash-mem-chip.is-on .name { color: #6D3A9B; }
+    #dash-member-chips .dash-mem-chip.is-on { background: rgba(229,217,242,0.35); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Active trip magazine card */
+    .dash-trip-card {
+      background: #FFFCFA; border: 1px solid #E8E1D5; border-radius: 1.25rem;
+      overflow: hidden; text-align: left; box-shadow: 0 2px 10px rgba(46,34,64,0.05);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .dash-trip-card:active { transform: scale(0.985); }
+    .dash-trip-card .cover {
+      position: relative; aspect-ratio: 16/10; background-size: cover; background-position: center;
+    }
+    .dash-trip-card .cover-badge {
+      position: absolute; top: 0.65rem; left: 0.65rem;
+      padding: 0.2rem 0.55rem; border-radius: 9999px;
+      background: rgba(255,255,255,0.88); backdrop-filter: blur(8px);
+      font-size: 0.65rem; font-weight: 700; color: #2E2240;
+      max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .dash-trip-card .cover-pct {
+      position: absolute; left: 0.65rem; bottom: 0.65rem;
+      padding: 0.2rem 0.55rem; border-radius: 9999px;
+      background: rgba(30,24,38,0.55); color: #fff;
+      font-size: 0.65rem; font-weight: 700; backdrop-filter: blur(6px);
+    }
+    .dash-trip-card .body { padding: 0.85rem 1rem 1rem; }
+    .dash-trip-card .title { font-size: 0.95rem; font-weight: 800; color: #2E2240; }
+    .dash-trip-card .sub { font-size: 0.7rem; color: #7A7082; margin-top: 0.15rem; }
+    .dash-trip-card .bar-track { height: 0.4rem; background: #F0EAE4; border-radius: 9999px; overflow: hidden; margin-top: 0.55rem; }
+    .dash-trip-card .bar-fill { height: 100%; border-radius: 9999px; }
+    .dash-trip-card .fx-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 0.65rem; font-size: 0.7rem; font-weight: 600; color: #7A7082;
+    }
+
+/* Accessibility: visible focus rings */
     button:focus-visible, a:focus-visible, [data-nav]:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
       outline: 2px solid #6D3A9B !important;
       outline-offset: 2px !important;
@@ -998,50 +1057,61 @@
         </div>
 
         <!-- DASHBOARD -->
-        <section id="page-dashboard" class="page-pane space-y-6">
-          <div class="cb-card p-4 rounded-2xl flex flex-row items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="text-xs font-bold text-jp-muted flex-shrink-0">👥 Member</span>
-              <select id="dash-member-filter" class="px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl text-xs font-bold text-jp-text focus:outline-none focus:ring-2 focus:ring-jp-terracotta"></select>
-            </div>
-            <button type="button" id="btn-dash-privacy" class="w-10 h-10 rounded-xl bg-[#F0EAE4] hover:bg-[#E8E1D5] text-jp-terracotta flex items-center justify-center flex-shrink-0 transition active:scale-95 border border-transparent hover:border-[#E5D9F2]" title="Show/hide amounts" aria-label="Show/hide amounts" data-icon="eye"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#6D3A9B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2" fill="#E5D9F2" stroke="#6D3A9B"/></svg></button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="cb-card p-5 rounded-2xl">
-              <div id="lbl-dash-income" class="text-xs font-bold uppercase tracking-wider text-jp-muted mb-1">💵 Income</div>
-              <div id="dash-income" class="text-2xl font-extrabold text-jp-text">$0.00</div>
-              <div id="mom-income" class="text-xs text-jp-muted mt-1">-- vs last month</div>
-            </div>
-            <div class="cb-card p-5 rounded-2xl">
-              <div id="lbl-dash-expense" class="text-xs font-bold uppercase tracking-wider text-jp-muted mb-1">💳 Expenses</div>
-              <div id="dash-expense" class="text-2xl font-extrabold text-jp-text">$0.00</div>
-              <div id="mom-expense" class="text-xs text-jp-muted mt-1">-- vs last month</div>
-            </div>
-            <div class="cb-card p-5 rounded-2xl border-t-4 border-t-[#F5B718]">
-              <div class="flex justify-between items-start mb-1">
-                <div id="lbl-dash-surplus" class="text-xs font-bold uppercase tracking-wider text-[#9A7817]">✨ Net Surplus</div>
-                <span id="savings-rate" class="px-2 py-0.5 rounded-full bg-[#FBF0D0] text-[#9A7817] text-[10px] font-bold">0%</span>
-              </div>
-              <div id="dash-surplus" class="text-2xl font-extrabold text-jp-terracotta">$0.00</div>
-              <div id="mom-surplus" class="text-xs text-jp-muted mt-1">-- vs last month</div>
+        <section id="page-dashboard" class="page-pane space-y-5">
+          <!-- Member filter bar (avatar chips + month + privacy) -->
+          <div class="cb-card px-3.5 py-3 rounded-2xl flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <span id="lbl-dash-member-filter" class="text-xs font-bold text-jp-muted flex-shrink-0">Member filter</span>
+            <div id="dash-member-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0 flex-1 py-0.5"></div>
+            <select id="dash-member-filter" class="hidden" aria-hidden="true" tabindex="-1"></select>
+            <div class="flex items-center gap-1.5 flex-shrink-0 ml-auto">
+              <button type="button" id="btn-dash-month" class="h-9 px-3 rounded-full bg-[#FAF7F2] border border-jp-border text-xs font-bold text-jp-text flex items-center gap-1 hover:bg-[#F0EAE4] transition">
+                <span id="dash-month-label">—</span>
+                <svg class="w-3.5 h-3.5 text-jp-muted" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.25 7.5L10 12.25 14.75 7.5"/></svg>
+              </button>
+              <button type="button" id="btn-dash-privacy" class="w-9 h-9 rounded-full bg-[#F0EAE4] hover:bg-[#E8E1D5] text-jp-terracotta flex items-center justify-center transition active:scale-95" title="Show/hide amounts" aria-label="Show/hide amounts" data-icon="eye"><svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="#6D3A9B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2" fill="#E5D9F2" stroke="#6D3A9B"/></svg></button>
             </div>
           </div>
 
-          <div id="dash-trips-section" class="cb-card p-5 rounded-2xl space-y-3">
-            <div class="flex items-center justify-between gap-2">
+          <!-- Tier 1: Net Surplus -->
+          <div class="cb-card p-5 rounded-2xl border border-[#F5B718]/35 shadow-sm">
+            <div class="flex justify-between items-start mb-1">
+              <div id="lbl-dash-surplus" class="text-xs font-bold uppercase tracking-wider text-[#9A7817]">Net Surplus</div>
+              <span id="savings-rate" class="px-2 py-0.5 rounded-full bg-[#FBF0D0] text-[#9A7817] text-[10px] font-bold">0%</span>
+            </div>
+            <div id="dash-surplus" class="text-3xl font-extrabold text-jp-terracotta tracking-tight">$0.00</div>
+            <div id="mom-surplus" class="text-xs font-semibold text-jp-muted mt-1.5">-- vs last month</div>
+          </div>
+
+          <!-- Tier 2: Income | Expenses -->
+          <div class="grid grid-cols-2 gap-3 sm:gap-4">
+            <div class="cb-card p-4 sm:p-5 rounded-2xl">
+              <div id="lbl-dash-income" class="text-[11px] font-bold uppercase tracking-wider text-jp-muted mb-1">Total Income</div>
+              <div id="dash-income" class="text-xl sm:text-2xl font-extrabold text-jp-text tracking-tight">$0.00</div>
+              <div id="mom-income" class="text-[11px] font-semibold text-jp-muted mt-1">--</div>
+            </div>
+            <div class="cb-card p-4 sm:p-5 rounded-2xl">
+              <div id="lbl-dash-expense" class="text-[11px] font-bold uppercase tracking-wider text-jp-muted mb-1">Total Expenses</div>
+              <div id="dash-expense" class="text-xl sm:text-2xl font-extrabold text-jp-text tracking-tight">$0.00</div>
+              <div id="mom-expense" class="text-[11px] font-semibold text-jp-muted mt-1">--</div>
+            </div>
+          </div>
+
+          <!-- Active Trips magazine cards -->
+          <div id="dash-trips-section" class="space-y-3">
+            <div class="flex items-center justify-between gap-2 px-0.5">
               <div class="min-w-0">
-                <h3 id="lbl-active-trips" class="text-base font-bold text-jp-text">✈️ Active Trips</h3>
-                <p id="lbl-active-trips-sub" class="text-xs text-jp-muted">Cover cards · tap to open</p>
+                <h3 id="lbl-active-trips" class="text-lg font-bold text-jp-text">Active Trips</h3>
+                <p id="lbl-active-trips-sub" class="text-xs text-jp-muted">Cover · progress · FX</p>
               </div>
-              <button id="btn-dash-new-trip" class="btn-modal-secondary flex-shrink-0">+ New Trip</button>
+              <button id="btn-dash-new-trip" class="btn-modal-secondary flex-shrink-0 text-xs">+ New Trip</button>
             </div>
-            <div id="dash-trips" class="grid grid-cols-3 md:grid-cols-6 xl:grid-cols-8 gap-2.5"></div>
+            <div id="dash-trips" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
             <div id="dash-trips-empty" class="hidden border border-dashed border-jp-border rounded-2xl p-5 text-center bg-[#FAF7F2]/60">
               <p class="text-xs text-jp-muted mb-3" id="lbl-dash-trips-empty">No active trips yet</p>
               <button type="button" id="btn-dash-new-trip-empty" class="btn-modal-primary">+ New Trip</button>
             </div>
           </div>
+
 
           <div class="cb-card p-5 rounded-2xl" id="card-budget-jump">
             <div class="flex items-center justify-between gap-2 mb-3">
@@ -2671,7 +2741,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.5.5';
+    const APP_VERSION = 'CatButler-5.5.6';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -2696,7 +2766,7 @@
         dashboard: 'Dashboard', records: 'Records', assets: 'Assets', settings: 'Settings',
         home: 'Home', addRecord: 'Add Record', transfer: 'Transfer', dueTasks: 'Due Tasks',
         income: 'Income', expenses: 'Expenses', surplus: 'Surplus', netSurplus: 'Net Surplus', netLoss: 'Net Loss', savingsRate: 'Savings Rate',
-        activeTrips: 'Active Trips', categoryBudgets: 'Category Budgets', manage: 'Manage',
+        activeTrips: 'Active Trips', memberFilter: 'Member filter', totalIncome: 'Total Income', totalExpenses: 'Total Expenses', categoryBudgets: 'Category Budgets', manage: 'Manage',
         expenseBreakdown: 'Expense Breakdown', recent: 'Recent (max 5)', viewAll: 'View All',
         noExpenses: 'No expenses this month.', noBudgets: 'No budgets set.', noRecent: 'No recent activity.', noTrips: 'No active trips.',
         members: 'Household Members', categoriesBudgets: 'Categories & Budgets', fxRates: 'FX Rates (vs 1 HKD)',
@@ -2895,7 +2965,7 @@
         dashboard: '總覽', records: '紀錄', assets: '資產', settings: '設定',
         home: '主頁', addRecord: '新增紀錄', transfer: '轉帳', dueTasks: '待辦事項',
         income: '收入', expenses: '支出', surplus: '結餘', netSurplus: '淨結餘', netLoss: '淨虧損', savingsRate: '儲蓄率',
-        activeTrips: '進行中旅程', categoryBudgets: '類別預算', manage: '管理',
+        activeTrips: '進行中旅程', memberFilter: '成員篩選', totalIncome: '總收入', totalExpenses: '總支出', categoryBudgets: '類別預算', manage: '管理',
         expenseBreakdown: '支出分佈', recent: '最近紀錄（最多5筆）', viewAll: '查看全部',
         noExpenses: '本月尚無支出。', noBudgets: '尚未設定預算。', noRecent: '暫無最近活動。', noTrips: '沒有進行中的旅程。',
         members: '家庭成員', categoriesBudgets: '類別與預算', fxRates: '匯率（相對 1 港元）',
@@ -4935,8 +5005,42 @@
       btn.setAttribute('aria-label', btn.title);
     }
 
+    function renderDashMemberChips() {
+      const box = document.getElementById('dash-member-chips');
+      const sel = document.getElementById('dash-member-filter');
+      if (!box) return;
+      const cur = (state.ui && state.ui.dashMember) || 'ALL';
+      box.innerHTML = '';
+      const items = [{ id: 'ALL', name: state.lang === 'zh' ? '全部' : 'All', avatar: '👥' }, ...(state.members || [])];
+      items.forEach(m => {
+        const id = m.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dash-mem-chip' + (cur === id ? ' is-on' : '');
+        btn.setAttribute('data-member-id', id);
+        const av = m.avatar || '👤';
+        btn.innerHTML = `<span class="avatar">${escHtml(av)}</span><span class="name">${escHtml(m.name || id)}</span>`;
+        btn.onclick = () => {
+          state.ui.dashMember = id;
+          if (sel) sel.value = id;
+          renderDashMemberChips();
+          try { renderDashboard(); } catch (e) { console.error(e); }
+        };
+        box.appendChild(btn);
+      });
+      if (sel && sel.value !== cur) {
+        try { sel.value = cur; } catch (_) {}
+      }
+    }
+    function updateDashMonthLabel() {
+      const el = document.getElementById('dash-month-label');
+      if (el) el.textContent = formatMonthLabel(state.ui.filterMonth || localMonthStr());
+    }
+
     function renderDashboard() {
       const member = state.ui.dashMember || 'ALL';
+      try { renderDashMemberChips(); } catch (_) {}
+      try { updateDashMonthLabel(); } catch (_) {}
       const txs = filterTransactions({ member, month: state.ui.filterMonth, trip: 'ALL', type: 'ALL', excludeTripBudget: true });
       let income = 0, expense = 0;
       txs.forEach(tx => {
@@ -5042,25 +5146,43 @@
             ensureTripCoverFields(tr);
             const settle = computeTripSettlement(tr);
             const budget = Number(tr.tripBudgetHKD) || 0;
-            const left = budget - settle.spent;
-            const hideAmt = typeof isDashPrivacyOn === 'function' && isDashPrivacyOn();
-            const spentStr = hideAmt ? '***,***.**' : formatMoney(settle.spent);
-            const leftStr = hideAmt ? '***,***.**' : formatMoney(left);
+            const pct = budget > 0 ? Math.min(999, Math.round((settle.spent / budget) * 100)) : 0;
+            const barW = budget > 0 ? Math.min(100, pct) : 0;
+            let barColor = '#6D3A9B';
+            if (pct > 100) barColor = '#D95368';
+            else if (pct >= 80) barColor = '#F5B718';
+            else if (pct >= 50) barColor = '#5A8A62';
+            const zh = state.lang === 'zh';
+            const dest = tr.destination || '';
+            const sub = [dest, tr.startDate && tr.endDate ? (tr.startDate + ' → ' + tr.endDate) : ''].filter(Boolean).join(' · ')
+              || (zh ? '點擊查看詳情' : 'Tap for details');
+            const bgStyle = tr.coverImage
+              ? `background-image:url('${String(tr.coverImage).replace(/'/g, "\'")}');background-position:${tr.coverPosition || '50% 50%'};`
+              : `background:${tr.coverColor || pickTripCoverColor(tr.id)};`;
             const card = document.createElement('button');
             card.type = 'button';
-            card.className = 'relative text-left rounded-xl overflow-hidden border border-jp-border/80 shadow-sm aspect-square group focus:outline-none focus:ring-2 focus:ring-jp-terracotta/40';
-            const bgStyle = tr.coverImage
-              ? `background-image:url('${String(tr.coverImage).replace(/'/g, "\'")}');background-size:cover;background-position:${tr.coverPosition || '50% 50%'};`
-              : `background:${tr.coverColor || pickTripCoverColor(tr.id)};`;
+            card.className = 'dash-trip-card focus:outline-none focus:ring-2 focus:ring-jp-terracotta/40';
+            const fxLocked = !!tr.locked || !!tr.currency;
+            const fxLabel = tr.currency
+              ? (zh ? '已用匯率' : 'Used FX Rate')
+              : (zh ? '未鎖定匯率' : 'FX not locked');
             card.innerHTML = `
-              <div class="absolute inset-0" style="${bgStyle}"></div>
-              <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/15 to-black/50"></div>
-              <div class="absolute inset-x-0 top-0 p-2 text-white">
-                <div class="text-[11px] sm:text-xs font-bold leading-snug line-clamp-2 drop-shadow">${escHtml(tr.emoji || '✈️')} ${escHtml(tr.name)}</div>
+              <div class="cover" style="${bgStyle}">
+                <span class="cover-badge">${escHtml(tr.emoji || '✈️')} ${escHtml(tr.name || (zh ? '旅程' : 'Trip'))}</span>
+                <span class="cover-pct">${budget > 0 ? (pct + '% ' + (zh ? '已用' : 'funded')) : (zh ? '無預算' : 'No budget')}</span>
               </div>
-              <div class="absolute inset-x-0 bottom-0 p-2 text-white">
-                <div class="text-[11px] sm:text-sm font-extrabold tracking-tight drop-shadow truncate">${escHtml(spentStr)}</div>
-                <div class="text-[9px] font-semibold text-white/85 truncate">${state.lang==='zh'?'已用':'Spent'}</div>
+              <div class="body">
+                <div class="title truncate">${escHtml(tr.name || (zh ? '旅程' : 'Trip'))}</div>
+                <div class="sub truncate">${escHtml(sub)}</div>
+                <div class="bar-track"><div class="bar-fill" style="width:${barW}%;background:${barColor}"></div></div>
+                <div class="flex justify-between text-[10px] font-bold text-jp-muted mt-1">
+                  <span>${budget > 0 ? (pct + '% ' + (zh ? '已用' : 'funded')) : '—'}</span>
+                  <span>${budget > 0 ? pct + '%' : ''}</span>
+                </div>
+                <div class="fx-row">
+                  <span>🔒 ${escHtml(fxLabel)}</span>
+                  <span>${fxLocked ? '🔒' : '🔓'}</span>
+                </div>
               </div>`;
             card.onclick = (e) => { e.preventDefault(); e.stopPropagation(); try { openTripDetail(tr.id); } catch (err) { console.error(err); toast('Trip open failed', 'error'); } };
             tripEl.appendChild(card);
@@ -8024,12 +8146,33 @@
       if (_el_26) _el_26.onclick = () => { state.ui.recordsPage = Math.max(1, (state.ui.recordsPage || 1) - 1); renderRecords(); };
       const _el_27 = document.getElementById('btn-records-next');
       if (_el_27) _el_27.onclick = () => { state.ui.recordsPage = (state.ui.recordsPage || 1) + 1; renderRecords(); };
-      document.getElementById('dash-member-filter').onchange = e => {
+      const _dmf = document.getElementById('dash-member-filter');
+      if (_dmf) _dmf.onchange = e => {
         state.ui.dashMember = e.target.value;
         state.ui.filterMember = e.target.value;
+        try { renderDashMemberChips(); } catch (_) {}
         renderDashboard();
         syncRecordsFilterUI();
       };
+
+      const openDashMonthPicker = (e) => {
+        if (e) e.stopPropagation();
+        const pop = document.getElementById('month-picker-popover');
+        if (!pop) return;
+        monthPickerViewYear = parseInt(String(state.ui.filterMonth || localMonthStr()).slice(0, 4), 10) || new Date().getFullYear();
+        try { renderMonthPickerGrid(); } catch (_) {}
+        pop.classList.remove('hidden');
+        // Prefer anchoring near dash button if present
+        try {
+          const btn = document.getElementById('btn-dash-month') || document.getElementById('btn-month-picker');
+          if (btn && pop.style) {
+            /* popover may be fixed in records header — ensure visible */
+          }
+        } catch (_) {}
+      };
+      const _btnDashMonth = document.getElementById('btn-dash-month');
+      if (_btnDashMonth) _btnDashMonth.onclick = openDashMonthPicker;
+
 
       // TX form
       document.querySelectorAll('.tx-type-btn').forEach(b => b.onclick = () => setTxTypeUI(b.dataset.txtype));
@@ -9139,10 +9282,12 @@
       })[currentPage] || t('appName');
 
       // Dashboard KPI card labels
+      const mf = document.getElementById('lbl-dash-member-filter');
+      if (mf) mf.textContent = t('memberFilter');
       const incLbl = document.getElementById('lbl-dash-income');
-      if (incLbl) incLbl.textContent = '💵 ' + t('income');
+      if (incLbl) incLbl.textContent = t('totalIncome');
       const expLbl = document.getElementById('lbl-dash-expense');
-      if (expLbl) expLbl.textContent = '💳 ' + t('expenses');
+      if (expLbl) expLbl.textContent = t('totalExpenses');
       const surLbl = document.getElementById('lbl-dash-surplus');
       if (surLbl) surLbl.textContent = lastDashSurplus < 0 ? ('📉 ' + t('netLoss')) : ('✨ ' + t('netSurplus'));
 
