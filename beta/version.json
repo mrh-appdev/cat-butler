@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.5.8",
-  "notes": "v5.5.8: Active Trips in cream card; horizontal swipe rail (one row, scroll left/right).",
-  "notesZh": "v5.5.8：進行中旅程放入奶白卡片；改為單列橫向滑動瀏覽。"
+  "version": "CatButler-5.5.9",
+  "notes": "v5.5.9: Fix Active Trips vertical stack — horizontal swipe rail CSS was missing; enforce flex row + fixed card width.",
+  "notesZh": "v5.5.9：修復進行中旅程直向堆疊 — 補上橫向滑動 CSS，強制單列固定寬卡片。"
 }

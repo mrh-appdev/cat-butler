@@ -113,6 +113,46 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+
+    /* Active trips horizontal swipe rail */
+    #dash-trips.dash-trips-rail,
+    .dash-trips-rail {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      align-items: stretch;
+      gap: 0.75rem;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 0.25rem;
+      padding-bottom: 0.35rem;
+      overscroll-behavior-x: contain;
+      touch-action: pan-x;
+      width: 100%;
+    }
+    #dash-trips.dash-trips-rail::-webkit-scrollbar { height: 4px; }
+    #dash-trips.dash-trips-rail::-webkit-scrollbar-thumb {
+      background: #E5D9F2; border-radius: 9999px;
+    }
+    #dash-trips.dash-trips-rail .dash-trip-card,
+    .dash-trips-rail .dash-trip-card {
+      flex: 0 0 auto !important;
+      width: 15.5rem !important;
+      max-width: 78vw !important;
+      min-width: 12.5rem;
+      scroll-snap-align: start;
+      display: block;
+    }
+    @media (min-width: 640px) {
+      #dash-trips.dash-trips-rail .dash-trip-card,
+      .dash-trips-rail .dash-trip-card {
+        width: 17.5rem !important;
+        max-width: 17.5rem !important;
+      }
+    }
+
     /* Active trip magazine card */
     .dash-trip-card {
       background: #FFFCFA; border: 1px solid #E8E1D5; border-radius: 1.25rem;
@@ -2752,7 +2792,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.5.8';
+    const APP_VERSION = 'CatButler-5.5.9';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -5152,6 +5192,8 @@
         if (tripEmpty) tripEmpty.classList.toggle('hidden', active.length > 0);
         if (tripEl) {
           tripEl.classList.toggle('hidden', !active.length);
+          tripEl.classList.add('dash-trips-rail');
+          tripEl.style.display = active.length ? 'flex' : 'none';
           tripEl.innerHTML = '';
           active.forEach(tr => {
             ensureTripCoverFields(tr);
@@ -5173,6 +5215,10 @@
             const card = document.createElement('button');
             card.type = 'button';
             card.className = 'dash-trip-card focus:outline-none focus:ring-2 focus:ring-jp-terracotta/40';
+            card.style.flex = '0 0 auto';
+            card.style.width = '15.5rem';
+            card.style.maxWidth = '78vw';
+            card.style.scrollSnapAlign = 'start';
             const fxLocked = !!tr.locked || !!tr.currency;
             const fxLabel = tr.currency
               ? (zh ? '已用匯率' : 'Used FX Rate')
