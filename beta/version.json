@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.3.28",
-  "notes": "v5.3.28: Edit trip lock moved below guests; modal button styles unified; bug audit.",
-  "notesZh": "v5.3.28：編輯旅程「鎖定」移至訪客區塊下方；統一彈窗按鈕；程式檢查。"
+  "version": "CatButler-5.3.29",
+  "notes": "v5.3.29: Assets/Settings modal buttons unified; sticky footers; dashboard trips in white card, 3-col mobile.",
+  "notesZh": "v5.3.29：資產／設定彈窗按鈕統一；底部操作列固定；主頁旅程白底卡片、手機三欄。"
 }
