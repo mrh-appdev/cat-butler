@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.0.0",
-  "notes": "v6.0.0: Projects — open-ended plans, dashboard cards, plan picker on records, demo project, hide empty sections.",
-  "notesZh": "v6.0.0：專案功能 — 開放式計劃、主頁小卡、記帳計劃選擇、示範專案、空白區塊隱藏。"
+  "version": "CatButler-6.0.1",
+  "notes": "v6.0.1: Dashboard income/expense/surplus colors; project widgets match trip cards; project wizard cover like trip.",
+  "notesZh": "v6.0.1：主頁收入／支出／盈餘配色；專案小卡對齊旅程樣式；專案精靈封面對齊旅程。"
 }

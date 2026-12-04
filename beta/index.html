@@ -116,6 +116,7 @@
 
     /* Active trips horizontal swipe rail */
     #dash-trips.dash-trips-rail,
+    #dash-projects.dash-trips-rail,
     .dash-trips-rail {
       display: flex !important;
       flex-direction: row !important;
@@ -137,6 +138,7 @@
       background: #E5D9F2; border-radius: 9999px;
     }
     #dash-trips.dash-trips-rail .dash-trip-card,
+    #dash-projects.dash-trips-rail .dash-trip-card,
     .dash-trips-rail .dash-trip-card {
       flex: 0 0 auto !important;
       width: 15.5rem !important;
@@ -1136,13 +1138,13 @@
           <!-- Tier 2: Income | Expenses -->
           <div class="grid grid-cols-2 gap-3 sm:gap-4">
             <div class="cb-card p-4 sm:p-5 rounded-2xl">
-              <div id="lbl-dash-income" class="text-[11px] font-bold uppercase tracking-wider text-jp-muted mb-1">Total Income</div>
-              <div id="dash-income" class="text-xl sm:text-2xl font-extrabold text-jp-text tracking-tight">$0.00</div>
+              <div id="lbl-dash-income" class="text-[11px] font-bold uppercase tracking-wider text-jp-sage mb-1">Total Income</div>
+              <div id="dash-income" class="text-xl sm:text-2xl font-extrabold text-jp-sage tracking-tight">$0.00</div>
               <div id="mom-income" class="text-[11px] font-semibold text-jp-muted mt-1">--</div>
             </div>
             <div class="cb-card p-4 sm:p-5 rounded-2xl">
-              <div id="lbl-dash-expense" class="text-[11px] font-bold uppercase tracking-wider text-jp-muted mb-1">Total Expenses</div>
-              <div id="dash-expense" class="text-xl sm:text-2xl font-extrabold text-jp-text tracking-tight">$0.00</div>
+              <div id="lbl-dash-expense" class="text-[11px] font-bold uppercase tracking-wider text-rose-600 mb-1">Total Expenses</div>
+              <div id="dash-expense" class="text-xl sm:text-2xl font-extrabold text-rose-600 tracking-tight">$0.00</div>
               <div id="mom-expense" class="text-[11px] font-semibold text-jp-muted mt-1">--</div>
             </div>
           </div>
@@ -2821,7 +2823,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.0';
+    const APP_VERSION = 'CatButler-6.0.1';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -3930,12 +3932,16 @@
     function syncProjectCoverPreview() {
       const img = document.getElementById('project-cover-preview-img');
       const em = document.getElementById('project-cover-preview-emoji');
+      const hint = document.getElementById('project-cover-reposition-hint');
+      const clearBtn = document.getElementById('btn-project-cover-clear');
       const src = window.__projectCoverDraft || '';
       if (img) {
         if (src) { img.src = src; img.classList.remove('hidden'); }
         else { img.removeAttribute('src'); img.classList.add('hidden'); }
       }
       if (em) em.classList.toggle('hidden', !!src);
+      if (hint) hint.classList.toggle('hidden', !src);
+      if (clearBtn) clearBtn.classList.toggle('hidden', !src);
     }
 
     function setProjectWizardStep(step) {
@@ -4166,9 +4172,10 @@
         const budget = Number(p.budgetHKD) || 0;
         const pct = budget > 0 ? Math.min(999, Math.round((tot.spent / budget) * 100)) : 0;
         const barW = budget > 0 ? Math.min(100, pct) : 0;
-        let barColor = '#8B6B8F';
+        let barColor = '#6D3A9B';
         if (pct > 100) barColor = '#D95368';
         else if (pct >= 80) barColor = '#F5B718';
+        else if (pct >= 50) barColor = '#5A8A62';
         const bgStyle = p.coverImage
           ? `background-image:url('${String(p.coverImage).replace(/'/g, "\\'")}');background-size:cover;background-position:${p.coverPosition||'50% 50%'};`
           : `background:${p.coverColor || pickProjectCoverColor(p.id)};`;
@@ -4176,15 +4183,24 @@
         card.type = 'button';
         card.className = 'dash-trip-card focus:outline-none focus:ring-2 focus:ring-jp-terracotta/40';
         card.style.cssText = 'flex:0 0 auto;width:15.5rem;max-width:78vw;scroll-snap-align:start';
+        const sub = (zh ? '開放式專案' : 'Open-ended project') + (p.startDate ? (' · ' + p.startDate) : '');
         card.innerHTML = `
           <div class="cover" style="${bgStyle}">
-            <span class="cover-badge">${escHtml(p.emoji||'📁')} ${escHtml(p.name||'')}</span>
-            <span class="cover-pct">${budget > 0 ? (pct + '%') : ''}</span>
+            <span class="cover-badge">${escHtml(p.emoji||'📁')} ${escHtml(p.name || (zh ? '專案' : 'Project'))}</span>
+            <span class="cover-pct">${budget > 0 ? (pct + '% ' + (zh ? '已用' : 'funded')) : (zh ? '無預算' : 'No budget')}</span>
           </div>
           <div class="body">
-            <div class="title truncate">${escHtml(p.name||'')}</div>
-            <div class="sub truncate">${zh?'已用':'Spent'} ${escHtml(formatMoney(tot.spent))}</div>
+            <div class="title truncate">${escHtml(p.name || (zh ? '專案' : 'Project'))}</div>
+            <div class="sub truncate">${escHtml(sub)}</div>
             <div class="bar-track"><div class="bar-fill" style="width:${barW}%;background:${barColor}"></div></div>
+            <div class="flex justify-between text-[10px] font-bold text-jp-muted mt-1">
+              <span>${budget > 0 ? (pct + '% ' + (zh ? '已用' : 'funded')) : '—'}</span>
+              <span>${budget > 0 ? pct + '%' : ''}</span>
+            </div>
+            <div class="fx-row">
+              <span>📁 ${zh ? '專案預算' : 'Project budget'}</span>
+              <span>${escHtml(formatMoney(tot.spent))} / ${escHtml(formatMoney(budget))}</span>
+            </div>
           </div>`;
         card.onclick = (e) => { e.preventDefault(); try { openProjectDetail(p.id); } catch (err) { console.error(err); } };
         el.appendChild(card);
@@ -5539,8 +5555,20 @@
       const rate = income > 0 ? Math.round((surplus / income) * 100) : 0;
       const hideAmt = isDashPrivacyOn();
       syncDashPrivacyButton();
-      document.getElementById('dash-income').textContent = hideAmt ? maskMoneyDisplay() : formatMoney(income);
-      document.getElementById('dash-expense').textContent = hideAmt ? maskMoneyDisplay() : formatMoney(expense);
+      const incEl = document.getElementById('dash-income');
+      if (incEl) {
+        incEl.textContent = hideAmt ? maskMoneyDisplay() : formatMoney(income);
+        incEl.className = 'text-xl sm:text-2xl font-extrabold tracking-tight text-jp-sage';
+      }
+      const expEl = document.getElementById('dash-expense');
+      if (expEl) {
+        expEl.textContent = hideAmt ? maskMoneyDisplay() : formatMoney(expense);
+        expEl.className = 'text-xl sm:text-2xl font-extrabold tracking-tight text-rose-600';
+      }
+      const lblInc = document.getElementById('lbl-dash-income');
+      if (lblInc) lblInc.className = 'text-[11px] font-bold uppercase tracking-wider text-jp-sage mb-1';
+      const lblExp = document.getElementById('lbl-dash-expense');
+      if (lblExp) lblExp.className = 'text-[11px] font-bold uppercase tracking-wider text-rose-600 mb-1';
 
       const surpLabel = document.getElementById('lbl-dash-surplus');
       if (surpLabel) surpLabel.textContent = isLoss ? ('📉 ' + t('netLoss')) : ('✨ ' + t('netSurplus'));
@@ -5548,7 +5576,8 @@
       if (surpEl) {
         if (hideAmt) surpEl.textContent = maskMoneyDisplay();
         else surpEl.textContent = isLoss ? ('-' + formatMoney(Math.abs(surplus))) : formatMoney(surplus);
-        surpEl.className = 'text-2xl font-extrabold ' + (isLoss ? 'text-rose-600' : 'text-jp-terracotta');
+        // Positive = green tea; negative = theme red (same as Delete)
+        surpEl.className = 'text-3xl font-extrabold tracking-tight ' + (isLoss ? 'text-rose-600' : 'text-jp-sage');
       }
       const rateEl = document.getElementById('savings-rate');
       if (rateEl) {
@@ -9379,6 +9408,8 @@
           }
         });
       };
+      const _pCoverClear = document.getElementById('btn-project-cover-clear');
+      if (_pCoverClear) _pCoverClear.onclick = () => { window.__projectCoverDraft = ''; syncProjectCoverPreview(); };
       const _pCover = document.getElementById('project-cover-file');
       if (_pCover) _pCover.onchange = async (e) => {
         const f = e.target.files && e.target.files[0];
@@ -10790,15 +10821,18 @@ async function init() {
             </div>
             <div>
               <label class="block text-xs font-bold text-jp-muted mb-1.5">Cover image</label>
-              <div id="project-cover-preview" class="relative w-full max-w-[14rem] mx-auto aspect-square rounded-2xl overflow-hidden border border-jp-border bg-[#DFD3DF] flex items-center justify-center">
-                <img id="project-cover-preview-img" class="absolute inset-0 w-full h-full object-cover hidden" alt=""/>
-                <span id="project-cover-preview-emoji" class="text-5xl relative z-[1]">📁</span>
+              <div id="project-cover-preview" class="relative w-full max-w-[14rem] mx-auto aspect-square rounded-2xl overflow-hidden border border-jp-border bg-[#DFD3DF] flex items-center justify-center touch-none select-none">
+                <img id="project-cover-preview-img" class="absolute inset-0 w-full h-full object-cover hidden cursor-grab active:cursor-grabbing" alt="" draggable="false"/>
+                <span id="project-cover-preview-emoji" class="text-5xl relative z-[1] pointer-events-none">📁</span>
+                <div id="project-cover-reposition-hint" class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 z-[2] px-2.5 py-1 rounded-full bg-black/45 text-white text-[10px] font-semibold pointer-events-none">Drag to reposition</div>
+                <button type="button" id="btn-project-cover-clear" class="hidden absolute top-2 right-2 z-[2] px-2 py-1 rounded-lg bg-white/90 text-[10px] font-bold text-jp-muted">Remove</button>
               </div>
               <div class="mt-2 flex flex-wrap items-center gap-2">
-                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-jp-border bg-white text-xs font-semibold text-jp-terracotta cursor-pointer">
+                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-jp-border bg-white text-xs font-semibold text-jp-terracotta cursor-pointer hover:bg-[#FAF7F2]">
                   <input type="file" id="project-cover-file" accept="image/*" class="hidden"/>
-                  <span>+ Upload cover</span>
+                  <span id="lbl-project-cover-pick">+ Upload cover</span>
                 </label>
+                <span id="lbl-project-cover-hint" class="text-[10px] text-jp-muted">Optional · auto-cropped</span>
               </div>
             </div>
             <div>
@@ -10838,10 +10872,10 @@ async function init() {
             </div>
             <div id="project-members" class="flex flex-wrap gap-2"></div>
           </div>
-          <div id="proj-step-4" class="proj-wiz-step hidden space-y-4 text-center py-8">
-            <div class="text-5xl">✅</div>
+          <div id="proj-step-4" class="proj-wiz-step hidden space-y-4 text-center py-6">
+            <div class="w-16 h-16 mx-auto rounded-full bg-[#eef4f0] border border-[#b9d1bf] flex items-center justify-center text-3xl">✅</div>
             <h4 class="text-base font-bold text-jp-text" id="project-success-title">Project is ready</h4>
-            <p class="text-xs text-jp-muted" id="project-success-msg">You can open it and start tagging expenses or income.</p>
+            <p class="text-xs text-jp-muted leading-relaxed max-w-sm mx-auto" id="project-success-msg">You can open it and start tagging expenses or income.</p>
           </div>
         </div>
         <div id="proj-wiz-footer-create" class="p-4 border-t border-jp-border flex items-center gap-2 bg-[#FAF7F2] flex-shrink-0">
