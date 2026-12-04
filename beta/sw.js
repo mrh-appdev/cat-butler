@@ -1,4 +1,4 @@
-const CACHE_NAME = 'catbutler-v5.3.29';
+const CACHE_NAME = 'catbutler-v5.3.34';
 const APP_SHELL = [
   './',
   './index.html',
@@ -11,7 +11,7 @@ const APP_SHELL = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-512-maskable.png',
-  './images/trip-wizard-hero.jpg'
+  './images/trip-default-cover.jpg'
 ];
 
 self.addEventListener('install', (event) => {

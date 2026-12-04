@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.3.29",
-  "notes": "v5.3.29: Assets/Settings modal buttons unified; sticky footers; dashboard trips in white card, 3-col mobile.",
-  "notesZh": "v5.3.29：資產／設定彈窗按鈕統一；底部操作列固定；主頁旅程白底卡片、手機三欄。"
+  "version": "CatButler-5.3.34",
+  "notes": "v5.3.34: Fixed trip detail open (Dashboard + Settings); Delete button style; audit.",
+  "notesZh": "v5.3.34：修復主頁／設定開啟旅程詳情；刪除鈕樣式；全面檢查。"
 }

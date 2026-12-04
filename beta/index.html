@@ -193,17 +193,50 @@
       min-width: 0 !important;
     }
 
-    .btn-modal-danger {
-      padding: 0.625rem 1rem !important;
-      border-radius: 9999px !important;
+    #trip-detail-title {
+      color: #ffffff !important;
+      font-weight: 800 !important;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.45);
+    }
+    #trip-detail-sub {
+      color: rgba(255,255,255,0.92) !important;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    }
+    .btn-modal-danger,
+    #btn-tx-delete,
+    #btn-account-delete,
+    #btn-member-delete,
+    #btn-fd-delete,
+    #btn-trip-delete,
+    #btn-cat-delete,
+    #btn-rule-delete,
+    #ad-btn-delete,
+    #fdd-btn-delete {
+      padding: 0.375rem 0.75rem !important;
+      border-radius: 0.75rem !important;
       border: 1px solid #fecdd3 !important;
       background: #fff1f2 !important;
       color: #e11d48 !important;
       font-size: 0.75rem !important;
-      font-weight: 600 !important;
+      font-weight: 700 !important;
       box-shadow: none !important;
+      line-height: 1.25 !important;
+    }
+    .btn-modal-danger:hover,
+    #btn-tx-delete:hover {
+      background: #ffe4e6 !important;
     }
     .btn-modal-danger:active { transform: scale(0.98); }
+    .btn-modal-danger.hidden,
+    #btn-tx-delete.hidden,
+    #btn-account-delete.hidden,
+    #btn-member-delete.hidden,
+    #btn-fd-delete.hidden,
+    #btn-cat-delete.hidden,
+    #btn-rule-delete.hidden,
+    #btn-trip-delete.hidden {
+      display: none !important;
+    }
     /* Footer text actions */
     .sheet-modal-footer button[data-close],
     [id^="modal-"] .sheet-modal-footer button,
@@ -386,6 +419,11 @@
     }
 
     /* Sticky sheet footers — Apple-like action bar */
+    .sheet-modal-footer.hidden,
+    #trip-wiz-footer-edit.hidden,
+    #trip-wiz-footer-create.hidden {
+      display: none !important;
+    }
     .sheet-modal-footer {
       position: sticky !important;
       bottom: 0 !important;
@@ -1048,7 +1086,7 @@
               <div class="rounded-2xl border border-jp-border bg-[#FAF7F2]/50 p-4 space-y-3">
                 <div class="flex items-start justify-between gap-3 flex-wrap">
                   <div class="min-w-0">
-                    <p class="text-xs text-jp-text"><strong id="lbl-build-prefix">Version:</strong> <span id="settings-build-label" class="font-bold text-jp-terracotta">CatButler-5.3.29</span></p>
+                    <p class="text-xs text-jp-text"><strong id="lbl-build-prefix">Version:</strong> <span id="settings-build-label" class="font-bold text-jp-terracotta">CatButler-5.3.34</span></p>
                     <p class="text-[11px] text-jp-muted mt-0.5"><span id="lbl-build-num-prefix">Build</span> <span id="settings-build-num" class="font-semibold text-jp-text">5.3.27</span></p>
                     <p id="lbl-update-status" class="text-[11px] text-jp-muted mt-0.5">—</p>
                     <p class="text-[10px] text-jp-subtle mt-1">Designed by Mr H · Non-commercial / educational use</p>
@@ -1330,8 +1368,9 @@
         </div>
         <div class="h-1"></div>
       </form>
-      <div class="sheet-modal-footer flex justify-end gap-3">
-        <button type="button" data-close="modal-tx" class="btn-modal-secondary">Cancel</button>
+      <div class="sheet-modal-footer flex items-center gap-2">
+        <button type="button" id="btn-tx-delete" class="btn-modal-danger hidden">Delete</button>
+        <button type="button" data-close="modal-tx" class="btn-modal-secondary ml-auto">Cancel</button>
         <button type="submit" form="form-tx" class="btn-modal-primary">Save</button>
       </div>
     </div>
@@ -1499,7 +1538,7 @@
           </div>
           <div class="flex gap-1.5 flex-shrink-0">
             <button type="button" id="fdd-btn-edit" class="px-3 py-1.5 rounded-xl bg-[#DFD3DF] text-jp-terracotta text-xs font-bold border border-[#d6c7e8] hover:bg-[#e5daf3] transition">Edit</button>
-            <button type="button" id="fdd-btn-delete" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold border border-rose-200 hover:bg-rose-100 transition">Delete</button>
+            <button type="button" id="fdd-btn-delete" class="btn-modal-danger">Delete</button>
           </div>
         </div>
 
@@ -1825,7 +1864,7 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-jp-muted mb-1.5">Cover image</label>
-              <div id="trip-cover-preview" class="relative h-36 sm:h-40 rounded-2xl overflow-hidden border border-jp-border bg-[#F3D5C8] flex items-center justify-center touch-none select-none">
+              <div id="trip-cover-preview" class="relative w-full max-w-[14rem] mx-auto aspect-square rounded-2xl overflow-hidden border border-jp-border bg-[#F3D5C8] flex items-center justify-center touch-none select-none">
                 <img id="trip-cover-preview-img" class="absolute inset-0 w-full h-full object-cover hidden cursor-grab active:cursor-grabbing" alt="" draggable="false"/>
                 <span id="trip-cover-preview-emoji" class="text-5xl relative z-[1] pointer-events-none">✈️</span>
                 <div id="trip-cover-reposition-hint" class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 z-[2] px-2.5 py-1 rounded-full bg-black/45 text-white text-[10px] font-semibold pointer-events-none">Drag to reposition</div>
@@ -1839,19 +1878,19 @@
                 <span id="lbl-trip-cover-hint" class="text-[10px] text-jp-muted">Optional · auto-cropped</span>
               </div>
             </div>
+            <div>
+              <label class="block text-xs font-bold text-jp-muted mb-1">Trip name *</label>
+              <input type="text" id="trip-name" required class="w-full px-4 py-3 bg-[#FAF7F2] border border-jp-border rounded-2xl text-sm font-semibold" placeholder="Tokyo Autumn Trip">
+            </div>
             <div class="grid grid-cols-[4.5rem_1fr] gap-3">
               <div>
                 <label class="block text-xs font-bold text-jp-muted mb-1">Emoji</label>
                 <input type="text" id="trip-emoji" maxlength="8" class="w-full px-2 py-3 bg-[#FAF7F2] border border-jp-border rounded-2xl text-center text-xl" placeholder="✈️" value="✈️">
               </div>
               <div>
-                <label class="block text-xs font-bold text-jp-muted mb-1">Trip name *</label>
-                <input type="text" id="trip-name" required class="w-full px-4 py-3 bg-[#FAF7F2] border border-jp-border rounded-2xl text-sm font-semibold" placeholder="Tokyo Autumn Trip">
+                <label class="block text-xs font-bold text-jp-muted mb-1">Destination</label>
+                <input type="text" id="trip-dest" class="w-full px-4 py-3 bg-[#FAF7F2] border border-jp-border rounded-2xl text-sm" placeholder="Tokyo, Japan">
               </div>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-jp-muted mb-1">Destination</label>
-              <input type="text" id="trip-dest" class="w-full px-4 py-3 bg-[#FAF7F2] border border-jp-border rounded-2xl text-sm" placeholder="Tokyo, Japan">
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
@@ -1925,12 +1964,13 @@
         </div>
         <!-- CREATE footer: onboarding style -->
         <div id="trip-wiz-footer-create" class="p-4 border-t border-jp-border flex items-center gap-2 bg-[#FAF7F2] flex-shrink-0">
-          <button type="button" id="btn-trip-wiz-back" class="btn-modal-secondary">Back</button>
+          <button type="button" data-close="modal-trip" id="btn-trip-wiz-cancel-create" class="btn-modal-secondary">Cancel</button>
+          <button type="button" id="btn-trip-wiz-back" class="btn-modal-secondary hidden">Back</button>
           <button type="button" id="btn-trip-wiz-next" class="btn-modal-primary ml-auto">Next</button>
-          <button type="button" id="btn-trip-wiz-done" class="btn-modal-primary ml-auto hidden">View trip</button>
+          <button type="button" id="btn-trip-wiz-done" class="btn-modal-primary mx-auto hidden">View trip</button>
         </div>
         <!-- EDIT footer: Add Member style -->
-        <div id="trip-wiz-footer-edit" class="sheet-modal-footer hidden flex items-center gap-2 flex-shrink-0">
+        <div id="trip-wiz-footer-edit" class="sheet-modal-footer hidden items-center gap-2 flex-shrink-0">
           <button type="button" id="btn-trip-delete" class="btn-modal-danger">Delete</button>
           <button type="button" data-close="modal-trip" id="btn-trip-wiz-cancel" class="btn-modal-secondary ml-auto">Cancel</button>
           <button type="button" id="btn-trip-wiz-save" class="btn-modal-primary">Save</button>
@@ -2262,7 +2302,7 @@
   <div id="modal-trip-detail" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col sheet-modal mx-auto">
       <!-- Magazine hero cover -->
-      <div id="trip-detail-hero" class="relative flex-shrink-0 h-56 sm:h-72 bg-[#F3D5C8] overflow-hidden">
+      <div id="trip-detail-hero" class="relative flex-shrink-0 mx-3 mt-3 sm:mx-4 sm:mt-4 aspect-square max-h-[min(52vh,28rem)] rounded-2xl bg-[#F3D5C8] overflow-hidden">
         <img id="trip-detail-cover-img" alt="" class="absolute inset-0 w-full h-full object-cover hidden"/>
         <div id="trip-detail-cover-fallback" class="absolute inset-0 flex items-center justify-center">
           <span id="trip-detail-cover-emoji" class="text-6xl sm:text-7xl drop-shadow-sm select-none">✈️</span>
@@ -2283,18 +2323,18 @@
             <span id="trip-detail-status-badge" class="px-2 py-0.5 rounded-full bg-white/90 text-jp-terracotta text-[10px] font-bold">Active</span>
             <span id="trip-detail-lock-badge" class="hidden px-2 py-0.5 rounded-full bg-white/80 text-jp-muted text-[10px] font-bold">Locked</span>
           </div>
-          <h3 id="trip-detail-title" class="text-xl sm:text-2xl font-bold text-white tracking-tight drop-shadow truncate">Trip</h3>
+          <h3 id="trip-detail-title" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight drop-shadow-md truncate">Trip</h3>
           <p id="trip-detail-sub" class="text-[11px] sm:text-xs text-white/90 leading-snug mt-0.5 line-clamp-2"></p>
         </div>
       </div>
       <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 sheet-modal-body">
         <div class="grid grid-cols-2 gap-3 -mt-1">
           <div class="bg-[#FAF7F2] p-3.5 rounded-2xl border border-jp-border">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-jp-muted">Total spend</div>
+            <div id="lbl-trip-detail-spent" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted">Total spend</div>
             <div id="trip-detail-spent" class="text-lg font-extrabold text-jp-text mt-0.5">$0</div>
           </div>
           <div class="bg-[#FAF7F2] p-3.5 rounded-2xl border border-jp-border">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-jp-muted">Budget left</div>
+            <div id="lbl-trip-detail-left" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted">Budget left</div>
             <div id="trip-detail-left" class="text-lg font-extrabold text-jp-sage mt-0.5">$0</div>
           </div>
         </div>
@@ -2329,7 +2369,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-5.3.29';
+    const APP_VERSION = 'CatButler-5.3.34';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -2383,15 +2423,15 @@
         guideStartBody: '1) Setup wizard — choose language\n2) Add members\n3) Optional budgets\n4) Add banks/wallets/cards\n5) Add Record daily',
         guideRecordsBody: 'Year or Month view. Filters collapsible (closed by default). Paginated (20/page), grouped by date. Filter by member, trip, or type.',
         guideAssetsBody: 'Banks, wallets, cards under Assets — tap a card for detail (inline edit + recent 10 txns). Term deposits use Expected return (amount). Transfers update balances.',
-        guideTripsBody: 'Trip = project. Log spends on tracked accounts; guests for split only. Settlement report (paid/share/net) + CSV/copy. Archive locks edits. Active chips on Add Record.',
+        guideTripsBody: 'Add Trip wizard: cover, budget, people. Tag records to a trip (default None). View Trip shows magazine cover, spend vs budget and settlement. Dashboard shows active trip cards.',
         guideBackupBody: 'JSON export anytime. AES on HTTPS/localhost. Lost PIN: Restore or Reset. Reset = full local wipe.',
         guideLimitsBody: 'Fully offline · Local storage only · No bank feed · AES needs secure context',
         whatsNewTitle: "What's new",
-        whatsNew1: 'v5.2.1 · Term detail popup + restyled Add Account/Term forms',
-        whatsNew2: 'Toast always topmost · Install App at Settings top',
-        whatsNew3: 'Version & Updates section · User Manual tutorial button',
-        whatsNew4: 'Copyright & liability notes · Designed by Mr H',
-        whatsNew5: 'Updated tutorials · EN + 繁體中文 · offline-first PWA',
+        whatsNew1: 'v5.3.33 · Trip setup wizard, magazine covers & dashboard trip cards',
+        whatsNew2: 'Multi-owner accounts · avatar member tags · privacy totals on Dashboard',
+        whatsNew3: 'In-app calculator on Add Record · standardised modal buttons',
+        whatsNew4: 'PWA install guide · offline-first · EN + 繁體中文',
+        whatsNew5: 'Apple-style sheets · sticky footers · safer create forms (no Delete on Add)',
         limitsTitle: 'Limitations',
         limit1: 'Data stays in this browser only (IndexedDB) · works fully offline',
         limit2: 'AES encrypted backup needs HTTPS or localhost (Web Crypto)',
@@ -2438,6 +2478,39 @@
         stepReady: 'You\'re ready', stepReadySub: 'Use Add Record for daily entries. Open the User Manual anytime from Settings.',
 
         needAccountToast: 'Add at least one bank, wallet or card to continue.',
+
+        addTrip: 'Add trip', editTrip: 'Edit trip', viewTrip: 'View trip',
+        tripBasics: '1. Basic information', tripBasicsSub: 'Cover, name, destination and emoji',
+        tripBudgetStep: '2. Currency & budget', tripBudgetStepSub: 'Rates and how much to spend',
+        tripPeopleStep: '3. People on this trip', tripPeopleStepSub: 'Household members and friends',
+        tripReadyTitle: 'Trip is ready', tripReadyMsg: 'You can open the trip and start tagging expenses.',
+        tripCover: 'Cover image', tripUploadCover: '+ Upload cover', tripCoverHint: 'Optional · auto-cropped',
+        tripName: 'Trip name *', tripDestination: 'Destination', tripEmoji: 'Emoji',
+        tripStart: 'Start', tripEnd: 'End', tripLockedRate: 'Locked Rate (vs HKD)',
+        tripBudgetHkd: 'Budget (HKD)', tripExcludeBudget: 'Exclude from regular monthly living budget',
+        tripLockEditing: 'Lock editing', tripHousehold: 'Household participants',
+        tripFriends: 'Friends on this trip (not in household)',
+        tripFriendsHint: 'Guests appear in settlement only — no wallet / net worth.',
+        tripAddGuest: '+ Add', tripGuestName: 'Guest name', tripCreate: 'Create trip',
+        tripViewTrip: 'View trip', tripSpent: 'Spent', tripLeft: 'Left',
+        tripTotalSpend: 'Total spend', tripBudgetLeft: 'Budget left',
+        tripSettlement: 'Settlement', tripSuggested: 'Suggested payments', tripTxs: 'Transactions',
+        tripActive: 'Active', tripArchived: 'Archived', tripLocked: 'Locked',
+        dragReposition: 'Drag to reposition', removeCover: 'Remove',
+        installGuideTitle: 'Install CatButler to Home Screen',
+        installGuideSub: 'Install for offline launch and an app icon on your Home Screen / bookmarks.',
+        installIosTitle: 'iPhone / iPad (Safari)',
+        installAndroidTitle: 'Android (Chrome, etc.)',
+        installIos1: 'Tap the Share button at the bottom (or top)',
+        installIos2: 'Scroll and choose Add to Home Screen',
+        installIos3: 'Confirm the name, then tap Add',
+        installAnd1: 'Tap the browser menu (⋮) at the top right',
+        installAnd2: 'Choose Install app or Add to Home screen',
+        installAnd3: 'Follow the on-screen prompts',
+        installNote: 'Tip: Open over HTTPS or localhost. A pure file:// page usually cannot be installed.',
+        installNow: 'Install now', gotIt: 'Got it',
+        installMobileHint: 'Follow the steps above for your phone. On supported browsers, Install now may open the system prompt.',
+
         tutorialTitle: 'Quick guide',
         tutorialSkip: 'Skip',
         tutorialBack: 'Back',
@@ -2454,8 +2527,8 @@
         tut4Body: 'Use Transfer when money moves from one account to another (e.g. bank → wallet). No income or expense is created — only balances change.',
         tut5Title: 'Review Records',
         tut5Body: 'On Records, filter by month, type or member. The summary bar shows income, expenses and surplus for the current filters. Tap a row to edit.',
-        tut6Title: 'Stay organised',
-        tut6Body: 'Assets lists banks, wallets, cards and term deposits. The bell shows due tasks (card payments, recurring rules, maturities). Export a backup from Settings regularly.',
+        tut6Title: 'Trips, tasks & backup',
+        tut6Body: 'Create trips from Dashboard or Settings, tag spends to a trip, and open View Trip for settlement. The bell lists due tasks; export JSON or AES backup from Settings — data stays on this device.',
 
         membersHint: 'Add the people you track spending for. You can edit later in Settings.',
         budgetsHint: 'Set monthly limits. Skip if you prefer to do this later.',
@@ -2548,15 +2621,15 @@
         guideStartBody: '1) 設定精靈 — 選擇語言\n2) 新增成員\n3) 可選：類別預算\n4) 新增銀行／錢包／信用卡\n5) 以「新增紀錄」記帳',
         guideRecordsBody: '可選年或月檢視。篩選區可摺疊（預設關閉）。列表分頁（每頁20筆）並按日期分組。可篩選成員、旅程或類型。',
         guideAssetsBody: '資產頁管理銀行、錢包、信用卡 — 點擊卡片開啟詳情（內聯編輯 + 最近10筆交易）。定期存款使用「預期回報」金額。轉帳會即時更新結餘。',
-        guideTripsBody: '建立鎖定匯率的旅程、標記支出、查看分攤報告。僅有進行中旅程時才在總覽顯示。',
+        guideTripsBody: '「新增旅程」精靈：封面、預算、成員。記帳可標記旅程（預設無）。「檢視旅程」顯示封面、支出／預算與分攤。主頁顯示進行中旅程小卡。',
         guideBackupBody: '可隨時匯出 JSON。AES 備份需 HTTPS 或 localhost。忘記 PIN 可還原或重設。重設會清除本機全部資料。',
         guideLimitsBody: '完整離線 · 僅本機儲存 · 無銀行自動匯入 · AES 需安全連線環境',
         whatsNewTitle: '更新內容',
-        whatsNew1: 'v5.2.1 · 定期詳情彈窗 + 新增戶口／定期表單重設樣式',
-        whatsNew2: '通知永遠最上層 · 設定頁安裝按鈕置頂',
-        whatsNew3: '版本與更新區 · 使用手冊教學按鈕',
-        whatsNew4: '版權與免責聲明 · 設計者 Mr H',
-        whatsNew5: '更新教學 · EN + 繁體中文 · 離線優先 PWA',
+        whatsNew1: 'v5.3.33 · 旅程設定精靈、雜誌風封面與主頁旅程小卡',
+        whatsNew2: '多戶口擁有人 · 成員頭像標籤 · 主頁金額隱私顯示',
+        whatsNew3: '新增紀錄內建計算機 · 統一彈窗按鈕樣式',
+        whatsNew4: 'PWA 安裝指引 · 離線優先 · 英文 + 繁體中文',
+        whatsNew5: 'Apple 風格表單 · 固定底部操作列 · 新增表單不顯示刪除',
         limitsTitle: '使用限制',
         limit1: '資料只保存在本瀏覽器（IndexedDB）· 完整離線可用',
         limit2: 'AES 加密備份需 HTTPS 或 localhost（Web Crypto）',
@@ -2603,6 +2676,39 @@
         stepReady: '準備就緒', stepReadySub: '日常請用「新增紀錄」。可隨時在設定中開啟使用說明。',
 
         needAccountToast: '請先新增至少一個銀行、錢包或信用卡，才能繼續。',
+
+        addTrip: '新增旅程', editTrip: '編輯旅程', viewTrip: '檢視旅程',
+        tripBasics: '1. 基本資料', tripBasicsSub: '封面、名稱、目的地與表情符號',
+        tripBudgetStep: '2. 貨幣與預算', tripBudgetStepSub: '匯率與旅程預算',
+        tripPeopleStep: '3. 同行成員', tripPeopleStepSub: '家庭成員與旅伴',
+        tripReadyTitle: '旅程已就緒', tripReadyMsg: '可以開啟旅程並開始標記支出。',
+        tripCover: '封面圖片', tripUploadCover: '+ 上傳封面', tripCoverHint: '可選 · 自動裁切',
+        tripName: '旅程名稱 *', tripDestination: '目的地', tripEmoji: '表情',
+        tripStart: '開始', tripEnd: '結束', tripLockedRate: '鎖定匯率（對港元）',
+        tripBudgetHkd: '預算（港元）', tripExcludeBudget: '不計入日常每月生活預算',
+        tripLockEditing: '鎖定編輯', tripHousehold: '家庭成員',
+        tripFriends: '旅伴（非家庭成員）',
+        tripFriendsHint: '訪客只出現在分攤結算 — 不計入錢包／淨資產。',
+        tripAddGuest: '+ 新增', tripGuestName: '訪客名稱', tripCreate: '建立旅程',
+        tripViewTrip: '查看旅程', tripSpent: '已用', tripLeft: '剩餘',
+        tripTotalSpend: '總支出', tripBudgetLeft: '剩餘預算',
+        tripSettlement: '分攤結算', tripSuggested: '建議轉帳', tripTxs: '交易紀錄',
+        tripActive: '進行中', tripArchived: '已封存', tripLocked: '已鎖定',
+        dragReposition: '拖曳調整構圖', removeCover: '移除',
+        installGuideTitle: '將貓管家安裝到主畫面',
+        installGuideSub: '安裝後可離線開啟，並在主畫面／書籤顯示 App 圖示。',
+        installIosTitle: 'iPhone / iPad（Safari）',
+        installAndroidTitle: 'Android（Chrome 等）',
+        installIos1: '點擊底部（或頂部）的分享按鈕',
+        installIos2: '向下滑動並選擇「加入主畫面」',
+        installIos3: '確認名稱後點「加入」',
+        installAnd1: '點擊右上角瀏覽器選單（⋮）',
+        installAnd2: '選擇「安裝應用程式」或「加到主畫面」',
+        installAnd3: '依照畫面提示完成安裝',
+        installNote: '提示：請以 HTTPS 或 localhost 開啟。純 file:// 頁面通常無法安裝。',
+        installNow: '立即安裝', gotIt: '知道了',
+        installMobileHint: '請依照上方步驟在手機安裝。支援的瀏覽器可能會在點「立即安裝」時彈出系統提示。',
+
         tutorialTitle: '快速教學',
         tutorialSkip: '略過',
         tutorialBack: '返回',
@@ -2619,8 +2725,8 @@
         tut4Body: '當金錢在戶口之間移動（例如銀行→錢包）請用「轉帳」。不會產生收支，只調整兩側結餘。',
         tut5Title: '查看紀錄',
         tut5Body: '在「紀錄」可按月份、類型或成員篩選。摘要列顯示目前篩選下的收入、支出與結餘。點一筆即可編輯。',
-        tut6Title: '持續整理',
-        tut6Body: '「資產」列出銀行、錢包、信用卡與定期。鈴鐺顯示待辦（還卡、循環規則、到期）。請定期在設定匯出備份。',
+        tut6Title: '旅程、到期與備份',
+        tut6Body: '在設定或主頁小卡建立旅程，記帳時標記旅程，於「檢視旅程」查看分攤。鈴鐺顯示到期工作；在設定匯出 JSON／AES 備份 — 資料只留在本機。',
 
         membersHint: '新增需要追蹤開支的成員，稍後可在設定中修改。',
         budgetsHint: '設定每月上限；可略過稍後再設。',
@@ -4590,13 +4696,15 @@
               : `background:${tr.coverColor || pickTripCoverColor(tr.id)};`;
             card.innerHTML = `
               <div class="absolute inset-0" style="${bgStyle}"></div>
-              ${tr.coverImage ? '' : `<div class="absolute inset-0 flex items-center justify-center text-4xl opacity-90">${escHtml(tr.emoji || '✈️')}</div>`}
-              <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-black/5"></div>
-              <div class="absolute inset-x-0 bottom-0 p-1.5 text-white">
-                <div class="text-[8px] font-bold leading-snug line-clamp-2">${escHtml(tr.emoji || '')} ${escHtml(tr.name)}</div>
-                <div class="mt-0.5 text-[7px] font-semibold text-white/90 truncate">${escHtml(spentStr)}</div>
+              <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/15 to-black/50"></div>
+              <div class="absolute inset-x-0 top-0 p-2 text-white">
+                <div class="text-[11px] sm:text-xs font-bold leading-snug line-clamp-2 drop-shadow">${escHtml(tr.emoji || '✈️')} ${escHtml(tr.name)}</div>
+              </div>
+              <div class="absolute inset-x-0 bottom-0 p-2 text-white">
+                <div class="text-[11px] sm:text-sm font-extrabold tracking-tight drop-shadow truncate">${escHtml(spentStr)}</div>
+                <div class="text-[9px] font-semibold text-white/85 truncate">${state.lang==='zh'?'已用':'Spent'}</div>
               </div>`;
-            card.onclick = () => openTripDetail(tr.id);
+            card.onclick = (e) => { e.preventDefault(); e.stopPropagation(); try { openTripDetail(tr.id); } catch (err) { console.error(err); toast('Trip open failed', 'error'); } };
             tripEl.appendChild(card);
           });
         }
@@ -5943,6 +6051,7 @@
 
     
 
+    const TRIP_DEFAULT_COVER = './images/trip-default-cover.jpg';
     const TRIP_COVER_COLORS = ['#EBC3A7','#F8F4EC','#D6B48E','#D9A796','#F3D5C8','#FAF6F0','#D9BA98','#E8B59B','#DFD3DF','#FAF7F2','#E2CCB2','#E8E1D5'];
     function pickTripCoverColor(seed) {
       const s = String(seed || 'x');
@@ -5954,7 +6063,8 @@
       if (!tr) return tr;
       if (!tr.emoji) tr.emoji = '✈️';
       if (!tr.coverColor) tr.coverColor = pickTripCoverColor(tr.id || tr.name);
-      if (tr.coverImage == null) tr.coverImage = '';
+      if (tr.coverImage == null || tr.coverImage === '') tr.coverImage = TRIP_DEFAULT_COVER;
+      if (!tr.coverPosition) tr.coverPosition = '50% 50%';
       return tr;
     }
     function readImageAsDataURL(file, maxSide = 1280, quality = 0.72) {
@@ -5999,7 +6109,12 @@
       const tr = ensureTripCoverFields(getTrip(id));
       if (!tr) return;
       const zh = state.lang === 'zh';
-      document.getElementById('trip-detail-title').textContent = tr.name || (zh ? '旅程' : 'Trip');
+      const titleEl = document.getElementById('trip-detail-title');
+      if (titleEl) {
+        titleEl.textContent = tr.name || (zh ? '旅程' : 'Trip');
+        titleEl.style.color = '#fff';
+        titleEl.style.fontWeight = '800';
+      }
       document.getElementById('trip-detail-sub').textContent = [tr.destination, tr.startDate + ' → ' + tr.endDate, tr.currency ? ('1 ' + tr.currency + ' = ' + tr.lockedRate + ' HKD') : ''].filter(Boolean).join(' · ');
       const emojiEl = document.getElementById('trip-detail-cover-emoji');
       if (emojiEl) emojiEl.textContent = tr.emoji || '✈️';
@@ -6027,6 +6142,10 @@
 
       const settle = computeTripSettlement(tr);
       const budget = Number(tr.tripBudgetHKD) || 0;
+            const spendLab = document.getElementById('lbl-trip-detail-spent');
+      const leftLab = document.getElementById('lbl-trip-detail-left');
+      if (spendLab) spendLab.textContent = t('tripTotalSpend');
+      if (leftLab) leftLab.textContent = t('tripBudgetLeft');
       document.getElementById('trip-detail-spent').textContent = formatMoney(settle.spent);
       const left = budget - settle.spent;
       const leftEl = document.getElementById('trip-detail-left');
@@ -6034,6 +6153,7 @@
       leftEl.className = 'text-lg font-extrabold ' + (left >= 0 ? 'text-jp-sage' : 'text-rose-600');
 
       const splitEl = document.getElementById('trip-detail-split');
+      if (!splitEl) { showModal('modal-trip-detail'); return; }
       splitEl.innerHTML = '';
       if (!settle.rows.length) {
         splitEl.innerHTML = '<p class="text-xs text-jp-subtle">' + (zh ? '尚未有可分攤的支出。' : 'No expenses in settlement yet.') + '</p>';
@@ -6303,7 +6423,7 @@ showModal('modal-trip-detail');
         const tc = document.getElementById('trip-title-create');
         const te = document.getElementById('trip-title-edit');
         if (tc) tc.classList.add('hidden');
-        if (te) { te.classList.remove('hidden'); te.textContent = zh ? '編輯旅程' : 'Edit trip'; }
+        if (te) { te.classList.remove('hidden'); te.textContent = t('editTrip'); }
         return;
       }
 
@@ -6325,21 +6445,40 @@ showModal('modal-trip-detail');
 
       const tc = document.getElementById('trip-title-create');
       const te = document.getElementById('trip-title-edit');
-      if (tc) { tc.classList.remove('hidden'); tc.textContent = zh ? '新增旅程' : 'Add trip'; }
+      if (tc) { tc.classList.remove('hidden'); tc.textContent = t('addTrip'); }
       if (te) te.classList.add('hidden');
 
+      const cancelCreate = document.getElementById('btn-trip-wiz-cancel-create');
+      // Step 1: Cancel + Next
+      // Step 2: Back + Next
+      // Step 3: Back + Create trip
+      // Step 4: View trip only (centered)
+      if (cancelCreate) {
+        cancelCreate.classList.toggle('hidden', step !== 1);
+        cancelCreate.textContent = t('cancel');
+      }
       if (back) {
         back.classList.toggle('hidden', step <= 1 || step >= 4);
-        back.textContent = zh ? '上一步' : 'Back';
+        back.textContent = t('onboardBack');
       }
       if (next) {
         next.classList.toggle('hidden', step >= 4);
-        if (step >= 3) next.textContent = zh ? '建立旅程' : 'Create trip';
-        else next.textContent = zh ? '下一步' : 'Next';
+        if (step >= 3) next.textContent = step >= 3 ? t('tripCreate') : t('onboardNext');
+        else next.textContent = t('onboardNext');
+        next.classList.toggle('ml-auto', step < 4);
+        next.classList.toggle('mx-auto', false);
       }
       if (done) {
         done.classList.toggle('hidden', step < 4);
-        done.textContent = zh ? '查看旅程' : 'View trip';
+        done.textContent = t('tripViewTrip');
+      }
+      if (footCreate) {
+        if (step >= 4) {
+          footCreate.classList.remove('border-t', 'justify-between');
+          footCreate.classList.add('justify-center');
+        } else {
+          footCreate.classList.add('border-t');
+        }
       }
     }
 
@@ -6371,7 +6510,7 @@ showModal('modal-trip-detail');
     function collectTripRecord(id) {
       const existing = id ? getTrip(id) : null;
       const emojiRaw = (document.getElementById('trip-emoji')?.value || '✈️').trim() || '✈️';
-      const cover = window.__tripCoverDraft || existing?.coverImage || '';
+      const cover = window.__tripCoverDraft || existing?.coverImage || TRIP_DEFAULT_COVER;
       return {
         id: id || uid('trip'),
         name: (document.getElementById('trip-name').value || '').trim(),
@@ -6408,7 +6547,7 @@ showModal('modal-trip-detail');
       document.getElementById('trip-name').value = tr ? tr.name : '';
       const te = document.getElementById('trip-emoji'); if (te) te.value = (tr && tr.emoji) ? tr.emoji : '✈️';
       document.getElementById('trip-dest').value = tr ? (tr.destination || '') : '';
-      window.__tripCoverDraft = tr && tr.coverImage ? tr.coverImage : '';
+      window.__tripCoverDraft = (tr && tr.coverImage) ? tr.coverImage : TRIP_DEFAULT_COVER;
       window.__tripCoverPos = (tr && tr.coverPosition) ? tr.coverPosition : '50% 50%';
       syncTripCoverPreview();
       bindTripCoverDrag();
@@ -6500,7 +6639,8 @@ showModal('modal-trip-detail');
       }
       const clearCover = document.getElementById('btn-trip-cover-clear');
       if (clearCover) clearCover.onclick = () => {
-        window.__tripCoverDraft = '';
+        window.__tripCoverDraft = TRIP_DEFAULT_COVER;
+        window.__tripCoverPos = '50% 50%';
         syncTripCoverPreview();
       };
       const emojiInp = document.getElementById('trip-emoji');
@@ -6961,29 +7101,38 @@ showModal('modal-trip-detail');
       function openInstallGuide() {
         applyInstallGuideLanguage();
         const nat = document.getElementById('btn-install-guide-native');
-        if (nat) nat.classList.toggle('hidden', !deferredInstallPrompt);
+        // Always show Install now on mobile so users can see guided steps; native prompt when available
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+        if (nat) {
+          nat.classList.remove('hidden');
+          nat.textContent = t('installNow');
+        }
         showModal('modal-install-guide');
+        // Highlight steps
+        setTimeout(() => {
+          const body = document.querySelector('#modal-install-guide .sheet-modal-body');
+          if (body) body.scrollTop = 0;
+        }, 50);
       }
 
-      async function runNativeInstallPrompt() {
-        if (!deferredInstallPrompt) return false;
-        try {
-          deferredInstallPrompt.prompt();
-          const choice = await deferredInstallPrompt.userChoice;
-          if (choice && choice.outcome === 'accepted') {
-            toast(t('pwaInstalledToast'), 'success');
-            setHideInstallTip(true);
-            const tip = document.getElementById('install-tip-banner');
-            if (tip) tip.classList.add('hidden');
-            hideModal('modal-install-guide');
+            async function runNativeInstallPrompt() {
+        if (deferredInstallPrompt) {
+          try {
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            return choice && choice.outcome === 'accepted';
+          } catch (e) {
+            console.warn(e);
           }
-        } catch (err) {
-          console.warn('Install prompt error', err);
         }
-        deferredInstallPrompt = null;
-        const nat = document.getElementById('btn-install-guide-native');
-        if (nat) nat.classList.add('hidden');
-        return true;
+        // No browser prompt — guide the user through on-screen steps
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const title = isIOS ? t('installIosTitle') : t('installAndroidTitle');
+        toast((state.lang === 'zh' ? '請依照步驟安裝：' : 'Follow the steps to install: ') + title, 'info');
+        const target = document.getElementById(isIOS ? 'install-guide-ios-title' : 'install-guide-android-title');
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return false;
       }
 
       async function triggerInstallFlow() {
@@ -7948,13 +8097,17 @@ showModal('modal-trip-detail');
             <button type="button" class="px-2.5 py-1 text-xs border border-jp-border bg-white rounded-lg" data-tid="${escHtml(tr.id)}">${escHtml(t('edit'))}</button>`;
           list.appendChild(row);
         });
-        list.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
+        list.querySelectorAll('[data-view]').forEach(b => b.onclick = (e) => {
+          e.preventDefault(); e.stopPropagation();
+          const tid = b.getAttribute('data-view');
           hideModal('modal-trips-list');
-          setTimeout(() => openTripDetail(b.dataset.view), 220);
+          setTimeout(() => { try { openTripDetail(tid); } catch (err) { console.error(err); } }, 220);
         });
-        list.querySelectorAll('[data-report]').forEach(b => b.onclick = () => {
+        list.querySelectorAll('[data-report]').forEach(b => b.onclick = (e) => {
+          e.preventDefault(); e.stopPropagation();
+          const tid = b.getAttribute('data-report');
           hideModal('modal-trips-list');
-          setTimeout(() => openTripDetail(b.dataset.report), 220);
+          setTimeout(() => { try { openTripDetail(tid); } catch (err) { console.error(err); } }, 220);
         });
         list.querySelectorAll('[data-tid]').forEach(b => b.onclick = () => {
           hideModal('modal-trips-list');
@@ -8645,6 +8798,46 @@ showModal('modal-trip-detail');
         if (!el) return;
         el.innerHTML = keys.map(k => '<li>' + t(k) + '</li>').join('');
       };
+      
+      // Trip wizard / detail labels
+      const setTripLbl = (id, key) => { const el = document.getElementById(id); if (el) el.textContent = t(key); };
+      setTripLbl('lbl-trip-step1-title', 'tripBasics');
+      setTripLbl('lbl-trip-step1-sub', 'tripBasicsSub');
+      setTripLbl('lbl-trip-step2-title', 'tripBudgetStep');
+      setTripLbl('lbl-trip-step2-sub', 'tripBudgetStepSub');
+      setTripLbl('lbl-trip-step3-title', 'tripPeopleStep');
+      setTripLbl('lbl-trip-step3-sub', 'tripPeopleStepSub');
+      setTripLbl('trip-success-title', 'tripReadyTitle');
+      setTripLbl('trip-success-msg', 'tripReadyMsg');
+      setTripLbl('lbl-trip-cover-pick', 'tripUploadCover');
+      setTripLbl('lbl-trip-cover-hint', 'tripCoverHint');
+      setTripLbl('lbl-active-trips', 'activeTrips');
+      setTripLbl('lbl-trip-settle', 'tripSettlement');
+      setTripLbl('lbl-trip-suggest', 'tripSuggested');
+      setTripLbl('lbl-trip-txs', 'tripTxs');
+      const excludeSpan = document.querySelector('label[for="trip-exclude"] span, #trip-exclude')?.parentElement?.querySelector('span');
+      const lockLab = document.querySelector('#trip-archive-opts label');
+      if (lockLab && lockLab.childNodes.length) {
+        // leave checkbox; update text node roughly
+      }
+
+      
+      // Install guide i18n
+      setTripLbl('install-guide-title', 'installGuideTitle');
+      setTripLbl('install-guide-sub', 'installGuideSub');
+      setTripLbl('install-guide-ios-title', 'installIosTitle');
+      setTripLbl('install-guide-android-title', 'installAndroidTitle');
+      const iosOl = document.getElementById('install-guide-ios-steps');
+      if (iosOl) iosOl.innerHTML = `<li>${t('installIos1')}</li><li>${t('installIos2')}</li><li>${t('installIos3')}</li>`;
+      const andOl = document.getElementById('install-guide-android-steps');
+      if (andOl) andOl.innerHTML = `<li>${t('installAnd1')}</li><li>${t('installAnd2')}</li><li>${t('installAnd3')}</li>`;
+      const note = document.getElementById('install-guide-note');
+      if (note) note.textContent = t('installNote');
+      const nat = document.getElementById('btn-install-guide-native');
+      if (nat) nat.textContent = t('installNow');
+      const got = document.querySelector('#modal-install-guide .sheet-modal-footer [data-close]');
+      if (got) got.textContent = t('gotIt');
+
       Lset('lbl-whats-new', 'whatsNewTitle');
       setHTMLList('list-whats-new', ['whatsNew1','whatsNew2','whatsNew3','whatsNew4','whatsNew5']);
       Lset('lbl-limitations', 'limitsTitle');
