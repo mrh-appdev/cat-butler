@@ -1,42 +1,34 @@
 {
-  "name": "FamCare - Family Health Tracker",
-  "short_name": "FamCare",
-  "description": "Personal non-commercial offline log for family illness and care notes. Not a medical device or health product.",
+  "id": "./",
+  "name": "貓管家 CatButler",
+  "short_name": "CatButler",
+  "description": "Private offline-first family ledger with IndexedDB storage. Track income, expenses, assets, fixed deposits, trips and recurring rules — all data stays on this device.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#FAF6F0",
-  "theme_color": "#E8B59B",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "theme_color": "#643d98",
+  "background_color": "#f7f5fa",
   "lang": "en",
   "dir": "ltr",
+  "categories": ["finance", "productivity", "utilities"],
+  "prefer_related_applications": false,
   "icons": [
     {
-      "src": "./icon-48.png",
-      "sizes": "48x48",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-192.png",
+      "src": "./icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-192-maskable.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "./icon-512-maskable.png",
+      "src": "./icons/icon-512-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
