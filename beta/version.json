@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.0.19",
-  "notes": "v6.0.19: Complete HK Chinese localisation for modals, confirms, toasts, term settle, trip/TX labels; earlier 6.0.18 reset/demo fixes.",
-  "notesZh": "v6.0.19：補齊香港中文（彈窗、確認、提示、定期結算、旅程／記帳標籤）；承 6.0.18 重設與示範模式修復。"
+  "version": "CatButler-6.0.22",
+  "notes": "v6.0.22: Full debug — restore truncated HTML tail; setLabelText so i18n does not wipe checkboxes; null-safe project detail & form handlers; trip open fixed.",
+  "notesZh": "v6.0.22：完整除錯 — 修復截斷的 HTML；i18n 不再清掉核取方塊；專案詳情與表單空值防護；修復開啟旅程。"
 }

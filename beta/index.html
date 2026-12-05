@@ -126,8 +126,21 @@
   </script>
   <script src="./tailwind.min.js"></script>
   <style>
-    html { height: 100%; overflow-x: hidden; }
-    body { min-height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: #FAF7F2; color: #2E2240; overflow-x: hidden; }
+    html { height: 100%; overflow-x: hidden; scroll-behavior: smooth; }
+    body {
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: #FAF7F2; color: #2E2240;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
+    .cb-main-shell, main, .page-pane {
+      -webkit-overflow-scrolling: touch;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
     
     
     
@@ -158,7 +171,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 
-    /* Active trips horizontal swipe rail */
+    /* Active trips / projects horizontal swipe rail */
     #dash-trips.dash-trips-rail,
     #dash-projects.dash-trips-rail,
     .dash-trips-rail {
@@ -170,12 +183,15 @@
       overflow-x: auto !important;
       overflow-y: hidden !important;
       -webkit-overflow-scrolling: touch;
-      scroll-snap-type: x mandatory;
+      /* proximity feels less sticky than mandatory on Android Firefox */
+      scroll-snap-type: x proximity;
       scroll-padding-inline: 0.25rem;
       padding-bottom: 0.35rem;
       overscroll-behavior-x: contain;
-      touch-action: pan-x;
+      /* Allow vertical page scroll to continue when gesture is mostly vertical */
+      touch-action: pan-x pan-y;
       width: 100%;
+      scroll-behavior: smooth;
     }
     #dash-trips.dash-trips-rail::-webkit-scrollbar { height: 4px; }
     #dash-trips.dash-trips-rail::-webkit-scrollbar-thumb {
@@ -582,6 +598,24 @@
     [id^="modal-"] .overflow-y-auto {
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
+      transform: translateZ(0);
+    }
+    [id^="modal-"] > div.sheet-modal,
+    [id^="modal-"] > div[id$="-panel"] {
+      will-change: transform;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .sheet-drag-handle {
+      display: none;
+      width: 2.5rem;
+      height: 0.28rem;
+      border-radius: 9999px;
+      background: #D6CFC6;
+      margin: 0.45rem auto 0.15rem;
+      flex-shrink: 0;
+    }
+    @media (max-width: 639px) {
+      .sheet-drag-handle { display: block; }
     }
     /* Apple-style sheet header: clean, neutral, consistent */
     .sheet-modal-header,
@@ -2907,6 +2941,7 @@
   <!-- TRIP DETAIL / COST SPLIT -->
   <div id="modal-trip-detail" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
     <div id="trip-detail-panel" class="bg-transparent sm:bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-lg border-0 sm:border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[96vh] sm:max-h-[92vh] flex flex-col sheet-modal cb-modal-scroll-sheet mx-auto">
+      <div class="sheet-drag-handle" aria-hidden="true"></div>
       <!-- Single scroll: full-bleed hero + overlapping content card (travel magazine style) -->
       <div class="flex-1 overflow-y-auto sheet-modal-body overscroll-contain">
         <!-- Full-bleed hero -->
@@ -3002,7 +3037,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.19';
+    const APP_VERSION = 'CatButler-6.0.22';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -3777,6 +3812,33 @@
       }
     };
     
+
+    /** Set label text without destroying nested inputs/checkboxes (critical for i18n). */
+    function setLabelText(el, text) {
+      if (!el) return;
+      if (el.querySelector && el.querySelector('input, select, textarea, button')) {
+        const span = [...el.querySelectorAll('span')].find(s =>
+          !s.querySelector('input, select, textarea, button') && s.childElementCount === 0
+        );
+        if (span) { span.textContent = text; return; }
+        let updated = false;
+        el.childNodes.forEach(n => {
+          if (n.nodeType === 3 && String(n.textContent || '').trim()) {
+            n.textContent = ' ' + text;
+            updated = true;
+          }
+        });
+        if (!updated) {
+          const s = document.createElement('span');
+          s.className = 'text-xs font-semibold text-jp-text';
+          s.textContent = text;
+          el.appendChild(s);
+        }
+        return;
+      }
+      el.textContent = text;
+    }
+
     function t(key) {
       const lang = state.lang === 'zh' ? 'zh' : 'en';
       return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
@@ -4631,33 +4693,41 @@
       const tot = computeProjectTotals(p);
       const budget = Number(p.budgetHKD) || 0;
       const left = budget - tot.spent;
-      document.getElementById('project-detail-spent').textContent = formatMoney(tot.spent);
+      const spentEl = document.getElementById('project-detail-spent');
+      if (spentEl) spentEl.textContent = formatMoney(tot.spent);
       const leftEl = document.getElementById('project-detail-left');
-      leftEl.textContent = formatMoney(left);
-      leftEl.className = 'text-lg font-extrabold ' + (left >= 0 ? 'text-jp-sage' : 'text-rose-600');
-      document.getElementById('project-detail-income').textContent = formatMoney(tot.income);
+      if (leftEl) {
+        leftEl.textContent = formatMoney(left);
+        leftEl.className = 'text-lg font-extrabold ' + (left >= 0 ? 'text-jp-sage' : 'text-rose-600');
+      }
+      const incEl = document.getElementById('project-detail-income');
+      if (incEl) incEl.textContent = formatMoney(tot.income);
       const netEl = document.getElementById('project-detail-net');
-      netEl.textContent = formatMoney(tot.net);
-      netEl.className = 'text-lg font-extrabold ' + (tot.net >= 0 ? 'text-jp-sage' : 'text-rose-600');
+      if (netEl) {
+        netEl.textContent = formatMoney(tot.net);
+        netEl.className = 'text-lg font-extrabold ' + (tot.net >= 0 ? 'text-jp-sage' : 'text-rose-600');
+      }
       const pct = budget > 0 ? Math.round((tot.spent / budget) * 100) : 0;
       const bar = document.getElementById('project-detail-bar');
       if (bar) { bar.style.width = Math.min(100, Math.max(0, pct)) + '%'; bar.style.background = pct > 100 ? '#D95368' : '#8B6B8F'; }
       const pctEl = document.getElementById('project-detail-pct');
       if (pctEl) pctEl.textContent = budget > 0 ? (pct + '%') : '—';
       const txEl = document.getElementById('project-detail-txs');
-      txEl.innerHTML = '';
-      const txs = (state.transactions || []).filter(tx => tx.projectId === id);
-      if (!txs.length) txEl.innerHTML = '<p class="text-xs text-jp-subtle">' + t('projectNoTx') + '</p>';
-      else {
-        [...txs].sort((a,b) => String(b.date).localeCompare(String(a.date))).forEach(tx => {
-          const cat = getCategory(tx.categoryId) || {};
-          const row = document.createElement('div');
-          row.className = 'flex justify-between py-2 border-b border-jp-border/40 text-xs cursor-pointer hover:bg-[#FAF7F2]';
-          const sign = tx.type === 'INCOME' ? '+' : (tx.type === 'EXPENSE' ? '-' : '');
-          row.innerHTML = `<span>${escHtml(cat.icon || '📝')} ${escHtml(tx.note || cat.name || tx.type)} <span class="text-jp-muted">${escHtml(tx.date)}</span></span><span class="font-bold ${tx.type==='INCOME'?'text-jp-sage':''}">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</span>`;
-          row.onclick = () => { hideModal('modal-project-detail'); setTimeout(() => openTx(tx.id), 200); };
-          txEl.appendChild(row);
-        });
+      if (txEl) {
+        txEl.innerHTML = '';
+        const txs = (state.transactions || []).filter(tx => tx.projectId === id);
+        if (!txs.length) txEl.innerHTML = '<p class="text-xs text-jp-subtle">' + t('projectNoTx') + '</p>';
+        else {
+          [...txs].sort((a,b) => String(b.date).localeCompare(String(a.date))).forEach(tx => {
+            const cat = getCategory(tx.categoryId) || {};
+            const row = document.createElement('div');
+            row.className = 'flex justify-between py-2 border-b border-jp-border/40 text-xs cursor-pointer hover:bg-[#FAF7F2]';
+            const sign = tx.type === 'INCOME' ? '+' : (tx.type === 'EXPENSE' ? '-' : '');
+            row.innerHTML = `<span>${escHtml(cat.icon || '📝')} ${escHtml(tx.note || cat.name || tx.type)} <span class="text-jp-muted">${escHtml(tx.date)}</span></span><span class="font-bold ${tx.type==='INCOME'?'text-jp-sage':''}">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</span>`;
+            row.onclick = () => { hideModal('modal-project-detail'); setTimeout(() => openTx(tx.id), 200); };
+            txEl.appendChild(row);
+          });
+        }
       }
       const btnC = document.getElementById('btn-project-detail-complete');
       const btnR = document.getElementById('btn-project-detail-restore');
@@ -4706,6 +4776,24 @@
       showModal('modal-projects-list');
     }
 
+
+
+    /** Ignore taps that were actually horizontal scroll gestures on a rail */
+    function bindRailCardTap(card, onTap) {
+      let sx = 0, sy = 0, moved = false;
+      card.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        sx = e.clientX; sy = e.clientY; moved = false;
+      }, { passive: true });
+      card.addEventListener('pointermove', (e) => {
+        if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) moved = true;
+      }, { passive: true });
+      card.addEventListener('click', (e) => {
+        if (moved) { e.preventDefault(); e.stopPropagation(); return; }
+        e.preventDefault();
+        try { onTap(e); } catch (err) { console.error(err); }
+      });
+    }
 
     function syncRailArrows(railId, prevId, nextId) {
       const rail = document.getElementById(railId);
@@ -4786,7 +4874,7 @@
               <span>${escHtml(formatMoney(tot.spent))} / ${escHtml(formatMoney(budget))}</span>
             </div>
           </div>`;
-        card.onclick = (e) => { e.preventDefault(); try { openProjectDetail(p.id); } catch (err) { console.error(err); } };
+        bindRailCardTap(card, () => openProjectDetail(p.id));
         el.appendChild(card);
       });
     }
@@ -5219,65 +5307,128 @@
       });
     });
 
-    // Swipe-down-to-dismiss on sheet modals (touch)
+    // Swipe-down-to-dismiss on sheet modals (touch) — mobile sheets only, header zone only
     (function setupSwipeToDismiss() {
-      let startY = 0, startX = 0, tracking = false, targetId = null;
-      const THRESH = 90;
+      let startY = 0, startX = 0, startT = 0, tracking = false, engaged = false, targetId = null, raf = 0, lastDy = 0;
+      const THRESH_PX = 110;
+      const THRESH_VEL = 0.65; // px/ms
+      const BLOCK = new Set(['modal-onboard','modal-tutorial','modal-pin','modal-pin-setup','modal-confirm','lock-overlay']);
+
+      function panelOf(overlay) {
+        return overlay && (overlay.querySelector(':scope > div[id$="-panel"]') || overlay.querySelector(':scope > div'));
+      }
+      function anyScrollerNotAtTop(fromEl) {
+        let n = fromEl;
+        while (n && n !== document.body) {
+          if (n.classList && (n.classList.contains('sheet-modal-body') || n.classList.contains('overflow-y-auto') || n.classList.contains('overscroll-contain'))) {
+            if ((n.scrollTop || 0) > 2) return true;
+          }
+          n = n.parentElement;
+        }
+        return false;
+      }
+      function resetPanel(overlay) {
+        const panel = panelOf(overlay);
+        if (panel) {
+          panel.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
+          panel.style.transform = '';
+          panel.style.opacity = '';
+        }
+        if (overlay) {
+          overlay.style.backgroundColor = '';
+          overlay.style.transition = '';
+        }
+      }
+
       document.addEventListener('touchstart', (e) => {
+        tracking = false; engaged = false; lastDy = 0;
         if (!e.touches || e.touches.length !== 1) return;
         const t = e.touches[0];
         const overlay = e.target.closest('[id^="modal-"]');
-        if (!overlay || overlay.classList.contains('hidden') || overlay.id === 'lock-overlay') return;
-        if (['modal-onboard','modal-tutorial','modal-pin','modal-pin-setup','modal-confirm'].includes(overlay.id)) return;
-        // Only start near top of the sheet panel
-        const panel = overlay.querySelector(':scope > div');
+        if (!overlay || overlay.classList.contains('hidden') || BLOCK.has(overlay.id)) return;
+        if (overlay.classList.contains('cb-pane-mode')) return; // desktop side pane: no swipe-dismiss
+        const panel = panelOf(overlay);
         if (!panel) return;
         const rect = panel.getBoundingClientRect();
-        if (t.clientY > rect.top + 72) return;
-        // Don't hijack if scrolling a nested list that isn't at top
-        const scroller = e.target.closest('.sheet-modal-body, .overflow-y-auto');
-        if (scroller && scroller.scrollTop > 4) return;
-        startY = t.clientY; startX = t.clientX; tracking = true; targetId = overlay.id;
+        // Only header / drag handle band (~88px) to avoid fighting content scroll
+        if (t.clientY > rect.top + 88) return;
+        if (anyScrollerNotAtTop(e.target)) return;
+        // Ignore interactive controls
+        if (e.target.closest('input, textarea, select, button, a, label')) return;
+        startY = t.clientY; startX = t.clientX; startT = Date.now();
+        tracking = true; targetId = overlay.id;
       }, { passive: true });
+
       document.addEventListener('touchmove', (e) => {
         if (!tracking || !e.touches || e.touches.length !== 1) return;
         const t = e.touches[0];
         const dy = t.clientY - startY;
         const dx = Math.abs(t.clientX - startX);
-        if (dx > dy && dx > 24) { tracking = false; return; }
-        if (dy > 12) {
-          const overlay = document.getElementById(targetId);
-          const panel = overlay && overlay.querySelector(':scope > div');
-          if (panel && !overlay.classList.contains('cb-pane-mode')) {
-            panel.style.transition = 'none';
-            panel.style.transform = `translateY(${Math.min(dy, 180)}px)`;
-            overlay.style.backgroundColor = `rgba(28,25,23,${Math.max(0.08, 0.4 - dy / 600)})`;
-          }
-        }
+        // Horizontal intent → abandon
+        if (!engaged && dx > 18 && dx > Math.abs(dy)) { tracking = false; return; }
+        if (dy < 8) return;
+        if (anyScrollerNotAtTop(e.target)) { tracking = false; resetPanel(document.getElementById(targetId)); return; }
+        engaged = true;
+        lastDy = dy;
+        const overlay = document.getElementById(targetId);
+        const panel = panelOf(overlay);
+        if (!panel || !overlay || overlay.classList.contains('cb-pane-mode')) return;
+        const y = Math.min(Math.max(dy, 0), 240);
+        if (raf) cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          panel.style.transition = 'none';
+          panel.style.transform = 'translate3d(0,' + y + 'px,0)';
+          panel.style.opacity = String(Math.max(0.55, 1 - y / 420));
+          overlay.style.backgroundColor = 'rgba(28,25,23,' + Math.max(0.06, 0.42 - y / 520) + ')';
+        });
       }, { passive: true });
+
       document.addEventListener('touchend', (e) => {
         if (!tracking) return;
         tracking = false;
         const overlay = document.getElementById(targetId);
-        targetId = null;
+        const id = targetId; targetId = null;
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
         if (!overlay) return;
-        const panel = overlay.querySelector(':scope > div');
         const t = (e.changedTouches && e.changedTouches[0]) || null;
-        const dy = t ? (t.clientY - startY) : 0;
-        if (panel) {
-          panel.style.transition = '';
-          panel.style.transform = '';
+        const dy = t ? (t.clientY - startY) : lastDy;
+        const dt = Math.max(1, Date.now() - startT);
+        const vel = dy / dt;
+        const shouldClose = engaged && !overlay.classList.contains('cb-pane-mode') && (dy > THRESH_PX || (dy > 48 && vel > THRESH_VEL));
+        if (shouldClose) {
+          const panel = panelOf(overlay);
+          if (panel) {
+            panel.style.transition = 'transform 0.22s ease-in, opacity 0.22s ease-in';
+            panel.style.transform = 'translate3d(0,110%,0)';
+            panel.style.opacity = '0';
+          }
+          setTimeout(() => { try { hideModal(id); resetPanel(overlay); } catch (_) {} }, 200);
+        } else {
+          resetPanel(overlay);
         }
-        overlay.style.backgroundColor = '';
-        if (dy > THRESH && !overlay.classList.contains('cb-pane-mode')) {
-          try { hideModal(overlay.id); } catch (_) {}
-        }
+        engaged = false;
+      }, { passive: true });
+
+      document.addEventListener('touchcancel', () => {
+        tracking = false; engaged = false;
+        if (targetId) resetPanel(document.getElementById(targetId));
+        targetId = null;
       }, { passive: true });
     })();
 
     function showModal(id) {
       const m = document.getElementById(id);
       if (!m) return;
+      // Reset any leftover swipe-dismiss transforms before animating open
+      try {
+        const panel = m.querySelector(':scope > div');
+        if (panel) {
+          panel.style.transition = '';
+          panel.style.transform = '';
+          panel.style.opacity = '';
+        }
+        m.style.backgroundColor = '';
+      } catch (_) {}
       _modalDepth = Math.max(0, _modalDepth) + 1;
       if (id === 'modal-onboard' || id === 'modal-tutorial') {
         document.body.classList.add('cb-onboard-stack');
@@ -5327,6 +5478,16 @@
       const finish = () => {
         m.classList.add('hidden', 'opacity-0', 'pointer-events-none');
         m.classList.remove('cb-pane-mode');
+        // Clear swipe-dismiss leftovers so next open is clean
+        try {
+          const panel = m.querySelector(':scope > div');
+          if (panel) {
+            panel.style.transition = '';
+            panel.style.transform = '';
+            panel.style.opacity = '';
+          }
+          m.style.backgroundColor = '';
+        } catch (_) {}
         _modalDepth = Math.max(0, _modalDepth - 1);
         if (!anyPaneModalOpen()) document.body.classList.remove('cb-context-open');
         try { if (typeof returnFn === 'function') returnFn(); } catch (e) { console.error(e); }
@@ -6496,7 +6657,7 @@
                   <span>${fxLocked ? '🔒' : '🔓'}</span>
                 </div>
               </div>`;
-            card.onclick = (e) => { e.preventDefault(); e.stopPropagation(); try { openTripDetail(tr.id); } catch (err) { console.error(err); toast(state.lang === 'zh' ? '無法開啟旅程' : 'Trip open failed', 'error'); } };
+            bindRailCardTap(card, () => { try { openTripDetail(tr.id); } catch (err) { console.error(err); toast(state.lang === 'zh' ? '無法開啟旅程' : 'Trip open failed', 'error'); } });
             tripEl.appendChild(card);
           });
         }
@@ -7776,12 +7937,12 @@
       if (form) {
         form.querySelectorAll('label').forEach(lab => {
           const txt = lab.textContent.trim();
-          if (txt === 'Name' || txt === '名稱' || lab.htmlFor === 'member-name') lab.textContent = t('lblName');
-          else if (txt === 'Relationship' || txt === '關係') lab.textContent = t('lblRelationship');
-          else if (txt === 'Notes' || txt === '備註' || lab.id === 'lbl-member-notes') lab.textContent = t('lblNotes');
-          else if (lab.id === 'lbl-avatar' || txt === 'Avatar' || txt === '頭像') lab.textContent = t('avatar') || (state.lang==='zh'?'頭像':'Avatar');
-          else if (lab.id === 'lbl-colour' || txt === 'Colour' || txt === 'Color' || txt === '顏色') lab.textContent = t('colour') || (state.lang==='zh'?'顏色':'Colour');
-          else if (lab.id === 'lbl-member-linked' || txt.indexOf('Linked') === 0 || txt.indexOf('連結') === 0) lab.textContent = t('linkedAccounts');
+          if (txt === 'Name' || txt === '名稱' || lab.htmlFor === 'member-name') setLabelText(lab, t('lblName'));
+          else if (txt === 'Relationship' || txt === '關係') setLabelText(lab, t('lblRelationship'));
+          else if (txt === 'Notes' || txt === '備註' || lab.id === 'lbl-member-notes') setLabelText(lab, t('lblNotes'));
+          else if (lab.id === 'lbl-avatar' || txt === 'Avatar' || txt === '頭像') setLabelText(lab, t('avatar') || (state.lang==='zh'?'頭像':'Avatar'));
+          else if (lab.id === 'lbl-colour' || txt === 'Colour' || txt === 'Color' || txt === '顏色') setLabelText(lab, t('colour') || (state.lang==='zh'?'顏色':'Colour'));
+          else if (lab.id === 'lbl-member-linked' || txt.indexOf('Linked') === 0 || txt.indexOf('連結') === 0) setLabelText(lab, t('linkedAccounts'));
         });
       }
       const btnAddAcc = document.getElementById('btn-member-add-acc');
@@ -8615,7 +8776,7 @@
         endDate: document.getElementById('trip-end').value,
         memberIds: [...tripMembers],
         guests: (window.__tripGuests || []).map(g => ({ id: g.id, displayName: g.displayName })),
-        excludeFromMonthlyBudget: document.getElementById('trip-exclude').checked,
+        excludeFromMonthlyBudget: !!(document.getElementById('trip-exclude')?.checked),
         status: id ? normalizeTripStatus((state.trips.find(t => t.id === id) || {}).status) : 'active',
         locked: !!(document.getElementById('trip-locked') && document.getElementById('trip-locked').checked)
       };
@@ -8646,7 +8807,7 @@
       document.getElementById('trip-start').value = tr ? tr.startDate : localDateStr();
       const end = new Date(); end.setDate(end.getDate() + 7);
       document.getElementById('trip-end').value = tr ? tr.endDate : localDateStr(end);
-      document.getElementById('trip-exclude').checked = tr ? !!tr.excludeFromMonthlyBudget : true;
+      const _tripEx = document.getElementById('trip-exclude'); if (_tripEx) _tripEx.checked = tr ? !!tr.excludeFromMonthlyBudget : true;
       tripMembers = tr && tr.memberIds ? [...tr.memberIds] : state.members.map(m => m.id);
       window.__tripGuests = tr && Array.isArray(tr.guests) ? tr.guests.map(g => ({ ...g })) : [];
       const toggleTripMember = (mid) => {
@@ -9796,9 +9957,9 @@
 
       // TX form
       document.querySelectorAll('.tx-type-btn').forEach(b => b.onclick = () => setTxTypeUI(b.dataset.txtype));
-      document.getElementById('tx-from').onchange = updateTxFxHint;
-      document.getElementById('tx-to').onchange = updateTxFxHint;
-      document.getElementById('tx-trn-amount').oninput = updateTxFxHint;
+      const _txFrom = document.getElementById('tx-from'); if (_txFrom) _txFrom.onchange = updateTxFxHint;
+      const _txTo = document.getElementById('tx-to'); if (_txTo) _txTo.onchange = updateTxFxHint;
+      const _txTrnAmt = document.getElementById('tx-trn-amount'); if (_txTrnAmt) _txTrnAmt.oninput = updateTxFxHint;
       const _form_0 = document.getElementById('form-tx');
       if (_form_0) _form_0.onsubmit = e => {
         e.preventDefault();
@@ -10443,7 +10604,11 @@
       const _btnManageProj = document.getElementById('btn-manage-projects');
       if (_btnManageProj) _btnManageProj.onclick = () => openProjectsListModal();
       const _btnDashProj = document.getElementById('btn-dash-new-project');
-      if (_btnDashProj) _btnDashProj.onclick = () => openProject(null);
+      if (_btnDashProj) _btnDashProj.onclick = () => {
+        if (_btnDashProj.dataset.busy === '1') return;
+        _btnDashProj.dataset.busy = '1';
+        try { openProject(null); } finally { setTimeout(() => { _btnDashProj.dataset.busy = ''; }, 400); }
+      };
       const _btnAddProj = document.getElementById('btn-add-project');
       if (_btnAddProj) _btnAddProj.onclick = () => { hideModal('modal-projects-list'); setTimeout(() => openProject(null, openProjectsListModal), 220); };
       const _tabPA = document.getElementById('tab-projects-active');
@@ -10541,7 +10706,7 @@
         hideModal('modal-trips-list');
         setTimeout(() => openTrip(null, openTripsListModal), 220);
       };
-      document.getElementById('trip-currency').onchange = e => {
+      const _tripCur = document.getElementById('trip-currency'); if (_tripCur) _tripCur.onchange = e => {
         const rate = state.fxRates[e.target.value];
         if (rate) document.getElementById('trip-rate').value = rate;
       };
@@ -10722,10 +10887,10 @@
         hideModal('modal-rules-list');
         setTimeout(() => openRule(null, openRulesListModal), 220);
       };
-      document.getElementById('rule-type').onchange = e => {
+      const _ruleType = document.getElementById('rule-type'); if (_ruleType) _ruleType.onchange = e => {
         syncRuleFormUI(e.target.value);
       };
-      document.getElementById('rule-freq').onchange = e => {
+      const _ruleFreq = document.getElementById('rule-freq'); if (_ruleFreq) _ruleFreq.onchange = e => {
         const isW = e.target.value === 'WEEKLY';
         document.getElementById('rule-week-wrap').classList.toggle('hidden', !isW);
         document.getElementById('rule-month-wrap').classList.toggle('hidden', isW);
@@ -10895,7 +11060,7 @@
       };
       const _el_51 = document.getElementById('btn-restore');
       if (_el_51) _el_51.onclick = () => requirePin(() => { restoringFromLock = false; document.getElementById('file-restore').click(); });
-      document.getElementById('file-restore').onchange = e => {
+      const _fileRestore = document.getElementById('file-restore'); if (_fileRestore) _fileRestore.onchange = e => {
         const file = e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
@@ -11018,7 +11183,13 @@
         }
       });
 
-      const setTxt = (id, key) => { const el = document.getElementById(id); if (el) el.textContent = t(key); };
+      const setTxt = (id, key) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        // Do not destroy composite controls (settings rows, icon buttons)
+        if (el.classList.contains('settings-row') || (el.tagName === 'BUTTON' && el.children.length > 0 && el.querySelector('[id^="lbl-"], .text-sm'))) return;
+        el.textContent = t(key);
+      };
       const setHtmlBtn = (id, key) => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -11327,23 +11498,20 @@
       T('lbl-rec-member', 'filterMemberLbl');
       T('lbl-rec-cat', 'categoriesBudgets');
 
-      // Buttons
+      // Buttons — only plain text controls. Never wipe .settings-row shells
+      // (those hold icon + title + subtitle + chevron; labels are set via T() above).
       const btnPairs = [
         ['btn-dash-new-trip', 'newTripBtn'],
         ['btn-dash-new-trip-empty', 'newTripBtn'],
         ['btn-dash-new-project', 'newProjectBtn'],
-        ['btn-manage-members', 'manage'],
-        ['btn-manage-categories', 'manage'],
-        ['btn-manage-fx', 'manage'],
-        ['btn-manage-trips', 'manage'],
-        ['btn-manage-projects', 'manage'],
-        ['btn-manage-rules', 'manage'],
         ['btn-add-account', 'addAccount'],
         ['btn-add-fd', 'addTerm'],
       ];
       btnPairs.forEach(([id, key]) => {
         const el = document.getElementById(id);
-        if (el) el.textContent = t(key);
+        if (!el) return;
+        if (el.classList.contains('settings-row') || el.querySelector('.text-sm, [id^="lbl-"]')) return;
+        el.textContent = t(key);
       });
 
       const bootSub = document.querySelector('#cb-boot-splash .cb-boot-sub');
@@ -11507,7 +11675,7 @@
           'Category': 'categoryLabel', '分類': 'categoryLabel',
           'Amount': 'amountLabel', '金額': 'amountLabel'
         };
-        if (map[txt]) lab.textContent = t(map[txt]);
+        if (map[txt]) setLabelText(lab, t(map[txt]));
       });
       // Kind options
       const kindSel = document.getElementById('account-kind');
@@ -11593,7 +11761,7 @@
           const raw = lab.textContent.trim();
           if (map[raw]) lab.dataset.i18nKey = map[raw];
         }
-        if (lab.dataset.i18nKey) lab.textContent = t(lab.dataset.i18nKey);
+        if (lab.dataset.i18nKey) setLabelText(lab, t(lab.dataset.i18nKey));
       });
 
       // TX type buttons
@@ -11730,7 +11898,7 @@
           'Active (uncheck to pause)': 'ruleEnabledLbl', '啟用中（取消勾選以暫停）': 'ruleEnabledLbl',
           'Last day of month': 'ruleLastDay', '每月最後一日': 'ruleLastDay'
         };
-        if (map[raw]) el.textContent = t(map[raw]);
+        if (map[raw]) setLabelText(el, t(map[raw]));
       });
       Object.entries(modalTxt).forEach(([id, key]) => {
         const el = document.getElementById(id);
@@ -11749,7 +11917,7 @@
           'Friends on this trip (not in household)': 'tripFriends',
           '旅伴（非家庭成員）': 'tripFriends'
         };
-        if (m[raw]) el.textContent = t(m[raw]);
+        if (m[raw]) setLabelText(el, t(m[raw]));
       });
       // Rule type / frequency selects
       const ruleType = document.getElementById('rule-type');
@@ -11807,7 +11975,7 @@
           'Maturity': 'maturityLabel', '到期': 'maturityLabel',
           'Drag to reposition': 'dragReposition', '拖曳調整構圖': 'dragReposition'
         };
-        if (fieldMap[raw]) lab.textContent = t(fieldMap[raw]);
+        if (fieldMap[raw]) setLabelText(lab, t(fieldMap[raw]));
       });
 
       // Relationship option labels in member form (id is member-rel; match by value)
@@ -12491,6 +12659,7 @@
   <!-- PROJECT DETAIL (trip-aligned magazine layout) -->
   <div id="modal-project-detail" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
     <div id="project-detail-panel" class="bg-transparent sm:bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-lg border-0 sm:border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[96vh] sm:max-h-[92vh] flex flex-col sheet-modal cb-modal-scroll-sheet mx-auto">
+      <div class="sheet-drag-handle" aria-hidden="true"></div>
       <div class="flex-1 overflow-y-auto sheet-modal-body overscroll-contain">
         <div id="project-detail-hero" class="relative trip-hero-cover w-full bg-[#DFD3DF] overflow-hidden">
           <img id="project-detail-cover-img" alt="" class="absolute inset-0 w-full h-full object-cover hidden"/>
@@ -12542,4 +12711,20 @@
           </div>
           <button type="button" id="btn-project-detail-add-tx" class="w-full py-3 rounded-2xl bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-sm font-bold shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/></svg>
-            <span id="lbl-project-add-expense">Add expense
+            <span id="lbl-project-add-expense">Add expense</span>
+          </button>
+          <div>
+            <h4 class="text-sm font-semibold text-jp-text mb-2" id="lbl-project-txs">Transactions</h4>
+            <div id="project-detail-txs" class="space-y-1"></div>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button type="button" id="btn-project-detail-complete" class="btn-modal-secondary flex-1">Complete</button>
+            <button type="button" id="btn-project-detail-restore" class="btn-modal-secondary flex-1 hidden">Restore</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
