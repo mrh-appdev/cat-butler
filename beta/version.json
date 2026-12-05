@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.0.14",
-  "notes": "v6.0.14: Records metrics currency/amount on two lines; stronger HK Chinese UI language coverage.",
-  "notesZh": "v6.0.14：紀錄頁三格貨幣與金額分兩行；加強繁中介面覆蓋。"
+  "version": "CatButler-6.0.15",
+  "notes": "v6.0.15: Dashboard metrics currency/amount on two lines; broader Traditional Chinese for settings/dashboard titles, subtitles and buttons.",
+  "notesZh": "v6.0.15：主頁三格貨幣與金額分兩行；設定／主頁標題、副標與按鈕更完整繁中。"
 }
