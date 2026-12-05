@@ -1,4 +1,4 @@
-const CACHE_NAME = 'catbutler-v6.0.15';
+const CACHE_NAME = 'catbutler-v6.0.17';
 const APP_SHELL = [
   './',
   './index.html',
@@ -33,8 +33,12 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+      Promise.all(keys.map((k) => k === CACHE_NAME ? null : caches.delete(k)))
+    ).then(() => self.clients.claim()).then(() => {
+      return self.clients.matchAll({ type: 'window' }).then((clients) => {
+        clients.forEach((c) => c.postMessage({ type: 'CB_SW_ACTIVATED', version: CACHE_NAME }));
+      });
+    })
   );
 });
 

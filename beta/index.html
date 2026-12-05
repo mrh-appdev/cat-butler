@@ -24,6 +24,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
+  <meta name="cb-build" content="6.0.16">
 
   <!-- Fast offline boot: register SW early + instant splash -->
   <script>
@@ -1664,7 +1665,9 @@
                         <button id="btn-backup" class="px-3 py-1.5 bg-white border border-jp-border text-jp-text text-[11px] font-semibold rounded-lg">Encrypted</button>
                         <button id="btn-restore" class="px-3 py-1.5 bg-white border border-jp-border text-jp-text text-[11px] font-semibold rounded-lg">Restore</button>
                         <button id="btn-reset" class="px-3 py-1.5 bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-semibold rounded-lg">Reset</button>
+                        <button type="button" id="btn-clear-cache" class="px-3 py-1.5 bg-white border border-jp-border text-jp-text text-[11px] font-semibold rounded-lg">Clear cache</button>
                         <input type="file" id="file-restore" accept=".json" class="hidden">
+                        <p id="lbl-clear-cache-hint" class="w-full text-[10px] text-jp-muted mt-1 leading-snug">If the app looks stuck on an old version, clear cache then reload.</p>
                       </div>
                     </div>
                   </div>
@@ -2999,7 +3002,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.15';
+    const APP_VERSION = 'CatButler-6.0.17';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -3305,7 +3308,7 @@
         addAccountTitle: 'Add Account', editAccountTitle: 'Edit Account',
         termInvestment: 'Term Investment',
         firstSetup: 'First-time setup', chooseLang: 'Choose your language', continue: 'Continue',
-        monthlyOverview: 'Monthly overview', thisVsLast: 'This Month vs Last Month', expenseChart: 'Expense by category', expenseChartTop10: 'Expense by category (Top 10)', seeAllCategories: 'See all in Categories & Budgets →', seeAllRecords: 'See all in Records →', filterScopeLbl: 'Scope', filterTypeLbl: 'Type', filterMemberLbl: 'Member', allTag: 'All', householdTag: 'Household', tripsTag: 'Trips', allTripsTag: 'All Trips', thisMonthBtn: 'This Month', dayPeriod: 'Day', monthPeriod: 'Month', yearPeriod: 'Year', newTripBtn: '+ Add Trip', newProjectBtn: '+ Add Project', filtersLbl: 'Filters', filtersActive: 'Active', livingMode: 'Living', includePlansMode: 'Include Trips & Projects', recTapDay: 'tap a day for detail', recTapMonth: 'tap a month', netSurplus: 'Net Surplus', netLoss: 'Net Loss', recordsHintExcluded: 'Includes items excluded from the regular monthly living budget', loadingLbl: 'Loading…', pinSub: 'Optional 6-digit lock for this device', versionUpdates: 'Version & Updates', about: 'About', payer: 'Who Paid (Payer)', equalSplit: 'Equal Split', lockedRate: 'Locked Rate', destination: 'Destination', excludeLivingBudget: 'Exclude from Regular Monthly Living Budget', settleTermDeposit: 'Settle Term Deposit', installApp: 'Install App', addToHome: 'Add to Home Screen', userManual: 'User Manual', quickGuide: 'Quick Guide', setupWizard: 'Setup Wizard', allMembers: 'All Members', sharedHousehold: 'Shared (Household)', householdCommon: 'Household Common', linkedAccounts: 'Linked Accounts', unlink: 'Unlink', fromAccount: 'From Account', toAccount: 'To Account', note: 'Note', dateTime: 'Date & Time', budgetChartTitle: 'Budget Usage vs Budget', usedLabel: 'Used', budgetLabel: 'Budget', totalBudgetLabel: 'Total',
+        monthlyOverview: 'Monthly overview', thisVsLast: 'This Month vs Last Month', expenseChart: 'Expense by category', expenseChartTop10: 'Expense by category (Top 10)', seeAllCategories: 'See all in Categories & Budgets →', seeAllRecords: 'See all in Records →', filterScopeLbl: 'Scope', filterTypeLbl: 'Type', filterMemberLbl: 'Member', allTag: 'All', householdTag: 'Household', tripsTag: 'Trips', allTripsTag: 'All Trips', thisMonthBtn: 'This Month', dayPeriod: 'Day', monthPeriod: 'Month', yearPeriod: 'Year', newTripBtn: '+ Add Trip', newProjectBtn: '+ Add Project', filtersLbl: 'Filters', filtersActive: 'Active', livingMode: 'Living', includePlansMode: 'Include Trips & Projects', recTapDay: 'tap a day for detail', recTapMonth: 'tap a month', netSurplus: 'Net Surplus', netLoss: 'Net Loss', recordsHintExcluded: 'Includes items excluded from the regular monthly living budget', loadingLbl: 'Loading…', pinSub: 'Optional 6-digit lock for this device', versionUpdates: 'Version & Updates', about: 'About', clearCacheBtn: 'Clear cache & reload', clearCacheHint: 'If the app looks stuck on an old version, clear cache then reload.', clearCacheDone: 'Cache cleared — reloading…', clearCacheFail: 'Could not clear cache. Try browser site settings.', payer: 'Who Paid (Payer)', equalSplit: 'Equal Split', lockedRate: 'Locked Rate', destination: 'Destination', excludeLivingBudget: 'Exclude from Regular Monthly Living Budget', settleTermDeposit: 'Settle Term Deposit', installApp: 'Install App', addToHome: 'Add to Home Screen', userManual: 'User Manual', quickGuide: 'Quick Guide', setupWizard: 'Setup Wizard', allMembers: 'All Members', sharedHousehold: 'Shared (Household)', householdCommon: 'Household Common', linkedAccounts: 'Linked Accounts', unlink: 'Unlink', fromAccount: 'From Account', toAccount: 'To Account', note: 'Note', dateTime: 'Date & Time', budgetChartTitle: 'Budget Usage vs Budget', usedLabel: 'Used', budgetLabel: 'Budget', totalBudgetLabel: 'Total',
         year: 'Year', month: 'Month', allMembers: 'All Members', allTypes: 'All Types', allRecords: 'All Records',
         householdOnly: 'Household Only', tripsOnly: 'Trips Only',
         addAccount: 'Add Account / Card', addTerm: 'Add Term', manageMembers: 'Manage Members',
@@ -3518,7 +3521,7 @@
         addAccountTitle: '新增戶口', editAccountTitle: '編輯戶口',
         termInvestment: '定期投資',
         firstSetup: '首次設定', chooseLang: '選擇語言', continue: '繼續',
-        monthlyOverview: '每月概覽', thisVsLast: '本月數據 · 對比上月 %', expenseChart: '支出類別圖表', expenseChartTop10: '支出類別圖表（前 10 項）', seeAllCategories: '查看全部類別與預算 →', seeAllRecords: '查看全部紀錄 →', filterScopeLbl: '範圍', filterTypeLbl: '類型', filterMemberLbl: '成員', allTag: '全部', householdTag: '家庭生活', tripsTag: '旅行', allTripsTag: '全部旅程', thisMonthBtn: '本月', dayPeriod: '日', monthPeriod: '月', yearPeriod: '年', newTripBtn: '+ 新增旅程', newProjectBtn: '+ 新增專案', filtersLbl: '篩選', filtersActive: '已啟用', livingMode: '日常生活', includePlansMode: '含旅程與專案', recTapDay: '點日子查看明細', recTapMonth: '點月份查看', netSurplus: '淨結餘', netLoss: '淨虧損', recordsHintExcluded: '含已標記「不計入生活預算」的旅程／專案', loadingLbl: '載入中…', pinSub: '本機可選 6 位數字鎖定', versionUpdates: '版本與更新', about: '關於', payer: '付款人', equalSplit: '平均分攤', lockedRate: '鎖定匯率', destination: '目的地', excludeLivingBudget: '不計入日常每月生活預算', settleTermDeposit: '結算定期', installApp: '安裝應用程式', addToHome: '加入主畫面', userManual: '使用說明', quickGuide: '快速教學', setupWizard: '設定精靈', allMembers: '全部成員', sharedHousehold: '共用（家庭）', householdCommon: '全家共同', linkedAccounts: '連結戶口', unlink: '解除連結', fromAccount: '轉出戶口', toAccount: '轉入戶口', note: '備註', dateTime: '日期與時間', budgetChartTitle: '預算使用情況對比', usedLabel: '已使用', budgetLabel: '預算', totalBudgetLabel: '合計',
+        monthlyOverview: '每月概覽', thisVsLast: '本月數據 · 對比上月 %', expenseChart: '支出類別圖表', expenseChartTop10: '支出類別圖表（前 10 項）', seeAllCategories: '查看全部類別與預算 →', seeAllRecords: '查看全部紀錄 →', filterScopeLbl: '範圍', filterTypeLbl: '類型', filterMemberLbl: '成員', allTag: '全部', householdTag: '家庭生活', tripsTag: '旅行', allTripsTag: '全部旅程', thisMonthBtn: '本月', dayPeriod: '日', monthPeriod: '月', yearPeriod: '年', newTripBtn: '+ 新增旅程', newProjectBtn: '+ 新增專案', filtersLbl: '篩選', filtersActive: '已啟用', livingMode: '日常生活', includePlansMode: '含旅程與專案', recTapDay: '點日子查看明細', recTapMonth: '點月份查看', netSurplus: '淨結餘', netLoss: '淨虧損', recordsHintExcluded: '含已標記「不計入生活預算」的旅程／專案', loadingLbl: '載入中…', pinSub: '本機可選 6 位數字鎖定', versionUpdates: '版本與更新', about: '關於', clearCacheBtn: '清除快取並重新載入', clearCacheHint: '若介面仍是舊版本，請清除快取後重新載入。', clearCacheDone: '已清除快取 — 正在重新載入…', clearCacheFail: '無法清除快取，請到瀏覽器網站設定清除資料。', payer: '付款人', equalSplit: '平均分攤', lockedRate: '鎖定匯率', destination: '目的地', excludeLivingBudget: '不計入日常每月生活預算', settleTermDeposit: '結算定期', installApp: '安裝應用程式', addToHome: '加入主畫面', userManual: '使用說明', quickGuide: '快速教學', setupWizard: '設定精靈', allMembers: '全部成員', sharedHousehold: '共用（家庭）', householdCommon: '全家共同', linkedAccounts: '連結戶口', unlink: '解除連結', fromAccount: '轉出戶口', toAccount: '轉入戶口', note: '備註', dateTime: '日期與時間', budgetChartTitle: '預算使用情況對比', usedLabel: '已使用', budgetLabel: '預算', totalBudgetLabel: '合計',
         year: '年', month: '月', allMembers: '全部成員', allTypes: '全部類型', allRecords: '全部紀錄',
         householdOnly: '僅家庭生活', tripsOnly: '僅旅行',
         addAccount: '新增戶口／卡', addTerm: '新增定期', manageMembers: '管理成員',
@@ -5054,6 +5057,12 @@
         return el && !el.classList.contains('hidden');
       });
     }
+    function anyOnboardOpen() {
+      return ['modal-onboard', 'modal-tutorial'].some(oid => {
+        const m = document.getElementById(oid);
+        return m && !m.classList.contains('hidden') && !m.classList.contains('pointer-events-none');
+      });
+    }
     function isPaneEligible(id) {
       if (!isWideLayout() || !PANE_MODAL_IDS.includes(id)) return false;
       // During onboarding / tutorial / PIN, force centered sheets above the wizard
@@ -5226,6 +5235,14 @@
           const pid = window.__returnToProjectId;
           window.__returnToProjectId = null;
           setTimeout(() => { try { openProjectDetail(pid); } catch (e) { console.warn(e); } }, 200);
+        }
+        // Keep setup wizard lists in sync when nested editors close
+        if (['modal-member', 'modal-account', 'modal-category'].includes(id)) {
+          try {
+            if (typeof refreshOnboardMembers === 'function') refreshOnboardMembers();
+            if (typeof refreshOnboardBudgets === 'function') refreshOnboardBudgets();
+            if (typeof refreshOnboardAccounts === 'function') refreshOnboardAccounts();
+          } catch (_) {}
         }
       };
       setTimeout(finish, 180);
@@ -5936,6 +5953,7 @@
       else if (name === 'records') renderRecords();
       else if (name === 'assets') renderAssets();
       else if (name === 'settings') renderSettings();
+      try { applyUILanguage(); } catch (e) { console.warn(e); }
       // Install tip only on dashboard
       if (typeof window.__showInstallTipIfNeeded === 'function') {
         window.__showInstallTipIfNeeded();
@@ -8760,6 +8778,35 @@
       banner.classList.remove('hidden');
     }
 
+
+    async function clearAppCacheAndReload() {
+      try {
+        toast(t('clearCacheDone'), 'info');
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const reg of regs) {
+            try { await reg.unregister(); } catch (_) {}
+          }
+        }
+        if (typeof caches !== 'undefined' && caches.keys) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+        try {
+          sessionStorage.removeItem('cb_sw_reload');
+          localStorage.removeItem('cb_sw_reload');
+        } catch (_) {}
+        setTimeout(() => {
+          const u = new URL(location.href);
+          u.searchParams.set('_cb', String(Date.now()));
+          location.replace(u.toString());
+        }, 400);
+      } catch (e) {
+        console.error(e);
+        toast(t('clearCacheFail'), 'error');
+      }
+    }
+
     async function checkForAppUpdate(manual = false) {
       if (window.location.protocol === 'file:') {
         if (manual) toast(t('updateLocalFile'), 'info');
@@ -8919,6 +8966,18 @@
           onboardChoice = r.value;
           syncOnboardChoiceUI();
         };
+      });
+      ['card-choice-fresh', 'card-choice-demo', 'card-choice-restore'].forEach(cid => {
+        const card = document.getElementById(cid);
+        if (!card) return;
+        card.addEventListener('click', (e) => {
+          const radio = card.querySelector('input[type="radio"]');
+          if (!radio) return;
+          if (e.target === radio) return;
+          radio.checked = true;
+          onboardChoice = radio.value;
+          syncOnboardChoiceUI();
+        });
       });
 
       const clearDemoAndStartWizard = () => {
@@ -9229,7 +9288,7 @@
         saveState();
       };
       const _el_2 = document.getElementById('btn-onboard-back');
-      if (_el_2) _el_2.onclick = () => setOnboardStep(onboardStep - 1);
+      if (_el_2) _el_2.onclick = () => { try { setOnboardStep(Math.max(0, onboardStep - 1)); } catch (e) { console.error(e); } };
       const onboardCloseBtn = document.getElementById('btn-onboard-close');
       if (onboardCloseBtn) onboardCloseBtn.onclick = () => hideModal('modal-onboard');
 
@@ -9328,8 +9387,21 @@
         if (!t) return;
         // only if primary handler missed - still safe to call
       });
-      if (langEn) langEn.onclick = () => { state.lang = 'en'; saveState(); applyUILanguage(); renderAll(); toast('English', 'info'); };
-      if (langZh) langZh.onclick = () => { state.lang = 'zh'; saveState(); applyUILanguage(); renderAll(); toast('繁體中文', 'info'); };
+      if (langEn) langEn.onclick = () => { state.lang = 'en'; saveState(); try { applyUILanguage(); renderAll(); applyUILanguage(); } catch (e) { console.error(e); } toast('English', 'info'); };
+      if (langZh) langZh.onclick = () => { state.lang = 'zh'; saveState(); try { applyUILanguage(); renderAll(); applyUILanguage(); } catch (e) { console.error(e); } toast('繁體中文', 'info'); };
+
+      const btnClearCache = document.getElementById('btn-clear-cache');
+      if (btnClearCache) btnClearCache.onclick = () => {
+        confirmDialog({
+          title: state.lang === 'zh' ? '清除快取？' : 'Clear cache?',
+          message: state.lang === 'zh'
+            ? '會移除本機 Service Worker 與快取檔，然後重新載入最新版本。帳簿資料（IndexedDB）不會被刪除。'
+            : 'This removes the service worker and cached files, then reloads the latest build. Your ledger data (IndexedDB) is kept.',
+          okText: t('clearCacheBtn'),
+          onOk: () => { clearAppCacheAndReload(); }
+        });
+      };
+
 
       document.querySelectorAll('.nav-link').forEach(b => b.onclick = () => switchPage(b.dataset.nav));
       const safeOpenTx = (id, forceType) => {
@@ -11007,6 +11079,8 @@
       setUiTxt('lbl-dash-income', 'totalIncome', 'Total Income');
       setUiTxt('lbl-dash-expense', 'totalExpenses', 'Total Expenses');
       setUiTxt('lbl-dash-surplus', 'netSurplus', 'Net Surplus');
+      setUiTxt('btn-clear-cache', 'clearCacheBtn', 'Clear cache');
+      setUiTxt('lbl-clear-cache-hint', 'clearCacheHint', '');
       setUiTxt('lbl-active-trips-sub', 'tripsSub', '');
       setUiTxt('lbl-active-projects-sub', 'tripsSub', '');
       setUiTxt('lang-en-label', 'english', 'English');
@@ -11136,7 +11210,7 @@
       Lset('lbl-active-trips-text', 'activeTrips');
       Lset('lbl-projects', 'projects');
       Lset('lbl-projects-sub', 'projectsSub');
-      Lset('lbl-active-trips', 'activeTrips');
+      Lset('lbl-active-trips-text', 'activeTrips');
       Lset('lbl-active-trips-sub', 'tripsSub');
       Lset('lbl-liquid-assets', 'liquidAssets');
       Lset('lbl-liquid-sub', 'liquidSub');
@@ -11191,7 +11265,7 @@
       setTripLbl('trip-success-msg', 'tripReadyMsg');
       setTripLbl('lbl-trip-cover-pick', 'tripUploadCover');
       setTripLbl('lbl-trip-cover-hint', 'tripCoverHint');
-      setTripLbl('lbl-active-trips', 'activeTrips');
+      setTripLbl('lbl-active-trips-text', 'activeTrips');
       setTripLbl('lbl-trip-settle', 'tripSettlement');
       setTripLbl('lbl-trip-suggest', 'tripSuggested');
       setTripLbl('lbl-trip-txs', 'tripTxs');
@@ -11306,7 +11380,26 @@
       Lset('lbl-wallets', 'walletsLabel');
       Lset('lbl-cards', 'cardsLabel');
       // Prefix icons back on some labels
-      const withIcon = (id, icon, key) => { const el = document.getElementById(id); if (el) el.textContent = icon + ' ' + t(key); };
+      const withIcon = (id, icon, key) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const textSpan = el.querySelector('[id$="-text"]') || el.querySelector('span:not([aria-hidden="true"])');
+        if (textSpan) {
+          textSpan.textContent = t(key);
+          return;
+        }
+        // Keep leading emoji if present as first child span[aria-hidden]
+        const emoji = el.querySelector('span[aria-hidden="true"]');
+        if (emoji) {
+          el.innerHTML = '';
+          el.appendChild(emoji);
+          const s = document.createElement('span');
+          s.textContent = t(key);
+          el.appendChild(s);
+        } else {
+          el.textContent = icon + ' ' + t(key);
+        }
+      };
       withIcon('lbl-monthly-overview', '📈', 'monthlyOverview');
       withIcon('lbl-recent', '🕒', 'recent');
       withIcon('lbl-category-budgets', '🎯', 'categoryBudgets');
@@ -11424,8 +11517,14 @@
 
     function setOnboardStep(n) {
       onboardStep = Math.max(0, Math.min(4, n));
-      document.querySelectorAll('.onboard-step').forEach((el, i) => {
-        el.classList.toggle('hidden', i !== onboardStep);
+      for (let i = 0; i <= 4; i++) {
+        const el = document.getElementById('onboard-step-' + i);
+        if (el) el.classList.toggle('hidden', i !== onboardStep);
+      }
+      document.querySelectorAll('.onboard-step').forEach((el) => {
+        const id = el.id || '';
+        const m = id.match(/onboard-step-(\d+)/);
+        if (m) el.classList.toggle('hidden', Number(m[1]) !== onboardStep);
       });
       document.querySelectorAll('[data-step-dot]').forEach(dot => {
         const i = Number(dot.dataset.stepDot);
@@ -11674,7 +11773,19 @@
         if (radio) radio.checked = active;
       });
       setOnboardStep(0);
+      try {
+        const radios = document.querySelectorAll('input[name="onboard_choice"]');
+        radios.forEach(r => { r.checked = r.value === 'fresh'; });
+        onboardChoice = 'fresh';
+        if (typeof syncOnboardChoiceUI === 'function') syncOnboardChoiceUI();
+      } catch (_) {}
       showModal('modal-onboard');
+      // Ensure wizard is interactive above other UI
+      try {
+        document.body.classList.add('cb-onboard-stack');
+        const ob = document.getElementById('modal-onboard');
+        if (ob) ob.style.zIndex = '125';
+      } catch (_) {}
     }
 
 
@@ -11807,6 +11918,8 @@
         if (sv) sv.textContent = 'v' + String(APP_VERSION).replace(/^CatButler-/, '');
         try { autoRunRecurringRules(); } catch (e) { console.warn('autoRun', e); }
         try { renderAll(); } catch (e) { console.error('renderAll', e); }
+        try { applyUILanguage(); } catch (e) { console.warn(e); }
+        setTimeout(() => { try { applyUILanguage(); } catch (_) {} }, 50);
         setTimeout(() => { try { checkForAppUpdate(false); } catch (_) {} }, 1200);
         if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
           navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
@@ -11849,6 +11962,17 @@
     // Reduce accidental pinch-zoom / double-tap zoom on iOS
     // (gesture zoom left to browser; blocking it can freeze scrolling on iOS)
 
+    if (navigator.serviceWorker) {
+      navigator.serviceWorker.addEventListener('message', (ev) => {
+        if (ev.data && ev.data.type === 'CB_SW_ACTIVATED') {
+          const mark = sessionStorage.getItem('cb_sw_reload');
+          if (mark !== String(ev.data.version)) {
+            sessionStorage.setItem('cb_sw_reload', String(ev.data.version));
+            location.reload();
+          }
+        }
+      });
+    }
     document.addEventListener('DOMContentLoaded', init);
   })();
   </script>
