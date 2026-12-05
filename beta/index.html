@@ -161,27 +161,26 @@
       height: auto !important;
       touch-action: pan-y pinch-zoom;
     }
-    /* Single scroll-lock switch — only applied while a real modal overlay is open */
+    /* Scroll-lock: NEVER use touch-action:none on document (breaks Android page scroll permanently).
+       Background freeze uses position:fixed + saved scrollY in JS instead. */
     html.cb-scroll-lock,
     html.cb-scroll-lock body,
     body.cb-scroll-lock {
       overflow: hidden !important;
-      overscroll-behavior: none !important;
-      touch-action: none !important; /* prevent background scroll under sheets */
-    }
-    /* When locked, re-enable touch on the open modal sheet itself */
-    html.cb-scroll-lock [id^="modal-"]:not(.hidden):not(.pointer-events-none),
-    html.cb-scroll-lock [id^="modal-"]:not(.hidden):not(.pointer-events-none) * {
-      touch-action: pan-y pinch-zoom !important;
+      overscroll-behavior-y: none;
     }
     /* Legacy class aliases → same lock */
     html.modal-open, body.modal-open, body.overflow-hidden {
       overflow: hidden !important;
     }
-    /* Explicit unlock state — helps Android recover if a lock class was left behind */
-    html:not(.cb-scroll-lock):not(.modal-open),
-    html:not(.cb-scroll-lock):not(.modal-open) body:not(.cb-scroll-lock):not(.modal-open):not(.overflow-hidden) {
+    /* Document must always accept vertical pan when not intentionally frozen */
+    html, body {
       touch-action: pan-y pinch-zoom;
+    }
+    html.cb-scroll-lock body.cb-body-frozen {
+      /* width/position applied inline by lockPageScroll */
+      left: 0;
+      right: 0;
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto !important; }
@@ -3099,7 +3098,11 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.30';
+    const APP_VERSION = 'CatButler-6.0.31';
+    // Platform flag for CSS/JS (Android scroll strategy)
+    try {
+      if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
+    } catch (_) {}
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -4809,8 +4812,36 @@
       }
       const btnC = document.getElementById('btn-project-detail-complete');
       const btnR = document.getElementById('btn-project-detail-restore');
-      if (btnC) btnC.classList.toggle('hidden', isDone);
-      if (btnR) btnR.classList.toggle('hidden', !isDone);
+      if (btnC) {
+        btnC.classList.toggle('hidden', isDone);
+        btnC.textContent = t('projectComplete');
+      }
+      if (btnR) {
+        btnR.classList.toggle('hidden', !isDone);
+        btnR.textContent = t('projectRestore');
+      }
+      const btnAdd = document.getElementById('btn-project-detail-add-tx');
+      const lblAdd = document.getElementById('lbl-proj-det-add');
+      if (lblAdd) lblAdd.textContent = t('addExpenseToProject');
+      else if (btnAdd) {
+        const svg = btnAdd.querySelector('svg');
+        btnAdd.textContent = '';
+        if (svg) btnAdd.appendChild(svg);
+        const sp = document.createElement('span');
+        sp.id = 'lbl-proj-det-add';
+        sp.textContent = t('addExpenseToProject');
+        btnAdd.appendChild(sp);
+      }
+      const lblTxs = document.getElementById('lbl-proj-det-txs');
+      if (lblTxs) lblTxs.textContent = zh ? '交易紀錄' : 'Transactions';
+      const spentLbl = document.getElementById('lbl-proj-det-spent');
+      if (spentLbl) spentLbl.textContent = t('projectSpent');
+      const leftLbl = document.getElementById('lbl-proj-det-left');
+      if (leftLbl) leftLbl.textContent = zh ? '剩餘預算' : 'Budget left';
+      const incLbl = document.getElementById('lbl-proj-det-income');
+      if (incLbl) incLbl.textContent = t('projectIncome');
+      const netLbl = document.getElementById('lbl-proj-det-net');
+      if (netLbl) netLbl.textContent = t('projectNet');
       window.__currentProjectId = id;
       showModal('modal-project-detail');
     }
@@ -5354,12 +5385,26 @@
 
     function lockPageScroll() {
       try {
-        document.documentElement.classList.add('cb-scroll-lock', 'modal-open');
-        document.body.classList.add('cb-scroll-lock', 'modal-open', 'overflow-hidden');
-        document.documentElement.style.overflow = 'hidden';
-        document.body.style.overflow = 'hidden';
-        document.documentElement.style.touchAction = 'none';
-        document.body.style.touchAction = 'none';
+        const html = document.documentElement;
+        const body = document.body;
+        html.classList.add('cb-scroll-lock', 'modal-open');
+        body.classList.add('cb-scroll-lock', 'modal-open', 'overflow-hidden', 'cb-body-frozen');
+        // Freeze background without touch-action:none (Android-safe)
+        if (body.dataset.cbScrollFrozen !== '1') {
+          const y = window.scrollY || window.pageYOffset || 0;
+          body.dataset.cbScrollY = String(y);
+          body.dataset.cbScrollFrozen = '1';
+          body.style.position = 'fixed';
+          body.style.top = '-' + y + 'px';
+          body.style.left = '0';
+          body.style.right = '0';
+          body.style.width = '100%';
+        }
+        html.style.overflow = 'hidden';
+        body.style.overflow = 'hidden';
+        // Explicitly keep touch pan enabled so sheets + recovery always work
+        html.style.touchAction = 'pan-y pinch-zoom';
+        body.style.touchAction = 'pan-y pinch-zoom';
       } catch (_) {}
     }
 
@@ -5367,25 +5412,26 @@
     function unlockPageScroll(force) {
       try {
         if (!force && anyModalOpen()) return;
-        document.documentElement.classList.remove('cb-scroll-lock', 'modal-open');
-        document.body.classList.remove('cb-scroll-lock', 'modal-open', 'overflow-hidden');
-        // Clear every style that can trap scroll on Android Chrome / WebView
-        const clearScrollTrapStyles = (el) => {
-          if (!el || !el.style) return;
-          el.style.overflow = '';
-          el.style.overflowX = '';
-          el.style.overflowY = '';
-          el.style.touchAction = '';
-          el.style.position = '';
-          el.style.top = '';
-          el.style.left = '';
-          el.style.right = '';
-          el.style.width = '';
-          el.style.height = '';
-          el.style.maxHeight = '';
-        };
-        clearScrollTrapStyles(document.documentElement);
-        clearScrollTrapStyles(document.body);
+        const html = document.documentElement;
+        const body = document.body;
+        html.classList.remove('cb-scroll-lock', 'modal-open');
+        body.classList.remove('cb-scroll-lock', 'modal-open', 'overflow-hidden', 'cb-body-frozen');
+        const y = parseInt(body.dataset.cbScrollY || '0', 10) || 0;
+        body.dataset.cbScrollFrozen = '';
+        body.dataset.cbScrollY = '';
+        // Wipe every inline trap style that Android Chrome can leave behind
+        ['overflow', 'overflowX', 'overflowY', 'touchAction', 'position', 'top', 'left', 'right', 'width', 'height', 'maxHeight'].forEach(prop => {
+          try { html.style[prop] = ''; } catch (_) {}
+          try { body.style[prop] = ''; } catch (_) {}
+        });
+        html.style.touchAction = 'pan-y pinch-zoom';
+        body.style.touchAction = 'pan-y pinch-zoom';
+        // Restore scroll position after unfreezing
+        if (y > 0) {
+          requestAnimationFrame(() => {
+            try { window.scrollTo(0, y); } catch (_) {}
+          });
+        }
       } catch (_) {}
     }
 
@@ -5401,17 +5447,21 @@
     let _scrollLockWarnAt = 0;
     function auditPageScrollLock() {
       try {
-        const locked = document.documentElement.classList.contains('cb-scroll-lock')
-          || document.body.classList.contains('cb-scroll-lock')
-          || document.body.classList.contains('modal-open')
-          || document.documentElement.classList.contains('modal-open')
-          || document.body.classList.contains('overflow-hidden')
-          || document.body.style.overflow === 'hidden'
-          || document.documentElement.style.overflow === 'hidden'
-          || document.body.style.touchAction === 'none'
-          || document.documentElement.style.touchAction === 'none'
-          || document.body.style.position === 'fixed'
-          || document.documentElement.style.position === 'fixed';
+        const body = document.body;
+        const html = document.documentElement;
+        const locked = html.classList.contains('cb-scroll-lock')
+          || body.classList.contains('cb-scroll-lock')
+          || body.classList.contains('modal-open')
+          || html.classList.contains('modal-open')
+          || body.classList.contains('overflow-hidden')
+          || body.classList.contains('cb-body-frozen')
+          || body.dataset.cbScrollFrozen === '1'
+          || body.style.overflow === 'hidden'
+          || html.style.overflow === 'hidden'
+          || body.style.touchAction === 'none'
+          || html.style.touchAction === 'none'
+          || body.style.position === 'fixed'
+          || html.style.position === 'fixed';
         if (locked && !anyModalOpen()) {
           unlockPageScroll(true);
           const now = Date.now();
@@ -5419,6 +5469,11 @@
             _scrollLockWarnAt = now;
             console.warn('[CatButler] scroll-lock was stuck with no open modal — auto-unlocked');
           }
+        }
+        // Always keep document touch-action pan-capable (never leave none stuck)
+        if (!anyModalOpen()) {
+          if (html.style.touchAction === 'none') html.style.touchAction = 'pan-y pinch-zoom';
+          if (body.style.touchAction === 'none') body.style.touchAction = 'pan-y pinch-zoom';
         }
       } catch (_) {}
     }
@@ -13122,4 +13177,21 @@
             </div>
           </div>
           <button type="button" id="btn-project-detail-add-tx" class="w-full py-3 rounded-2xl bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-sm font-bold shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="roun
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            <span id="lbl-proj-det-add">Add expense</span>
+          </button>
+          <div>
+            <h4 class="text-sm font-semibold text-jp-text mb-2" id="lbl-proj-det-txs">Transactions</h4>
+            <div id="project-detail-txs" class="space-y-2"></div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" id="btn-project-detail-complete" class="px-3 py-2.5 bg-[#E5D9F2] text-jp-terracotta text-xs font-bold rounded-xl border border-[#E5D9F2]">Complete Project</button>
+            <button type="button" id="btn-project-detail-restore" class="hidden px-3 py-2.5 bg-[#E8F0EA] text-[#5A8A62] text-xs font-bold rounded-xl">Restore to Active</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
