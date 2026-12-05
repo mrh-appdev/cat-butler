@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.0.25",
-  "notes": "v6.0.25: Assets totals use user base currency; What's new updated for 6.0.",
-  "notesZh": "v6.0.25：資產頁合計跟隨預設貨幣；更新內容改為 6.0 重點功能。"
+  "version": "CatButler-6.0.27",
+  "notes": "v6.0.27: data-cb-modal auto roots, scroll-lock watchdog, soft sync unlock (force only for recovery).",
+  "notesZh": "v6.0.27：data-cb-modal 自動註冊彈窗、捲動鎖定監察、軟同步解鎖（僅復原路徑強制解鎖）。"
 }

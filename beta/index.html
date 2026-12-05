@@ -126,30 +126,45 @@
   </script>
   <script src="./tailwind.min.js"></script>
   <style>
-    /* Document scroll must live on the window (html), not a nested body scroller */
+    /* ========== PAGE SCROLL (must stay reliable) ========== */
     html {
-      height: auto;
+      height: auto !important;
       min-height: 100%;
-      overflow-x: hidden;
-      overflow-y: scroll; /* always allow vertical page scroll */
+      overflow-x: hidden !important;
+      overflow-y: scroll !important; /* document is always the scroller when unlocked */
       scroll-behavior: smooth;
     }
     body {
       min-height: 100%;
-      height: auto;
+      height: auto !important;
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       background: #FAF7F2; color: #2E2240;
-      overflow-x: hidden;
-      overflow-y: visible; /* do NOT trap scroll inside body */
+      overflow-x: hidden !important;
+      overflow-y: visible !important; /* never trap page scroll inside body */
       -webkit-font-smoothing: antialiased;
       overscroll-behavior-y: contain;
+      position: static !important; /* avoid iOS scroll traps from position:fixed on body */
     }
     .cb-main-shell, main, .page-pane {
       -webkit-overflow-scrolling: touch;
-      overflow: visible;
+      overflow: visible !important;
+      max-height: none !important;
     }
-    /* Modal scroll-lock class (used with body.style.overflow) */
-    html.modal-open, body.modal-open {
+    /* Single scroll-lock switch — only applied while a real modal overlay is open */
+    html.cb-scroll-lock,
+    html.cb-scroll-lock body,
+    body.cb-scroll-lock {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+      touch-action: none; /* prevent background scroll under sheets on iOS */
+    }
+    /* When locked, re-enable touch on the open modal sheet itself */
+    html.cb-scroll-lock [id^="modal-"]:not(.hidden):not(.pointer-events-none),
+    html.cb-scroll-lock [id^="modal-"]:not(.hidden):not(.pointer-events-none) * {
+      touch-action: pan-y pinch-zoom;
+    }
+    /* Legacy class aliases → same lock */
+    html.modal-open, body.modal-open, body.overflow-hidden {
       overflow: hidden !important;
     }
     @media (prefers-reduced-motion: reduce) {
@@ -1101,7 +1116,7 @@
   <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[200] flex flex-col items-center gap-2 w-[min(92vw,24rem)] pointer-events-none px-3"></div>
 
   <!-- App Lock -->
-  <div id="lock-overlay" class="hidden fixed inset-0 bg-stone-900/90 backdrop-blur-md z-[95] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="lock-overlay" class="hidden fixed inset-0 bg-stone-900/90 backdrop-blur-md z-[95] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-2xl shadow-2xl p-6 sm:p-8 w-full max-w-md text-center border border-jp-border">
       <div class="w-16 h-16 bg-[#FBF0D0] text-jp-terracotta rounded-full flex items-center justify-center mx-auto mb-4">
         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
@@ -1121,7 +1136,7 @@
   </div>
 
   <!-- Confirm Modal -->
-  <div id="modal-confirm" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[115] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-confirm" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[115] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden transform scale-95 transition-transform">
       <div class="bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] px-4 py-3.5 border-b border-[#E5D9F2] flex justify-between items-center gap-3 flex-shrink-0">
         <div class="flex items-center gap-3 min-w-0">
@@ -1141,7 +1156,7 @@
   </div>
 
   <!-- PIN Auth Modal -->
-  <div id="modal-pin" class="hidden fixed inset-0 bg-stone-900/50 backdrop-blur-sm z-[115] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-pin" class="hidden fixed inset-0 bg-stone-900/50 backdrop-blur-sm z-[115] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-sm border border-jp-border overflow-hidden transform scale-95 transition-transform">
       <div class="bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] px-4 py-3.5 border-b border-[#E5D9F2] flex justify-between items-center gap-3 flex-shrink-0">
         <div class="flex items-center gap-3 min-w-0">
@@ -1161,7 +1176,7 @@
   </div>
 
 
-  <div id="modal-fd-settle" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[115] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-fd-settle" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[115] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden">
       <div class="bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] px-4 py-3.5 border-b border-[#E5D9F2] flex justify-between items-center gap-3">
         <h3 id="fd-settle-title" class="text-base font-extrabold text-jp-terracotta">Settle Term Deposit</h3>
@@ -1851,7 +1866,7 @@
 
 
   <!-- Simple Calculator for Add Record amount -->
-  <div id="modal-calc" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[125] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-calc" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[125] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-sm border border-jp-border transform scale-95 transition-transform sheet-modal mx-auto">
       <div class="sheet-modal-header header-row">
         <h3 id="calc-title" class="text-[17px] font-semibold text-jp-text">Calculator</h3>
@@ -1887,7 +1902,7 @@
   </div>
 
   <!-- Install Guide Modal (PWA / Add to Home Screen) -->
-  <div id="modal-install-guide" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-install-guide" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-md border border-jp-border transform scale-95 transition-transform sheet-modal mx-auto">
       <div class="sheet-modal-header header-row">
         <div class="flex items-center gap-3 min-w-0">
@@ -1930,7 +1945,7 @@
   </div>
 
   <!-- Transaction Modal -->
-  <div id="modal-tx" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-tx" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md border border-jp-border transform scale-95 transition-transform sheet-modal mx-auto">
       <div class="sheet-modal-header header-row">
         <h3 id="tx-title" class="text-[17px] font-bold text-jp-text truncate">Add Record</h3>
@@ -2034,7 +2049,7 @@
   </div>
 
   <!-- Account Modal -->
-  <div id="modal-account" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-account" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md border border-jp-border transform scale-95 transition-transform sheet-modal mx-auto">
       <div class="sheet-modal-header space-y-2.5">
         <div class="flex items-center justify-between gap-3">
@@ -2091,7 +2106,7 @@
 
 
   <!-- Asset Detail Modal (view + inline edit + recent txns) -->
-  <div id="modal-asset-detail" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-asset-detail" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col">
       <div class="bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] px-4 py-3.5 border-b border-[#E5D9F2] flex justify-between items-center gap-3 flex-shrink-0">
         <div class="flex items-center gap-3 min-w-0">
@@ -2176,7 +2191,7 @@
 
 
   <!-- Term Investment Detail Modal (same design language as asset detail; no recent txns) -->
-  <div id="modal-fd-detail" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-fd-detail" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col">
       <div class="bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] px-4 py-3.5 border-b border-[#E5D9F2] flex justify-between items-center gap-3 flex-shrink-0">
         <div class="flex items-center gap-3 min-w-0">
@@ -2245,7 +2260,7 @@
   </div>
 
   <!-- Member Modal -->
-  <div id="modal-member" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-member" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md border border-jp-border transform scale-95 transition-transform sheet-modal mx-auto">
       <div class="sheet-modal-header header-row">
         <h3 id="member-title" class="text-[17px] font-bold text-jp-text truncate">Member</h3>
@@ -2312,7 +2327,7 @@
   </div>
 
   <!-- Members List Modal -->
-  <div id="modal-members-list" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-members-list" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-2xl border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col">
       <div class="bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] px-4 py-3.5 border-b border-[#E5D9F2] flex justify-between items-center gap-3 flex-shrink-0">
         <div class="flex items-center gap-3 min-w-0">
@@ -2332,7 +2347,7 @@
   </div>
 
   <!-- Category Modal -->
-  <div id="modal-category" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-category" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden transform scale-95 transition-transform">
       <div class="bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] px-4 py-3.5 border-b border-[#E5D9F2] flex justify-between items-center gap-3 flex-shrink-0">
         <div class="flex items-center gap-3 min-w-0">
@@ -2373,7 +2388,7 @@
   </div>
 
   <!-- Categories List -->
-  <div id="modal-categories-list" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-categories-list" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-xl border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[88vh] flex flex-col">
       <div class="bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] px-4 py-3.5 border-b border-[#E5D9F2] flex justify-between items-center gap-3 flex-shrink-0">
         <div class="flex items-center gap-3 min-w-0">
@@ -2393,7 +2408,7 @@
   </div>
 
   <!-- FX Modal -->
-  <div id="modal-fx" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-fx" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden transform scale-95 transition-transform">
       <div class="bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] px-4 py-3.5 border-b border-[#E5D9F2] flex justify-between items-center gap-3 flex-shrink-0">
         <div class="flex items-center gap-3 min-w-0">
@@ -2417,7 +2432,7 @@
   </div>
 
   <!-- FD Modal -->
-  <div id="modal-fd" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-fd" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md border border-jp-border transform scale-95 transition-transform sheet-modal mx-auto">
       <div class="sheet-modal-header space-y-2.5">
         <div class="flex items-center justify-between gap-3">
@@ -2484,7 +2499,7 @@
   </div>
 
   <!-- Trip Wizard / Edit Modal -->
-  <div id="modal-trip" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-trip" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col sheet-modal cb-modal-scroll-sheet mx-auto">
       <!-- CREATE: onboarding-style hero -->
       <!-- Shared header: Add trip / Edit trip -->
@@ -2631,7 +2646,7 @@
   </div>
 
   <!-- Trips List -->
-  <div id="modal-trips-list" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-trips-list" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform">
       <div class="bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] px-4 py-3.5 border-b border-[#E5D9F2] flex justify-between items-center gap-3 flex-shrink-0">
         <div class="flex items-center gap-3 min-w-0">
@@ -2652,7 +2667,7 @@
   </div>
 
   <!-- Task Reminders -->
-  <div id="modal-tasks" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-tasks" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform">
       <div class="bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] px-4 py-3.5 border-b border-[#E5D9F2] flex justify-between items-center gap-3 flex-shrink-0">
         <div class="flex items-center gap-3 min-w-0">
@@ -2674,7 +2689,7 @@
   </div>
 
   <!-- Rules List + Edit -->
-  <div id="modal-rules-list" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-rules-list" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform">
       <div class="bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] px-4 py-3.5 border-b border-[#E5D9F2] flex justify-between items-center gap-3 flex-shrink-0">
         <div class="flex items-center gap-3 min-w-0">
@@ -2690,7 +2705,7 @@
     </div>
   </div>
 
-  <div id="modal-rule" class="hidden fixed inset-0 bg-stone-900/50 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-rule" class="hidden fixed inset-0 bg-stone-900/50 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[90vh] overflow-y-auto">
       <div class="bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] px-4 py-3.5 border-b border-[#E5D9F2] flex justify-between items-center gap-3 flex-shrink-0 sticky top-0 z-10">
         <div class="flex items-center gap-3 min-w-0">
@@ -2788,7 +2803,7 @@
   </div>
 
   <!-- PIN Setup -->
-  <div id="modal-pin-setup" class="hidden fixed inset-0 bg-stone-900/50 backdrop-blur-sm z-[115] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-pin-setup" class="hidden fixed inset-0 bg-stone-900/50 backdrop-blur-sm z-[115] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-sm border border-jp-border overflow-hidden transform scale-95 transition-transform">
       <div class="bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] px-4 py-3.5 border-b border-[#E5D9F2] flex justify-between items-center gap-3 flex-shrink-0">
         <div class="flex items-center gap-3 min-w-0">
@@ -2809,7 +2824,7 @@
 
 
   <!-- ONBOARDING / SETUP WIZARD -->
-  <div id="modal-onboard" class="hidden fixed inset-0 bg-stone-900/80 backdrop-blur-md z-[100] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-onboard" class="hidden fixed inset-0 bg-stone-900/80 backdrop-blur-md z-[100] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col">
       <div class="bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] p-5 text-center border-b border-[#E5D9F2]">
         <div class=" -mx-0 -mt-0 mb-3 overflow-hidden rounded-none">
@@ -2926,7 +2941,7 @@
   </div>
 
   <!-- FIRST-USE TUTORIAL (6 slides) -->
-  <div id="modal-tutorial" class="hidden fixed inset-0 bg-stone-900/80 backdrop-blur-md z-[105] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-tutorial" class="hidden fixed inset-0 bg-stone-900/80 backdrop-blur-md z-[105] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col">
       <div class="bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] px-4 py-3.5 border-b border-[#E5D9F2] flex justify-between items-center gap-3 flex-shrink-0">
         <div class="flex items-center gap-3 min-w-0">
@@ -2953,7 +2968,7 @@
   </div>
 
   <!-- TRIP DETAIL / COST SPLIT -->
-  <div id="modal-trip-detail" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-trip-detail" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
     <div id="trip-detail-panel" class="bg-transparent sm:bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-lg border-0 sm:border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[96vh] sm:max-h-[92vh] flex flex-col sheet-modal cb-modal-scroll-sheet mx-auto">
       <div class="sheet-drag-handle" aria-hidden="true"></div>
       <!-- Single scroll: full-bleed hero + overlapping content card (travel magazine style) -->
@@ -3051,7 +3066,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.25';
+    const APP_VERSION = 'CatButler-6.0.27';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -5227,29 +5242,84 @@
 
     let _modalDepth = 0;
 
-    function unlockPageScroll() {
+    /**
+     * Scroll lock for overlays marked data-cb-modal="1" only.
+     * Titles like modal-*-title are never marked — they cannot trap page scroll.
+     * force unlock is reserved for recovery (init, forceClose, pageshow watchdog).
+     */
+    function isOverlayOpen(el) {
+      return !!(el && !el.classList.contains('hidden') && !el.classList.contains('pointer-events-none'));
+    }
+
+    function getModalRoots() {
+      return document.querySelectorAll('[data-cb-modal="1"]');
+    }
+
+    function anyModalOpen() {
       try {
-        if (anyModalOpen()) return;
-        document.body.style.overflow = '';
-        document.documentElement.style.overflow = '';
-        document.body.classList.remove('overflow-hidden', 'modal-open');
-        document.documentElement.classList.remove('modal-open');
+        for (const el of getModalRoots()) {
+          if (isOverlayOpen(el)) return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    function lockPageScroll() {
+      try {
+        document.documentElement.classList.add('cb-scroll-lock', 'modal-open');
+        document.body.classList.add('cb-scroll-lock', 'modal-open', 'overflow-hidden');
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
       } catch (_) {}
     }
-    function anyModalOpen() {
-      // Only real overlay roots (position:fixed). Ids like modal-*-title are page labels, not modals —
-      // matching them left body.overflow permanently "hidden" and pages unscrollable.
-      return [...document.querySelectorAll('[id^="modal-"]')].some(el => {
-        if (!el || el.id === 'lock-overlay') return false;
-        if (!/^modal-[a-z0-9-]+$/i.test(el.id)) return false;
-        // Nested chrome (titles, panels, buttons) must not count as open modals
-        if (/-title$|-sub$|-panel$|-body$|-footer$|-header$/.test(el.id)) return false;
-        try {
-          if (window.getComputedStyle(el).position !== 'fixed') return false;
-        } catch (_) { return false; }
-        return !el.classList.contains('hidden') && !el.classList.contains('pointer-events-none');
-      });
+
+    /** @param {boolean} [force] — only true for recovery paths */
+    function unlockPageScroll(force) {
+      try {
+        if (!force && anyModalOpen()) return;
+        document.documentElement.classList.remove('cb-scroll-lock', 'modal-open');
+        document.body.classList.remove('cb-scroll-lock', 'modal-open', 'overflow-hidden');
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+        if (document.documentElement.style.position === 'fixed') document.documentElement.style.position = '';
+        if (document.body.style.position === 'fixed') document.body.style.position = '';
+      } catch (_) {}
     }
+
+    /** Soft unlock: clear lock only when no marked overlay is open */
+    function syncPageScrollLock() {
+      try {
+        if (anyModalOpen()) lockPageScroll();
+        else unlockPageScroll(true);
+      } catch (_) {}
+    }
+
+    /** Watchdog: if lock class is on but no overlay is open, recover and warn once per episode */
+    let _scrollLockWarnAt = 0;
+    function auditPageScrollLock() {
+      try {
+        const locked = document.documentElement.classList.contains('cb-scroll-lock')
+          || document.body.classList.contains('cb-scroll-lock')
+          || document.body.style.overflow === 'hidden'
+          || document.documentElement.style.overflow === 'hidden';
+        if (locked && !anyModalOpen()) {
+          unlockPageScroll(true);
+          const now = Date.now();
+          if (now - _scrollLockWarnAt > 5000) {
+            _scrollLockWarnAt = now;
+            console.warn('[CatButler] scroll-lock was stuck with no open modal — auto-unlocked');
+          }
+        }
+      } catch (_) {}
+    }
+
+    // Lightweight periodic audit (covers animation races / missed hide paths)
+    try {
+      setInterval(auditPageScrollLock, 2000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') auditPageScrollLock();
+      });
+    } catch (_) {}
     function forceCloseAllModals() {
       document.querySelectorAll('[id^="modal-"]').forEach(el => {
         if (el.id === 'lock-overlay') return;
@@ -5258,14 +5328,16 @@
         if (box) { box.classList.add('scale-95'); box.classList.remove('scale-100'); }
       });
       _modalDepth = 0;
-      document.documentElement.classList.remove('modal-open');
-      document.body.classList.remove('modal-open', 'overflow-hidden');
+      document.documentElement.classList.remove('modal-open', 'cb-scroll-lock');
+      document.body.classList.remove('modal-open', 'overflow-hidden', 'cb-scroll-lock');
       document.body.style.cssText = document.body.style.cssText
         .replace(/overflow[^;]*;?/g, '')
         .replace(/position[^;]*;?/g, '')
         .replace(/top[^;]*;?/g, '')
         .replace(/width[^;]*;?/g, '')
         .replace(/height[^;]*;?/g, '');
+      document.documentElement.style.overflow = '';
+      try { unlockPageScroll(true); } catch (_) {}
     }
     /** Content modals that dock to the right column on tablet/PC (not system dialogs). */
     const PANE_MODAL_IDS = [
@@ -5335,11 +5407,7 @@
           m.classList.remove('cb-pane-mode');
           if (!anyPaneModalOpen()) document.body.classList.remove('cb-context-open');
           // Restore page scroll when no blocking modal is open (was wrongly set to hidden)
-          if (!anyModalOpen()) {
-            document.body.style.overflow = '';
-            document.body.classList.remove('overflow-hidden', 'modal-open');
-            document.documentElement.classList.remove('modal-open');
-          }
+          try { syncPageScrollLock(); } catch (_) {}
         }
       });
     });
@@ -5490,10 +5558,10 @@
           // non-pane on narrow: classic modal scroll lock
         }
         if (!isWideLayout() || CENTER_MODAL_IDS.includes(id)) {
-          document.body.style.overflow = 'hidden';
-          document.documentElement.style.overflow = 'hidden';
-          document.body.classList.add('modal-open');
-          document.documentElement.classList.add('modal-open');
+          lockPageScroll();
+        } else {
+          // Pane mode keeps the main column scrollable
+          unlockPageScroll(true);
         }
         if (!anyPaneModalOpen()) document.body.classList.remove('cb-context-open');
       }
@@ -5536,9 +5604,10 @@
         }
         if (!anyModalOpen()) {
           _modalDepth = 0;
-          unlockPageScroll();
           document.body.classList.remove('cb-context-open', 'cb-onboard-stack');
         }
+        // Soft sync: lock only while a data-cb-modal overlay is open
+        syncPageScrollLock();
         // Restore trip detail after editing/adding a transaction from a trip
         if (id === 'modal-tx' && window.__returnToTripId) {
           const tid = window.__returnToTripId;
@@ -6229,9 +6298,15 @@
       if (tripModal && !tripModal.classList.contains('hidden')) {
         try { hideModal('modal-trip-detail'); } catch (e) {}
       }
+      const projModal = document.getElementById('modal-project-detail');
+      if (projModal && !projModal.classList.contains('hidden')) {
+        try { hideModal('modal-project-detail'); } catch (e) {}
+      }
       document.querySelectorAll('.page-pane').forEach(p => p.classList.add('hidden'));
       const pane = document.getElementById('page-' + name);
       if (pane) pane.classList.remove('hidden');
+      // Changing pages: sync lock to actual overlay state (soft)
+      try { syncPageScrollLock(); auditPageScrollLock(); } catch (_) {}
       document.getElementById('header-title').textContent = ({
         dashboard: t('dashboard'), records: t('records'), assets: t('assets'), settings: t('settings')
       })[name] || t('appName');
@@ -12500,10 +12575,11 @@
     async function init() {
       // Always clear splash — even if load/render fails (was causing infinite Loading…)
       const splashWatchdog = setTimeout(() => hideBootSplash(), 4000);
-      // Ensure page is scrollable (guards against leftover modal scroll-lock)
-      try { unlockPageScroll(); } catch (_) {}
-      setTimeout(() => { try { unlockPageScroll(); } catch (_) {} }, 0);
-      setTimeout(() => { try { unlockPageScroll(); } catch (_) {} }, 500);
+      // Recovery only: force-clear any leftover lock from previous session / BFCache
+      try { unlockPageScroll(true); } catch (_) {}
+      setTimeout(() => { try { auditPageScrollLock(); } catch (_) {} }, 0);
+      setTimeout(() => { try { auditPageScrollLock(); } catch (_) {} }, 400);
+      window.addEventListener('pageshow', () => { try { auditPageScrollLock(); } catch (_) {} });
       try {
         // Remove temporary cache-bust params after an update refresh
         try {
@@ -12591,7 +12667,7 @@
   </script>
 
   <!-- PROJECTS LIST -->
-  <div id="modal-projects-list" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-projects-list" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-md border border-jp-border overflow-hidden max-h-[85vh] flex flex-col sheet-modal mx-auto">
       <div class="sheet-modal-header header-row">
         <h3 id="modal-projects-list-title" class="text-[17px] font-semibold text-jp-text truncate">Projects</h3>
@@ -12607,7 +12683,7 @@
   </div>
 
   <!-- PROJECT WIZARD / EDIT -->
-  <div id="modal-project" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-project" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
     <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[92vh] flex flex-col sheet-modal mx-auto">
       <div class="flex-shrink-0 border-b border-jp-border bg-[#FFFCFA]">
         <div class="sheet-modal-header header-row !border-b-0">
@@ -12708,7 +12784,7 @@
   </div>
 
   <!-- PROJECT DETAIL (trip-aligned magazine layout) -->
-  <div id="modal-project-detail" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+  <div data-cb-modal="1" id="modal-project-detail" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
     <div id="project-detail-panel" class="bg-transparent sm:bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-lg border-0 sm:border border-jp-border overflow-hidden transform scale-95 transition-transform max-h-[96vh] sm:max-h-[92vh] flex flex-col sheet-modal cb-modal-scroll-sheet mx-auto">
       <div class="sheet-drag-handle" aria-hidden="true"></div>
       <div class="flex-1 overflow-y-auto sheet-modal-body overscroll-contain">
