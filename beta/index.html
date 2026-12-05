@@ -2,7 +2,8 @@
 <html lang="en" class="min-h-screen bg-cb-bg">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <!-- Allow limited zoom (a11y + avoids some Android Chrome scroll/focus bugs from maximum-scale=1) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!--
     App Icons (Option C: Single-File HTML + Hosted Icons)
     1) Inline SVG favicon below works offline in desktop browser tabs & bookmarks.
@@ -126,16 +127,20 @@
   </script>
   <script src="./tailwind.min.js"></script>
   <style>
-    /* ========== PAGE SCROLL (must stay reliable) ========== */
+    /* ========== PAGE SCROLL (must stay reliable on iOS + Android) ========== */
     html {
       height: auto !important;
       min-height: 100%;
+      min-height: 100dvh;
       overflow-x: hidden !important;
-      overflow-y: scroll !important; /* document is always the scroller when unlocked */
+      overflow-y: auto !important; /* auto works more reliably than scroll on Android Chrome */
       scroll-behavior: smooth;
+      touch-action: pan-y pinch-zoom;
+      -webkit-text-size-adjust: 100%;
     }
     body {
       min-height: 100%;
+      min-height: 100dvh;
       height: auto !important;
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       background: #FAF7F2; color: #2E2240;
@@ -143,12 +148,18 @@
       overflow-y: visible !important; /* never trap page scroll inside body */
       -webkit-font-smoothing: antialiased;
       overscroll-behavior-y: contain;
-      position: static !important; /* avoid iOS scroll traps from position:fixed on body */
+      position: static !important; /* avoid iOS/Android scroll traps from position:fixed on body */
+      touch-action: pan-y pinch-zoom;
+      /* Android Chrome: avoid accidental fixed-height traps from legacy styles */
+      width: 100% !important;
+      max-width: 100% !important;
     }
     .cb-main-shell, main, .page-pane {
       -webkit-overflow-scrolling: touch;
       overflow: visible !important;
       max-height: none !important;
+      height: auto !important;
+      touch-action: pan-y pinch-zoom;
     }
     /* Single scroll-lock switch — only applied while a real modal overlay is open */
     html.cb-scroll-lock,
@@ -156,19 +167,40 @@
     body.cb-scroll-lock {
       overflow: hidden !important;
       overscroll-behavior: none !important;
-      touch-action: none; /* prevent background scroll under sheets on iOS */
+      touch-action: none !important; /* prevent background scroll under sheets */
     }
     /* When locked, re-enable touch on the open modal sheet itself */
     html.cb-scroll-lock [id^="modal-"]:not(.hidden):not(.pointer-events-none),
     html.cb-scroll-lock [id^="modal-"]:not(.hidden):not(.pointer-events-none) * {
-      touch-action: pan-y pinch-zoom;
+      touch-action: pan-y pinch-zoom !important;
     }
     /* Legacy class aliases → same lock */
     html.modal-open, body.modal-open, body.overflow-hidden {
       overflow: hidden !important;
     }
+    /* Explicit unlock state — helps Android recover if a lock class was left behind */
+    html:not(.cb-scroll-lock):not(.modal-open),
+    html:not(.cb-scroll-lock):not(.modal-open) body:not(.cb-scroll-lock):not(.modal-open):not(.overflow-hidden) {
+      touch-action: pan-y pinch-zoom;
+    }
     @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
+      html { scroll-behavior: auto !important; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      #cb-boot-splash .cb-boot-bar > i { animation: none !important; }
+    }
+    /* Browser-level list virtualisation hints (long Records / Assets grids) */
+    #records-list > *,
+    #grid-banks > *,
+    #grid-wallets > *,
+    #grid-cards > *,
+    #grid-fds > * {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 72px;
     }
     
     
@@ -506,6 +538,7 @@
         max-width: 420px;
         flex-shrink: 0;
         height: 100vh;
+        height: 100dvh; /* avoid mobile browser chrome clipping on hybrid layouts */
         position: fixed;
         top: 0;
         right: 0;
@@ -1034,7 +1067,11 @@
     .card-quiet:hover { border-color: rgba(139,107,143,0.35); box-shadow: 0 4px 14px rgba(61,54,50,0.06); }
     .section-stack > * + * { margin-top: 1.25rem; }
     @media (prefers-reduced-motion: reduce) {
-      [id^="modal-"], [id^="modal-"] > div, .nav-link, .card-quiet { transition: none !important; }
+      [id^="modal-"], [id^="modal-"] > div, .nav-link, .card-quiet,
+      .dash-mem-chip, .dash-trip-card, .btn-period, button, a {
+        transition: none !important;
+        transform: none !important;
+      }
     }
 
     /* Contrast-safe Beni-imo utilities (hex so UI stays readable if JIT misses a token) */
@@ -1304,16 +1341,12 @@
 
         <!-- DASHBOARD -->
         <section id="page-dashboard" class="page-pane space-y-5">
-          <!-- Member filter bar (avatar chips + month + privacy) -->
+          <!-- Member filter bar (avatar chips + privacy) — month/year picker removed from dashboard -->
           <div class="cb-card px-3.5 py-3 rounded-2xl flex flex-wrap items-center gap-2.5 sm:gap-3">
             <span id="lbl-dash-member-filter" class="text-xs font-bold text-jp-muted flex-shrink-0">Member</span>
             <div id="dash-member-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0 flex-1 py-0.5"></div>
             <select id="dash-member-filter" class="hidden" aria-hidden="true" tabindex="-1"></select>
             <div class="flex items-center gap-1.5 flex-shrink-0 ml-auto">
-              <button type="button" id="btn-dash-month" class="h-9 px-3 rounded-full bg-[#FAF7F2] border border-jp-border text-xs font-bold text-jp-text flex items-center gap-1 hover:bg-[#F0EAE4] transition">
-                <span id="dash-month-label">—</span>
-                <svg class="w-3.5 h-3.5 text-jp-muted" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.25 7.5L10 12.25 14.75 7.5"/></svg>
-              </button>
               <button type="button" id="btn-dash-privacy" class="w-9 h-9 rounded-full bg-[#F0EAE4] hover:bg-[#E8E1D5] text-jp-terracotta flex items-center justify-center transition active:scale-95" title="Show/hide amounts" aria-label="Show/hide amounts" data-icon="eye"><svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="#6D3A9B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2" fill="#E5D9F2" stroke="#6D3A9B"/></svg></button>
             </div>
           </div>
@@ -3066,7 +3099,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.27';
+    const APP_VERSION = 'CatButler-6.0.30';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -4398,6 +4431,7 @@
       };
     }
 
+    let _saveFailToastAt = 0;
     function saveState() {
       const payload = buildStatePayload();
       // Queue IndexedDB writes sequentially to prevent race conditions
@@ -4405,7 +4439,20 @@
         .then(() => idbPutState(payload))
         .catch(err => {
           console.warn('IndexedDB save failed, falling back to localStorage', err);
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          } catch (lsErr) {
+            console.warn('localStorage fallback failed', lsErr);
+            const now = Date.now();
+            if (now - _saveFailToastAt > 8000) {
+              _saveFailToastAt = now;
+              try {
+                toast(state.lang === 'zh'
+                  ? '儲存失敗（瀏覽器儲存空間可能已滿）。請立即匯出備份。'
+                  : 'Save failed (browser storage may be full). Export a backup now.', 'error');
+              } catch (_) {}
+            }
+          }
         });
       return saveQueue;
     }
@@ -4450,6 +4497,8 @@
       try { migrateTripCovers(); } catch (_) {}
 
         migrateOwnershipModel();
+        // One-time: seed monthly backup reminder if user never had it (deleted rules stay deleted)
+        try { ensureSystemBackupRule(); } catch (_) {}
       } catch (e) {
         console.warn('Load failed', e);
         seedDefaults();
@@ -5039,7 +5088,37 @@
       state.recurringRules = [];
       state.dismissedTaskKeys = [];
       state.isDemoMode = false;
+      try { ensureSystemBackupRule(); } catch (_) {}
       saveState();
+    }
+
+    /** Default monthly backup reminder (remind-only). User may pause or delete later. */
+    function ensureSystemBackupRule() {
+      if (!Array.isArray(state.recurringRules)) state.recurringRules = [];
+      if (state.recurringRules.some(r => r && r.id === 'rule_sys_backup')) return;
+      const zh = state.lang === 'zh';
+      const todayStr = (typeof localDateStr === 'function') ? localDateStr() : new Date().toISOString().slice(0, 10);
+      state.recurringRules.push({
+        id: 'rule_sys_backup',
+        title: zh ? '每月資料備份' : 'Monthly data backup',
+        type: 'EXPENSE',
+        frequency: 'MONTHLY',
+        amount: 0,
+        sourceAccountId: '',
+        targetAccountId: '',
+        categoryId: '',
+        memberId: 'common',
+        dayOfWeek: '1',
+        dayOfMonth: '1',
+        lastDayOfMonth: false,
+        autoRun: false,
+        endDate: '',
+        enabled: true,
+        isSystemReminder: true,
+        createdAt: todayStr,
+        lastExecuted: '',
+        lastExecutedPeriod: ''
+      });
     }
 
     function seedDemoData(lang = state.lang) {
@@ -5196,6 +5275,15 @@
           amount: 168, sourceAccountId: 'acc_card_red', targetAccountId: '', categoryId: 'cat_other', memberId: 'common',
           dayOfWeek: '1', dayOfMonth: String(subDt.getDate()), lastDayOfMonth: false, autoRun: false, endDate: '', enabled: true,
           createdAt: localDateStr(today), lastExecuted: '', lastExecutedPeriod: subDt.getMonth() !== m0 ? curYM : ''
+        },
+        {
+          id: 'rule_sys_backup',
+          title: zh ? '每月資料備份' : 'Monthly data backup',
+          type: 'EXPENSE', frequency: 'MONTHLY', amount: 0,
+          sourceAccountId: '', targetAccountId: '', categoryId: '', memberId: 'common',
+          dayOfWeek: '1', dayOfMonth: '1', lastDayOfMonth: false, autoRun: false, endDate: '',
+          enabled: true, isSystemReminder: true,
+          createdAt: localDateStr(today), lastExecuted: '', lastExecutedPeriod: ''
         }
       ];
 
@@ -5270,6 +5358,8 @@
         document.body.classList.add('cb-scroll-lock', 'modal-open', 'overflow-hidden');
         document.documentElement.style.overflow = 'hidden';
         document.body.style.overflow = 'hidden';
+        document.documentElement.style.touchAction = 'none';
+        document.body.style.touchAction = 'none';
       } catch (_) {}
     }
 
@@ -5279,10 +5369,23 @@
         if (!force && anyModalOpen()) return;
         document.documentElement.classList.remove('cb-scroll-lock', 'modal-open');
         document.body.classList.remove('cb-scroll-lock', 'modal-open', 'overflow-hidden');
-        document.documentElement.style.overflow = '';
-        document.body.style.overflow = '';
-        if (document.documentElement.style.position === 'fixed') document.documentElement.style.position = '';
-        if (document.body.style.position === 'fixed') document.body.style.position = '';
+        // Clear every style that can trap scroll on Android Chrome / WebView
+        const clearScrollTrapStyles = (el) => {
+          if (!el || !el.style) return;
+          el.style.overflow = '';
+          el.style.overflowX = '';
+          el.style.overflowY = '';
+          el.style.touchAction = '';
+          el.style.position = '';
+          el.style.top = '';
+          el.style.left = '';
+          el.style.right = '';
+          el.style.width = '';
+          el.style.height = '';
+          el.style.maxHeight = '';
+        };
+        clearScrollTrapStyles(document.documentElement);
+        clearScrollTrapStyles(document.body);
       } catch (_) {}
     }
 
@@ -5300,8 +5403,15 @@
       try {
         const locked = document.documentElement.classList.contains('cb-scroll-lock')
           || document.body.classList.contains('cb-scroll-lock')
+          || document.body.classList.contains('modal-open')
+          || document.documentElement.classList.contains('modal-open')
+          || document.body.classList.contains('overflow-hidden')
           || document.body.style.overflow === 'hidden'
-          || document.documentElement.style.overflow === 'hidden';
+          || document.documentElement.style.overflow === 'hidden'
+          || document.body.style.touchAction === 'none'
+          || document.documentElement.style.touchAction === 'none'
+          || document.body.style.position === 'fixed'
+          || document.documentElement.style.position === 'fixed';
         if (locked && !anyModalOpen()) {
           unlockPageScroll(true);
           const now = Date.now();
@@ -5313,12 +5423,71 @@
       } catch (_) {}
     }
 
-    // Lightweight periodic audit (covers animation races / missed hide paths)
+    // Periodic audit + resume recovery (Android often leaves scroll locked after sheet dismiss / tab switch)
     try {
-      setInterval(auditPageScrollLock, 2000);
+      const _isAndroid = /Android/i.test(navigator.userAgent || '');
+      const _ua = navigator.userAgent || '';
+      window.__cbScrollDiag = function cbScrollDiag() {
+        const html = document.documentElement;
+        const body = document.body;
+        const info = {
+          ua: _ua,
+          isAndroid: _isAndroid,
+          scrollY: window.scrollY || window.pageYOffset || 0,
+          docScrollHeight: html.scrollHeight,
+          innerHeight: window.innerHeight,
+          canScroll: html.scrollHeight > (window.innerHeight + 8),
+          htmlOverflow: html.style.overflow || getComputedStyle(html).overflow,
+          bodyOverflow: body.style.overflow || getComputedStyle(body).overflow,
+          htmlTouchAction: html.style.touchAction || getComputedStyle(html).touchAction,
+          bodyTouchAction: body.style.touchAction || getComputedStyle(body).touchAction,
+          classes: {
+            html: html.className,
+            body: body.className
+          },
+          anyModalOpen: anyModalOpen(),
+          openModals: [...document.querySelectorAll('[data-cb-modal="1"]')]
+            .filter(el => isOverlayOpen(el))
+            .map(el => el.id)
+        };
+        console.info('[CatButler] scroll diag', info);
+        return info;
+      };
+      setInterval(auditPageScrollLock, _isAndroid ? 1000 : 2000);
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') auditPageScrollLock();
+        if (document.visibilityState === 'visible') {
+          auditPageScrollLock();
+          try { syncPageScrollLock(); } catch (_) {}
+        }
       });
+      window.addEventListener('pageshow', () => {
+        try { auditPageScrollLock(); syncPageScrollLock(); } catch (_) {}
+      });
+      window.addEventListener('focus', () => {
+        try { auditPageScrollLock(); } catch (_) {}
+      });
+      // After orientation / visual viewport changes on mobile, re-assert scrollability
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+          try { auditPageScrollLock(); } catch (_) {}
+        }, { passive: true });
+      }
+      // Immediate recovery on first touch when lock is stuck (Android Chrome / WebView)
+      if (_isAndroid) {
+        document.addEventListener('touchstart', () => {
+          try {
+            const locked = document.documentElement.classList.contains('cb-scroll-lock')
+              || document.body.classList.contains('cb-scroll-lock')
+              || document.body.style.overflow === 'hidden'
+              || document.documentElement.style.overflow === 'hidden'
+              || document.body.style.touchAction === 'none';
+            if (locked && !anyModalOpen()) {
+              unlockPageScroll(true);
+              console.warn('[CatButler] Android touch recovery: cleared stuck scroll-lock');
+            }
+          } catch (_) {}
+        }, { passive: true, capture: true });
+      }
     } catch (_) {}
     function forceCloseAllModals() {
       document.querySelectorAll('[id^="modal-"]').forEach(el => {
@@ -5330,13 +5499,6 @@
       _modalDepth = 0;
       document.documentElement.classList.remove('modal-open', 'cb-scroll-lock');
       document.body.classList.remove('modal-open', 'overflow-hidden', 'cb-scroll-lock');
-      document.body.style.cssText = document.body.style.cssText
-        .replace(/overflow[^;]*;?/g, '')
-        .replace(/position[^;]*;?/g, '')
-        .replace(/top[^;]*;?/g, '')
-        .replace(/width[^;]*;?/g, '')
-        .replace(/height[^;]*;?/g, '');
-      document.documentElement.style.overflow = '';
       try { unlockPageScroll(true); } catch (_) {}
     }
     /** Content modals that dock to the right column on tablet/PC (not system dialogs). */
@@ -5631,6 +5793,51 @@
       setTimeout(finish, 180);
     }
 
+    // Mobile keyboards (esp. Android) can cover focused fields inside bottom sheets.
+    // Scroll the focused control into view within its nearest scroll container.
+    (function setupKeyboardSafeFocus() {
+      let focusTimer = 0;
+      const isField = (el) => el && (el.matches?.('input, textarea, select, [contenteditable="true"]'));
+      const scrollFieldIntoView = (el) => {
+        if (!isField(el)) return;
+        try {
+          let scroller = el.parentElement;
+          while (scroller && scroller !== document.body) {
+            const st = window.getComputedStyle(scroller);
+            const oy = st.overflowY;
+            if ((oy === 'auto' || oy === 'scroll') && scroller.scrollHeight > scroller.clientHeight + 4) break;
+            scroller = scroller.parentElement;
+          }
+          if (scroller && scroller !== document.body) {
+            const er = el.getBoundingClientRect();
+            const sr = scroller.getBoundingClientRect();
+            const pad = 24;
+            if (er.bottom > sr.bottom - pad) {
+              scroller.scrollTop += (er.bottom - sr.bottom + pad);
+            } else if (er.top < sr.top + pad) {
+              scroller.scrollTop -= (sr.top + pad - er.top);
+            }
+          } else if (el.scrollIntoView) {
+            el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' });
+          }
+        } catch (_) {}
+      };
+      document.addEventListener('focusin', (e) => {
+        const el = e.target;
+        if (!isField(el)) return;
+        if (focusTimer) clearTimeout(focusTimer);
+        // Wait for keyboard / visualViewport to settle
+        focusTimer = setTimeout(() => scrollFieldIntoView(el), 280);
+        setTimeout(() => scrollFieldIntoView(el), 560);
+      }, true);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+          const el = document.activeElement;
+          if (isField(el)) scrollFieldIntoView(el);
+        }, { passive: true });
+      }
+    })();
+
     // Backdrop click closes modal (click on overlay, not inner card)
     // In pane mode the overlay is transparent and non-blocking — ignore backdrop closes
     document.addEventListener('click', (e) => {
@@ -5651,6 +5858,36 @@
         return;
       }
       hideModal(open[open.length - 1].id);
+    });
+
+    // Desktop / keyboard: Enter submits the active modal form (skip textarea / contenteditable / buttons)
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target;
+      if (!t || !t.closest) return;
+      if (t.tagName === 'TEXTAREA' || t.isContentEditable) return;
+      if (t.tagName === 'BUTTON' || t.tagName === 'A') return;
+      if (t.tagName === 'SELECT') return;
+      // Allow native behaviour for explicit submit buttons
+      if (t.type === 'submit') return;
+      const form = t.closest('form');
+      if (!form) return;
+      // Only intercept when form is inside an open modal / sheet
+      const modal = form.closest('[id^="modal-"]');
+      if (modal && (modal.classList.contains('hidden') || modal.classList.contains('pointer-events-none'))) return;
+      // Prefer visible primary submit inside the same modal, else form.requestSubmit
+      e.preventDefault();
+      try {
+        const scoped = modal || form;
+        const submitBtn = scoped.querySelector('button[type="submit"]:not([disabled]), button.btn-modal-primary:not([disabled]), input[type="submit"]:not([disabled])');
+        if (submitBtn && typeof submitBtn.click === 'function') {
+          submitBtn.click();
+          return;
+        }
+        if (typeof form.requestSubmit === 'function') form.requestSubmit();
+        else if (form.onsubmit) form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      } catch (_) {}
     });
 
     function confirmDialog({ title, message, okText, onOk }) {
@@ -6039,9 +6276,13 @@
 
         const src = getAccount(rule.sourceAccountId);
         const rType = rule.type || 'EXPENSE';
-        const icon = rType === 'INCOME' ? '💵' : rType === 'TRANSFER' ? '↔️' : '💳';
+        const isSys = !!(rule.isSystemReminder || rule.id === 'rule_sys_backup');
+        const icon = isSys ? '💾' : (rType === 'INCOME' ? '💵' : rType === 'TRANSFER' ? '↔️' : '💳');
         const modeTag = rule.autoRun === false ? t('ruleRemindShort') : t('ruleAutoShort');
         const freqTag = rule.frequency === 'WEEKLY' ? t('ruleWeekly') : t('ruleMonthly');
+        const subtitle = isSys
+          ? `${info.dueDate} · ${freqTag} · ${state.lang === 'zh' ? '建議匯出 JSON / 加密備份' : 'Export JSON or encrypted backup'}`
+          : `${info.dueDate} · ${freqTag} · ${modeTag}`;
 
         due.push({
           key,
@@ -6051,10 +6292,12 @@
           diffDays: info.diffDays,
           badge: icon,
           title: rule.title,
-          subtitle: `${info.dueDate} · ${freqTag} · ${modeTag}`,
-          amount: rule.amount,
+          subtitle,
+          amount: Number(rule.amount) || 0,
           currency: src?.currency || 'HKD',
-          ruleId: rule.id
+          ruleId: rule.id,
+          isSystemReminder: isSys,
+          hideAmount: isSys || !(Number(rule.amount) > 0)
         });
       });
 
@@ -6205,11 +6448,16 @@
           const st = formatDueStatus(item.diffDays);
           const amtColor = item.ruleType === 'INCOME' ? 'text-[#5A8A62]' : 'text-jp-terracotta';
           const amtPrefix = item.ruleType === 'INCOME' ? '+' : item.ruleType === 'EXPENSE' ? '-' : '';
-          const actionText = item.kind === 'FD' ? t('settleTerm') : t('doIt');
+          const actionText = item.kind === 'FD'
+            ? t('settleTerm')
+            : (item.isSystemReminder ? (state.lang === 'zh' ? '去備份' : 'Back up') : t('doIt'));
           // Distinct card surfaces: overdue (rose), due today (amber), upcoming (default)
           let cardCls = 'bg-[#FAF7F2] border-jp-border';
           if (item.diffDays < 0) cardCls = 'bg-[#fdf2f4] border-[#e8c4ce]';
           else if (item.diffDays === 0) cardCls = 'bg-[#fff8eb] border-amber-200';
+          const amtHtml = item.hideAmount
+            ? ''
+            : `<div class="text-xs font-bold ${amtColor} mt-0.5">${amtPrefix}${escHtml(formatMoney(item.amount, item.currency))}</div>`;
           const row = document.createElement('div');
           row.className = `p-4 rounded-xl border flex justify-between gap-3 items-center ${cardCls}`;
           row.innerHTML = `
@@ -6219,7 +6467,7 @@
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.cls}">${escHtml(st.text)}</span>
               </div>
               <div class="text-[11px] text-jp-muted mt-0.5">${escHtml(item.subtitle || item.dueDate)}</div>
-              <div class="text-xs font-bold ${amtColor} mt-0.5">${amtPrefix}${escHtml(formatMoney(item.amount, item.currency))}</div>
+              ${amtHtml}
             </div>
             <div class="flex gap-1.5 flex-shrink-0">
               <button class="px-2 py-1 text-xs text-jp-muted hover:bg-white/70 rounded-lg" data-dismiss="${escHtml(item.key)}">${escHtml(t('dismiss'))}</button>
@@ -6273,6 +6521,31 @@
       } else if (task.kind === 'RULE') {
         const rule = state.recurringRules.find(r => r.id === task.ruleId);
         if (!rule) return;
+        // System backup reminder (and other zero-amount remind-only rules): mark done without posting a tx
+        if (rule.isSystemReminder || rule.id === 'rule_sys_backup' || !(Number(rule.amount) > 0) || !rule.sourceAccountId) {
+          state.dismissedTaskKeys.push(key);
+          rule.lastExecuted = localDateStr();
+          rule.lastExecutedPeriod = getRulePeriodKey(rule, task.dueDate || localDateStr());
+          saveState(); updateBell();
+          try { hideModal('modal-tasks'); } catch (_) {}
+          const isBackup = rule.isSystemReminder || rule.id === 'rule_sys_backup';
+          if (isBackup) {
+            try { switchPage('settings'); } catch (_) {}
+            setTimeout(() => {
+              try {
+                const anchor = document.getElementById('lbl-data') || document.getElementById('btn-export-json') || document.getElementById('btn-backup');
+                if (anchor && anchor.scrollIntoView) anchor.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              } catch (_) {}
+            }, 180);
+            toast(state.lang === 'zh'
+              ? '請在「資料與備份」匯出 JSON 或加密備份'
+              : 'Use Data & Backup to export JSON or an encrypted backup', 'success');
+          } else {
+            toast(state.lang === 'zh' ? '已標記完成' : 'Marked done', 'success');
+            try { openTasks(); } catch (_) {}
+          }
+          return;
+        }
         const ok = executeRuleSilent(rule, false, task.dueDate);
         if (!ok) {
           toast(state.lang === 'zh' ? '規則指定的戶口不存在或無效' : 'Rule source/destination account missing', 'error');
@@ -7149,6 +7422,7 @@
             <p class="text-[11px] text-jp-muted mt-2">${zh ? '可切換其他月份，或用篩選查看旅程／專案' : 'Try another period or adjust filters'}</p></div>`;
           return;
         }
+        const fragBuckets = document.createDocumentFragment();
         buckets.forEach(b => {
           const net = b.income - b.expense;
           const card = document.createElement('button');
@@ -7177,12 +7451,13 @@
             if (period === 'year') recordsNavigateToMonth(b.key);
             else recordsNavigateToDay(b.key);
           };
-          list.appendChild(card);
+          fragBuckets.appendChild(card);
         });
+        list.appendChild(fragBuckets);
         return;
       }
 
-      // Day view: transaction list (paginated)
+      // Day view: transaction list (paginated + fragment paint for smoother large days)
       const pageSize = state.ui.recordsPageSize || 20;
       const total = txs.length;
       const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -7196,15 +7471,18 @@
         return;
       }
       if (pager) pager.classList.toggle('hidden', totalPages <= 1);
-      if (info) info.textContent = page + ' / ' + totalPages;
+      if (info) info.textContent = page + ' / ' + totalPages + (total > pageSize ? ` · ${total}` : '');
+      const frag = document.createDocumentFragment();
       let lastDate = '';
-      slice.forEach(tx => {
+      const zhRec = state.lang === 'zh';
+      for (let i = 0; i < slice.length; i++) {
+        const tx = slice[i];
         if (tx.date !== lastDate) {
           lastDate = tx.date;
           const head = document.createElement('div');
           head.className = 'text-[11px] font-bold text-jp-muted uppercase tracking-wider pt-2 pb-1';
           head.textContent = tx.date;
-          list.appendChild(head);
+          frag.appendChild(head);
         }
         const cat = getCategory(tx.categoryId) || {};
         const sign = tx.type === 'INCOME' ? '+' : tx.type === 'EXPENSE' ? '-' : '↔';
@@ -7212,13 +7490,14 @@
         card.className = 'bg-[#FAF7F2] p-3.5 sm:p-4 rounded-xl border border-jp-border flex justify-between items-center gap-2 cursor-pointer hover:border-jp-terracotta/40 active:scale-[0.99] transition';
         card.onclick = () => { try { openTx(tx.id); } catch (e) { console.error(e); } };
         const amtCls = tx.type === 'INCOME' ? 'text-jp-sage' : (tx.type === 'EXPENSE' ? 'text-rose-600' : 'text-jp-text');
-        const typeLbl = tx.type === 'INCOME' ? (state.lang==='zh'?'收入':'INCOME') : tx.type === 'EXPENSE' ? (state.lang==='zh'?'支出':'EXPENSE') : (state.lang==='zh'?'轉帳':'TRANSFER');
+        const typeLbl = tx.type === 'INCOME' ? (zhRec ? '收入' : 'INCOME') : tx.type === 'EXPENSE' ? (zhRec ? '支出' : 'EXPENSE') : (zhRec ? '轉帳' : 'TRANSFER');
         const planBadge = tx.tripId ? ' · ✈️' : (tx.projectId ? ' · 📁' : '');
         card.innerHTML = `<div class="min-w-0 pr-2"><div class="text-sm font-bold truncate">${escHtml(cat.icon || '📝')} ${escHtml(tx.note || cat.name || typeLbl)}</div>
           <div class="text-[10px] text-jp-muted mt-0.5">${escHtml(tx.time || '')} · ${escHtml(typeLbl)}${planBadge}</div></div>
           <div class="text-sm font-extrabold flex-shrink-0 ${amtCls}">${sign}${escHtml(formatMoney(tx.amount, tx.currency || 'HKD'))}</div>`;
-        list.appendChild(card);
-      });
+        frag.appendChild(card);
+      }
+      list.appendChild(frag);
     }
 
     function renderAssets() {
@@ -10943,8 +11222,11 @@
         });
         sorted.forEach(r => {
           const rType = r.type || 'EXPENSE';
-          const icon = rType === 'INCOME' ? '💵' : rType === 'TRANSFER' ? '↔️' : '💳';
-          const typeBadge = rType === 'INCOME'
+          const isSys = !!(r.isSystemReminder || r.id === 'rule_sys_backup');
+          const icon = isSys ? '💾' : (rType === 'INCOME' ? '💵' : rType === 'TRANSFER' ? '↔️' : '💳');
+          const typeBadge = isSys
+            ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#E5D9F2] text-jp-terracotta">${escHtml(state.lang === 'zh' ? '系統提醒' : 'System')}</span>`
+            : rType === 'INCOME'
             ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#eef4f0] text-[#5A8A62]">${escHtml(t('incomeType'))}</span>`
             : rType === 'TRANSFER'
               ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#FBF0D0] text-amber-800">${escHtml(t('transferType'))}</span>`
@@ -10965,6 +11247,9 @@
               ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-stone-200 text-stone-600">${escHtml(t('ruleEnded'))}</span>`
               : '';
           const nextTxt = nextInfo ? ` · ${state.lang === 'zh' ? '下次' : 'Next'}: ${nextInfo.dueDate}` : '';
+          const amountTxt = isSys || !(Number(r.amount) > 0)
+            ? (state.lang === 'zh' ? '提醒' : 'Reminder')
+            : formatMoney(r.amount, accCur);
           const row = document.createElement('div');
           row.className = 'flex justify-between items-center gap-2 p-3 bg-[#FAF7F2] rounded-xl border border-jp-border ' + (paused || ended ? 'opacity-65' : '');
           row.innerHTML = `
@@ -10973,7 +11258,7 @@
                 <span class="text-sm font-bold text-jp-text truncate">${icon} ${escHtml(r.title)}</span>
                 ${typeBadge}${modeBadge}${statusChip}
               </div>
-              <div class="text-[11px] text-jp-muted mt-0.5">${escHtml(sched)} · <strong class="text-jp-text">${escHtml(formatMoney(r.amount, accCur))}</strong>${escHtml(nextTxt)}</div>
+              <div class="text-[11px] text-jp-muted mt-0.5">${escHtml(sched)} · <strong class="text-jp-text">${escHtml(amountTxt)}</strong>${escHtml(nextTxt)}</div>
             </div>
             <div class="flex items-center gap-1.5 flex-shrink-0">
               <button class="px-2.5 py-1 text-[11px] font-semibold border border-jp-border bg-white rounded-lg text-jp-muted hover:text-jp-text" data-rtoggle="${escHtml(r.id)}">${escHtml(paused ? t('ruleResumeBtn') : t('rulePauseBtn'))}</button>

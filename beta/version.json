@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.0.27",
-  "notes": "v6.0.27: data-cb-modal auto roots, scroll-lock watchdog, soft sync unlock (force only for recovery).",
-  "notesZh": "v6.0.27：data-cb-modal 自動註冊彈窗、捲動鎖定監察、軟同步解鎖（僅復原路徑強制解鎖）。"
+  "version": "CatButler-6.0.30",
+  "notes": "v6.0.30: Android touch scroll recovery + diag, Records fragment paint + content-visibility, Enter-to-submit forms, stronger reduced-motion.",
+  "notesZh": "v6.0.30：Android 觸控捲動復原與診斷、紀錄列表 fragment 繪製與 content-visibility、表單 Enter 提交、更完整的減少動態效果。"
 }
