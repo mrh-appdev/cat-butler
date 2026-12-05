@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.0.8",
-  "notes": "v6.0.8: Living toggle on surplus card; metrics row on tablet; trip/project scroll fix; swipe-down dismiss; Records Day/Month/Year hierarchy.",
-  "notesZh": "v6.0.8：僅生活按鈕移至盈餘卡；平板三欄指標；旅程／專案捲動修復；下拉關閉；紀錄日／月／年層級。"
+  "version": "CatButler-6.0.10",
+  "notes": "v6.0.10: Audit polish — UI defaults migration, pane depth fix, Records day labels & cards, safer boot/render.",
+  "notesZh": "v6.0.10：全面打磨 — UI 狀態遷移、右欄深度修正、紀錄日標籤與卡片、更穩啟動／渲染。"
 }

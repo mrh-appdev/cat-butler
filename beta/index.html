@@ -1016,6 +1016,16 @@
 </head>
 <body class="min-h-screen bg-cb-bg antialiased selection:bg-cb-secondary selection:text-cb-text">
   <div id="cb-boot-splash" aria-live="polite" aria-busy="true"><div class="cb-boot-mark"><span>🐱</span></div><div class="cb-boot-title">貓管家 CatButler</div><div class="cb-boot-sub">Loading…</div><div class="cb-boot-bar"><i></i></div></div>
+  <script>
+    // Failsafe: never leave the user on Loading if the main script errors
+    window.__cbHideSplash = function () {
+      var s = document.getElementById('cb-boot-splash');
+      if (!s) return;
+      s.classList.add('cb-boot-hide');
+      setTimeout(function () { try { s.remove(); } catch (e) {} }, 300);
+    };
+    setTimeout(function () { window.__cbHideSplash && window.__cbHideSplash(); }, 5000);
+  </script>
 
 
   <!-- Toast -->
@@ -2938,7 +2948,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.8';
+    const APP_VERSION = 'CatButler-6.0.10';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -3761,6 +3771,29 @@
         : ['BANK', 'WALLET', 'CREDIT'];
     }
 
+
+
+    function ensureUiDefaults() {
+      if (!state.ui) state.ui = {};
+      const u = state.ui;
+      if (!u.filterMonth) u.filterMonth = localMonthStr();
+      if (!u.filterYear) u.filterYear = String(new Date().getFullYear());
+      if (!u.filterDay) u.filterDay = localDateStr();
+      if (u.period !== 'day' && u.period !== 'month' && u.period !== 'year') u.period = 'day';
+      if (u.filterMember == null) u.filterMember = 'ALL';
+      if (u.filterType == null) u.filterType = 'ALL';
+      if (u.filterTrip == null) u.filterTrip = 'ALL';
+      if (u.filterCategory == null) u.filterCategory = 'ALL';
+      if (!u.recordsPage) u.recordsPage = 1;
+      if (!u.recordsPageSize) u.recordsPageSize = 20;
+      if (!u.dashMember) u.dashMember = 'ALL';
+      if (!Array.isArray(state.projects)) state.projects = [];
+      if (!Array.isArray(state.trips)) state.trips = [];
+      if (!Array.isArray(state.transactions)) state.transactions = [];
+      if (!Array.isArray(state.members)) state.members = [];
+      if (!Array.isArray(state.accounts)) state.accounts = [];
+      if (!Array.isArray(state.categories)) state.categories = [];
+    }
 
     function filterTransactions(opts = {}) {
       const hasExplicitDate = ('month' in opts) || ('year' in opts) || ('day' in opts);
@@ -4730,6 +4763,9 @@
       m.classList.remove('cb-pane-mode');
       const box = m.querySelector(':scope > div');
       if (box) { box.classList.add('scale-95'); box.classList.remove('scale-100'); }
+      // Keep modal depth accurate when swapping right-pane content
+      _modalDepth = Math.max(0, (_modalDepth || 1) - 1);
+      try { delete modalReturnMap[id]; } catch (_) {}
     }
     function anyPaneModalOpen() {
       return PANE_MODAL_IDS.some(id => {
@@ -5805,6 +5841,7 @@
     }
 
     function renderDashboard() {
+      if (!document.getElementById('page-dashboard')) return;
       const member = state.ui.dashMember || 'ALL';
       try { renderDashMemberChips(); } catch (_) {}
       try { updateDashMonthLabel(); } catch (_) {}
@@ -6250,11 +6287,12 @@
     }
 
     function renderRecords() {
-      syncRecordsFilterUI();
+      try { syncRecordsFilterUI(); } catch (e) { console.warn('syncRecordsFilterUI', e); }
       const list = document.getElementById('records-list');
       const pager = document.getElementById('records-pager');
       const info = document.getElementById('records-page-info');
       const sumBar = document.getElementById('records-summary-bar');
+      if (!list) return;
       list.innerHTML = '';
 
       const period = state.ui.period === 'year' ? 'year' : (state.ui.period === 'month' ? 'month' : 'day');
@@ -6294,7 +6332,7 @@
             <span class="mx-1">›</span>
             <span class="text-jp-text">${escHtml(formatMonthLabel(state.ui.filterMonth))}</span>
             <span class="mx-1 text-jp-subtle">· ${state.lang==='zh'?'點日子查看明細':'tap a day for detail'}</span>`;
-          crumb.querySelector('[data-rc]')?.addEventListener('click', () => recordsNavigateToYear(String(state.ui.filterMonth).slice(0,4)));
+          const _rc = crumb.querySelector('[data-rc]'); if (_rc) _rc.addEventListener('click', () => recordsNavigateToYear(String(state.ui.filterMonth).slice(0,4)));
         } else {
           crumb.classList.remove('hidden');
           crumb.innerHTML = `<span class="text-jp-text font-bold">${escHtml(state.ui.filterYear||'')}</span>
@@ -6341,7 +6379,9 @@
         const buckets = buildPeriodBuckets(period);
         if (pager) pager.classList.add('hidden');
         if (!buckets.length) {
-          list.innerHTML = `<div class="text-center py-10"><div class="text-3xl mb-2">📭</div><p class="text-xs text-jp-subtle">${t('emptyRecords')}</p></div>`;
+          const zh = state.lang === 'zh';
+          list.innerHTML = `<div class="text-center py-10"><div class="text-3xl mb-2">📭</div><p class="text-xs text-jp-subtle">${t('emptyRecords')}</p>
+            <p class="text-[11px] text-jp-muted mt-2">${zh ? '可切換其他月份，或用篩選查看旅程／專案' : 'Try another period or adjust filters'}</p></div>`;
           return;
         }
         buckets.forEach(b => {
@@ -6349,7 +6389,18 @@
           const card = document.createElement('button');
           card.type = 'button';
           card.className = 'w-full text-left bg-[#FAF7F2] p-4 rounded-xl border border-jp-border hover:border-jp-terracotta/40 transition';
-          const title = period === 'year' ? formatMonthLabel(b.key) : b.key;
+          let title = b.key;
+          if (period === 'year') title = formatMonthLabel(b.key);
+          else {
+            try {
+              const [yy, mm, dd] = String(b.key).split('-').map(Number);
+              const dt = new Date(yy, (mm||1)-1, dd||1);
+              const wd = state.lang === 'zh'
+                ? ['日','一','二','三','四','五','六'][dt.getDay()]
+                : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dt.getDay()];
+              title = state.lang === 'zh' ? `${mm}月${dd}日 · 週${wd}` : `${b.key} · ${wd}`;
+            } catch (_) { title = b.key; }
+          }
           card.innerHTML = `<div class="flex justify-between items-start gap-2">
             <div class="min-w-0"><div class="text-sm font-extrabold text-jp-text truncate">${escHtml(title)}</div>
             <div class="text-[10px] text-jp-muted font-semibold mt-0.5">${b.count} ${escHtml(t('recordsCount'))}</div></div>
@@ -6393,12 +6444,14 @@
         const cat = getCategory(tx.categoryId) || {};
         const sign = tx.type === 'INCOME' ? '+' : tx.type === 'EXPENSE' ? '-' : '↔';
         const card = document.createElement('div');
-        card.className = 'bg-[#FAF7F2] p-4 rounded-xl border border-jp-border flex justify-between cursor-pointer hover:border-jp-terracotta/40';
-        card.onclick = () => openTx(tx.id);
+        card.className = 'bg-[#FAF7F2] p-3.5 sm:p-4 rounded-xl border border-jp-border flex justify-between items-center gap-2 cursor-pointer hover:border-jp-terracotta/40 active:scale-[0.99] transition';
+        card.onclick = () => { try { openTx(tx.id); } catch (e) { console.error(e); } };
         const amtCls = tx.type === 'INCOME' ? 'text-jp-sage' : (tx.type === 'EXPENSE' ? 'text-rose-600' : 'text-jp-text');
-        card.innerHTML = `<div class="min-w-0 pr-2"><div class="text-sm font-bold truncate">${escHtml(cat.icon || '📝')} ${escHtml(tx.note || cat.name || tx.type)}</div>
-          <div class="text-[10px] text-jp-muted mt-0.5">${escHtml(tx.time || '')} · ${escHtml(tx.type)}</div></div>
-          <div class="text-sm font-extrabold flex-shrink-0 ${amtCls}">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</div>`;
+        const typeLbl = tx.type === 'INCOME' ? (state.lang==='zh'?'收入':'INCOME') : tx.type === 'EXPENSE' ? (state.lang==='zh'?'支出':'EXPENSE') : (state.lang==='zh'?'轉帳':'TRANSFER');
+        const planBadge = tx.tripId ? ' · ✈️' : (tx.projectId ? ' · 📁' : '');
+        card.innerHTML = `<div class="min-w-0 pr-2"><div class="text-sm font-bold truncate">${escHtml(cat.icon || '📝')} ${escHtml(tx.note || cat.name || typeLbl)}</div>
+          <div class="text-[10px] text-jp-muted mt-0.5">${escHtml(tx.time || '')} · ${escHtml(typeLbl)}${planBadge}</div></div>
+          <div class="text-sm font-extrabold flex-shrink-0 ${amtCls}">${sign}${escHtml(formatMoney(tx.amount, tx.currency || 'HKD'))}</div>`;
         list.appendChild(card);
       });
     }
@@ -9089,7 +9142,7 @@
       });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMonthPicker(); });
 
-      document.getElementById('filter-year').onchange = e => { state.ui.filterYear = e.target.value; state.ui.recordsPage = 1; renderRecords(); };
+      const _fy = document.getElementById('filter-year'); if (_fy) _fy.onchange = e => { state.ui.filterYear = e.target.value; state.ui.recordsPage = 1; renderRecords(); };
       const _el_24 = document.getElementById('btn-year-prev');
       if (_el_24) _el_24.onclick = () => {
         const cur = parseInt(state.ui.filterYear, 10) || new Date().getFullYear();
@@ -10558,6 +10611,12 @@
       Lset('lbl-category-budgets', 'categoryBudgets');
       Lset('btn-dash-manage-budgets', 'manageArrow');
       Lset('lbl-active-projects-text', 'activeProjects');
+      document.querySelectorAll('.btn-period').forEach(b => {
+        const p = b.dataset.period;
+        if (p === 'day') b.textContent = t('dayPeriod') || (state.lang==='zh'?'日':'Day');
+        else if (p === 'month') b.textContent = t('monthPeriod') || (state.lang==='zh'?'月':'Month');
+        else if (p === 'year') b.textContent = t('yearPeriod') || (state.lang==='zh'?'年':'Year');
+      });
       Lset('lbl-active-trips-text', 'activeTrips');
       Lset('lbl-projects', 'projects');
       Lset('lbl-projects-sub', 'projectsSub');
@@ -11145,8 +11204,9 @@
       state.isDemoMode = false;
       state.lang = keptLang;
       state.ui = {
-        period: 'month',
+        period: 'day',
         filterMonth: localMonthStr(),
+        filterDay: localDateStr(),
         filterYear: String(new Date().getFullYear()),
         filterDay: localDateStr(),
         filterMember: 'ALL',
@@ -11189,60 +11249,84 @@
       toast(keptLang === 'zh' ? '已清除所有資料，如同首次使用' : 'All data cleared — like first-time use', 'success');
     }
 
-async function init() {
-      // Remove temporary cache-bust params after an update refresh
+    function hideBootSplash() {
       try {
-        const cleanUrl = new URL(window.location.href);
-        if (cleanUrl.searchParams.has('_cb') || cleanUrl.searchParams.has('v')) {
-          cleanUrl.searchParams.delete('_cb');
-          cleanUrl.searchParams.delete('v');
-          window.history.replaceState({}, '', cleanUrl.toString());
-        }
-      } catch (_) {}
-      await loadState();
-      populateFilters();
-      setupEvents();
-      applyUILanguage();
-      const sv = document.getElementById('sidebar-version-badge');
-      if (sv) sv.textContent = 'v' + String(APP_VERSION).replace(/^CatButler-/, '');
-      try { autoRunRecurringRules(); } catch (e) { console.warn('autoRun', e); }
-      renderAll();
-      setTimeout(() => checkForAppUpdate(false), 1200);
-      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          if (reg.waiting) {
-            latestRemoteBuild = latestRemoteBuild || { version: 'New', notes: '', notesZh: '' };
-            renderUpdateBanner();
-          }
-          reg.addEventListener('updatefound', () => {
-            const nw = reg.installing;
-            if (!nw) return;
-            nw.addEventListener('statechange', () => {
-              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-                latestRemoteBuild = latestRemoteBuild || { version: 'New', notes: '', notesZh: '' };
-                renderUpdateBanner();
-              }
-            });
-          });
-        }).catch(err => console.warn('SW registration skipped:', err));
-      }
-      if (!state.onboarded) {
-        if (!state.members.length) seedDefaults();
-        openOnboarding();
-      } else if (state.pinHash) {
-        const o = document.getElementById('lock-overlay');
-        o.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
-        o.classList.add('opacity-100');
-        document.body.classList.add('overflow-hidden');
-      }
-      try {
-        const splash = document.getElementById('cb-boot-splash');
-        if (splash) {
+        if (typeof window.__cbHideSplash === 'function') window.__cbHideSplash();
+        else {
+          const splash = document.getElementById('cb-boot-splash');
+          if (!splash) return;
           splash.classList.add('cb-boot-hide');
           splash.setAttribute('aria-busy', 'false');
           setTimeout(() => { try { splash.remove(); } catch (_) {} }, 280);
         }
       } catch (_) {}
+    }
+    async function init() {
+      // Always clear splash — even if load/render fails (was causing infinite Loading…)
+      const splashWatchdog = setTimeout(() => hideBootSplash(), 4000);
+      try {
+        // Remove temporary cache-bust params after an update refresh
+        try {
+          const cleanUrl = new URL(window.location.href);
+          if (cleanUrl.searchParams.has('_cb') || cleanUrl.searchParams.has('v')) {
+            cleanUrl.searchParams.delete('_cb');
+            cleanUrl.searchParams.delete('v');
+            window.history.replaceState({}, '', cleanUrl.toString());
+          }
+        } catch (_) {}
+        // IndexedDB can hang on some mobile browsers after SW update — race with timeout
+        try {
+          await Promise.race([
+            loadState(),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('loadState timeout')), 2500))
+          ]);
+        } catch (e) {
+          console.warn('loadState failed/timeout, continuing with current state', e);
+        }
+        try { ensureUiDefaults(); } catch (e) { console.warn('ensureUiDefaults', e); }
+        try { populateFilters(); } catch (e) { console.warn('populateFilters', e); }
+        try { setupEvents(); } catch (e) { console.warn('setupEvents', e); }
+        try { applyUILanguage(); } catch (e) { console.warn(e); }
+        const sv = document.getElementById('sidebar-version-badge');
+        if (sv) sv.textContent = 'v' + String(APP_VERSION).replace(/^CatButler-/, '');
+        try { autoRunRecurringRules(); } catch (e) { console.warn('autoRun', e); }
+        try { renderAll(); } catch (e) { console.error('renderAll', e); }
+        setTimeout(() => { try { checkForAppUpdate(false); } catch (_) {} }, 1200);
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+            if (reg.waiting) {
+              latestRemoteBuild = latestRemoteBuild || { version: 'New', notes: '', notesZh: '' };
+              renderUpdateBanner();
+            }
+            reg.addEventListener('updatefound', () => {
+              const nw = reg.installing;
+              if (!nw) return;
+              nw.addEventListener('statechange', () => {
+                if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                  latestRemoteBuild = latestRemoteBuild || { version: 'New', notes: '', notesZh: '' };
+                  renderUpdateBanner();
+                }
+              });
+            });
+          }).catch(err => console.warn('SW registration skipped:', err));
+        }
+        if (!state.onboarded) {
+          if (!state.members.length) try { seedDefaults(); } catch (e) { console.warn(e); }
+          try { openOnboarding(); } catch (e) { console.warn(e); }
+        } else if (state.pinHash) {
+          const o = document.getElementById('lock-overlay');
+          if (o) {
+            o.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+            o.classList.add('opacity-100');
+            document.body.classList.add('overflow-hidden');
+          }
+        }
+      } catch (e) {
+        console.error('init fatal', e);
+      } finally {
+        clearTimeout(splashWatchdog);
+        hideBootSplash();
+      }
     }
 
     
