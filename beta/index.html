@@ -3002,7 +3002,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.17';
+    const APP_VERSION = 'CatButler-6.0.19';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -3053,7 +3053,7 @@
         onboardTitle: 'Welcome to CatButler', onboardSub: 'Your private family ledger — data stays on this device.',
         onboardStart: 'Get started', onboardSkip: 'Skip setup', onboardNext: 'Next', onboardBack: 'Back', onboardFinish: 'Start using',
         lang: 'Language', english: 'English', chinese: 'Traditional Chinese',
-        saved: 'Saved', deleted: 'Deleted', incorrectPin: 'Incorrect PIN', welcomeBack: 'Welcome back',
+        saved: 'Saved', deleted: 'Deleted', incorrectPin: 'Incorrect PIN', pinRequired: 'PIN Required', verify: 'Verify', proceed: 'Proceed', welcomeBack: 'Welcome back',
         tripDetail: 'Trip Report', costSplit: 'Cost split by member', totalSpend: 'Total spend', budgetLeft: 'Budget left',
         momVs: 'vs last month', emptyRecords: 'No transactions match filters.', emptyBanks: 'No bank accounts yet.',
         emptyWallets: 'No wallets yet.', emptyCards: 'No credit cards yet.', emptyTerms: 'No terms in this tab.',
@@ -3266,7 +3266,7 @@
         onboardTitle: 'Welcome to CatButler', onboardSub: 'Your private family ledger — data stays on this device.',
         onboardStart: 'Get started', onboardSkip: 'Skip setup', onboardNext: 'Next', onboardBack: 'Back', onboardFinish: 'Start using',
         lang: 'Language', english: 'English', chinese: 'Traditional Chinese',
-        saved: 'Saved', deleted: 'Deleted', incorrectPin: 'Incorrect PIN', welcomeBack: 'Welcome back',
+        saved: 'Saved', deleted: 'Deleted', incorrectPin: 'Incorrect PIN', pinRequired: 'PIN Required', verify: 'Verify', proceed: 'Proceed', welcomeBack: 'Welcome back',
         tripDetail: 'Trip Report', costSplit: 'Cost split by member', totalSpend: 'Total spend', budgetLeft: 'Budget left',
         momVs: 'vs last month', emptyRecords: 'No transactions match filters.', emptyBanks: 'No bank accounts yet.',
         emptyWallets: 'No wallets yet.', emptyCards: 'No credit cards yet.', emptyTerms: 'No terms in this tab.',
@@ -3446,7 +3446,64 @@
         backupEncShort: 'Encrypted',
         customEmoji: 'Custom emoji',
         editMember: 'Edit Member',
-        addMember: 'Add Member'
+        addMember: 'Add Member',
+        // --- additional UI labels (HK localisation completeness) ---
+        calculator: 'Calculator', useResult: 'Use result',
+        settleTermDeposit: 'Settle Term Deposit',
+        settleTermExplain: 'Principal returns to the account (not income). Interest is posted as income.',
+        creditLiquidAccount: 'Credit to liquid account',
+        returnPrincipalInterest: 'Return principal + post interest',
+        returnPrincipalDesc: 'Add principal to account balance; interest as income only.',
+        markOnly: 'Mark only', markOnlyDesc: 'No balance change.',
+        prevBtn: '← Prev', nextBtn: 'Next →',
+        versionLabel: 'Version:', buildLabel: 'Build',
+        manualSub: 'Collapsible guide & quick tutorial',
+        openQuickTutorial: 'Open Quick Tutorial',
+        copyrightNotes: 'Copyright & licence notes',
+        planOptional: 'Plan (optional)',
+        personalExcludeSplit: 'Personal — exclude from settlement',
+        whoPaidTap: 'Who paid? (tap to select)',
+        payerIncludesGuests: 'Includes household members and trip guests.',
+        splitLabel: 'Split',
+        equalEveryoneTrip: 'Equal · everyone on this trip',
+        equalCustomPeople: 'Equal · custom people',
+        splitHintEqual: 'Equal shares among selected people. Ratio splits are not supported yet.',
+        assetDetail: 'Asset Detail',
+        ownersLabel: 'Owners',
+        ownersHint: 'Affects who sees this account going forward. Past records stay as they are.',
+        balanceLabelShort: 'Balance',
+        accountNameLabel: 'Account name',
+        paymentDueDayShort: 'Payment due day',
+        recentTransactions: 'Recent transactions',
+        noRelatedTx: 'No related transactions yet.',
+        termDetail: 'Term Detail',
+        statusLabel: 'Status',
+        bankInstitution: 'Bank / Institution',
+        startDateLabel: 'Start date',
+        maturityDateLabel: 'Maturity date',
+        selfHead: 'Self / Head',
+        spousePartner: 'Spouse / Partner',
+        childRel: 'Child',
+        parentRel: 'Parent',
+        familyMembers: 'Family Members',
+        iconLabel: 'Icon',
+        monthlyBudgetHkd: 'Monthly Budget (HKD)',
+        fxRatesVsHkd: 'FX Rates (vs 1 HKD)',
+        fromLiquidOptional: 'From liquid account (optional)',
+        fdSourceHint: 'New FD: optionally debit a liquid account. On maturity, principal returns; interest is income.',
+        startLabel: 'Start',
+        maturityLabel: 'Maturity',
+        coverImage: 'Cover image',
+        removeLabel: 'Remove',
+        emojiLabel: 'Emoji',
+        endLabel: 'End',
+        budgetHkd: 'Budget (HKD)',
+        confirmTitle: 'Confirm',
+        areYouSure: 'Are you sure?',
+        addAccountTitleShort: 'Add Account',
+        memberAddAccount: '+ Account / Term',
+        memberAddTerm: '+ Term',
+        addPlus: '+ Add'
       },
       zh: {
         appName: '貓管家', familyLedger: '家庭帳簿',
@@ -3479,7 +3536,7 @@
         onboardTitle: '歡迎使用 貓管家', onboardSub: '私密家庭帳簿 — 資料只保存在本裝置。',
         onboardStart: '開始設定', onboardSkip: '略過設定', onboardNext: '下一步', onboardBack: '上一步', onboardFinish: '開始使用',
         lang: '語言', english: '英文', chinese: '繁體中文',
-        saved: '已儲存', deleted: '已刪除', incorrectPin: 'PIN 不正確', welcomeBack: '歡迎回來',
+        saved: '已儲存', deleted: '已刪除', incorrectPin: 'PIN 不正確', pinRequired: '需要 PIN', verify: '驗證', proceed: '繼續', welcomeBack: '歡迎回來',
         tripDetail: '旅程報告', costSplit: '按成員分攤', totalSpend: '總支出', budgetLeft: '剩餘預算',
         momVs: '對比上月', emptyRecords: '沒有符合條件的紀錄。', emptyBanks: '尚未新增銀行戶口。',
         emptyWallets: '尚未新增錢包。', emptyCards: '尚未新增信用卡。', emptyTerms: '此分頁沒有定期存款。',
@@ -3659,7 +3716,64 @@
         backupEncShort: '加密備份',
         customEmoji: '自訂表情',
         editMember: '編輯成員',
-        addMember: '新增成員'
+        addMember: '新增成員',
+        // --- 補充介面標籤（香港中文完整度） ---
+        calculator: '計算機', useResult: '使用結果',
+        settleTermDeposit: '結算定期',
+        settleTermExplain: '本金退回戶口（不計收入）。利息以收入入帳。',
+        creditLiquidAccount: '存入活期戶口',
+        returnPrincipalInterest: '退回本金並入帳利息',
+        returnPrincipalDesc: '本金加入戶口結餘；利息只作為收入。',
+        markOnly: '只標記', markOnlyDesc: '不變更結餘。',
+        prevBtn: '← 上一頁', nextBtn: '下一頁 →',
+        versionLabel: '版本：', buildLabel: '組建',
+        manualSub: '可摺疊說明與快速教學',
+        openQuickTutorial: '開啟快速教學',
+        copyrightNotes: '版權與授權說明',
+        planOptional: '計劃（可選）',
+        personalExcludeSplit: '個人支出 — 不計入分攤結算',
+        whoPaidTap: '付款人？（點選）',
+        payerIncludesGuests: '包括家庭成員與旅程訪客。',
+        splitLabel: '分攤',
+        equalEveryoneTrip: '平均 · 此旅程所有人',
+        equalCustomPeople: '平均 · 自選人士',
+        splitHintEqual: '在所選人士之間平均分攤。暫未支援比例分攤。',
+        assetDetail: '資產詳情',
+        ownersLabel: '擁有人',
+        ownersHint: '影響日後誰可看到此戶口。過往紀錄維持不變。',
+        balanceLabelShort: '結餘',
+        accountNameLabel: '戶口名稱',
+        paymentDueDayShort: '付款到期日',
+        recentTransactions: '最近交易',
+        noRelatedTx: '尚無相關交易。',
+        termDetail: '定期詳情',
+        statusLabel: '狀態',
+        bankInstitution: '銀行／機構',
+        startDateLabel: '開始日期',
+        maturityDateLabel: '到期日',
+        selfHead: '本人／戶主',
+        spousePartner: '配偶／伴侶',
+        childRel: '子女',
+        parentRel: '父母',
+        familyMembers: '家庭成員',
+        iconLabel: '圖示',
+        monthlyBudgetHkd: '每月預算（港元）',
+        fxRatesVsHkd: '匯率（相對 1 港元）',
+        fromLiquidOptional: '由活期戶口轉出（可選）',
+        fdSourceHint: '新增定期：可選擇扣減活期戶口。到期時本金退回；利息作收入。',
+        startLabel: '開始',
+        maturityLabel: '到期',
+        coverImage: '封面圖片',
+        removeLabel: '移除',
+        emojiLabel: '表情',
+        endLabel: '結束',
+        budgetHkd: '預算（港元）',
+        confirmTitle: '確認',
+        areYouSure: '確定？',
+        addAccountTitleShort: '新增戶口',
+        memberAddAccount: '+ 戶口／定期',
+        memberAddTerm: '+ 定期',
+        addPlus: '+ 新增'
       }
     };
     
@@ -5270,10 +5384,13 @@
       hideModal(open[open.length - 1].id);
     });
 
-    function confirmDialog({ title, message, okText = 'Proceed', onOk }) {
+    function confirmDialog({ title, message, okText, onOk }) {
       document.getElementById('confirm-title').textContent = title;
       document.getElementById('confirm-msg').textContent = message;
-      document.getElementById('btn-confirm-ok').textContent = okText;
+      const okBtn = document.getElementById('btn-confirm-ok');
+      if (okBtn) okBtn.textContent = okText || t('proceed') || (state.lang === 'zh' ? '繼續' : 'Proceed');
+      const cancelBtn = document.getElementById('btn-confirm-cancel');
+      if (cancelBtn) cancelBtn.textContent = t('cancel');
       confirmCb = onOk;
       showModal('modal-confirm');
     }
@@ -5375,9 +5492,14 @@
 
 
 
-    function requirePin(cb, title = 'PIN Required') {
+    function requirePin(cb, title) {
       if (!state.pinHash) { cb(); return; }
-      document.getElementById('pin-title').textContent = title;
+      const pinTitle = document.getElementById('pin-title');
+      if (pinTitle) pinTitle.textContent = title || t('pinRequired') || (state.lang === 'zh' ? '需要 PIN' : 'PIN Required');
+      const pinDesc = document.getElementById('pin-desc');
+      if (pinDesc) pinDesc.textContent = t('enterPin');
+      const pinOk = document.getElementById('btn-pin-ok');
+      if (pinOk) pinOk.textContent = t('verify') || (state.lang === 'zh' ? '驗證' : 'Verify');
       document.getElementById('pin-input').value = '';
       pinCb = cb;
       showModal('modal-pin');
@@ -5853,7 +5975,7 @@
         if (!card) return;
         const cardCur = card.currency || 'HKD';
         const src = state.accounts.find(a => a.kind !== 'CREDIT' && (a.currency || 'HKD') === cardCur) || state.accounts.find(a => a.kind !== 'CREDIT');
-        if (!src) { toast('No source account to pay card', 'error'); return; }
+        if (!src) { toast(state.lang === 'zh' ? '沒有可用的付款戶口（卡數）' : 'No source account to pay card', 'error'); return; }
         const srcCur = src.currency || 'HKD';
         const cardBalance = Number(card.balance) || 0;
         const cardRate = state.fxRates[cardCur] || 1;
@@ -5964,16 +6086,20 @@
     }
 
     function renderAll() {
-      renderDashboard();
-      renderRecords();
-      renderAssets();
-      renderSettings();
-      updateBell();
-      applyUILanguage();
-      const demoBanner = document.getElementById('demo-banner');
-      if (demoBanner) demoBanner.classList.toggle('hidden', !state.isDemoMode);
-      const sc = document.getElementById('sidebar-member-count'); // optional legacy
-      if (sc) sc.textContent = state.members.length + ' ' + t('profiles');
+      try { renderDashboard(); } catch (e) { console.error('renderDashboard', e); }
+      try { renderRecords(); } catch (e) { console.error('renderRecords', e); }
+      try { renderAssets(); } catch (e) { console.error('renderAssets', e); }
+      try { renderSettings(); } catch (e) { console.error('renderSettings', e); }
+      try { updateBell(); } catch (e) { console.warn('updateBell', e); }
+      try { applyUILanguage(); } catch (e) { console.warn('applyUILanguage', e); }
+      try {
+        const demoBanner = document.getElementById('demo-banner');
+        if (demoBanner) demoBanner.classList.toggle('hidden', !state.isDemoMode);
+      } catch (_) {}
+      try {
+        const sc = document.getElementById('sidebar-member-count'); // optional legacy
+        if (sc) sc.textContent = state.members.length + ' ' + t('profiles');
+      } catch (_) {}
     }
 
 
@@ -6370,7 +6496,7 @@
                   <span>${fxLocked ? '🔒' : '🔓'}</span>
                 </div>
               </div>`;
-            card.onclick = (e) => { e.preventDefault(); e.stopPropagation(); try { openTripDetail(tr.id); } catch (err) { console.error(err); toast('Trip open failed', 'error'); } };
+            card.onclick = (e) => { e.preventDefault(); e.stopPropagation(); try { openTripDetail(tr.id); } catch (err) { console.error(err); toast(state.lang === 'zh' ? '無法開啟旅程' : 'Trip open failed', 'error'); } };
             tripEl.appendChild(card);
           });
         }
@@ -6438,6 +6564,9 @@
     function syncRecordsFilterUI() {
       // Period buttons & date pickers
       const per = state.ui.period === 'year' ? 'year' : (state.ui.period === 'month' ? 'month' : 'day');
+      const isMonth = per === 'month';
+      const isYear = per === 'year';
+      const isDay = per === 'day';
       document.querySelectorAll('.btn-period').forEach(b => {
         const active = b.dataset.period === per;
         b.classList.toggle('bg-white', active);
@@ -6447,8 +6576,10 @@
       });
       const mpWrap = document.getElementById('month-picker-wrap');
       const ypWrap = document.getElementById('year-picker-wrap');
+      const dayWrap = document.getElementById('day-picker-wrap');
       if (mpWrap) mpWrap.classList.toggle('hidden', !isMonth);
-      if (ypWrap) ypWrap.classList.toggle('hidden', isMonth);
+      if (ypWrap) ypWrap.classList.toggle('hidden', !isYear);
+      if (dayWrap) dayWrap.classList.toggle('hidden', !isDay);
 
       const mpLbl = document.getElementById('month-picker-label');
       if (mpLbl) mpLbl.textContent = formatMonthLabel(state.ui.filterMonth);
@@ -9298,12 +9429,30 @@
           if (onboardChoice === 'demo') {
             const hasRealData = !state.isDemoMode && (state.accounts.length > 0 || state.transactions.length > 0);
             const launchDemo = () => {
-              applyOnboardCurrencyChoice();
-              seedDemoData(state.lang);
-              populateFilters();
-              hideModal('modal-onboard');
-              switchPage('dashboard');
-              renderAll();
+              try { applyOnboardCurrencyChoice(); } catch (e) { console.warn(e); }
+              try { seedDemoData(state.lang); } catch (e) { console.error('seedDemoData', e); }
+              try { populateFilters(); } catch (e) { console.warn(e); }
+              // Force-close wizard layers (hideModal is animated; ensure stack clears immediately)
+              try {
+                const ob = document.getElementById('modal-onboard');
+                if (ob) {
+                  ob.classList.add('hidden', 'opacity-0', 'pointer-events-none');
+                  ob.classList.remove('opacity-100');
+                  ob.style.zIndex = '';
+                }
+                document.body.classList.remove('cb-onboard-stack', 'overflow-hidden', 'modal-open', 'cb-context-open');
+                document.documentElement.classList.remove('modal-open');
+                document.body.style.overflow = '';
+                _modalDepth = 0;
+              } catch (e) { console.warn(e); }
+              try { hideModal('modal-onboard'); } catch (e) { console.warn(e); }
+              try { switchPage('dashboard'); } catch (e) { console.warn(e); }
+              try { renderAll(); } catch (e) { console.error('renderAll after demo', e); }
+              // Ensure demo banner is visible even if renderAll partially failed
+              try {
+                const demoBanner = document.getElementById('demo-banner');
+                if (demoBanner) demoBanner.classList.toggle('hidden', !state.isDemoMode);
+              } catch (_) {}
               toast(t('demoLoadedToast'), 'success');
             };
             if (hasRealData) {
@@ -9443,7 +9592,7 @@
       if (_el_13) _el_13.onclick = async () => {
         const pin = document.getElementById('pin-input').value;
         if (await verifyPin(pin, state.pinHash)) { hideModal('modal-pin'); if (pinCb) pinCb(); }
-        else toast('Incorrect PIN', 'error');
+        else toast(t('incorrectPin'), 'error');
       };
 
       const _el_14 = document.getElementById('btn-unlock-app');
@@ -9787,7 +9936,10 @@
       const _el_29 = document.getElementById('btn-account-delete');
       if (_el_29) _el_29.onclick = () => {
         const id = document.getElementById('account-id').value;
-        confirmDialog({ title: 'Delete Account', message: 'Remove this account?', onOk: () => {
+        confirmDialog({
+          title: state.lang === 'zh' ? '刪除戶口' : 'Delete Account',
+          message: state.lang === 'zh' ? '確定移除此戶口？' : 'Remove this account?',
+          onOk: () => {
           state.accounts = state.accounts.filter(a => a.id !== id);
           saveState(); renderAssets(); hideModal('modal-account');
         }});
@@ -9898,7 +10050,10 @@
       if (_el_32) _el_32.onclick = () => {
         const id = document.getElementById('member-id').value;
         if (id === 'common') return;
-        confirmDialog({ title: 'Delete Member', message: 'Remove this profile?', onOk: () => {
+        confirmDialog({
+          title: state.lang === 'zh' ? '刪除成員' : 'Delete Member',
+          message: state.lang === 'zh' ? '確定移除此成員資料？' : 'Remove this profile?',
+          onOk: () => {
           state.members = state.members.filter(m => m.id !== id);
           saveState(); populateFilters(); renderAll(); hideModal('modal-member');
         }});
@@ -10062,7 +10217,10 @@
       const _el_35 = document.getElementById('btn-cat-delete');
       if (_el_35) _el_35.onclick = () => {
         const id = document.getElementById('cat-id').value;
-        confirmDialog({ title: 'Delete Category', message: 'Remove this category?', onOk: () => {
+        confirmDialog({
+          title: state.lang === 'zh' ? '刪除分類' : 'Delete Category',
+          message: state.lang === 'zh' ? '確定移除此分類？' : 'Remove this category?',
+          onOk: () => {
           state.categories = state.categories.filter(c => c.id !== id);
           saveState(); renderAll(); hideModal('modal-category');
         }});
@@ -10105,11 +10263,11 @@
       if (_el_37) _el_37.onclick = () => {
         const code = document.getElementById('fx-new-code').value.trim().toUpperCase();
         const rate = parseFloat(document.getElementById('fx-new-rate').value);
-        if (!code || code.length < 3 || !(rate > 0)) { toast('Invalid currency', 'error'); return; }
+        if (!code || code.length < 3 || !(rate > 0)) { toast(state.lang === 'zh' ? '貨幣無效' : 'Invalid currency', 'error'); return; }
         if (!state.customCurrencies.includes(code) && !PREDEFINED_CURRENCIES.includes(code)) state.customCurrencies.push(code);
         setRateFromBase(code, rate);
         saveState(); document.getElementById('fx-new-code').value = ''; document.getElementById('fx-new-rate').value = '';
-        document.getElementById('btn-manage-fx').click(); toast('Currency added', 'success');
+        document.getElementById('btn-manage-fx').click(); toast(state.lang === 'zh' ? '已新增貨幣' : 'Currency added', 'success');
       };
 
       // FD
@@ -10461,7 +10619,10 @@
       const _el_44 = document.getElementById('btn-trip-delete');
       if (_el_44) _el_44.onclick = () => {
         const id = document.getElementById('trip-id').value;
-        confirmDialog({ title: 'Delete Trip', message: 'Remove this trip? Tags on transactions will be cleared.', onOk: () => {
+        confirmDialog({
+          title: state.lang === 'zh' ? '刪除旅程' : 'Delete Trip',
+          message: state.lang === 'zh' ? '確定移除此旅程？相關交易上的旅程標記會被清除。' : 'Remove this trip? Tags on transactions will be cleared.',
+          onOk: () => {
           state.trips = state.trips.filter(t => t.id !== id);
           state.transactions.forEach(tx => { if (tx.tripId === id) tx.tripId = null; });
           saveState(); populateFilters(); renderAll(); hideModal('modal-trip');
@@ -10630,7 +10791,10 @@
       const _el_48 = document.getElementById('btn-rule-delete');
       if (_el_48) _el_48.onclick = () => {
         const id = document.getElementById('rule-id').value;
-        confirmDialog({ title: 'Delete Rule', message: 'Remove this rule?', onOk: () => {
+        confirmDialog({
+          title: state.lang === 'zh' ? '刪除規則' : 'Delete Rule',
+          message: state.lang === 'zh' ? '確定移除此循環規則？' : 'Remove this rule?',
+          onOk: () => {
           state.recurringRules = state.recurringRules.filter(r => r.id !== id);
           saveState(); updateBell(); renderSettings(); hideModal('modal-rule');
         }});
@@ -10691,7 +10855,7 @@
           a.href = URL.createObjectURL(blob);
           a.download = `CatButler_${localDateStr()}.json`;
           a.click();
-          toast('JSON downloaded', 'success');
+          toast(state.lang === 'zh' ? '已下載 JSON' : 'JSON downloaded', 'success');
         });
       };
       const _el_50 = document.getElementById('btn-backup');
@@ -10744,7 +10908,7 @@
               if (!pwd) return;
               data = await decryptPayload(data, pwd);
             }
-            if (!data.transactions && !data.accounts && !data.members) { toast('Unrecognized file', 'error'); return; }
+            if (!data.transactions && !data.accounts && !data.members) { toast(state.lang === 'zh' ? '無法識別的檔案' : 'Unrecognized file', 'error'); return; }
             confirmDialog({ title: state.lang === 'zh' ? '還原資料' : 'Restore Data', message: state.lang === 'zh' ? '以備份取代目前資料？' : 'Replace current data with this backup?', okText: state.lang === 'zh' ? '還原' : 'Restore', onOk: () => {
               state.members = data.members || state.members;
               state.categories = data.categories || state.categories;
@@ -11016,7 +11180,7 @@
       // Dashboard member filter & Records filter chips/picker
       const dm = document.getElementById('dash-member-filter');
       if (dm && dm.options[0]) dm.options[0].textContent = '👥 ' + t('allMembers');
-      syncRecordsFilterUI();
+      try { syncRecordsFilterUI(); } catch (e) { console.warn('syncRecordsFilterUI', e); }
 
       // Assets section headings
       const assetsH = document.querySelector('#page-assets h3.text-xl');
@@ -11448,8 +11612,229 @@
         kind.options[2].textContent = t('creditCard');
       }
 
-      // Modal titles left dynamic
+      // Modal titles & form labels (ensure HK Chinese coverage)
+      const modalTxt = {
+        'confirm-title': 'confirmTitle',
+        'confirm-msg': 'areYouSure',
+        'btn-confirm-cancel': 'cancel',
+        'btn-confirm-ok': 'proceed',
+        'pin-title': 'pinRequired',
+        'pin-desc': 'enterPin',
+        'btn-pin-ok': 'verify',
+        'fd-settle-title': 'settleTermDeposit',
+        'fd-settle-explain': 'settleTermExplain',
+        'lbl-fd-settle-account': 'creditLiquidAccount',
+        'fd-mode-full-title': 'returnPrincipalInterest',
+        'fd-mode-full-desc': 'returnPrincipalDesc',
+        'fd-mode-mark-title': 'markOnly',
+        'fd-mode-mark-desc': 'markOnlyDesc',
+        'lbl-update-banner-title': 'updateBannerTitle',
+        'lbl-update-banner-desc': 'updateBannerDesc',
+        'btn-records-prev': 'prevBtn',
+        'btn-records-next': 'nextBtn',
+        'lbl-build-prefix': 'versionLabel',
+        'lbl-build-num-prefix': 'buildLabel',
+        'lbl-manual-sub': 'manualSub',
+        'btn-open-tutorial': 'openQuickTutorial',
+        'calc-title': 'calculator',
+        'btn-calc-use': 'useResult',
+        'tx-title': 'addRecord',
+        'lbl-tx-trip': 'planOptional',
+        'lbl-tx-exclude-split': 'personalExcludeSplit',
+        'lbl-tx-payer': 'whoPaidTap',
+        'lbl-tx-payer-hint': 'payerIncludesGuests',
+        'lbl-tx-split-with': 'splitLabel',
+        'lbl-tx-split-hint': 'splitHintEqual',
+        'btn-tx-delete': 'delete',
+        'account-title': 'addAccountTitleShort',
+        'ad-title': 'assetDetail',
+        'ad-type-label': 'type',
+        'ad-member-name': 'member',
+        'ad-btn-edit': 'edit',
+        'lbl-ad-owners': 'ownersLabel',
+        'lbl-ad-owners-hint': 'ownersHint',
+        'lbl-ad-balance': 'balanceLabelShort',
+        'lbl-ad-currency': 'currency',
+        'lbl-ad-name': 'accountNameLabel',
+        'lbl-ad-due': 'paymentDueDayShort',
+        'ad-recent-title': 'recentTransactions',
+        'ad-recent-empty': 'noRelatedTx',
+        'fdd-title': 'termDetail',
+        'fdd-status-label': 'statusLabel',
+        'modal-members-list-title': 'familyMembers',
+        'btn-add-member': 'addPlus',
+        'lbl-members-link-hint': 'familyMembers',
+        'cat-title': 'category',
+        'modal-categories-title': 'categoriesBudgets',
+        'modal-fx-title': 'fxRatesVsHkd',
+        'fd-title': 'termInvestment',
+        'lbl-fd-source': 'fromLiquidOptional',
+        'fd-source-hint': 'fdSourceHint',
+        'trip-title-create': 'addTrip',
+        'trip-title-edit': 'editTrip',
+        'btn-trip-cover-clear': 'removeLabel',
+        'btn-member-add-acc': 'memberAddAccount',
+        'btn-member-add-fd': 'memberAddTerm',
+        'btn-fd-settle-confirm': 'confirmTitle',
+        'btn-account-delete': 'delete',
+        'ad-btn-cancel-edit': 'cancel',
+        'fdd-member-name': 'member',
+        'fdd-btn-edit': 'edit',
+        'trip-cover-reposition-hint': 'dragReposition',
+        'btn-trip-wiz-back': 'onboardBack',
+        'btn-trip-wiz-done': 'close',
+        'modal-trips-list-title': 'travelTrips',
+        'tab-trips-active': 'active',
+        'tab-trips-archived': 'tripArchived',
+        'btn-tasks-rules': 'manageRules',
+        'modal-rules-list-title': 'recurringRules',
+        'rule-title': 'recurringRules',
+        'lbl-rule-name': 'ruleTitleLbl',
+        'lbl-rule-freq': 'ruleFreqLbl',
+        'lbl-rule-source': 'account',
+        'lbl-rule-dest-wallet': 'ruleDestTrn',
+        'lbl-rule-dest-cat': 'category',
+        'lbl-rule-dow': 'ruleDowLbl',
+        'lbl-rule-dom': 'ruleDomLbl',
+        'lbl-rule-last-day': 'ruleLastDay',
+        'pin-setup-title': 'setupPin',
+        'btn-pin-setup': 'setupPin',
+        'lbl-avatar': 'avatar'
+      };
+      // Trip guests hint (no id in HTML — match text)
+      document.querySelectorAll('#modal-trip p.text-\\[10px\\], #modal-trip p').forEach(p => {
+        const raw = (p.textContent || '').trim();
+        if (raw.startsWith('Guests appear') || raw.startsWith('訪客只會出現')) {
+          p.textContent = t('tripFriendsHint');
+        }
+      });
+      // PIN setup helper text
+      const pinSetupP = document.querySelector('#modal-pin-setup p.text-xs');
+      if (pinSetupP) pinSetupP.textContent = state.lang === 'zh' ? '6 位數字密碼' : '6-digit numeric code';
+      // Category type options
+      const catType = document.getElementById('cat-type');
+      if (catType) {
+        [...catType.options].forEach(opt => {
+          if (opt.value === 'EXPENSE') opt.textContent = t('expense');
+          if (opt.value === 'INCOME') opt.textContent = t('income');
+        });
+      }
+      // Rule execution mode labels
+      document.querySelectorAll('#modal-rule label, #modal-rule span').forEach(el => {
+        const raw = (el.textContent || '').trim();
+        const map = {
+          'Execution': 'ruleModeLbl', '執行方式': 'ruleModeLbl',
+          'Auto-post on due': 'ruleAuto', '到期自動入帳': 'ruleAuto',
+          'Remind in Due Tasks': 'ruleRemind', '僅在待辦提醒': 'ruleRemind',
+          'End Date (optional)': 'ruleEndDateLbl', '結束日期（可選）': 'ruleEndDateLbl',
+          'Active (uncheck to pause)': 'ruleEnabledLbl', '啟用中（取消勾選以暫停）': 'ruleEnabledLbl',
+          'Last day of month': 'ruleLastDay', '每月最後一日': 'ruleLastDay'
+        };
+        if (map[raw]) el.textContent = t(map[raw]);
+      });
+      Object.entries(modalTxt).forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = t(key);
+      });
+      // Trip form section labels
+      const tripExclude = document.querySelector('#modal-trip .text-xs.font-semibold.text-jp-text');
+      // Prefer stable keys via nearest labels
+      document.querySelectorAll('#modal-trip label, #modal-trip span.text-xs.font-semibold').forEach(el => {
+        const raw = (el.textContent || '').trim();
+        const m = {
+          'Exclude from regular monthly living budget': 'tripExcludeBudget',
+          '不計入日常每月生活預算': 'tripExcludeBudget',
+          'Household participants': 'tripHousehold',
+          '家庭成員': 'tripHousehold',
+          'Friends on this trip (not in household)': 'tripFriends',
+          '旅伴（非家庭成員）': 'tripFriends'
+        };
+        if (m[raw]) el.textContent = t(m[raw]);
+      });
+      // Rule type / frequency selects
+      const ruleType = document.getElementById('rule-type');
+      if (ruleType) {
+        [...ruleType.options].forEach(opt => {
+          if (opt.value === 'EXPENSE') opt.textContent = t('ruleExpense');
+          if (opt.value === 'INCOME') opt.textContent = t('ruleIncome');
+          if (opt.value === 'TRANSFER') opt.textContent = t('ruleTransfer');
+        });
+      }
+      const ruleFreq = document.getElementById('rule-frequency');
+      if (ruleFreq) {
+        [...ruleFreq.options].forEach(opt => {
+          if (opt.value === 'MONTHLY') opt.textContent = t('ruleMonthly');
+          if (opt.value === 'WEEKLY') opt.textContent = t('ruleWeekly');
+        });
+      }
+      // Day of week options (0-6 or Mon-Sun labels)
+      const ruleDow = document.getElementById('rule-dow');
+      if (ruleDow) {
+        const daysEn = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+        const daysZh = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+        const days = state.lang === 'zh' ? daysZh : daysEn;
+        [...ruleDow.options].forEach((opt, i) => {
+          const idx = parseInt(opt.value, 10);
+          if (!isNaN(idx) && idx >= 0 && idx <= 6) opt.textContent = days[idx];
+          else if (daysEn.includes(opt.textContent.trim()) || daysZh.includes(opt.textContent.trim())) {
+            const j = daysEn.indexOf(opt.textContent.trim());
+            const j2 = daysZh.indexOf(opt.textContent.trim());
+            const use = j >= 0 ? j : j2;
+            if (use >= 0) opt.textContent = days[use];
+          }
+        });
+      }
 
+      // Static field labels without stable ids (match by text / data)
+      document.querySelectorAll('#modal-tx label, #modal-account label, #modal-member label, #modal-category label, #modal-fd label, #modal-trip label, #modal-asset-detail label, #modal-fd-detail label, #modal-fd-settle label').forEach(lab => {
+        const raw = (lab.textContent || '').trim();
+        const fieldMap = {
+          'Cover image': 'coverImage', '封面圖片': 'coverImage',
+          'Trip name *': 'tripName', '旅程名稱 *': 'tripName',
+          'Emoji': 'emojiLabel', '表情': 'emojiLabel',
+          'Destination': 'destination', '目的地': 'destination',
+          'End': 'endLabel', '結束': 'endLabel',
+          'Locked Rate (vs HKD)': 'lockedRate', '鎖定匯率（相對港元）': 'lockedRate', '鎖定匯率': 'lockedRate',
+          'Budget (HKD)': 'budgetHkd', '預算（港元）': 'budgetHkd',
+          'Icon': 'iconLabel', '圖示': 'iconLabel',
+          'Monthly Budget (HKD)': 'monthlyBudgetHkd', '每月預算（港元）': 'monthlyBudgetHkd',
+          'Principal': 'principal', '本金': 'principal',
+          'Bank / Institution': 'bankInstitution', '銀行／機構': 'bankInstitution',
+          'Start date': 'startDateLabel', '開始日期': 'startDateLabel',
+          'Maturity date': 'maturityDateLabel', '到期日': 'maturityDateLabel',
+          'Expected return': 'expectedReturn', '預期回報': 'expectedReturn',
+          'Start': 'startLabel', '開始': 'startLabel',
+          'Maturity': 'maturityLabel', '到期': 'maturityLabel',
+          'Drag to reposition': 'dragReposition', '拖曳調整構圖': 'dragReposition'
+        };
+        if (fieldMap[raw]) lab.textContent = t(fieldMap[raw]);
+      });
+
+      // Relationship option labels in member form (id is member-rel; match by value)
+      const relSel = document.getElementById('member-rel') || document.getElementById('member-relationship');
+      if (relSel) {
+        const relByVal = {
+          'Self': 'relSelf',
+          'Spouse': 'relSpouse',
+          'Child': 'relChild',
+          'Parent': 'relParent',
+          'Household Common': 'householdCommon',
+          'Common': 'householdCommon'
+        };
+        [...relSel.options].forEach(opt => {
+          const k = relByVal[opt.value] || relByVal[opt.textContent.trim()];
+          if (k) opt.textContent = t(k);
+        });
+      }
+
+      // Split mode options on TX form
+      const splitMode = document.getElementById('tx-trip-split-mode');
+      if (splitMode) {
+        [...splitMode.options].forEach(opt => {
+          if (opt.value === 'all_trip') opt.textContent = t('equalEveryoneTrip');
+          if (opt.value === 'custom') opt.textContent = t('equalCustomPeople');
+        });
+      }
 
       // Language toggle highlight
       const enB = document.getElementById('onboard-lang-en');
@@ -11790,7 +12175,7 @@
 
 
 
-    function hardResetApp() {
+    async function hardResetApp() {
       const keptLang = state.lang === 'zh' ? 'zh' : 'en';
       // Wipe every storage surface this app can touch
       try {
@@ -11810,7 +12195,9 @@
           }
         });
         sessionStorage.clear();
-        idbClearState();
+        // Reset the sequential IDB write queue so a prior save cannot rewrite wiped data
+        saveQueue = Promise.resolve();
+        try { await idbClearState(); } catch (e) { console.warn('IDB clear during reset', e); }
       } catch (e) { console.warn(e); }
 
       // Brand-new in-memory state (first launch shape)
@@ -11823,6 +12210,7 @@
       state.accounts = [];
       state.fixedDeposits = [];
       state.trips = [];
+      state.projects = [];
       state.transactions = [];
       state.recurringRules = [];
       state.dismissedTaskKeys = [];
@@ -11835,7 +12223,6 @@
         filterMonth: localMonthStr(),
         filterDay: localDateStr(),
         filterYear: String(new Date().getFullYear()),
-        filterDay: localDateStr(),
         filterMember: 'ALL',
         filterTrip: 'ALL',
         filterType: 'ALL',
@@ -11846,32 +12233,39 @@
         recordsPageSize: 20
       };
 
-      seedDefaults();
+      try { seedDefaults(); } catch (e) { console.warn('seedDefaults after reset', e); }
       state.lang = keptLang;
       state.onboarded = false;
       state.pinHash = '';
+      state.isDemoMode = false;
       state.accounts = [];
       state.fixedDeposits = [];
       state.trips = [];
+      state.projects = [];
       state.transactions = [];
       state.recurringRules = [];
       state.dismissedTaskKeys = [];
       (state.categories || []).forEach(cat => { cat.budget = 0; });
-      saveState();
+      try { await saveState(); } catch (e) { console.warn('saveState after reset', e); }
 
       // Close UI layers
-      document.body.classList.remove('overflow-hidden');
+      document.body.classList.remove('overflow-hidden', 'cb-onboard-stack', 'modal-open', 'cb-context-open');
+      document.documentElement.classList.remove('modal-open');
+      document.body.style.overflow = '';
       document.querySelectorAll('[id^="modal-"], #lock-overlay').forEach(m => {
         if (!m) return;
         m.classList.add('hidden', 'opacity-0', 'pointer-events-none');
         m.classList.remove('opacity-100');
+        m.style.zIndex = '';
       });
+      _modalDepth = 0;
 
-      populateFilters();
-      applyUILanguage();
-      renderAll();
-      switchPage('dashboard');
+      try { populateFilters(); } catch (e) { console.warn(e); }
+      try { applyUILanguage(); } catch (e) { console.warn(e); }
+      try { renderAll(); } catch (e) { console.warn(e); }
+      try { switchPage('dashboard'); } catch (e) { console.warn(e); }
       onboardStep = 0;
+      onboardChoice = 'fresh';
       try { openOnboarding(); } catch (e) { console.error(e); }
       toast(keptLang === 'zh' ? '已清除所有資料，如同首次使用' : 'All data cleared — like first-time use', 'success');
     }
@@ -12148,20 +12542,4 @@
           </div>
           <button type="button" id="btn-project-detail-add-tx" class="w-full py-3 rounded-2xl bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-sm font-bold shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/></svg>
-            <span id="lbl-project-add-expense">Add expense</span>
-          </button>
-          <div>
-            <h4 class="text-sm font-semibold text-jp-text mb-2" id="lbl-project-txs">Transactions</h4>
-            <div id="project-detail-txs" class="space-y-1"></div>
-          </div>
-          <div class="flex gap-2 pt-1">
-            <button type="button" id="btn-project-detail-complete" class="btn-modal-secondary flex-1">Complete</button>
-            <button type="button" id="btn-project-detail-restore" class="btn-modal-secondary flex-1 hidden">Restore</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-</body>
-</html>
+            <span id="lbl-project-add-expense">Add expense

@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.0.17",
-  "notes": "v6.0.17: Clear cache & reload button; onboarding step/choice/nested form fixes.",
-  "notesZh": "v6.0.17：新增清除快取並重新載入；修正設定精靈步驟／選項／嵌套表單。"
+  "version": "CatButler-6.0.19",
+  "notes": "v6.0.19: Complete HK Chinese localisation for modals, confirms, toasts, term settle, trip/TX labels; earlier 6.0.18 reset/demo fixes.",
+  "notesZh": "v6.0.19：補齊香港中文（彈窗、確認、提示、定期結算、旅程／記帳標籤）；承 6.0.18 重設與示範模式修復。"
 }
