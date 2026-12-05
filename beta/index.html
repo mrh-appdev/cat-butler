@@ -126,18 +126,31 @@
   </script>
   <script src="./tailwind.min.js"></script>
   <style>
-    html { height: 100%; overflow-x: hidden; scroll-behavior: smooth; }
+    /* Document scroll must live on the window (html), not a nested body scroller */
+    html {
+      height: auto;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: scroll; /* always allow vertical page scroll */
+      scroll-behavior: smooth;
+    }
     body {
       min-height: 100%;
+      height: auto;
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       background: #FAF7F2; color: #2E2240;
       overflow-x: hidden;
-      overflow-y: auto;
+      overflow-y: visible; /* do NOT trap scroll inside body */
       -webkit-font-smoothing: antialiased;
       overscroll-behavior-y: contain;
     }
     .cb-main-shell, main, .page-pane {
       -webkit-overflow-scrolling: touch;
+      overflow: visible;
+    }
+    /* Modal scroll-lock class (used with body.style.overflow) */
+    html.modal-open, body.modal-open {
+      overflow: hidden !important;
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -3038,7 +3051,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.23';
+    const APP_VERSION = 'CatButler-6.0.24';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -5213,9 +5226,27 @@
     let openRulesListModal = () => {};
 
     let _modalDepth = 0;
+
+    function unlockPageScroll() {
+      try {
+        if (anyModalOpen()) return;
+        document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
+        document.body.classList.remove('overflow-hidden', 'modal-open');
+        document.documentElement.classList.remove('modal-open');
+      } catch (_) {}
+    }
     function anyModalOpen() {
+      // Only real overlay roots (position:fixed). Ids like modal-*-title are page labels, not modals —
+      // matching them left body.overflow permanently "hidden" and pages unscrollable.
       return [...document.querySelectorAll('[id^="modal-"]')].some(el => {
         if (!el || el.id === 'lock-overlay') return false;
+        if (!/^modal-[a-z0-9-]+$/i.test(el.id)) return false;
+        // Nested chrome (titles, panels, buttons) must not count as open modals
+        if (/-title$|-sub$|-panel$|-body$|-footer$|-header$/.test(el.id)) return false;
+        try {
+          if (window.getComputedStyle(el).position !== 'fixed') return false;
+        } catch (_) { return false; }
         return !el.classList.contains('hidden') && !el.classList.contains('pointer-events-none');
       });
     }
@@ -5460,6 +5491,9 @@
         }
         if (!isWideLayout() || CENTER_MODAL_IDS.includes(id)) {
           document.body.style.overflow = 'hidden';
+          document.documentElement.style.overflow = 'hidden';
+          document.body.classList.add('modal-open');
+          document.documentElement.classList.add('modal-open');
         }
         if (!anyPaneModalOpen()) document.body.classList.remove('cb-context-open');
       }
@@ -5502,9 +5536,8 @@
         }
         if (!anyModalOpen()) {
           _modalDepth = 0;
-          document.body.style.overflow = '';
-          document.documentElement.classList.remove('modal-open');
-          document.body.classList.remove('modal-open', 'overflow-hidden', 'cb-context-open', 'cb-onboard-stack');
+          unlockPageScroll();
+          document.body.classList.remove('cb-context-open', 'cb-onboard-stack');
         }
         // Restore trip detail after editing/adding a transaction from a trip
         if (id === 'modal-tx' && window.__returnToTripId) {
@@ -12460,12 +12493,9 @@
       // Always clear splash — even if load/render fails (was causing infinite Loading…)
       const splashWatchdog = setTimeout(() => hideBootSplash(), 4000);
       // Ensure page is scrollable (guards against leftover modal scroll-lock)
-      try {
-        document.body.style.overflow = '';
-        document.documentElement.style.overflow = '';
-        document.body.classList.remove('overflow-hidden', 'modal-open');
-        document.documentElement.classList.remove('modal-open');
-      } catch (_) {}
+      try { unlockPageScroll(); } catch (_) {}
+      setTimeout(() => { try { unlockPageScroll(); } catch (_) {} }, 0);
+      setTimeout(() => { try { unlockPageScroll(); } catch (_) {} }, 500);
       try {
         // Remove temporary cache-bust params after an update refresh
         try {
@@ -12723,21 +12753,4 @@
             </div>
           </div>
           <button type="button" id="btn-project-detail-add-tx" class="w-full py-3 rounded-2xl bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-sm font-bold shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/></svg>
-            <span id="lbl-project-add-expense">Add expense</span>
-          </button>
-          <div>
-            <h4 class="text-sm font-semibold text-jp-text mb-2" id="lbl-project-txs">Transactions</h4>
-            <div id="project-detail-txs" class="space-y-1"></div>
-          </div>
-          <div class="flex gap-2 pt-1">
-            <button type="button" id="btn-project-detail-complete" class="btn-modal-secondary flex-1">Complete</button>
-            <button type="button" id="btn-project-detail-restore" class="btn-modal-secondary flex-1 hidden">Restore</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-</body>
-</html>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="roun

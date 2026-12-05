@@ -1,5 +1,4 @@
 {
-  "version": "CatButler-6.0.23",
-  "notes": "v6.0.23: Fix unscrollable pages — resize handler was setting body overflow:hidden when no modal open.",
-  "notesZh": "v6.0.23：修復所有頁面無法捲動 — 視窗縮放處理錯誤地在無彈窗時鎖定 body overflow。"
-}
+  "version": "CatButler-6.0.24",
+  "notes": "v6.0.24: Fix unscrollable pages — anyModalOpen matched modal-*-title labels and never cleared body overflow:hidden.",
+  "notesZh": "v6.0.24：修復無法捲動 — anyModalOpen 誤判 modal-*-title 為彈窗，導致 body overflow 
