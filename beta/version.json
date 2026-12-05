@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.3.36",
-  "notes": "v5.3.36: Calculator — removed ( button.",
-  "notesZh": "v5.3.36：計算機移除「(」鍵。"
+  "version": "CatButler-6.0.33",
+  "notes": "v6.0.33: fix critical JS syntax error (duplicate scroll diag) that blocked all UI; harden app-scroll init unlock; raise nav z-index; type=button on nav.",
+  "notesZh": "v6.0.33：修復導致介面全停的 JS 語法錯誤（重複 scroll diag）；強化 app-scroll 啟動解鎖；提高導航 z-index；導航鈕加上 type=button。"
 }
