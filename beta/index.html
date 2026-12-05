@@ -199,6 +199,26 @@
       }
     }
 
+    
+    .dash-rail-wrap { position: relative; }
+    .dash-rail-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      z-index: 5; width: 2.25rem; height: 2.25rem; border-radius: 9999px;
+      background: rgba(255,252,250,0.95); border: 1px solid #E8E1D5;
+      box-shadow: 0 4px 14px rgba(46,34,64,0.12);
+      display: flex; align-items: center; justify-content: center;
+      color: #2E2240; transition: background 0.15s, opacity 0.15s, transform 0.15s;
+    }
+    .dash-rail-arrow:active { transform: translateY(-50%) scale(0.94); }
+    .dash-rail-arrow:hover { background: #fff; }
+    .dash-rail-arrow.prev { left: 0.25rem; }
+    .dash-rail-arrow.next { right: 0.25rem; }
+    .dash-rail-arrow.hidden { display: none !important; }
+    .dash-rail-arrow svg { width: 1rem; height: 1rem; }
+    @media (max-width: 639px) {
+      .dash-rail-arrow { width: 2rem; height: 2rem; }
+    }
+
     /* Active trip magazine card */
     .dash-trip-card {
       background: #FFFCFA; border: 1px solid #E8E1D5; border-radius: 1.25rem;
@@ -1272,7 +1292,11 @@
               </div>
               <button id="btn-dash-new-trip" class="btn-modal-secondary flex-shrink-0 text-xs">+ New Trip</button>
             </div>
-            <div id="dash-trips" class="dash-trips-rail" role="list"></div>
+            <div class="dash-rail-wrap">
+              <button type="button" id="btn-trips-prev" class="dash-rail-arrow prev hidden" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19l-7-7 7-7"/></svg></button>
+              <button type="button" id="btn-trips-next" class="dash-rail-arrow next hidden" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+              <div id="dash-trips" class="dash-trips-rail" role="list"></div>
+            </div>
             <div id="dash-trips-empty" class="hidden border border-dashed border-jp-border rounded-2xl p-5 text-center bg-[#FAF7F2]/60">
               <p class="text-xs text-jp-muted mb-3" id="lbl-dash-trips-empty">No active trips yet</p>
               <button type="button" id="btn-dash-new-trip-empty" class="btn-modal-primary">+ New Trip</button>
@@ -1290,7 +1314,11 @@
               </div>
               <button type="button" id="btn-dash-new-project" class="btn-modal-secondary flex-shrink-0 text-xs">+ Project</button>
             </div>
-            <div id="dash-projects" class="dash-trips-rail" role="list"></div>
+            <div class="dash-rail-wrap">
+              <button type="button" id="btn-projects-prev" class="dash-rail-arrow prev hidden" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19l-7-7 7-7"/></svg></button>
+              <button type="button" id="btn-projects-next" class="dash-rail-arrow next hidden" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+              <div id="dash-projects" class="dash-trips-rail" role="list"></div>
+            </div>
           </div>
 
           <div class="cb-card p-5 rounded-2xl" id="card-budget-jump">
@@ -1428,7 +1456,24 @@
             </div>
 
             <!-- Live Filtered Summary Strip -->
-            <div id="records-summary-bar" class="bg-gradient-to-r from-[#E5D9F2]/70 via-[#fbf6e9]/80 to-[#E5D9F2]/70 border border-[#E5D9F2]/80 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+            <div id="records-summary-bar" class="space-y-2">
+              <div class="text-[11px] font-bold text-jp-muted" id="records-summary-count"></div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                <div class="cb-card p-3.5 sm:p-4 rounded-2xl">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-jp-sage mb-0.5" id="lbl-rec-sum-income">Total Income</div>
+                  <div id="rec-sum-income" class="text-lg sm:text-xl font-extrabold text-jp-sage tracking-tight">$0.00</div>
+                </div>
+                <div class="cb-card p-3.5 sm:p-4 rounded-2xl">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-rose-600 mb-0.5" id="lbl-rec-sum-expense">Total Expenses</div>
+                  <div id="rec-sum-expense" class="text-lg sm:text-xl font-extrabold text-rose-600 tracking-tight">$0.00</div>
+                </div>
+                <div class="cb-card p-3.5 sm:p-4 rounded-2xl border border-[#F5B718]/30">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-[#9A7817] mb-0.5" id="lbl-rec-sum-net">Net Surplus</div>
+                  <div id="rec-sum-net" class="text-lg sm:text-xl font-extrabold text-jp-sage tracking-tight">$0.00</div>
+                </div>
+              </div>
+              <p id="records-summary-hint" class="hidden text-[10px] font-semibold text-jp-muted leading-snug"></p>
+            </div>
 
             <div id="records-list" class="space-y-2"></div>
             <div id="records-pager" class="hidden flex items-center justify-between gap-3 pt-3 border-t border-jp-border">
@@ -2948,7 +2993,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.10';
+    const APP_VERSION = 'CatButler-6.0.11';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -4313,6 +4358,36 @@
       if (c) c.textContent = t('projectCompleted');
       renderProjectsListBody();
       showModal('modal-projects-list');
+    }
+
+
+    function syncRailArrows(railId, prevId, nextId) {
+      const rail = document.getElementById(railId);
+      const prev = document.getElementById(prevId);
+      const next = document.getElementById(nextId);
+      if (!rail || !prev || !next) return;
+      const update = () => {
+        const maxScroll = Math.max(0, rail.scrollWidth - rail.clientWidth - 2);
+        const show = maxScroll > 8;
+        prev.classList.toggle('hidden', !show || rail.scrollLeft <= 4);
+        next.classList.toggle('hidden', !show || rail.scrollLeft >= maxScroll - 4);
+      };
+      if (!rail.dataset.arrowBound) {
+        rail.dataset.arrowBound = '1';
+        rail.addEventListener('scroll', update, { passive: true });
+        prev.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          rail.scrollBy({ left: -Math.max(140, rail.clientWidth * 0.7), behavior: 'smooth' });
+        };
+        next.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          rail.scrollBy({ left: Math.max(140, rail.clientWidth * 0.7), behavior: 'smooth' });
+        };
+      }
+      requestAnimationFrame(update);
+      setTimeout(update, 80);
     }
 
     function renderDashProjects() {
@@ -6043,7 +6118,9 @@
         }
         }
       }
+      try { syncRailArrows('dash-trips', 'btn-trips-prev', 'btn-trips-next'); } catch (_) {}
       try { renderDashProjects(); } catch (e) { console.warn(e); }
+      try { syncRailArrows('dash-projects', 'btn-projects-prev', 'btn-projects-next'); } catch (_) {}
     }
 
     let monthPickerViewYear = new Date().getFullYear();
@@ -6352,26 +6429,44 @@
       }
 
 
-      // Update filtered summary strip
-      if (sumBar) {
+      // Dashboard-style metric cards
+      {
         const totals = sumByType(txs.filter(tx => tx.type !== 'TRANSFER'));
-        const netCls = totals.surplus < 0 ? 'text-[#9c4964]' : 'text-jp-terracotta';
-        const netStr = totals.surplus < 0 ? ('-' + formatMoney(Math.abs(totals.surplus))) : formatMoney(totals.surplus);
-        const exclN = txs.filter(isExcludedFromLivingBudget).length;
         const zh = state.lang === 'zh';
-        const hint = exclN
-          ? (`<div class="w-full text-[10px] font-semibold text-jp-muted mt-1">${zh
-              ? `含 ${exclN} 筆已標記「不計入生活預算」的旅程／專案（主頁總覽不會計入）`
-              : `Includes ${exclN} trip/project txn(s) excluded from Dashboard living totals`}</div>`)
-          : '';
-        sumBar.innerHTML = `
-          <div class="w-full flex flex-wrap items-center justify-between gap-2">
-          <span class="font-bold text-jp-muted">${txs.filter(t=>t.type!=='TRANSFER').length} ${escHtml(t('recordsCount'))}</span>
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-bold">
-            <span class="text-jp-sage"><span class="text-[10px] font-semibold uppercase tracking-wide opacity-80">${escHtml(t('income'))}</span> +${escHtml(formatMoney(totals.income).replace('HKD ', ''))}</span>
-            <span class="text-[#9c4964]"><span class="text-[10px] font-semibold uppercase tracking-wide opacity-80">${escHtml(t('expenses'))}</span> -${escHtml(formatMoney(totals.expense).replace('HKD ', ''))}</span>
-            <span class="${netCls}"><span class="text-[10px] font-semibold uppercase tracking-wide opacity-80">${escHtml(t('surplus'))}</span> ${escHtml(netStr.replace('HKD ', ''))}</span>
-          </div></div>${hint}`;
+        const isLoss = totals.surplus < 0;
+        const countEl = document.getElementById('records-summary-count');
+        if (countEl) countEl.textContent = `${txs.filter(t => t.type !== 'TRANSFER').length} ${t('recordsCount')}`;
+        const incEl = document.getElementById('rec-sum-income');
+        const expEl = document.getElementById('rec-sum-expense');
+        const netEl = document.getElementById('rec-sum-net');
+        const netLbl = document.getElementById('lbl-rec-sum-net');
+        if (incEl) { incEl.textContent = formatMoney(totals.income); incEl.className = 'text-lg sm:text-xl font-extrabold tracking-tight text-jp-sage'; }
+        if (expEl) { expEl.textContent = formatMoney(totals.expense); expEl.className = 'text-lg sm:text-xl font-extrabold tracking-tight text-rose-600'; }
+        if (netEl) {
+          netEl.textContent = isLoss ? ('-' + formatMoney(Math.abs(totals.surplus))) : formatMoney(totals.surplus);
+          netEl.className = 'text-lg sm:text-xl font-extrabold tracking-tight ' + (isLoss ? 'text-rose-600' : 'text-jp-sage');
+        }
+        if (netLbl) {
+          netLbl.textContent = isLoss ? (zh ? '淨虧損' : 'Net Loss') : (zh ? '淨結餘' : 'Net Surplus');
+          netLbl.className = 'text-[10px] font-bold uppercase tracking-wider mb-0.5 ' + (isLoss ? 'text-rose-600' : 'text-[#9A7817]');
+        }
+        const lblI = document.getElementById('lbl-rec-sum-income');
+        const lblE = document.getElementById('lbl-rec-sum-expense');
+        if (lblI) lblI.textContent = zh ? '總收入' : 'Total Income';
+        if (lblE) lblE.textContent = zh ? '總支出' : 'Total Expenses';
+        const hint = document.getElementById('records-summary-hint');
+        if (hint) {
+          const exclN = txs.filter(isExcludedFromLivingBudget).length;
+          if (exclN) {
+            hint.classList.remove('hidden');
+            hint.textContent = zh
+              ? `含 ${exclN} 筆已標記「不計入生活預算」的旅程／專案`
+              : `Includes ${exclN} trip/project txn(s) excluded from Dashboard living totals`;
+          } else {
+            hint.classList.add('hidden');
+            hint.textContent = '';
+          }
+        }
       }
 
       // Month / Year: insight cards instead of flat tx list
