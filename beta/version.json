@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.0.22",
-  "notes": "v6.0.22: Full debug — restore truncated HTML tail; setLabelText so i18n does not wipe checkboxes; null-safe project detail & form handlers; trip open fixed.",
-  "notesZh": "v6.0.22：完整除錯 — 修復截斷的 HTML；i18n 不再清掉核取方塊；專案詳情與表單空值防護；修復開啟旅程。"
+  "version": "CatButler-6.0.23",
+  "notes": "v6.0.23: Fix unscrollable pages — resize handler was setting body overflow:hidden when no modal open.",
+  "notesZh": "v6.0.23：修復所有頁面無法捲動 — 視窗縮放處理錯誤地在無彈窗時鎖定 body overflow。"
 }

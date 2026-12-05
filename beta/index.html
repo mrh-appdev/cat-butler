@@ -132,8 +132,9 @@
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       background: #FAF7F2; color: #2E2240;
       overflow-x: hidden;
+      overflow-y: auto;
       -webkit-font-smoothing: antialiased;
-      overscroll-behavior-y: none;
+      overscroll-behavior-y: contain;
     }
     .cb-main-shell, main, .page-pane {
       -webkit-overflow-scrolling: touch;
@@ -3037,7 +3038,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.22';
+    const APP_VERSION = 'CatButler-6.0.23';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -5302,7 +5303,12 @@
         } else if ((!wantPane || isBlockingOverlayOpen()) && isPane) {
           m.classList.remove('cb-pane-mode');
           if (!anyPaneModalOpen()) document.body.classList.remove('cb-context-open');
-          if (!anyModalOpen()) document.body.style.overflow = 'hidden';
+          // Restore page scroll when no blocking modal is open (was wrongly set to hidden)
+          if (!anyModalOpen()) {
+            document.body.style.overflow = '';
+            document.body.classList.remove('overflow-hidden', 'modal-open');
+            document.documentElement.classList.remove('modal-open');
+          }
         }
       });
     });
@@ -12453,6 +12459,13 @@
     async function init() {
       // Always clear splash — even if load/render fails (was causing infinite Loading…)
       const splashWatchdog = setTimeout(() => hideBootSplash(), 4000);
+      // Ensure page is scrollable (guards against leftover modal scroll-lock)
+      try {
+        document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
+        document.body.classList.remove('overflow-hidden', 'modal-open');
+        document.documentElement.classList.remove('modal-open');
+      } catch (_) {}
       try {
         // Remove temporary cache-bust params after an update refresh
         try {
