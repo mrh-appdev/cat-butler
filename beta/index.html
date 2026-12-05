@@ -1461,15 +1461,18 @@
               <div class="grid grid-cols-3 gap-2">
                 <div class="cb-card p-2.5 sm:p-3 rounded-xl min-w-0">
                   <div class="text-[9px] font-bold uppercase tracking-wide text-jp-sage mb-0.5 truncate" id="lbl-rec-sum-income">Total Income</div>
-                  <div id="rec-sum-income" class="text-[13px] sm:text-sm font-extrabold text-jp-sage tracking-tight leading-tight break-all">$0.00</div>
+                  <div id="rec-sum-income-cur" class="text-[9px] font-bold text-jp-muted leading-none">HKD</div>
+                  <div id="rec-sum-income" class="text-[13px] sm:text-sm font-extrabold text-jp-sage tracking-tight leading-tight break-all mt-0.5">0.00</div>
                 </div>
                 <div class="cb-card p-2.5 sm:p-3 rounded-xl min-w-0">
                   <div class="text-[9px] font-bold uppercase tracking-wide text-rose-600 mb-0.5 truncate" id="lbl-rec-sum-expense">Total Expenses</div>
-                  <div id="rec-sum-expense" class="text-[13px] sm:text-sm font-extrabold text-rose-600 tracking-tight leading-tight break-all">$0.00</div>
+                  <div id="rec-sum-expense-cur" class="text-[9px] font-bold text-jp-muted leading-none">HKD</div>
+                  <div id="rec-sum-expense" class="text-[13px] sm:text-sm font-extrabold text-rose-600 tracking-tight leading-tight break-all mt-0.5">0.00</div>
                 </div>
                 <div class="cb-card p-2.5 sm:p-3 rounded-xl border border-[#F5B718]/30 min-w-0">
                   <div class="text-[9px] font-bold uppercase tracking-wide text-[#9A7817] mb-0.5 truncate" id="lbl-rec-sum-net">Net Surplus</div>
-                  <div id="rec-sum-net" class="text-[13px] sm:text-sm font-extrabold text-jp-sage tracking-tight leading-tight break-all">$0.00</div>
+                  <div id="rec-sum-net-cur" class="text-[9px] font-bold text-jp-muted leading-none">HKD</div>
+                  <div id="rec-sum-net" class="text-[13px] sm:text-sm font-extrabold text-jp-sage tracking-tight leading-tight break-all mt-0.5">0.00</div>
                 </div>
               </div>
               <p id="records-summary-hint" class="hidden text-[10px] font-semibold text-jp-muted leading-snug"></p>
@@ -2993,7 +2996,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.13';
+    const APP_VERSION = 'CatButler-6.0.14';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -3016,7 +3019,7 @@
       en: {
         appName: 'CatButler', familyLedger: 'Family Ledger',
         dashboard: 'Dashboard', records: 'Records', assets: 'Assets', settings: 'Settings',
-        home: 'Home', addRecord: 'Add Record', transfer: 'Transfer', dueTasks: 'Due Tasks',
+        home: 'Home', homeShort: 'Home', addRecord: 'Add Record', transfer: 'Transfer', dueTasks: 'Due Tasks',
         income: 'Income', expenses: 'Expenses', surplus: 'Surplus', netSurplus: 'Net Surplus', netLoss: 'Net Loss', savingsRate: 'Savings Rate',
         activeTrips: 'Active Trips', memberFilter: 'Member', onboardCurrency: 'Default currency', onboardCurrencyHint: 'Used for reports, budgets and the home total. You can change FX rates later in Settings.', totalIncome: 'Total Income', totalExpenses: 'Total Expenses', categoryBudgets: 'Category Budgets', manage: 'Manage',
         expenseBreakdown: 'Expense Breakdown', recent: 'Recent (max 5)', viewAll: 'View All',
@@ -3229,7 +3232,7 @@
       zh: {
         appName: '貓管家', familyLedger: '家庭帳簿',
         dashboard: '總覽', records: '紀錄', assets: '資產', settings: '設定',
-        home: '總覽／主頁', addRecord: '新增紀錄', transfer: '轉帳', dueTasks: '待辦事項',
+        home: '總覽／主頁', homeShort: '主頁', addRecord: '新增紀錄', transfer: '轉帳', dueTasks: '待辦事項',
         income: '收入', expenses: '支出', surplus: '結餘', netSurplus: '淨結餘', netLoss: '淨虧損', savingsRate: '儲蓄率',
         activeTrips: '進行中旅程', memberFilter: '成員', onboardCurrency: '預設貨幣', onboardCurrencyHint: '用於報表、預算與首頁總額。匯率可稍後在設定中調整。', totalIncome: '總收入', totalExpenses: '總支出', categoryBudgets: '分類與預算', manage: '管理',
         expenseBreakdown: '支出分佈', recent: '最近紀錄（最多5筆）', viewAll: '查看全部',
@@ -3671,9 +3674,19 @@
     }
     function formatMoney(val, currency = 'HKD') {
       const n = Number(val) || 0;
-      const sym = currency === 'JPY' ? '¥' : currency === 'USD' ? '$' : currency === 'EUR' ? '€' : currency === 'CNY' ? '¥' : '$';
-      if (currency === 'JPY') return `${sym}${Math.round(n).toLocaleString()}`;
-      return `${currency === 'HKD' ? 'HKD ' : sym}${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const cur = currency || state.baseCurrency || 'HKD';
+      const sym = cur === 'JPY' ? '¥' : cur === 'USD' ? '$' : cur === 'EUR' ? '€' : cur === 'CNY' ? '¥' : '$';
+      if (cur === 'JPY') return `${sym}${Math.round(n).toLocaleString()}`;
+      return `${cur === 'HKD' ? 'HKD ' : sym}${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+    /** Split currency code and numeric amount for two-line metric cards. */
+    function formatMoneyParts(val, currency) {
+      const cur = currency || state.baseCurrency || 'HKD';
+      const n = Number(val) || 0;
+      const amount = cur === 'JPY'
+        ? Math.round(n).toLocaleString()
+        : n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return { currency: cur, amount };
     }
     function getMember(id) {
       return state.members.find(m => m.id === id) || { id, name: t('unknownMember') || 'Unknown', avatar: '👤', color: '#9e9690', relationship: '' };
@@ -6439,20 +6452,28 @@
         const expEl = document.getElementById('rec-sum-expense');
         const netEl = document.getElementById('rec-sum-net');
         const netLbl = document.getElementById('lbl-rec-sum-net');
-        if (incEl) { incEl.textContent = formatMoney(totals.income); incEl.className = 'text-[13px] sm:text-sm font-extrabold tracking-tight leading-tight break-all text-jp-sage'; }
-        if (expEl) { expEl.textContent = formatMoney(totals.expense); expEl.className = 'text-[13px] sm:text-sm font-extrabold tracking-tight leading-tight break-all text-rose-600'; }
-        if (netEl) {
-          netEl.textContent = isLoss ? ('-' + formatMoney(Math.abs(totals.surplus))) : formatMoney(totals.surplus);
-          netEl.className = 'text-[13px] sm:text-sm font-extrabold tracking-tight leading-tight break-all ' + (isLoss ? 'text-rose-600' : 'text-jp-sage');
-        }
+        const baseCur = state.baseCurrency || 'HKD';
+        const setMetric = (amtId, curId, value, colorCls, negative) => {
+          const amtEl = document.getElementById(amtId);
+          const curEl = document.getElementById(curId);
+          const parts = formatMoneyParts(Math.abs(value), baseCur);
+          if (curEl) curEl.textContent = parts.currency;
+          if (amtEl) {
+            amtEl.textContent = (negative ? '-' : '') + parts.amount;
+            amtEl.className = 'text-[13px] sm:text-sm font-extrabold tracking-tight leading-tight break-all mt-0.5 ' + colorCls;
+          }
+        };
+        setMetric('rec-sum-income', 'rec-sum-income-cur', totals.income, 'text-jp-sage', false);
+        setMetric('rec-sum-expense', 'rec-sum-expense-cur', totals.expense, 'text-rose-600', false);
+        setMetric('rec-sum-net', 'rec-sum-net-cur', Math.abs(totals.surplus), isLoss ? 'text-rose-600' : 'text-jp-sage', isLoss);
         if (netLbl) {
           netLbl.textContent = isLoss ? t('netLoss') : t('netSurplus');
-          netLbl.className = 'text-[10px] font-bold uppercase tracking-wider mb-0.5 ' + (isLoss ? 'text-rose-600' : 'text-[#9A7817]');
+          netLbl.className = 'text-[9px] font-bold uppercase tracking-wide mb-0.5 truncate ' + (isLoss ? 'text-rose-600' : 'text-[#9A7817]');
         }
         const lblI = document.getElementById('lbl-rec-sum-income');
         const lblE = document.getElementById('lbl-rec-sum-expense');
-        if (lblI) lblI.textContent = zh ? '總收入' : 'Total Income';
-        if (lblE) lblE.textContent = zh ? '總支出' : 'Total Expenses';
+        if (lblI) lblI.textContent = t('totalIncome');
+        if (lblE) lblE.textContent = t('totalExpenses');
         const hint = document.getElementById('records-summary-hint');
         if (hint) {
           const exclN = txs.filter(isExcludedFromLivingBudget).length;
@@ -10557,6 +10578,39 @@
         dashboard: t('dashboard'), records: t('records'), assets: t('assets'), settings: t('settings')
       })[currentPage] || t('appName');
 
+
+      // Desktop floating dock labels
+      document.querySelectorAll('#desktop-floating-nav .nav-link[data-nav]').forEach(b => {
+        const key = b.dataset.nav;
+        const label = key === 'dashboard' ? (t('homeShort') || t('home')) : t(key);
+        const span = b.querySelector('.dock-label');
+        if (span) span.textContent = label;
+        b.title = label;
+      });
+      const addDesk = document.getElementById('btn-add-tx-desktop');
+      if (addDesk) { addDesk.title = t('addRecord'); addDesk.setAttribute('aria-label', t('addRecord')); }
+      // Mobile bottom nav: prefer .dock-label or last text
+      document.querySelectorAll('nav.fixed [data-nav], #mobile-bottom-nav [data-nav], .md\\:hidden [data-nav]').forEach(b => {
+        const key = b.dataset.nav;
+        if (!key) return;
+        const label = key === 'dashboard' ? t('home') : t(key);
+        const span = b.querySelector('.dock-label, .nav-label, span:last-of-type');
+        if (span && !span.querySelector('svg')) span.textContent = label;
+        b.title = label;
+      });
+      // Common modal buttons
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        if (btn.classList.contains('btn-modal-secondary') && /Cancel|取消|關閉|Close/i.test((btn.textContent || '').trim())) {
+          btn.textContent = state.lang === 'zh' ? '取消' : 'Cancel';
+        }
+      });
+      document.querySelectorAll('.btn-modal-primary').forEach(btn => {
+        const raw = (btn.textContent || '').trim();
+        if (raw === 'Save' || raw === '儲存') btn.textContent = state.lang === 'zh' ? '儲存' : 'Save';
+        if (raw === 'Done' || raw === '完成') btn.textContent = state.lang === 'zh' ? '完成' : 'Done';
+        if (raw === 'Next' || raw === '下一步') btn.textContent = state.lang === 'zh' ? '下一步' : 'Next';
+      });
+
       // Dashboard KPI card labels
       const mf = document.getElementById('lbl-dash-member-filter');
       if (mf) mf.textContent = t('memberFilter');
@@ -10739,6 +10793,26 @@
       if (bootSub) bootSub.textContent = t('loadingLbl') || 'Loading…';
       // Living toggle labels are handled by syncDashIncludePlansButton
       try { if (typeof syncDashIncludePlansButton === 'function') syncDashIncludePlansButton(); } catch (_) {}
+
+      // Records filter type tags
+      document.querySelectorAll('.rec-type-tag').forEach(b => {
+        const k = b.dataset.ftype;
+        const map = { ALL: 'allTag', INCOME: 'income', EXPENSE: 'expenses', TRANSFER: 'transfer' };
+        if (map[k]) b.textContent = t(map[k]);
+      });
+      document.querySelectorAll('.rec-scope-tag').forEach(b => {
+        const k = b.dataset.fscope;
+        if (k === 'ALL') b.textContent = '📋 ' + t('allTag');
+        else if (k === 'HOUSEHOLD') b.textContent = '🏠 ' + t('householdTag');
+        else if (k === 'TRIPS_ONLY') b.textContent = '✈️ ' + t('tripsTag');
+      });
+      const mpThis = document.getElementById('mp-this-month');
+      if (mpThis) mpThis.textContent = t('thisMonthBtn');
+      const mpClose = document.getElementById('mp-close');
+      if (mpClose) mpClose.textContent = state.lang === 'zh' ? '關閉' : 'Close';
+      const dayToday = document.getElementById('btn-day-today');
+      if (dayToday) dayToday.textContent = state.lang === 'zh' ? '今日' : 'Today';
+
 
       Lset('lbl-active-trips-text', 'activeTrips');
       Lset('lbl-projects', 'projects');

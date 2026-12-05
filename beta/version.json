@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.0.13",
-  "notes": "v6.0.13: Bilingual terms aligned with CatButler localized report (HK Chinese + UK English).",
-  "notesZh": "v6.0.13：雙語用詞對齊《CatButler 本地化報告》（香港中文 + 英式英文）。"
+  "version": "CatButler-6.0.14",
+  "notes": "v6.0.14: Records metrics currency/amount on two lines; stronger HK Chinese UI language coverage.",
+  "notesZh": "v6.0.14：紀錄頁三格貨幣與金額分兩行；加強繁中介面覆蓋。"
 }

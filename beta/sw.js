@@ -1,4 +1,4 @@
-const CACHE_NAME = 'catbutler-v6.0.13';
+const CACHE_NAME = 'catbutler-v6.0.14';
 const APP_SHELL = [
   './',
   './index.html',
