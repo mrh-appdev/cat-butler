@@ -1456,20 +1456,20 @@
             </div>
 
             <!-- Live Filtered Summary Strip -->
-            <div id="records-summary-bar" class="space-y-2">
-              <div class="text-[11px] font-bold text-jp-muted" id="records-summary-count"></div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-                <div class="cb-card p-3.5 sm:p-4 rounded-2xl">
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-jp-sage mb-0.5" id="lbl-rec-sum-income">Total Income</div>
-                  <div id="rec-sum-income" class="text-lg sm:text-xl font-extrabold text-jp-sage tracking-tight">$0.00</div>
+            <div id="records-summary-bar" class="space-y-1.5">
+              <div class="text-[10px] font-bold text-jp-muted" id="records-summary-count"></div>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="cb-card p-2.5 sm:p-3 rounded-xl min-w-0">
+                  <div class="text-[9px] font-bold uppercase tracking-wide text-jp-sage mb-0.5 truncate" id="lbl-rec-sum-income">Total Income</div>
+                  <div id="rec-sum-income" class="text-[13px] sm:text-sm font-extrabold text-jp-sage tracking-tight leading-tight break-all">$0.00</div>
                 </div>
-                <div class="cb-card p-3.5 sm:p-4 rounded-2xl">
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-rose-600 mb-0.5" id="lbl-rec-sum-expense">Total Expenses</div>
-                  <div id="rec-sum-expense" class="text-lg sm:text-xl font-extrabold text-rose-600 tracking-tight">$0.00</div>
+                <div class="cb-card p-2.5 sm:p-3 rounded-xl min-w-0">
+                  <div class="text-[9px] font-bold uppercase tracking-wide text-rose-600 mb-0.5 truncate" id="lbl-rec-sum-expense">Total Expenses</div>
+                  <div id="rec-sum-expense" class="text-[13px] sm:text-sm font-extrabold text-rose-600 tracking-tight leading-tight break-all">$0.00</div>
                 </div>
-                <div class="cb-card p-3.5 sm:p-4 rounded-2xl border border-[#F5B718]/30">
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-[#9A7817] mb-0.5" id="lbl-rec-sum-net">Net Surplus</div>
-                  <div id="rec-sum-net" class="text-lg sm:text-xl font-extrabold text-jp-sage tracking-tight">$0.00</div>
+                <div class="cb-card p-2.5 sm:p-3 rounded-xl border border-[#F5B718]/30 min-w-0">
+                  <div class="text-[9px] font-bold uppercase tracking-wide text-[#9A7817] mb-0.5 truncate" id="lbl-rec-sum-net">Net Surplus</div>
+                  <div id="rec-sum-net" class="text-[13px] sm:text-sm font-extrabold text-jp-sage tracking-tight leading-tight break-all">$0.00</div>
                 </div>
               </div>
               <p id="records-summary-hint" class="hidden text-[10px] font-semibold text-jp-muted leading-snug"></p>
@@ -2993,7 +2993,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.11';
+    const APP_VERSION = 'CatButler-6.0.12';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -3086,7 +3086,7 @@
         addAccountTitle: 'Add Account', editAccountTitle: 'Edit Account',
         termInvestment: 'Term Investment',
         firstSetup: 'First-time setup', chooseLang: 'Choose your language', continue: 'Continue',
-        monthlyOverview: 'Monthly overview', thisVsLast: 'Current month · % vs last month', expenseChart: 'Expense by category', expenseChartTop10: 'Expense by category (Top 10)', seeAllCategories: 'See all in Categories & Budgets →', seeAllRecords: 'See all in Records →', filterScopeLbl: 'Scope', filterTypeLbl: 'Type', filterMemberLbl: 'Member', allTag: 'All', householdTag: 'Household', tripsTag: 'Trips', allTripsTag: 'All Trips', thisMonthBtn: 'This Month', dayPeriod: 'Day', monthPeriod: 'Month', yearPeriod: 'Year', budgetChartTitle: 'Budget Usage vs Budget', usedLabel: 'Used', budgetLabel: 'Budget', totalBudgetLabel: 'Total',
+        monthlyOverview: 'Monthly overview', thisVsLast: 'Current month · % vs last month', expenseChart: 'Expense by category', expenseChartTop10: 'Expense by category (Top 10)', seeAllCategories: 'See all in Categories & Budgets →', seeAllRecords: 'See all in Records →', filterScopeLbl: 'Scope', filterTypeLbl: 'Type', filterMemberLbl: 'Member', allTag: 'All', householdTag: 'Household', tripsTag: 'Trips', allTripsTag: 'All Trips', thisMonthBtn: 'This Month', dayPeriod: 'Day', monthPeriod: 'Month', yearPeriod: 'Year', newTripBtn: '+ New Trip', newProjectBtn: '+ Project', filtersLbl: 'Filters', filtersActive: 'Active', livingMode: 'Living', includePlansMode: 'Incl. plans', recTapDay: 'tap a day for detail', recTapMonth: 'tap a month', netSurplus: 'Net Surplus', netLoss: 'Net Loss', recordsHintExcluded: 'Includes trip/project txns excluded from Dashboard living totals', loadingLbl: 'Loading…', budgetChartTitle: 'Budget Usage vs Budget', usedLabel: 'Used', budgetLabel: 'Budget', totalBudgetLabel: 'Total',
         year: 'Year', month: 'Month', allMembers: 'All Members', allTypes: 'All Types', allRecords: 'All Records',
         householdOnly: 'Household Only', tripsOnly: 'Trips Only',
         addAccount: 'Add Account / Card', addTerm: 'Add Term', manageMembers: 'Manage Members',
@@ -3299,7 +3299,7 @@
         addAccountTitle: '新增戶口', editAccountTitle: '編輯戶口',
         termInvestment: '定期投資',
         firstSetup: '首次設定', chooseLang: '選擇語言', continue: '繼續',
-        monthlyOverview: '每月概覽', thisVsLast: '本月數據 · 對比上月 %', expenseChart: '支出類別圖表', expenseChartTop10: '支出類別圖表（前 10 項）', seeAllCategories: '查看全部類別與預算 →', seeAllRecords: '查看全部紀錄 →', filterScopeLbl: '範圍', filterTypeLbl: '類型', filterMemberLbl: '成員', allTag: '全部', householdTag: '家庭生活', tripsTag: '旅行', allTripsTag: '全部旅程', thisMonthBtn: '本月', dayPeriod: '日', monthPeriod: '月', yearPeriod: '年', budgetChartTitle: '預算使用情況對比', usedLabel: '已使用', budgetLabel: '預算', totalBudgetLabel: '合計',
+        monthlyOverview: '每月概覽', thisVsLast: '本月數據 · 對比上月 %', expenseChart: '支出類別圖表', expenseChartTop10: '支出類別圖表（前 10 項）', seeAllCategories: '查看全部類別與預算 →', seeAllRecords: '查看全部紀錄 →', filterScopeLbl: '範圍', filterTypeLbl: '類型', filterMemberLbl: '成員', allTag: '全部', householdTag: '家庭生活', tripsTag: '旅行', allTripsTag: '全部旅程', thisMonthBtn: '本月', dayPeriod: '日', monthPeriod: '月', yearPeriod: '年', newTripBtn: '+ 新增旅程', newProjectBtn: '+ 專案', filtersLbl: '篩選', filtersActive: '已啟用', livingMode: '僅生活', includePlansMode: '含旅程專案', recTapDay: '點日子查看明細', recTapMonth: '點月份查看', netSurplus: '淨結餘', netLoss: '淨虧損', recordsHintExcluded: '含已標記「不計入生活預算」的旅程／專案', loadingLbl: '載入中…', budgetChartTitle: '預算使用情況對比', usedLabel: '已使用', budgetLabel: '預算', totalBudgetLabel: '合計',
         year: '年', month: '月', allMembers: '全部成員', allTypes: '全部類型', allRecords: '全部紀錄',
         householdOnly: '僅家庭生活', tripsOnly: '僅旅行',
         addAccount: '新增戶口／卡', addTerm: '新增定期', manageMembers: '管理成員',
@@ -5852,11 +5852,10 @@
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       btn.className = 'h-9 px-2.5 rounded-full border text-[10px] font-bold transition active:scale-95 flex items-center gap-1 ' +
         (on ? 'bg-[#E5D9F2] border-jp-terracotta/40 text-jp-terracotta' : 'bg-[#FAF7F2] border-jp-border text-jp-muted hover:bg-[#F0EAE4]');
-      const zh = state.lang === 'zh';
-      if (lbl) lbl.textContent = on ? (zh ? '含旅程專案' : 'Incl. plans') : (zh ? '僅生活' : 'Living');
+      if (lbl) lbl.textContent = on ? t('includePlansMode') : t('livingMode');
       btn.title = on
-        ? (zh ? '目前：主頁合計包含旅程／專案（點按改回僅生活）' : 'Now: Dashboard includes trip/project (tap for living only)')
-        : (zh ? '目前：主頁僅計日常生活（點按加入旅程／專案）' : 'Now: living only (tap to include trip/project)');
+        ? (state.lang === 'zh' ? '目前：主頁合計包含旅程／專案（點按改回僅生活）' : 'Now: Dashboard includes trip/project (tap for living only)')
+        : (state.lang === 'zh' ? '目前：主頁僅計日常生活（點按加入旅程／專案）' : 'Now: living only (tap to include trip/project)');
     }
 
     function isDashPrivacyOn() {
@@ -6408,12 +6407,12 @@
           crumb.innerHTML = `<button type="button" class="text-jp-terracotta font-bold" data-rc="year">${escHtml(String(state.ui.filterMonth||'').slice(0,4))}</button>
             <span class="mx-1">›</span>
             <span class="text-jp-text">${escHtml(formatMonthLabel(state.ui.filterMonth))}</span>
-            <span class="mx-1 text-jp-subtle">· ${state.lang==='zh'?'點日子查看明細':'tap a day for detail'}</span>`;
+            <span class="mx-1 text-jp-subtle">· ${escHtml(t('recTapDay'))}</span>`;
           const _rc = crumb.querySelector('[data-rc]'); if (_rc) _rc.addEventListener('click', () => recordsNavigateToYear(String(state.ui.filterMonth).slice(0,4)));
         } else {
           crumb.classList.remove('hidden');
           crumb.innerHTML = `<span class="text-jp-text font-bold">${escHtml(state.ui.filterYear||'')}</span>
-            <span class="mx-1 text-jp-subtle">· ${state.lang==='zh'?'點月份查看':'tap a month'}</span>`;
+            <span class="mx-1 text-jp-subtle">· ${escHtml(t('recTapMonth'))}</span>`;
         }
       }
 
@@ -6440,14 +6439,14 @@
         const expEl = document.getElementById('rec-sum-expense');
         const netEl = document.getElementById('rec-sum-net');
         const netLbl = document.getElementById('lbl-rec-sum-net');
-        if (incEl) { incEl.textContent = formatMoney(totals.income); incEl.className = 'text-lg sm:text-xl font-extrabold tracking-tight text-jp-sage'; }
-        if (expEl) { expEl.textContent = formatMoney(totals.expense); expEl.className = 'text-lg sm:text-xl font-extrabold tracking-tight text-rose-600'; }
+        if (incEl) { incEl.textContent = formatMoney(totals.income); incEl.className = 'text-[13px] sm:text-sm font-extrabold tracking-tight leading-tight break-all text-jp-sage'; }
+        if (expEl) { expEl.textContent = formatMoney(totals.expense); expEl.className = 'text-[13px] sm:text-sm font-extrabold tracking-tight leading-tight break-all text-rose-600'; }
         if (netEl) {
           netEl.textContent = isLoss ? ('-' + formatMoney(Math.abs(totals.surplus))) : formatMoney(totals.surplus);
-          netEl.className = 'text-lg sm:text-xl font-extrabold tracking-tight ' + (isLoss ? 'text-rose-600' : 'text-jp-sage');
+          netEl.className = 'text-[13px] sm:text-sm font-extrabold tracking-tight leading-tight break-all ' + (isLoss ? 'text-rose-600' : 'text-jp-sage');
         }
         if (netLbl) {
-          netLbl.textContent = isLoss ? (zh ? '淨虧損' : 'Net Loss') : (zh ? '淨結餘' : 'Net Surplus');
+          netLbl.textContent = isLoss ? t('netLoss') : t('netSurplus');
           netLbl.className = 'text-[10px] font-bold uppercase tracking-wider mb-0.5 ' + (isLoss ? 'text-rose-600' : 'text-[#9A7817]');
         }
         const lblI = document.getElementById('lbl-rec-sum-income');
@@ -6459,9 +6458,7 @@
           const exclN = txs.filter(isExcludedFromLivingBudget).length;
           if (exclN) {
             hint.classList.remove('hidden');
-            hint.textContent = zh
-              ? `含 ${exclN} 筆已標記「不計入生活預算」的旅程／專案`
-              : `Includes ${exclN} trip/project txn(s) excluded from Dashboard living totals`;
+            hint.textContent = (t('recordsHintExcluded') || '') + (zh ? `（${exclN} 筆）` : ` (${exclN})`);
           } else {
             hint.classList.add('hidden');
             hint.textContent = '';
@@ -10708,10 +10705,34 @@
       Lset('lbl-active-projects-text', 'activeProjects');
       document.querySelectorAll('.btn-period').forEach(b => {
         const p = b.dataset.period;
-        if (p === 'day') b.textContent = t('dayPeriod') || (state.lang==='zh'?'日':'Day');
-        else if (p === 'month') b.textContent = t('monthPeriod') || (state.lang==='zh'?'月':'Month');
-        else if (p === 'year') b.textContent = t('yearPeriod') || (state.lang==='zh'?'年':'Year');
+        if (p === 'day') b.textContent = t('dayPeriod');
+        else if (p === 'month') b.textContent = t('monthPeriod');
+        else if (p === 'year') b.textContent = t('yearPeriod');
       });
+      // Dashboard / records chrome that often stayed English under zh
+      const setUiTxt = (id, key, fallback) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = t(key) || fallback || '';
+      };
+      setUiTxt('btn-dash-new-trip', 'newTripBtn', '+ New Trip');
+      setUiTxt('btn-dash-new-trip-empty', 'newTripBtn', '+ New Trip');
+      setUiTxt('btn-dash-new-project', 'newProjectBtn', '+ Project');
+      setUiTxt('lbl-filters-toggle', 'filtersLbl', 'Filters');
+      setUiTxt('filters-active-badge', 'filtersActive', 'Active');
+      setUiTxt('lbl-rec-sum-income', 'totalIncome', 'Total Income');
+      setUiTxt('lbl-rec-sum-expense', 'totalExpenses', 'Total Expenses');
+      setUiTxt('lbl-rec-sum-net', 'netSurplus', 'Net Surplus');
+      setUiTxt('lbl-dash-income', 'totalIncome', 'Total Income');
+      setUiTxt('lbl-dash-expense', 'totalExpenses', 'Total Expenses');
+      setUiTxt('lbl-dash-surplus', 'netSurplus', 'Net Surplus');
+      setUiTxt('lbl-active-trips-sub', 'tripsSub', '');
+      setUiTxt('lbl-active-projects-sub', 'tripsSub', '');
+      // Boot splash if still present
+      const bootSub = document.querySelector('#cb-boot-splash .cb-boot-sub');
+      if (bootSub) bootSub.textContent = t('loadingLbl') || 'Loading…';
+      // Living toggle labels are handled by syncDashIncludePlansButton
+      try { if (typeof syncDashIncludePlansButton === 'function') syncDashIncludePlansButton(); } catch (_) {}
+
       Lset('lbl-active-trips-text', 'activeTrips');
       Lset('lbl-projects', 'projects');
       Lset('lbl-projects-sub', 'projectsSub');
