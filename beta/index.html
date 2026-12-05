@@ -2993,7 +2993,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.12';
+    const APP_VERSION = 'CatButler-6.0.13';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -3021,29 +3021,29 @@
         activeTrips: 'Active Trips', memberFilter: 'Member', onboardCurrency: 'Default currency', onboardCurrencyHint: 'Used for reports, budgets and the home total. You can change FX rates later in Settings.', totalIncome: 'Total Income', totalExpenses: 'Total Expenses', categoryBudgets: 'Category Budgets', manage: 'Manage',
         expenseBreakdown: 'Expense Breakdown', recent: 'Recent (max 5)', viewAll: 'View All',
         noExpenses: 'No expenses this month.', noBudgets: 'No budgets set.', noRecent: 'No recent activity.', noTrips: 'No active trips.',
-        members: 'Household Members', categoriesBudgets: 'Categories & Budgets', fxRates: 'FX Rates (vs 1 HKD)',
+        members: 'Household Members', categoriesBudgets: 'Categories & Budgets', fxRates: 'Currency & FX Rates',
 
-        projects: 'Projects', activeProjects: 'Active Projects', addProject: 'Add project', editProject: 'Edit project', viewProject: 'View project',
+        projects: 'Projects', activeProjects: 'Active Projects', addProject: 'Add Project', editProject: 'Edit Project', viewProject: 'View Project',
         manageProjects: 'Manage Projects', projectsSub: 'Open-ended budgets for goals & spending',
         projectBasics: '1. Basic information', projectBasicsSub: 'Cover, name and start date',
         projectBudgetStep: '2. Budget', projectBudgetStepSub: 'How much for this project?',
         projectPeopleStep: '3. Participants', projectPeopleStepSub: 'Household members only',
         projectReadyTitle: 'Project is ready', projectReadyMsg: 'You can open it and start tagging expenses or income.',
         projectName: 'Project name *', projectStart: 'Start date', projectOpenEnded: 'Open-ended — runs until you mark it complete',
-        projectBudget: 'Budget', projectExclude: 'Exclude from regular monthly living budget',
-        projectCreate: 'Create project', projectComplete: 'Complete project', projectRestore: 'Restore to Active',
+        projectBudget: 'Budget', projectExclude: 'Exclude from Regular Monthly Living Budget',
+        projectCreate: 'Create project', projectComplete: 'Complete Project', projectRestore: 'Restore to Active',
         projectSpent: 'Spent', projectIncome: 'Income', projectNet: 'Net', projectNoTx: 'No transactions on this project yet.',
         projectActive: 'Active', projectCompleted: 'Completed', planLabel: 'Plan', planNone: 'None',
         noProjects: 'No active projects.', addExpenseToProject: 'Add expense',
 
         travelTrips: 'Travel Trips', recurringRules: 'Recurring Rules', pinSecurity: 'PIN & Security',
-        dataBackup: 'Data & Backup', downloadJson: 'Download JSON', encryptedBackup: 'Encrypted Backup',
-        restore: 'Restore', resetApp: 'Reset App', noPin: 'No PIN set', pinActive: 'PIN protection: ACTIVE',
+        dataBackup: 'Data & Backup', downloadJson: 'JSON Export', encryptedBackup: 'Encrypted Backup',
+        restore: 'Restore from Backup', resetApp: 'Reset App / Start Fresh', noPin: 'No PIN set', pinActive: 'PIN protection: ACTIVE',
         liquidAssets: 'Liquid Assets & Cards', banks: 'Banks', wallets: 'Wallets & Floats', creditCards: 'Credit Cards',
         termInvestments: 'Term Investments', netLiquid: 'Net Liquid', cardDebt: 'Card Debt',
         onboardTitle: 'Welcome to CatButler', onboardSub: 'Your private family ledger — data stays on this device.',
         onboardStart: 'Get started', onboardSkip: 'Skip setup', onboardNext: 'Next', onboardBack: 'Back', onboardFinish: 'Start using',
-        lang: 'Language', english: 'English', chinese: '繁體中文',
+        lang: 'Language', english: 'English', chinese: 'Traditional Chinese',
         saved: 'Saved', deleted: 'Deleted', incorrectPin: 'Incorrect PIN', welcomeBack: 'Welcome back',
         tripDetail: 'Trip Report', costSplit: 'Cost split by member', totalSpend: 'Total spend', budgetLeft: 'Budget left',
         momVs: 'vs last month', emptyRecords: 'No transactions match filters.', emptyBanks: 'No bank accounts yet.',
@@ -3055,8 +3055,8 @@
         rulesSubFull: 'Recurring expenses, incomes & transfers', dataSubFull: 'JSON export, AES backup, restore, reset',
         tripsSub: 'Overseas sandboxes with locked FX', view: 'View',
         banksLabel: 'Banks', walletsLabel: 'Wallets & Floats', cardsLabel: 'Credit Cards',
-        principalLabel: 'Principal', totalPrincipal: 'Total Principal', interestLabel: 'Est. Interest', estReturns: 'Est. Returns', expectedReturn: 'Expected return',
-        guideStart: 'Getting started', guideRecords: 'Records & filters', guideAssets: 'Assets & terms',
+        principalLabel: 'Principal', totalPrincipal: 'Total Principal', interestLabel: 'Est. Interest', estReturns: 'Est. Returns', expectedReturn: 'Expected Return',
+        guideStart: 'Getting Started', guideRecords: 'Records & filters', guideAssets: 'Assets & terms',
         guideTrips: 'Trips & FX', guideBackup: 'Backup, PIN & reset', guideLimits: 'Limitations',
         guideStartBody: '1) Setup wizard — choose language\n2) Add members\n3) Optional budgets\n4) Add banks/wallets/cards\n5) Add Record daily',
         guideRecordsBody: 'Year or Month view. Filters collapsible (closed by default). Paginated (20/page), grouped by date. Filter by member, trip, or type.',
@@ -3086,7 +3086,7 @@
         addAccountTitle: 'Add Account', editAccountTitle: 'Edit Account',
         termInvestment: 'Term Investment',
         firstSetup: 'First-time setup', chooseLang: 'Choose your language', continue: 'Continue',
-        monthlyOverview: 'Monthly overview', thisVsLast: 'Current month · % vs last month', expenseChart: 'Expense by category', expenseChartTop10: 'Expense by category (Top 10)', seeAllCategories: 'See all in Categories & Budgets →', seeAllRecords: 'See all in Records →', filterScopeLbl: 'Scope', filterTypeLbl: 'Type', filterMemberLbl: 'Member', allTag: 'All', householdTag: 'Household', tripsTag: 'Trips', allTripsTag: 'All Trips', thisMonthBtn: 'This Month', dayPeriod: 'Day', monthPeriod: 'Month', yearPeriod: 'Year', newTripBtn: '+ New Trip', newProjectBtn: '+ Project', filtersLbl: 'Filters', filtersActive: 'Active', livingMode: 'Living', includePlansMode: 'Incl. plans', recTapDay: 'tap a day for detail', recTapMonth: 'tap a month', netSurplus: 'Net Surplus', netLoss: 'Net Loss', recordsHintExcluded: 'Includes trip/project txns excluded from Dashboard living totals', loadingLbl: 'Loading…', budgetChartTitle: 'Budget Usage vs Budget', usedLabel: 'Used', budgetLabel: 'Budget', totalBudgetLabel: 'Total',
+        monthlyOverview: 'Monthly overview', thisVsLast: 'This Month vs Last Month', expenseChart: 'Expense by category', expenseChartTop10: 'Expense by category (Top 10)', seeAllCategories: 'See all in Categories & Budgets →', seeAllRecords: 'See all in Records →', filterScopeLbl: 'Scope', filterTypeLbl: 'Type', filterMemberLbl: 'Member', allTag: 'All', householdTag: 'Household', tripsTag: 'Trips', allTripsTag: 'All Trips', thisMonthBtn: 'This Month', dayPeriod: 'Day', monthPeriod: 'Month', yearPeriod: 'Year', newTripBtn: '+ Add Trip', newProjectBtn: '+ Add Project', filtersLbl: 'Filters', filtersActive: 'Active', livingMode: 'Living', includePlansMode: 'Include Trips & Projects', recTapDay: 'tap a day for detail', recTapMonth: 'tap a month', netSurplus: 'Net Surplus', netLoss: 'Net Loss', recordsHintExcluded: 'Includes items excluded from the regular monthly living budget', loadingLbl: 'Loading…', payer: 'Who Paid (Payer)', equalSplit: 'Equal Split', lockedRate: 'Locked Rate', destination: 'Destination', excludeLivingBudget: 'Exclude from Regular Monthly Living Budget', settleTermDeposit: 'Settle Term Deposit', installApp: 'Install App', addToHome: 'Add to Home Screen', userManual: 'User Manual', quickGuide: 'Quick Guide', setupWizard: 'Setup Wizard', allMembers: 'All Members', sharedHousehold: 'Shared (Household)', householdCommon: 'Household Common', linkedAccounts: 'Linked Accounts', unlink: 'Unlink', fromAccount: 'From Account', toAccount: 'To Account', note: 'Note', dateTime: 'Date & Time', budgetChartTitle: 'Budget Usage vs Budget', usedLabel: 'Used', budgetLabel: 'Budget', totalBudgetLabel: 'Total',
         year: 'Year', month: 'Month', allMembers: 'All Members', allTypes: 'All Types', allRecords: 'All Records',
         householdOnly: 'Household Only', tripsOnly: 'Trips Only',
         addAccount: 'Add Account / Card', addTerm: 'Add Term', manageMembers: 'Manage Members',
@@ -3229,9 +3229,9 @@
       zh: {
         appName: '貓管家', familyLedger: '家庭帳簿',
         dashboard: '總覽', records: '紀錄', assets: '資產', settings: '設定',
-        home: '主頁', addRecord: '新增紀錄', transfer: '轉帳', dueTasks: '待辦事項',
+        home: '總覽／主頁', addRecord: '新增紀錄', transfer: '轉帳', dueTasks: '待辦事項',
         income: '收入', expenses: '支出', surplus: '結餘', netSurplus: '淨結餘', netLoss: '淨虧損', savingsRate: '儲蓄率',
-        activeTrips: '進行中旅程', memberFilter: '成員', onboardCurrency: '預設貨幣', onboardCurrencyHint: '用於報表、預算與首頁總額。匯率可稍後在設定中調整。', totalIncome: '總收入', totalExpenses: '總支出', categoryBudgets: '類別預算', manage: '管理',
+        activeTrips: '進行中旅程', memberFilter: '成員', onboardCurrency: '預設貨幣', onboardCurrencyHint: '用於報表、預算與首頁總額。匯率可稍後在設定中調整。', totalIncome: '總收入', totalExpenses: '總支出', categoryBudgets: '分類與預算', manage: '管理',
         expenseBreakdown: '支出分佈', recent: '最近紀錄（最多5筆）', viewAll: '查看全部',
         noExpenses: '本月尚無支出。', noBudgets: '尚未設定預算。', noRecent: '暫無最近活動。', noTrips: '沒有進行中的旅程。',
         members: '家庭成員', categoriesBudgets: '類別與預算', fxRates: '匯率（相對 1 港元）',
@@ -3242,7 +3242,7 @@
         projectBudgetStep: '2. 預算', projectBudgetStepSub: '這個專案預算多少？',
         projectPeopleStep: '3. 參與成員', projectPeopleStepSub: '僅限家庭成員',
         projectReadyTitle: '專案已就緒', projectReadyMsg: '可以開啟專案並標記支出或收入。',
-        projectName: '專案名稱 *', projectStart: '開始日期', projectOpenEnded: '無結束日 — 直至你標記完成',
+        projectName: '專案名稱 *', projectStart: '開始日期', projectOpenEnded: '無結束日（開放式）— 直至你標記完成',
         projectBudget: '預算', projectExclude: '不計入日常每月生活預算',
         projectCreate: '建立專案', projectComplete: '完成專案', projectRestore: '恢復為進行中',
         projectSpent: '已用', projectIncome: '收入', projectNet: '淨額', projectNoTx: '此專案尚無交易。',
@@ -3250,13 +3250,13 @@
         noProjects: '沒有進行中的專案。', addExpenseToProject: '新增支出',
 
         travelTrips: '旅行專案', recurringRules: '循環規則', pinSecurity: 'PIN 與保安',
-        dataBackup: '資料與備份', downloadJson: '下載 JSON', encryptedBackup: '加密備份',
-        restore: '還原', resetApp: '重設應用', noPin: '未設定 PIN', pinActive: 'PIN 保護：已啟用',
+        dataBackup: '資料與備份', downloadJson: '匯出 JSON', encryptedBackup: '加密備份',
+        restore: '從備份還原', resetApp: '重設應用', noPin: '未設定 PIN', pinActive: 'PIN 保護：已啟用',
         liquidAssets: '流動資產與卡', banks: '銀行戶口', wallets: '錢包／零用金', creditCards: '信用卡',
         termInvestments: '定期存款', netLiquid: '淨流動資產', cardDebt: '卡數欠款',
         onboardTitle: '歡迎使用 貓管家', onboardSub: '私密家庭帳簿 — 資料只保存在本裝置。',
         onboardStart: '開始設定', onboardSkip: '略過設定', onboardNext: '下一步', onboardBack: '上一步', onboardFinish: '開始使用',
-        lang: '語言', english: 'English', chinese: '繁體中文',
+        lang: '語言', english: '英文', chinese: '繁體中文',
         saved: '已儲存', deleted: '已刪除', incorrectPin: 'PIN 不正確', welcomeBack: '歡迎回來',
         tripDetail: '旅程報告', costSplit: '按成員分攤', totalSpend: '總支出', budgetLeft: '剩餘預算',
         momVs: '對比上月', emptyRecords: '沒有符合條件的紀錄。', emptyBanks: '尚未新增銀行戶口。',
@@ -3299,7 +3299,7 @@
         addAccountTitle: '新增戶口', editAccountTitle: '編輯戶口',
         termInvestment: '定期投資',
         firstSetup: '首次設定', chooseLang: '選擇語言', continue: '繼續',
-        monthlyOverview: '每月概覽', thisVsLast: '本月數據 · 對比上月 %', expenseChart: '支出類別圖表', expenseChartTop10: '支出類別圖表（前 10 項）', seeAllCategories: '查看全部類別與預算 →', seeAllRecords: '查看全部紀錄 →', filterScopeLbl: '範圍', filterTypeLbl: '類型', filterMemberLbl: '成員', allTag: '全部', householdTag: '家庭生活', tripsTag: '旅行', allTripsTag: '全部旅程', thisMonthBtn: '本月', dayPeriod: '日', monthPeriod: '月', yearPeriod: '年', newTripBtn: '+ 新增旅程', newProjectBtn: '+ 專案', filtersLbl: '篩選', filtersActive: '已啟用', livingMode: '僅生活', includePlansMode: '含旅程專案', recTapDay: '點日子查看明細', recTapMonth: '點月份查看', netSurplus: '淨結餘', netLoss: '淨虧損', recordsHintExcluded: '含已標記「不計入生活預算」的旅程／專案', loadingLbl: '載入中…', budgetChartTitle: '預算使用情況對比', usedLabel: '已使用', budgetLabel: '預算', totalBudgetLabel: '合計',
+        monthlyOverview: '每月概覽', thisVsLast: '本月數據 · 對比上月 %', expenseChart: '支出類別圖表', expenseChartTop10: '支出類別圖表（前 10 項）', seeAllCategories: '查看全部類別與預算 →', seeAllRecords: '查看全部紀錄 →', filterScopeLbl: '範圍', filterTypeLbl: '類型', filterMemberLbl: '成員', allTag: '全部', householdTag: '家庭生活', tripsTag: '旅行', allTripsTag: '全部旅程', thisMonthBtn: '本月', dayPeriod: '日', monthPeriod: '月', yearPeriod: '年', newTripBtn: '+ 新增旅程', newProjectBtn: '+ 新增專案', filtersLbl: '篩選', filtersActive: '已啟用', livingMode: '日常生活', includePlansMode: '含旅程與專案', recTapDay: '點日子查看明細', recTapMonth: '點月份查看', netSurplus: '淨結餘', netLoss: '淨虧損', recordsHintExcluded: '含已標記「不計入生活預算」的旅程／專案', loadingLbl: '載入中…', payer: '付款人', equalSplit: '平均分攤', lockedRate: '鎖定匯率', destination: '目的地', excludeLivingBudget: '不計入日常每月生活預算', settleTermDeposit: '結算定期', installApp: '安裝應用程式', addToHome: '加入主畫面', userManual: '使用說明', quickGuide: '快速教學', setupWizard: '設定精靈', allMembers: '全部成員', sharedHousehold: '共用（家庭）', householdCommon: '全家共同', linkedAccounts: '連結戶口', unlink: '解除連結', fromAccount: '轉出戶口', toAccount: '轉入戶口', note: '備註', dateTime: '日期與時間', budgetChartTitle: '預算使用情況對比', usedLabel: '已使用', budgetLabel: '預算', totalBudgetLabel: '合計',
         year: '年', month: '月', allMembers: '全部成員', allTypes: '全部類型', allRecords: '全部紀錄',
         householdOnly: '僅家庭生活', tripsOnly: '僅旅行',
         addAccount: '新增戶口／卡', addTerm: '新增定期', manageMembers: '管理成員',
@@ -10727,6 +10727,13 @@
       setUiTxt('lbl-dash-surplus', 'netSurplus', 'Net Surplus');
       setUiTxt('lbl-active-trips-sub', 'tripsSub', '');
       setUiTxt('lbl-active-projects-sub', 'tripsSub', '');
+      setUiTxt('lang-en-label', 'english', 'English');
+      setUiTxt('lang-zh-label', 'chinese', 'Traditional Chinese');
+      // Settings section titles already via Lset
+      const btnLiving = document.getElementById('lbl-dash-include-plans');
+      if (btnLiving && typeof isDashIncludePlans === 'function') {
+        btnLiving.textContent = isDashIncludePlans() ? t('includePlansMode') : t('livingMode');
+      }
       // Boot splash if still present
       const bootSub = document.querySelector('#cb-boot-splash .cb-boot-sub');
       if (bootSub) bootSub.textContent = t('loadingLbl') || 'Loading…';

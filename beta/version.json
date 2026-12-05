@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.0.12",
-  "notes": "v6.0.12: Fuller i18n pass; Records metrics always one row with smaller type.",
-  "notesZh": "v6.0.12：更完整雙語；紀錄頁收入／支出／結餘三格固定同一行、字級縮小。"
+  "version": "CatButler-6.0.13",
+  "notes": "v6.0.13: Bilingual terms aligned with CatButler localized report (HK Chinese + UK English).",
+  "notesZh": "v6.0.13：雙語用詞對齊《CatButler 本地化報告》（香港中文 + 英式英文）。"
 }
