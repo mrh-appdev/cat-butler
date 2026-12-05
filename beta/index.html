@@ -3051,7 +3051,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.24';
+    const APP_VERSION = 'CatButler-6.0.25';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -3122,12 +3122,12 @@
         guideTripsBody: 'Add Trip wizard: cover, budget, people. Tag records to a trip (default None). View Trip shows magazine cover, spend vs budget and settlement. Dashboard shows active trip cards.',
         guideBackupBody: 'JSON export anytime. AES on HTTPS/localhost. Lost PIN: Restore or Reset. Reset = full local wipe.',
         guideLimitsBody: 'Fully offline · Local storage only · No bank feed · AES needs secure context',
-        whatsNewTitle: "What's new",
-        whatsNew1: 'v5.3.33 · Trip setup wizard, magazine covers & dashboard trip cards',
-        whatsNew2: 'Multi-owner accounts · avatar member tags · privacy totals on Dashboard',
-        whatsNew3: 'In-app calculator on Add Record · standardised modal buttons',
-        whatsNew4: 'PWA install guide · offline-first · EN + 繁體中文',
-        whatsNew5: 'Apple-style sheets · sticky footers · safer create forms (no Delete on Add)',
+        whatsNewTitle: "What's new in 6.0",
+        whatsNew1: 'Projects — open-ended budgets, cover art, progress bars, Complete / Restore',
+        whatsNew2: 'Dashboard Active Projects rail · trip & project magazine cards',
+        whatsNew3: 'Desktop / tablet context pane — open details beside the main page',
+        whatsNew4: 'Base currency everywhere on Assets (net liquid, banks, wallets, cards, terms)',
+        whatsNew5: 'Smoother sheets & scroll · HK Chinese polish · safer reset & demo onboarding',
         limitsTitle: 'Limitations',
         limit1: 'Data stays in this browser only (IndexedDB) · works fully offline',
         limit2: 'AES encrypted backup needs HTTPS or localhost (Web Crypto)',
@@ -3605,12 +3605,12 @@
         guideTripsBody: '「新增旅程」精靈：封面、預算、成員。記帳可標記旅程（預設無）。「檢視旅程」顯示封面、支出／預算與分攤。主頁顯示進行中旅程小卡。',
         guideBackupBody: '可隨時匯出 JSON。AES 備份需 HTTPS 或 localhost。忘記 PIN 可還原或重設。重設會清除本機全部資料。',
         guideLimitsBody: '完整離線 · 僅本機儲存 · 無銀行自動匯入 · AES 需安全連線環境',
-        whatsNewTitle: '更新內容',
-        whatsNew1: 'v5.3.33 · 旅程設定精靈、雜誌風封面與主頁旅程小卡',
-        whatsNew2: '多戶口擁有人 · 成員頭像標籤 · 主頁金額隱私顯示',
-        whatsNew3: '新增紀錄內建計算機 · 統一彈窗按鈕樣式',
-        whatsNew4: 'PWA 安裝指引 · 離線優先 · 英文 + 繁體中文',
-        whatsNew5: 'Apple 風格表單 · 固定底部操作列 · 新增表單不顯示刪除',
+        whatsNewTitle: '6.0 更新內容',
+        whatsNew1: '專案 — 開放式預算、封面、進度條、完成／恢復',
+        whatsNew2: '主頁「進行中專案」橫向卡片 · 旅程／專案雜誌風小卡',
+        whatsNew3: '桌面／平板右側內容欄 — 主頁旁開啟詳情',
+        whatsNew4: '資產頁金額跟隨開戶時設定的預設貨幣（淨流動、銀行、錢包、信用卡、定期）',
+        whatsNew5: '更順暢表單與捲動 · 繁中用詞優化 · 更穩妥的重設與示範引導',
         limitsTitle: '使用限制',
         limit1: '資料只保存在本瀏覽器（IndexedDB）· 完整離線可用',
         limit2: 'AES 加密備份需 HTTPS 或 localhost（Web Crypto）',
@@ -4081,12 +4081,12 @@
         }
       }
     }
-    function formatMoney(val, currency = 'HKD') {
+    function formatMoney(val, currency) {
       const n = Number(val) || 0;
       const cur = currency || state.baseCurrency || 'HKD';
-      const sym = cur === 'JPY' ? '¥' : cur === 'USD' ? '$' : cur === 'EUR' ? '€' : cur === 'CNY' ? '¥' : '$';
-      if (cur === 'JPY') return `${sym}${Math.round(n).toLocaleString()}`;
-      return `${cur === 'HKD' ? 'HKD ' : sym}${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      // Prefer explicit currency code so base currency (set at setup) is always clear
+      if (cur === 'JPY') return `JPY ${Math.round(n).toLocaleString()}`;
+      return `${cur} ${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
     /** Split currency code and numeric amount for two-line metric cards. */
     function formatMoneyParts(val, currency) {
@@ -7158,9 +7158,10 @@
         const mb = getAccountMemberIds(b).map(id => getMember(id).name).join(',') || t('sharedOwnership');
         return compareAlpha(ma, mb) || compareAlpha(a.name, b.name);
       });
+      const baseCur = state.baseCurrency || 'HKD';
       sortedAccounts.forEach(acc => {
         const bal = Number(acc.balance) || 0;
-        const hkd = convertToHKD(bal, acc.currency || 'HKD');
+        const hkd = convertCurrency(bal, acc.currency || baseCur, baseCur); // amount in user's base currency
         const owners = getAccountMemberIds(acc);
         const card = document.createElement('div');
         card.className = 'bg-[#FAF7F2] p-4 rounded-2xl border border-jp-border space-y-2 cursor-pointer hover:border-jp-terracotta/50 hover:shadow-md transition active:scale-[0.99]';
@@ -7199,12 +7200,17 @@
       const netLiquid = banks + wallets - debt;
       const netEl = document.getElementById('assets-net-total');
       if (netEl) {
-        netEl.textContent = netLiquid < 0 ? ('-' + formatMoney(Math.abs(netLiquid))) : formatMoney(netLiquid);
+        netEl.textContent = netLiquid < 0 ? ('-' + formatMoney(Math.abs(netLiquid), baseCur)) : formatMoney(netLiquid, baseCur);
         netEl.className = 'text-xl font-extrabold mt-0.5 ' + (netLiquid < 0 ? 'text-rose-600' : 'text-jp-text');
       }
-      document.getElementById('sub-banks').textContent = formatMoney(banks);
-      document.getElementById('sub-wallets').textContent = formatMoney(wallets);
-      document.getElementById('sub-cards').textContent = formatMoney(debt);
+      const lblNet = document.getElementById('lbl-assets-net');
+      if (lblNet) {
+        const baseLabel = (state.lang === 'zh' ? '淨流動資產' : 'Net Liquid') + ' (' + baseCur + ')';
+        lblNet.textContent = baseLabel;
+      }
+      const _subB = document.getElementById('sub-banks'); if (_subB) _subB.textContent = formatMoney(banks, baseCur);
+      const _subW = document.getElementById('sub-wallets'); if (_subW) _subW.textContent = formatMoney(wallets, baseCur);
+      const _subC = document.getElementById('sub-cards'); if (_subC) _subC.textContent = formatMoney(debt, baseCur);
 
 
       // Term deposits — aligned with Liquid Assets & Cards card style
@@ -7224,8 +7230,8 @@
       filtered.forEach(fd => {
         const p = Number(fd.principal) || 0;
         const int = Number(fd.expectedReturn != null ? fd.expectedReturn : fd.rate) || 0; // rate legacy
-        prin += convertToHKD(p, fd.currency);
-        interest += convertToHKD(int, fd.currency);
+        prin += convertCurrency(p, fd.currency || baseCur, baseCur);
+        interest += convertCurrency(int, fd.currency || baseCur, baseCur);
         const owners = getAccountMemberIds(fd);
         const due = parseLocalDate(fd.dueDate);
         const settled = !!fd.settled;
@@ -7272,8 +7278,10 @@
         card.onclick = () => openFdDetail(fd.id);
         fdList.appendChild(card);
       });
-      document.getElementById('fd-principal-total').textContent = formatMoney(prin);
-      document.getElementById('fd-interest-total').textContent = '+' + formatMoney(interest);
+      const _fdP = document.getElementById('fd-principal-total'); if (_fdP) _fdP.textContent = formatMoney(prin, state.baseCurrency || 'HKD');
+      const _fdI = document.getElementById('fd-interest-total'); if (_fdI) _fdI.textContent = '+' + formatMoney(interest, state.baseCurrency || 'HKD');
+      const _lblPrin = document.getElementById('lbl-fd-principal'); if (_lblPrin) _lblPrin.textContent = (state.lang==='zh'?'本金合計':'Total Principal') + ' (' + (state.baseCurrency||'HKD') + ')';
+      const _lblRet = document.getElementById('lbl-fd-returns'); if (_lblRet) _lblRet.textContent = (state.lang==='zh'?'預計回報':'Est. Returns') + ' (' + (state.baseCurrency||'HKD') + ')';
     }
 
     function renderSettings() {

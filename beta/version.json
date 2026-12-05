@@ -1,4 +1,5 @@
 {
-  "version": "CatButler-6.0.24",
-  "notes": "v6.0.24: Fix unscrollable pages — anyModalOpen matched modal-*-title labels and never cleared body overflow:hidden.",
-  "notesZh": "v6.0.24：修復無法捲動 — anyModalOpen 誤判 modal-*-title 為彈窗，導致 body overflow 
+  "version": "CatButler-6.0.25",
+  "notes": "v6.0.25: Assets totals use user base currency; What's new updated for 6.0.",
+  "notesZh": "v6.0.25：資產頁合計跟隨預設貨幣；更新內容改為 6.0 重點功能。"
+}
