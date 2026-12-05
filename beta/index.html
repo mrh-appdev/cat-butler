@@ -243,7 +243,32 @@
       .dash-trip-card .cover-pct { font-size: 0.52rem; padding: 0.12rem 0.4rem; left: 0.4rem; bottom: 0.4rem; }
     }
 
-/* Accessibility: visible focus rings */
+
+    /* Android Firefox: ensure trip/project detail can scroll to bottom actions */
+    #modal-trip-detail > #trip-detail-panel,
+    #modal-project-detail > #project-detail-panel {
+      min-height: 0 !important;
+      max-height: 96vh !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    #modal-trip-detail .sheet-modal-body,
+    #modal-project-detail .sheet-modal-body {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px)) !important;
+    }
+    #modal-trip-detail.cb-pane-mode > #trip-detail-panel,
+    #modal-project-detail.cb-pane-mode > #project-detail-panel {
+      max-height: 100% !important;
+      height: 100% !important;
+    }
+
+    /* Accessibility: visible focus rings */
     button:focus-visible, a:focus-visible, [data-nav]:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
       outline: 2px solid #6D3A9B !important;
       outline-offset: 2px !important;
@@ -1195,25 +1220,25 @@
                 <span id="dash-month-label">—</span>
                 <svg class="w-3.5 h-3.5 text-jp-muted" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.25 7.5L10 12.25 14.75 7.5"/></svg>
               </button>
-              <button type="button" id="btn-dash-include-plans" class="h-9 px-2.5 rounded-full bg-[#FAF7F2] border border-jp-border text-[10px] font-bold text-jp-muted hover:bg-[#F0EAE4] transition active:scale-95 flex items-center gap-1" title="Include trip & project in living totals" aria-pressed="false">
-                <span id="lbl-dash-include-plans">Trip/Proj</span>
-              </button>
               <button type="button" id="btn-dash-privacy" class="w-9 h-9 rounded-full bg-[#F0EAE4] hover:bg-[#E8E1D5] text-jp-terracotta flex items-center justify-center transition active:scale-95" title="Show/hide amounts" aria-label="Show/hide amounts" data-icon="eye"><svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="#6D3A9B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2" fill="#E5D9F2" stroke="#6D3A9B"/></svg></button>
             </div>
           </div>
 
-          <!-- Tier 1: Net Surplus -->
-          <div class="cb-card p-5 rounded-2xl border border-[#F5B718]/35 shadow-sm">
-            <div class="flex justify-between items-start mb-1">
-              <div id="lbl-dash-surplus" class="text-xs font-bold uppercase tracking-wider text-[#9A7817]">Net Surplus</div>
-              <span id="savings-rate" class="px-2 py-0.5 rounded-full bg-[#FBF0D0] text-[#9A7817] text-[10px] font-bold">0%</span>
+          <!-- Metrics: mobile stack · md+ one row (surplus | income | expense) -->
+          <div id="dash-metrics-row" class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+            <div class="cb-card p-5 rounded-2xl border border-[#F5B718]/35 shadow-sm flex flex-col">
+              <div class="flex justify-between items-start mb-1">
+                <div id="lbl-dash-surplus" class="text-xs font-bold uppercase tracking-wider text-[#9A7817]">Net Surplus</div>
+                <span id="savings-rate" class="px-2 py-0.5 rounded-full bg-[#FBF0D0] text-[#9A7817] text-[10px] font-bold">0%</span>
+              </div>
+              <div id="dash-surplus" class="text-3xl font-extrabold text-jp-terracotta tracking-tight">$0.00</div>
+              <div class="mt-auto flex items-end justify-between gap-2 pt-2">
+                <div id="mom-surplus" class="text-xs font-semibold text-jp-muted">-- vs last month</div>
+                <button type="button" id="btn-dash-include-plans" class="h-8 px-2.5 rounded-full bg-[#FAF7F2] border border-jp-border text-[10px] font-bold text-jp-muted hover:bg-[#F0EAE4] transition active:scale-95 flex items-center gap-1 flex-shrink-0" title="Include trip & project in living totals" aria-pressed="false">
+                  <span id="lbl-dash-include-plans">Living</span>
+                </button>
+              </div>
             </div>
-            <div id="dash-surplus" class="text-3xl font-extrabold text-jp-terracotta tracking-tight">$0.00</div>
-            <div id="mom-surplus" class="text-xs font-semibold text-jp-muted mt-1.5">-- vs last month</div>
-          </div>
-
-          <!-- Tier 2: Income | Expenses -->
-          <div class="grid grid-cols-2 gap-3 sm:gap-4">
             <div class="cb-card p-4 sm:p-5 rounded-2xl">
               <div id="lbl-dash-income" class="text-[11px] font-bold uppercase tracking-wider text-jp-sage mb-1">Total Income</div>
               <div id="dash-income" class="text-xl sm:text-2xl font-extrabold text-jp-sage tracking-tight">$0.00</div>
@@ -1290,8 +1315,19 @@
             <!-- Row 1: Period toggle + Interactive Month / Year Picker -->
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center bg-[#F0EAE4] p-1 rounded-xl gap-1">
-                <button type="button" data-period="month" class="btn-period px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-jp-text shadow-sm">Month</button>
+                <button type="button" data-period="day" class="btn-period px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-jp-text shadow-sm">Day</button>
+                <button type="button" data-period="month" class="btn-period px-3.5 py-1.5 rounded-lg text-xs font-semibold text-jp-muted">Month</button>
                 <button type="button" data-period="year" class="btn-period px-3.5 py-1.5 rounded-lg text-xs font-semibold text-jp-muted">Year</button>
+              </div>
+              <div id="records-crumb" class="hidden w-full text-[11px] font-semibold text-jp-muted"></div>
+
+
+              <!-- Day context (shown in Day period) -->
+              <div id="day-picker-wrap" class="inline-flex items-center bg-[#FAF7F2] border border-jp-border rounded-xl p-0.5 shadow-sm">
+                <button type="button" id="btn-day-prev" class="w-8 h-8 rounded-lg text-jp-muted hover:bg-[#F0EAE4] hover:text-jp-terracotta flex items-center justify-center text-sm font-bold transition">‹</button>
+                <button type="button" id="btn-day-today" class="px-2.5 h-8 rounded-lg text-[11px] font-bold text-jp-terracotta hover:bg-[#F0EAE4]">Today</button>
+                <input type="date" id="filter-day" class="px-2 h-8 bg-transparent text-xs font-bold text-jp-text focus:outline-none max-w-[9.5rem]"/>
+                <button type="button" id="btn-day-next" class="w-8 h-8 rounded-lg text-jp-muted hover:bg-[#F0EAE4] hover:text-jp-terracotta flex items-center justify-center text-sm font-bold transition">›</button>
               </div>
 
               <!-- Month Picker -->
@@ -2902,7 +2938,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.7';
+    const APP_VERSION = 'CatButler-6.0.8';
     const STORAGE_KEY = 'catbutler_v1';
     const PREDEFINED_CURRENCIES = ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD'];
     const JP_SWATCHES = [
@@ -2995,7 +3031,7 @@
         addAccountTitle: 'Add Account', editAccountTitle: 'Edit Account',
         termInvestment: 'Term Investment',
         firstSetup: 'First-time setup', chooseLang: 'Choose your language', continue: 'Continue',
-        monthlyOverview: 'Monthly overview', thisVsLast: 'Current month · % vs last month', expenseChart: 'Expense by category', expenseChartTop10: 'Expense by category (Top 10)', seeAllCategories: 'See all in Categories & Budgets →', seeAllRecords: 'See all in Records →', filterScopeLbl: 'Scope', filterTypeLbl: 'Type', filterMemberLbl: 'Member', allTag: 'All', householdTag: 'Household', tripsTag: 'Trips', allTripsTag: 'All Trips', thisMonthBtn: 'This Month', budgetChartTitle: 'Budget Usage vs Budget', usedLabel: 'Used', budgetLabel: 'Budget', totalBudgetLabel: 'Total',
+        monthlyOverview: 'Monthly overview', thisVsLast: 'Current month · % vs last month', expenseChart: 'Expense by category', expenseChartTop10: 'Expense by category (Top 10)', seeAllCategories: 'See all in Categories & Budgets →', seeAllRecords: 'See all in Records →', filterScopeLbl: 'Scope', filterTypeLbl: 'Type', filterMemberLbl: 'Member', allTag: 'All', householdTag: 'Household', tripsTag: 'Trips', allTripsTag: 'All Trips', thisMonthBtn: 'This Month', dayPeriod: 'Day', monthPeriod: 'Month', yearPeriod: 'Year', budgetChartTitle: 'Budget Usage vs Budget', usedLabel: 'Used', budgetLabel: 'Budget', totalBudgetLabel: 'Total',
         year: 'Year', month: 'Month', allMembers: 'All Members', allTypes: 'All Types', allRecords: 'All Records',
         householdOnly: 'Household Only', tripsOnly: 'Trips Only',
         addAccount: 'Add Account / Card', addTerm: 'Add Term', manageMembers: 'Manage Members',
@@ -3208,7 +3244,7 @@
         addAccountTitle: '新增戶口', editAccountTitle: '編輯戶口',
         termInvestment: '定期投資',
         firstSetup: '首次設定', chooseLang: '選擇語言', continue: '繼續',
-        monthlyOverview: '每月概覽', thisVsLast: '本月數據 · 對比上月 %', expenseChart: '支出類別圖表', expenseChartTop10: '支出類別圖表（前 10 項）', seeAllCategories: '查看全部類別與預算 →', seeAllRecords: '查看全部紀錄 →', filterScopeLbl: '範圍', filterTypeLbl: '類型', filterMemberLbl: '成員', allTag: '全部', householdTag: '家庭生活', tripsTag: '旅行', allTripsTag: '全部旅程', thisMonthBtn: '本月', budgetChartTitle: '預算使用情況對比', usedLabel: '已使用', budgetLabel: '預算', totalBudgetLabel: '合計',
+        monthlyOverview: '每月概覽', thisVsLast: '本月數據 · 對比上月 %', expenseChart: '支出類別圖表', expenseChartTop10: '支出類別圖表（前 10 項）', seeAllCategories: '查看全部類別與預算 →', seeAllRecords: '查看全部紀錄 →', filterScopeLbl: '範圍', filterTypeLbl: '類型', filterMemberLbl: '成員', allTag: '全部', householdTag: '家庭生活', tripsTag: '旅行', allTripsTag: '全部旅程', thisMonthBtn: '本月', dayPeriod: '日', monthPeriod: '月', yearPeriod: '年', budgetChartTitle: '預算使用情況對比', usedLabel: '已使用', budgetLabel: '預算', totalBudgetLabel: '合計',
         year: '年', month: '月', allMembers: '全部成員', allTypes: '全部類型', allRecords: '全部紀錄',
         householdOnly: '僅家庭生活', tripsOnly: '僅旅行',
         addAccount: '新增戶口／卡', addTerm: '新增定期', manageMembers: '管理成員',
@@ -3440,7 +3476,7 @@
       onboarded: false,
       isDemoMode: false,
       ui: {
-        period: 'month', // year | month only
+        period: 'day', // day | month | year (records hierarchy)
         filterMonth: localMonthStr(),
         filterYear: String(new Date().getFullYear()),
         filterDay: localDateStr(),
@@ -4719,6 +4755,63 @@
         }
       });
     });
+
+    // Swipe-down-to-dismiss on sheet modals (touch)
+    (function setupSwipeToDismiss() {
+      let startY = 0, startX = 0, tracking = false, targetId = null;
+      const THRESH = 90;
+      document.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        const overlay = e.target.closest('[id^="modal-"]');
+        if (!overlay || overlay.classList.contains('hidden') || overlay.id === 'lock-overlay') return;
+        if (['modal-onboard','modal-tutorial','modal-pin','modal-pin-setup','modal-confirm'].includes(overlay.id)) return;
+        // Only start near top of the sheet panel
+        const panel = overlay.querySelector(':scope > div');
+        if (!panel) return;
+        const rect = panel.getBoundingClientRect();
+        if (t.clientY > rect.top + 72) return;
+        // Don't hijack if scrolling a nested list that isn't at top
+        const scroller = e.target.closest('.sheet-modal-body, .overflow-y-auto');
+        if (scroller && scroller.scrollTop > 4) return;
+        startY = t.clientY; startX = t.clientX; tracking = true; targetId = overlay.id;
+      }, { passive: true });
+      document.addEventListener('touchmove', (e) => {
+        if (!tracking || !e.touches || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        const dy = t.clientY - startY;
+        const dx = Math.abs(t.clientX - startX);
+        if (dx > dy && dx > 24) { tracking = false; return; }
+        if (dy > 12) {
+          const overlay = document.getElementById(targetId);
+          const panel = overlay && overlay.querySelector(':scope > div');
+          if (panel && !overlay.classList.contains('cb-pane-mode')) {
+            panel.style.transition = 'none';
+            panel.style.transform = `translateY(${Math.min(dy, 180)}px)`;
+            overlay.style.backgroundColor = `rgba(28,25,23,${Math.max(0.08, 0.4 - dy / 600)})`;
+          }
+        }
+      }, { passive: true });
+      document.addEventListener('touchend', (e) => {
+        if (!tracking) return;
+        tracking = false;
+        const overlay = document.getElementById(targetId);
+        targetId = null;
+        if (!overlay) return;
+        const panel = overlay.querySelector(':scope > div');
+        const t = (e.changedTouches && e.changedTouches[0]) || null;
+        const dy = t ? (t.clientY - startY) : 0;
+        if (panel) {
+          panel.style.transition = '';
+          panel.style.transform = '';
+        }
+        overlay.style.backgroundColor = '';
+        if (dy > THRESH && !overlay.classList.contains('cb-pane-mode')) {
+          try { hideModal(overlay.id); } catch (_) {}
+        }
+      }, { passive: true });
+    })();
+
     function showModal(id) {
       const m = document.getElementById(id);
       if (!m) return;
@@ -5972,9 +6065,9 @@
 
     function syncRecordsFilterUI() {
       // Period buttons & date pickers
-      const isMonth = state.ui.period !== 'year';
+      const per = state.ui.period === 'year' ? 'year' : (state.ui.period === 'month' ? 'month' : 'day');
       document.querySelectorAll('.btn-period').forEach(b => {
-        const active = b.dataset.period === (isMonth ? 'month' : 'year');
+        const active = b.dataset.period === per;
         b.classList.toggle('bg-white', active);
         b.classList.toggle('shadow-sm', active);
         b.classList.toggle('text-jp-text', active);
@@ -6100,6 +6193,62 @@
       setL('mp-close', 'close');
     }
 
+
+    function recordsNavigateToDay(dateStr) {
+      state.ui.period = 'day';
+      state.ui.filterDay = dateStr;
+      state.ui.filterMonth = String(dateStr).slice(0, 7);
+      state.ui.recordsPage = 1;
+      renderRecords();
+    }
+    function recordsNavigateToMonth(ym) {
+      state.ui.period = 'month';
+      state.ui.filterMonth = ym;
+      state.ui.recordsPage = 1;
+      renderRecords();
+    }
+    function recordsNavigateToYear(y) {
+      state.ui.period = 'year';
+      state.ui.filterYear = String(y);
+      state.ui.recordsPage = 1;
+      renderRecords();
+    }
+    function shiftDateStr(dateStr, deltaDays) {
+      const [y, m, d] = String(dateStr || localDateStr()).split('-').map(Number);
+      const dt = new Date(y, (m || 1) - 1, (d || 1) + deltaDays);
+      return localDateStr(dt);
+    }
+    function buildPeriodBuckets(period) {
+      // Aggregate filtered txs (ignore period day/month/year for outer filter — pass explicit)
+      let opts = { member: state.ui.filterMember, type: state.ui.filterType, trip: state.ui.filterTrip, category: state.ui.filterCategory };
+      if (period === 'day') {
+        // list txs for the day — handled elsewhere
+        return [];
+      }
+      if (period === 'month') {
+        opts.month = state.ui.filterMonth;
+        opts.day = null;
+        opts.year = null;
+      } else if (period === 'year') {
+        opts.year = state.ui.filterYear;
+        opts.month = null;
+        opts.day = null;
+      }
+      // For year view: bucket by month; for month view: bucket by day
+      const txs = filterTransactions({ ...opts, month: period === 'month' ? state.ui.filterMonth : (period === 'year' ? null : opts.month), year: period === 'year' ? state.ui.filterYear : null, day: null });
+      const map = {};
+      txs.forEach(tx => {
+        if (tx.type === 'TRANSFER') return;
+        const key = period === 'year' ? String(tx.date).slice(0, 7) : String(tx.date).slice(0, 10);
+        if (!map[key]) map[key] = { key, income: 0, expense: 0, count: 0 };
+        const hkd = convertToHKD(tx.amount, tx.currency || 'HKD', tx.tripId);
+        if (tx.type === 'INCOME') map[key].income += hkd;
+        else if (tx.type === 'EXPENSE') map[key].expense += hkd;
+        map[key].count += 1;
+      });
+      return Object.values(map).sort((a, b) => b.key.localeCompare(a.key));
+    }
+
     function renderRecords() {
       syncRecordsFilterUI();
       const list = document.getElementById('records-list');
@@ -6107,11 +6256,67 @@
       const info = document.getElementById('records-page-info');
       const sumBar = document.getElementById('records-summary-bar');
       list.innerHTML = '';
-      const txs = filterTransactions().sort(compareTxDesc);
+
+      const period = state.ui.period === 'year' ? 'year' : (state.ui.period === 'month' ? 'month' : 'day');
+      // Picker visibility
+      const dayWrap = document.getElementById('day-picker-wrap');
+      const monthWrap = document.getElementById('month-picker-wrap');
+      const yearWrap = document.getElementById('year-picker-wrap');
+      if (dayWrap) dayWrap.classList.toggle('hidden', period !== 'day');
+      if (monthWrap) monthWrap.classList.toggle('hidden', period !== 'month');
+      if (yearWrap) yearWrap.classList.toggle('hidden', period !== 'year');
+      const dayInp = document.getElementById('filter-day');
+      if (dayInp && period === 'day') {
+        if (!state.ui.filterDay) state.ui.filterDay = localDateStr();
+        dayInp.value = state.ui.filterDay;
+      }
+      try { updateMonthPickerLabel(); } catch (_) {}
+      document.querySelectorAll('.btn-period').forEach(b => {
+        const active = b.dataset.period === period;
+        b.className = 'btn-period px-3.5 py-1.5 rounded-lg text-xs font-semibold ' + (active ? 'bg-white text-jp-text shadow-sm' : 'text-jp-muted');
+      });
+      const crumb = document.getElementById('records-crumb');
+      if (crumb) {
+        if (period === 'day') {
+          crumb.classList.remove('hidden');
+          crumb.innerHTML = `<button type="button" class="text-jp-terracotta font-bold" data-rc="year">${escHtml(String(state.ui.filterDay||'').slice(0,4))}</button>
+            <span class="mx-1">›</span>
+            <button type="button" class="text-jp-terracotta font-bold" data-rc="month">${escHtml(String(state.ui.filterDay||'').slice(0,7))}</button>
+            <span class="mx-1">›</span>
+            <span class="text-jp-text">${escHtml(state.ui.filterDay||'')}</span>`;
+          crumb.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => {
+            if (b.dataset.rc === 'year') recordsNavigateToYear(String(state.ui.filterDay).slice(0,4));
+            else recordsNavigateToMonth(String(state.ui.filterDay).slice(0,7));
+          });
+        } else if (period === 'month') {
+          crumb.classList.remove('hidden');
+          crumb.innerHTML = `<button type="button" class="text-jp-terracotta font-bold" data-rc="year">${escHtml(String(state.ui.filterMonth||'').slice(0,4))}</button>
+            <span class="mx-1">›</span>
+            <span class="text-jp-text">${escHtml(formatMonthLabel(state.ui.filterMonth))}</span>
+            <span class="mx-1 text-jp-subtle">· ${state.lang==='zh'?'點日子查看明細':'tap a day for detail'}</span>`;
+          crumb.querySelector('[data-rc]')?.addEventListener('click', () => recordsNavigateToYear(String(state.ui.filterMonth).slice(0,4)));
+        } else {
+          crumb.classList.remove('hidden');
+          crumb.innerHTML = `<span class="text-jp-text font-bold">${escHtml(state.ui.filterYear||'')}</span>
+            <span class="mx-1 text-jp-subtle">· ${state.lang==='zh'?'點月份查看':'tap a month'}</span>`;
+        }
+      }
+
+      let txs = [];
+      if (period === 'day') {
+        txs = filterTransactions({ day: state.ui.filterDay || localDateStr() }).sort(compareTxDesc);
+      } else {
+        txs = filterTransactions({
+          month: period === 'month' ? state.ui.filterMonth : null,
+          year: period === 'year' ? state.ui.filterYear : null,
+          day: null
+        }).sort(compareTxDesc);
+      }
+
 
       // Update filtered summary strip
       if (sumBar) {
-        const totals = sumByType(txs);
+        const totals = sumByType(txs.filter(tx => tx.type !== 'TRANSFER'));
         const netCls = totals.surplus < 0 ? 'text-[#9c4964]' : 'text-jp-terracotta';
         const netStr = totals.surplus < 0 ? ('-' + formatMoney(Math.abs(totals.surplus))) : formatMoney(totals.surplus);
         const exclN = txs.filter(isExcludedFromLivingBudget).length;
@@ -6123,13 +6328,45 @@
           : '';
         sumBar.innerHTML = `
           <div class="w-full flex flex-wrap items-center justify-between gap-2">
-          <span class="font-bold text-jp-muted">${txs.length} ${escHtml(t('recordsCount'))}</span>
+          <span class="font-bold text-jp-muted">${txs.filter(t=>t.type!=='TRANSFER').length} ${escHtml(t('recordsCount'))}</span>
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-bold">
             <span class="text-jp-sage"><span class="text-[10px] font-semibold uppercase tracking-wide opacity-80">${escHtml(t('income'))}</span> +${escHtml(formatMoney(totals.income).replace('HKD ', ''))}</span>
             <span class="text-[#9c4964]"><span class="text-[10px] font-semibold uppercase tracking-wide opacity-80">${escHtml(t('expenses'))}</span> -${escHtml(formatMoney(totals.expense).replace('HKD ', ''))}</span>
             <span class="${netCls}"><span class="text-[10px] font-semibold uppercase tracking-wide opacity-80">${escHtml(t('surplus'))}</span> ${escHtml(netStr.replace('HKD ', ''))}</span>
           </div></div>${hint}`;
       }
+
+      // Month / Year: insight cards instead of flat tx list
+      if (period === 'month' || period === 'year') {
+        const buckets = buildPeriodBuckets(period);
+        if (pager) pager.classList.add('hidden');
+        if (!buckets.length) {
+          list.innerHTML = `<div class="text-center py-10"><div class="text-3xl mb-2">📭</div><p class="text-xs text-jp-subtle">${t('emptyRecords')}</p></div>`;
+          return;
+        }
+        buckets.forEach(b => {
+          const net = b.income - b.expense;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'w-full text-left bg-[#FAF7F2] p-4 rounded-xl border border-jp-border hover:border-jp-terracotta/40 transition';
+          const title = period === 'year' ? formatMonthLabel(b.key) : b.key;
+          card.innerHTML = `<div class="flex justify-between items-start gap-2">
+            <div class="min-w-0"><div class="text-sm font-extrabold text-jp-text truncate">${escHtml(title)}</div>
+            <div class="text-[10px] text-jp-muted font-semibold mt-0.5">${b.count} ${escHtml(t('recordsCount'))}</div></div>
+            <div class="text-right flex-shrink-0">
+              <div class="text-xs font-bold ${net>=0?'text-jp-sage':'text-rose-600'}">${net>=0?'+':''}${escHtml(formatMoney(net))}</div>
+              <div class="text-[10px] text-jp-muted mt-0.5"><span class="text-jp-sage">+${escHtml(formatMoney(b.income))}</span> · <span class="text-rose-600">-${escHtml(formatMoney(b.expense))}</span></div>
+            </div></div>`;
+          card.onclick = () => {
+            if (period === 'year') recordsNavigateToMonth(b.key);
+            else recordsNavigateToDay(b.key);
+          };
+          list.appendChild(card);
+        });
+        return;
+      }
+
+      // Day view: transaction list (paginated)
       const pageSize = state.ui.recordsPageSize || 20;
       const total = txs.length;
       const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -6137,14 +6374,13 @@
       if (state.ui.recordsPage < 1) state.ui.recordsPage = 1;
       const page = state.ui.recordsPage;
       const slice = txs.slice((page - 1) * pageSize, page * pageSize);
-
       if (!total) {
         list.innerHTML = `<div class="text-center py-10"><div class="text-3xl mb-2">📭</div><p class="text-xs text-jp-subtle">${t('emptyRecords')}</p></div>`;
         if (pager) pager.classList.add('hidden');
         return;
       }
-
-      // Group by date for easier scanning
+      if (pager) pager.classList.toggle('hidden', totalPages <= 1);
+      if (info) info.textContent = page + ' / ' + totalPages;
       let lastDate = '';
       slice.forEach(tx => {
         if (tx.date !== lastDate) {
@@ -6154,29 +6390,17 @@
           head.textContent = tx.date;
           list.appendChild(head);
         }
-        const cat = getCategory(tx.categoryId);
+        const cat = getCategory(tx.categoryId) || {};
         const sign = tx.type === 'INCOME' ? '+' : tx.type === 'EXPENSE' ? '-' : '↔';
         const card = document.createElement('div');
         card.className = 'bg-[#FAF7F2] p-4 rounded-xl border border-jp-border flex justify-between cursor-pointer hover:border-jp-terracotta/40';
         card.onclick = () => openTx(tx.id);
-        card.innerHTML = `<div class="text-sm font-bold">${escHtml(cat.icon || '📝')} ${escHtml(tx.note || cat.name || tx.type)}<div class="text-[11px] text-jp-muted">${tx.time ? escHtml(tx.time) + ' · ' : ''}${escHtml(tx.type)}${tx.tripId ? ' · ✈️' : ''}</div></div><div class="text-sm font-extrabold">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</div>`;
+        const amtCls = tx.type === 'INCOME' ? 'text-jp-sage' : (tx.type === 'EXPENSE' ? 'text-rose-600' : 'text-jp-text');
+        card.innerHTML = `<div class="min-w-0 pr-2"><div class="text-sm font-bold truncate">${escHtml(cat.icon || '📝')} ${escHtml(tx.note || cat.name || tx.type)}</div>
+          <div class="text-[10px] text-jp-muted mt-0.5">${escHtml(tx.time || '')} · ${escHtml(tx.type)}</div></div>
+          <div class="text-sm font-extrabold flex-shrink-0 ${amtCls}">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</div>`;
         list.appendChild(card);
       });
-
-      if (pager && info) {
-        if (totalPages > 1) {
-          pager.classList.remove('hidden');
-          info.textContent = state.lang === 'zh'
-            ? `第 ${page} / ${totalPages} 頁 · 共 ${total} 筆`
-            : `Page ${page} / ${totalPages} · ${total} records`;
-          const prev = document.getElementById('btn-records-prev');
-          const next = document.getElementById('btn-records-next');
-          if (prev) prev.disabled = page <= 1;
-          if (next) next.disabled = page >= totalPages;
-        } else {
-          pager.classList.add('hidden');
-        }
-      }
     }
 
     function renderAssets() {
@@ -8785,11 +9009,38 @@
 
       // Period filters & Month/Year pickers
       document.querySelectorAll('.btn-period').forEach(b => b.onclick = () => {
-        state.ui.period = b.dataset.period === 'year' ? 'year' : 'month';
+        const p = b.dataset.period;
+        state.ui.period = (p === 'year' || p === 'month') ? p : 'day';
+        if (state.ui.period === 'day' && !state.ui.filterDay) state.ui.filterDay = localDateStr();
         state.ui.recordsPage = 1;
         closeMonthPicker();
         renderRecords();
       });
+      const dayInpEl = document.getElementById('filter-day');
+      if (dayInpEl) dayInpEl.onchange = () => {
+        state.ui.filterDay = dayInpEl.value || localDateStr();
+        state.ui.filterMonth = String(state.ui.filterDay).slice(0, 7);
+        state.ui.recordsPage = 1;
+        renderRecords();
+      };
+      const bdPrev = document.getElementById('btn-day-prev');
+      if (bdPrev) bdPrev.onclick = () => {
+        state.ui.filterDay = shiftDateStr(state.ui.filterDay || localDateStr(), -1);
+        state.ui.filterMonth = String(state.ui.filterDay).slice(0, 7);
+        state.ui.recordsPage = 1; renderRecords();
+      };
+      const bdNext = document.getElementById('btn-day-next');
+      if (bdNext) bdNext.onclick = () => {
+        state.ui.filterDay = shiftDateStr(state.ui.filterDay || localDateStr(), 1);
+        state.ui.filterMonth = String(state.ui.filterDay).slice(0, 7);
+        state.ui.recordsPage = 1; renderRecords();
+      };
+      const bdToday = document.getElementById('btn-day-today');
+      if (bdToday) bdToday.onclick = () => {
+        state.ui.filterDay = localDateStr();
+        state.ui.filterMonth = localMonthStr();
+        state.ui.recordsPage = 1; renderRecords();
+      };
       const _el_17 = document.getElementById('btn-month-prev');
       if (_el_17) _el_17.onclick = () => {
         state.ui.filterMonth = shiftMonthStr(state.ui.filterMonth, -1);

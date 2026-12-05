@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.0.7",
-  "notes": "v6.0.7: Faster offline open (cache-first shell + boot splash); audit pass.",
-  "notesZh": "v6.0.7：離線開啟更快（快取優先殼層 + 啟動畫面）；全面檢查。"
+  "version": "CatButler-6.0.8",
+  "notes": "v6.0.8: Living toggle on surplus card; metrics row on tablet; trip/project scroll fix; swipe-down dismiss; Records Day/Month/Year hierarchy.",
+  "notesZh": "v6.0.8：僅生活按鈕移至盈餘卡；平板三欄指標；旅程／專案捲動修復；下拉關閉；紀錄日／月／年層級。"
 }
