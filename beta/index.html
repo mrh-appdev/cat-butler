@@ -25,7 +25,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="6.0.33">
+  <meta name="cb-build" content="6.0.34">
 
   <!-- Fast offline boot: register SW early + instant splash -->
   <script>
@@ -357,25 +357,58 @@
       outline: 2px solid #6D3A9B !important;
       outline-offset: 2px !important;
     }
-    /* Hero frosted controls — stronger scrim for contrast on light photos */
-    #trip-detail-hero .absolute.top-3 button,
-    #trip-detail-hero .absolute.top-3 label {
-      background: rgba(20, 16, 28, 0.5) !important;
-      border: 1px solid rgba(255,255,255,0.55) !important;
+    /* Hero frosted controls — safe-area clearance + strong contrast on any cover photo */
+    #trip-detail-hero .trip-hero-controls,
+    #project-detail-hero .trip-hero-controls {
+      /* Clear status bar / notch / Dynamic Island */
+      top: max(0.75rem, calc(env(safe-area-inset-top, 0px) + 0.65rem)) !important;
+      left: max(0.75rem, calc(env(safe-area-inset-left, 0px) + 0.35rem)) !important;
+      right: max(0.75rem, calc(env(safe-area-inset-right, 0px) + 0.35rem)) !important;
+      padding-top: 0 !important;
+      z-index: 30 !important;
+      pointer-events: none; /* container ignores hits; buttons re-enable */
+    }
+    #trip-detail-hero .trip-hero-controls > *,
+    #project-detail-hero .trip-hero-controls > * {
+      pointer-events: auto;
+    }
+    #trip-detail-hero .trip-hero-controls button,
+    #trip-detail-hero .trip-hero-controls label,
+    #project-detail-hero .trip-hero-controls button,
+    #project-detail-hero .trip-hero-controls label {
+      background: rgba(20, 16, 28, 0.62) !important;
+      border: 1px solid rgba(255,255,255,0.65) !important;
       color: #fff !important;
-      backdrop-filter: blur(12px) saturate(160%);
-      -webkit-backdrop-filter: blur(12px) saturate(160%);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.35) !important;
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
     }
-    #trip-detail-hero .absolute.top-3 button:hover,
-    #trip-detail-hero .absolute.top-3 label:hover {
-      background: rgba(20, 16, 28, 0.72) !important;
+    #trip-detail-hero .trip-hero-controls button:hover,
+    #trip-detail-hero .trip-hero-controls label:hover,
+    #project-detail-hero .trip-hero-controls button:hover,
+    #project-detail-hero .trip-hero-controls label:hover {
+      background: rgba(20, 16, 28, 0.82) !important;
     }
-    #trip-detail-hero .absolute.top-3 label svg,
-    #trip-detail-hero .absolute.top-3 button svg {
+    #trip-detail-hero .trip-hero-controls label svg,
+    #trip-detail-hero .trip-hero-controls button svg,
+    #project-detail-hero .trip-hero-controls label svg,
+    #project-detail-hero .trip-hero-controls button svg {
       display: block !important;
       width: 18px !important;
       height: 18px !important;
       flex-shrink: 0;
+      stroke: #fff !important;
+      color: #fff !important;
+    }
+    /* Top scrim so controls stay readable on bright or busy covers */
+    #trip-detail-hero .trip-hero-top-scrim,
+    #project-detail-hero .trip-hero-top-scrim {
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: max(5.5rem, calc(env(safe-area-inset-top, 0px) + 4.25rem));
+      background: linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.22) 55%, rgba(0,0,0,0) 100%);
+      pointer-events: none;
+      z-index: 5;
     }
     /* sr-only for file input without collapsing the label */
     .sr-only {
@@ -402,11 +435,8 @@
       aspect-ratio: 4 / 3;
       max-height: min(48vh, 26rem);
       border-radius: 0;
-      padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
-    }
-    #trip-detail-hero .trip-hero-controls,
-    #project-detail-hero .trip-hero-controls {
-      padding-top: max(0.75rem, calc(env(safe-area-inset-top, 0px) + 0.35rem));
+      /* Do not pad the cover itself — keeps photo full-bleed; controls clear safe-area via top offset */
+      padding-top: 0;
     }
     @media (min-width: 640px) {
       .trip-hero-cover {
@@ -3001,7 +3031,8 @@
             <span id="trip-detail-cover-emoji" class="text-6xl sm:text-7xl drop-shadow-sm select-none">✈️</span>
           </div>
           <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-black/20 pointer-events-none"></div>
-          <!-- Floating circular controls on hero (reference style) -->
+          <div class="trip-hero-top-scrim" aria-hidden="true"></div>
+          <!-- Floating controls — positioned clear of status bar via CSS safe-area -->
           <div class="trip-hero-controls absolute top-3 left-3 right-3 flex items-center justify-between z-10">
             <button type="button" data-close="modal-trip-detail" class="w-10 h-10 rounded-full bg-white/25 backdrop-blur-md text-white flex items-center justify-center shadow-sm border border-white/30 active:scale-95 transition" aria-label="Close">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
@@ -3087,7 +3118,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.33';
+    const APP_VERSION = 'CatButler-6.0.34';
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -13116,6 +13147,7 @@
             <span id="project-detail-cover-emoji" class="text-6xl sm:text-7xl drop-shadow-sm select-none">📁</span>
           </div>
           <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-black/20 pointer-events-none"></div>
+          <div class="trip-hero-top-scrim" aria-hidden="true"></div>
           <div class="trip-hero-controls absolute top-3 left-3 right-3 flex items-center justify-between z-10">
             <button type="button" data-close="modal-project-detail" class="w-10 h-10 rounded-full bg-white/25 backdrop-blur-md text-white flex items-center justify-center shadow-sm border border-white/30 active:scale-95 transition" aria-label="Close">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>

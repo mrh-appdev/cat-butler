@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.0.33",
-  "notes": "v6.0.33: fix critical JS syntax error (duplicate scroll diag) that blocked all UI; harden app-scroll init unlock; raise nav z-index; type=button on nav.",
-  "notesZh": "v6.0.33：修復導致介面全停的 JS 語法錯誤（重複 scroll diag）；強化 app-scroll 啟動解鎖；提高導航 z-index；導航鈕加上 type=button。"
+  "version": "CatButler-6.0.34",
+  "notes": "v6.0.34: trip/project hero controls clear status-bar safe-area; stronger frosted buttons + top scrim so Back/Edit stay visible on cover photos.",
+  "notesZh": "v6.0.34：旅程／專案封面頂部按鈕避開狀態列 safe-area；強化毛玻璃按鈕與頂部遮罩，確保返回／編輯在封面圖上清晰可見。"
 }
