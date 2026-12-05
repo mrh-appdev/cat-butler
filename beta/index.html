@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="min-h-screen bg-cb-bg">
+<html lang="en" class="bg-cb-bg">
 <head>
   <meta charset="UTF-8">
   <!-- Allow limited zoom (a11y + avoids some Android Chrome scroll/focus bugs from maximum-scale=1) -->
@@ -127,63 +127,54 @@
   </script>
   <script src="./tailwind.min.js"></script>
   <style>
-    /* ========== PAGE SCROLL (must stay reliable on iOS + Android) ========== */
-    html {
-      height: auto !important;
-      min-height: 100%;
-      min-height: 100dvh;
-      overflow-x: hidden !important;
-      overflow-y: auto !important; /* auto works more reliably than scroll on Android Chrome */
-      scroll-behavior: smooth;
-      touch-action: pan-y pinch-zoom;
+    /* ========== APP SCROLL (explicit scroller — Android / iOS / desktop safe) ==========
+       Document (html/body) never scrolls. All page scroll happens inside #app-scroll.
+       Modals are position:fixed siblings outside #app-scroll.
+    ========== */
+    html, body {
+      height: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
       -webkit-text-size-adjust: 100%;
+      touch-action: manipulation;
     }
     body {
-      min-height: 100%;
-      min-height: 100dvh;
-      height: auto !important;
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      background: #FAF7F2; color: #2E2240;
-      overflow-x: hidden !important;
-      overflow-y: visible !important; /* never trap page scroll inside body */
+      background: #FAF7F2;
+      color: #2E2240;
       -webkit-font-smoothing: antialiased;
+      width: 100%;
+      position: relative;
+    }
+    #app-scroll {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
-      position: static !important; /* avoid iOS/Android scroll traps from position:fixed on body */
       touch-action: pan-y pinch-zoom;
-      /* Android Chrome: avoid accidental fixed-height traps from legacy styles */
-      width: 100% !important;
-      max-width: 100% !important;
+      height: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      background: #FAF7F2;
+    }
+    #app-scroll.cb-scroll-locked {
+      overflow: hidden !important;
+      overscroll-behavior: none;
     }
     .cb-main-shell, main, .page-pane {
-      -webkit-overflow-scrolling: touch;
       overflow: visible !important;
       max-height: none !important;
       height: auto !important;
-      touch-action: pan-y pinch-zoom;
-    }
-    /* Scroll-lock: NEVER use touch-action:none on document (breaks Android page scroll permanently).
-       Background freeze uses position:fixed + saved scrollY in JS instead. */
-    html.cb-scroll-lock,
-    html.cb-scroll-lock body,
-    body.cb-scroll-lock {
-      overflow: hidden !important;
-      overscroll-behavior-y: none;
-    }
-    /* Legacy class aliases → same lock */
-    html.modal-open, body.modal-open, body.overflow-hidden {
-      overflow: hidden !important;
-    }
-    /* Document must always accept vertical pan when not intentionally frozen */
-    html, body {
-      touch-action: pan-y pinch-zoom;
-    }
-    html.cb-scroll-lock body.cb-body-frozen {
-      /* width/position applied inline by lockPageScroll */
-      left: 0;
-      right: 0;
     }
     @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto !important; }
+      html, #app-scroll { scroll-behavior: auto !important; }
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
@@ -192,7 +183,6 @@
       }
       #cb-boot-splash .cb-boot-bar > i { animation: none !important; }
     }
-    /* Browser-level list virtualisation hints (long Records / Assets grids) */
     #records-list > *,
     #grid-banks > *,
     #grid-wallets > *,
@@ -201,10 +191,7 @@
       content-visibility: auto;
       contain-intrinsic-size: auto 72px;
     }
-    
-    
-    
-    
+
     /* Dashboard member chips */
     #dash-member-chips .dash-mem-chip {
       display: flex; flex-direction: column; align-items: center; gap: 0.2rem;
@@ -1134,7 +1121,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen bg-cb-bg antialiased selection:bg-cb-secondary selection:text-cb-text">
+<body class="bg-cb-bg antialiased selection:bg-cb-secondary selection:text-cb-text">
   <div id="cb-boot-splash" aria-live="polite" aria-busy="true"><div class="cb-boot-mark"><span>🐱</span></div><div class="cb-boot-title">貓管家 CatButler</div><div class="cb-boot-sub">Loading…</div><div class="cb-boot-bar"><i></i></div></div>
   <script>
     // Failsafe: never leave the user on Loading if the main script errors
@@ -1240,6 +1227,8 @@
     </div>
   </div>
 
+  <!-- App page scroller (only vertical scroll surface for main UI) -->
+  <div id="app-scroll">
   <!-- Main Layout -->
   <div class="min-h-full flex flex-col md:flex-row">
     <!-- Tablet / Desktop Floating Left Dock (vertically centered, iOS glass style) -->
@@ -1868,7 +1857,7 @@
     </footer>
 </main>
     </div>
-
+  </div><!-- /#app-scroll -->
     <!-- Mobile Floating Nav — iOS glass style -->
     <nav id="mobile-floating-nav" class="md:hidden fixed z-40 left-2 right-2 flex items-center justify-around gap-0.5 px-1.5 py-1.5 rounded-[1.75rem]" style="bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));">
       <button type="button" id="btn-add-tx-mobile" class="flex flex-col items-center justify-center w-11 h-11 rounded-2xl bg-jp-terracotta text-white shadow-md active:scale-95 transition-transform flex-shrink-0" aria-label="Add Record">
@@ -3098,7 +3087,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.31';
+    const APP_VERSION = 'CatButler-6.0.32';
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -5383,28 +5372,19 @@
       return false;
     }
 
+    function getAppScrollEl() {
+      return document.getElementById('app-scroll');
+    }
+
     function lockPageScroll() {
       try {
-        const html = document.documentElement;
-        const body = document.body;
-        html.classList.add('cb-scroll-lock', 'modal-open');
-        body.classList.add('cb-scroll-lock', 'modal-open', 'overflow-hidden', 'cb-body-frozen');
-        // Freeze background without touch-action:none (Android-safe)
-        if (body.dataset.cbScrollFrozen !== '1') {
-          const y = window.scrollY || window.pageYOffset || 0;
-          body.dataset.cbScrollY = String(y);
-          body.dataset.cbScrollFrozen = '1';
-          body.style.position = 'fixed';
-          body.style.top = '-' + y + 'px';
-          body.style.left = '0';
-          body.style.right = '0';
-          body.style.width = '100%';
+        const sc = getAppScrollEl();
+        document.documentElement.classList.add('cb-scroll-lock', 'modal-open');
+        document.body.classList.add('cb-scroll-lock', 'modal-open', 'overflow-hidden');
+        if (sc) {
+          sc.dataset.cbScrollY = String(sc.scrollTop || 0);
+          sc.classList.add('cb-scroll-locked');
         }
-        html.style.overflow = 'hidden';
-        body.style.overflow = 'hidden';
-        // Explicitly keep touch pan enabled so sheets + recovery always work
-        html.style.touchAction = 'pan-y pinch-zoom';
-        body.style.touchAction = 'pan-y pinch-zoom';
       } catch (_) {}
     }
 
@@ -5412,24 +5392,28 @@
     function unlockPageScroll(force) {
       try {
         if (!force && anyModalOpen()) return;
-        const html = document.documentElement;
-        const body = document.body;
-        html.classList.remove('cb-scroll-lock', 'modal-open');
-        body.classList.remove('cb-scroll-lock', 'modal-open', 'overflow-hidden', 'cb-body-frozen');
-        const y = parseInt(body.dataset.cbScrollY || '0', 10) || 0;
-        body.dataset.cbScrollFrozen = '';
-        body.dataset.cbScrollY = '';
-        // Wipe every inline trap style that Android Chrome can leave behind
-        ['overflow', 'overflowX', 'overflowY', 'touchAction', 'position', 'top', 'left', 'right', 'width', 'height', 'maxHeight'].forEach(prop => {
-          try { html.style[prop] = ''; } catch (_) {}
-          try { body.style[prop] = ''; } catch (_) {}
-        });
-        html.style.touchAction = 'pan-y pinch-zoom';
-        body.style.touchAction = 'pan-y pinch-zoom';
-        // Restore scroll position after unfreezing
-        if (y > 0) {
+        const sc = getAppScrollEl();
+        document.documentElement.classList.remove('cb-scroll-lock', 'modal-open');
+        document.body.classList.remove('cb-scroll-lock', 'modal-open', 'overflow-hidden', 'cb-body-frozen');
+        // Clear any leftover document-level trap styles from older builds
+        const wipe = (el) => {
+          if (!el || !el.style) return;
+          ['overflow', 'overflowX', 'overflowY', 'touchAction', 'position', 'top', 'left', 'right', 'width', 'height', 'maxHeight'].forEach(p => {
+            try { el.style[p] = ''; } catch (_) {}
+          });
+        };
+        wipe(document.documentElement);
+        wipe(document.body);
+        document.body.dataset.cbScrollFrozen = '';
+        document.body.dataset.cbScrollY = '';
+        if (sc) {
+          sc.classList.remove('cb-scroll-locked');
+          sc.style.overflow = '';
+          sc.style.touchAction = '';
+          const y = parseInt(sc.dataset.cbScrollY || '0', 10) || 0;
+          sc.dataset.cbScrollY = '';
           requestAnimationFrame(() => {
-            try { window.scrollTo(0, y); } catch (_) {}
+            try { sc.scrollTop = y; } catch (_) {}
           });
         }
       } catch (_) {}
@@ -5447,21 +5431,14 @@
     let _scrollLockWarnAt = 0;
     function auditPageScrollLock() {
       try {
-        const body = document.body;
-        const html = document.documentElement;
-        const locked = html.classList.contains('cb-scroll-lock')
-          || body.classList.contains('cb-scroll-lock')
-          || body.classList.contains('modal-open')
-          || html.classList.contains('modal-open')
-          || body.classList.contains('overflow-hidden')
-          || body.classList.contains('cb-body-frozen')
-          || body.dataset.cbScrollFrozen === '1'
-          || body.style.overflow === 'hidden'
-          || html.style.overflow === 'hidden'
-          || body.style.touchAction === 'none'
-          || html.style.touchAction === 'none'
-          || body.style.position === 'fixed'
-          || html.style.position === 'fixed';
+        const sc = getAppScrollEl();
+        const locked = (sc && sc.classList.contains('cb-scroll-locked'))
+          || document.documentElement.classList.contains('cb-scroll-lock')
+          || document.body.classList.contains('cb-scroll-lock')
+          || document.body.classList.contains('modal-open')
+          || document.documentElement.classList.contains('modal-open')
+          || document.body.style.position === 'fixed'
+          || document.body.style.overflow === 'hidden';
         if (locked && !anyModalOpen()) {
           unlockPageScroll(true);
           const now = Date.now();
@@ -5470,10 +5447,11 @@
             console.warn('[CatButler] scroll-lock was stuck with no open modal — auto-unlocked');
           }
         }
-        // Always keep document touch-action pan-capable (never leave none stuck)
-        if (!anyModalOpen()) {
-          if (html.style.touchAction === 'none') html.style.touchAction = 'pan-y pinch-zoom';
-          if (body.style.touchAction === 'none') body.style.touchAction = 'pan-y pinch-zoom';
+        // Hard guarantee: app scroller must scroll when no modal is open
+        if (sc && !anyModalOpen()) {
+          sc.classList.remove('cb-scroll-locked');
+          sc.style.overflow = '';
+          sc.style.touchAction = 'pan-y pinch-zoom';
         }
       } catch (_) {}
     }
@@ -5485,26 +5463,27 @@
       window.__cbScrollDiag = function cbScrollDiag() {
         const html = document.documentElement;
         const body = document.body;
+        const sc = document.getElementById('app-scroll');
         const info = {
-          ua: _ua,
-          isAndroid: _isAndroid,
-          scrollY: window.scrollY || window.pageYOffset || 0,
-          docScrollHeight: html.scrollHeight,
-          innerHeight: window.innerHeight,
-          canScroll: html.scrollHeight > (window.innerHeight + 8),
-          htmlOverflow: html.style.overflow || getComputedStyle(html).overflow,
-          bodyOverflow: body.style.overflow || getComputedStyle(body).overflow,
-          htmlTouchAction: html.style.touchAction || getComputedStyle(html).touchAction,
-          bodyTouchAction: body.style.touchAction || getComputedStyle(body).touchAction,
-          classes: {
-            html: html.className,
-            body: body.className
-          },
+          architecture: 'app-scroll',
+          ua: navigator.userAgent || '',
+          isAndroid: /Android/i.test(navigator.userAgent || ''),
+          windowScrollY: window.scrollY || window.pageYOffset || 0,
+          appScrollTop: sc ? sc.scrollTop : null,
+          appScrollHeight: sc ? sc.scrollHeight : null,
+          appClientHeight: sc ? sc.clientHeight : null,
+          canScroll: sc ? (sc.scrollHeight > sc.clientHeight + 8) : false,
+          appOverflow: sc ? getComputedStyle(sc).overflowY : null,
+          appLocked: sc ? sc.classList.contains('cb-scroll-locked') : null,
+          htmlOverflow: getComputedStyle(html).overflow,
+          bodyOverflow: getComputedStyle(body).overflow,
+          classes: { html: html.className, body: body.className, app: sc ? sc.className : null },
           anyModalOpen: anyModalOpen(),
-          openModals: [...document.querySelectorAll('[data-cb-modal="1"]')]
-            .filter(el => isOverlayOpen(el))
-            .map(el => el.id)
+          openModals: [...document.querySelectorAll('[data-cb-modal="1"]')].filter(el => isOverlayOpen(el)).map(el => el.id)
         };
+        console.info('[CatButler] scroll diag', info);
+        return info;
+      };
         console.info('[CatButler] scroll diag', info);
         return info;
       };
@@ -5531,11 +5510,11 @@
       if (_isAndroid) {
         document.addEventListener('touchstart', () => {
           try {
-            const locked = document.documentElement.classList.contains('cb-scroll-lock')
+            const sc = getAppScrollEl();
+            const locked = (sc && sc.classList.contains('cb-scroll-locked'))
+              || document.documentElement.classList.contains('cb-scroll-lock')
               || document.body.classList.contains('cb-scroll-lock')
-              || document.body.style.overflow === 'hidden'
-              || document.documentElement.style.overflow === 'hidden'
-              || document.body.style.touchAction === 'none';
+              || document.body.style.position === 'fixed';
             if (locked && !anyModalOpen()) {
               unlockPageScroll(true);
               console.warn('[CatButler] Android touch recovery: cleared stuck scroll-lock');
