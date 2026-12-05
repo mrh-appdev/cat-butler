@@ -1,0 +1,37 @@
+FamCare Non-Commercial Personal-Use Licence
+Copyright (c) 2026 Mr H
+
+Permission is granted to any person obtaining a copy of this software
+(the "Software") to use, copy, and modify the Software **for personal,
+non-commercial, non-clinical record-keeping only**, subject to the
+following conditions:
+
+1. Non-commercial use only  
+   You may not sell, rent, licence, or otherwise commercially exploit
+   the Software, or use it as a product, service, or feature offered
+   for payment or business advantage.
+
+2. Not a medical device or health product  
+   The Software is a personal illness / care **logbook** only. It is
+   not a medical device, not a diagnostic or therapeutic product, and
+   not intended for professional clinical use. It does not provide
+   medical advice. Always seek qualified healthcare professionals for
+   health decisions.
+
+3. Attribution  
+   Redistributions of the source or substantial portions must retain
+   this copyright notice and licence text, and must not imply
+   endorsement by Mr H.
+
+4. No warranty  
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY
+   CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM USE OF THE SOFTWARE.
+
+5. Third-party components  
+   Libraries under vendor/ (React, React DOM, Tailwind CSS) remain
+   under their own MIT licences. See THIRD_PARTY_NOTICES.md. Those
+   MIT terms are not changed by this licence.
+
+Public hosting on GitHub for personal non-commercial use is allowed
+under this licence.

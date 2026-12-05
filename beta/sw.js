@@ -1,118 +1,136 @@
-const CACHE_NAME = 'catbutler-v6.0.34';
-const APP_SHELL = [
+/* FamCare Service Worker v4.11.0 — network-first shell, reliable updates */
+const CACHE = 'famcare-v4.11.0';
+const LOCAL_CORE = [
   './',
   './index.html',
   './manifest.json',
-  './version.json',
-  './tailwind.min.js',
-  './icons/favicon-32.png',
-  './icons/favicon-64.png',
-  './icons/apple-touch-icon.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-512-maskable.png',
-  './images/trip-default-cover.jpg'
+  './app.js',
+  './sw.js',
+  './favicon.png',
+  './icon-32.png',
+  './icon-48.png',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-192-maskable.png',
+  './icon-512-maskable.png',
+  './apple-touch-icon.png',
+  './vendor/react.production.min.js',
+  './vendor/react-dom.production.min.js',
+  './vendor/tailwindcss.js',
+  './wm-childcare.png',
+  './wm-illness.png',
+  './wm-medicine.png'
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.all(
-        APP_SHELL.map((url) =>
-          cache.add(new Request(url, { cache: 'reload' })).catch((err) => {
-            console.warn('SW cache miss on install:', url, err);
-            return null;
-          })
-        )
-      )
-    )
-  );
   self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE).then(async (cache) => {
+      for (const url of LOCAL_CORE) {
+        try { await cache.add(url); } catch (e) {}
+      }
+    })
+  );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.map((k) => k === CACHE_NAME ? null : caches.delete(k)))
-    ).then(() => self.clients.claim()).then(() => {
-      return self.clients.matchAll({ type: 'window' }).then((clients) => {
-        clients.forEach((c) => c.postMessage({ type: 'CB_SW_ACTIVATED', version: CACHE_NAME }));
-      });
-    })
+      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
+  const data = event.data || {};
+  if (data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (data.type === 'CLEAR_ALL_CACHES') {
+    event.waitUntil(
+      caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+    );
   }
 });
 
-/** Prefer cached shell immediately; refresh from network in background when online. */
-function staleWhileRevalidate(req, cacheKey) {
-  return caches.open(CACHE_NAME).then(async (cache) => {
-    const cached = await cache.match(cacheKey || req);
-    const networkPromise = fetch(req)
-      .then((res) => {
-        if (res && res.ok) {
-          cache.put(cacheKey || req, res.clone()).catch(() => {});
-        }
-        return res;
-      })
-      .catch(() => null);
-    if (cached) {
-      networkPromise.catch(() => {});
-      return cached;
-    }
-    const net = await networkPromise;
-    if (net) return net;
-    return new Response(
-      '<!DOCTYPE html><html><body style="font-family:system-ui;padding:2rem;text-align:center;background:#FAF7F2;color:#3D3632"><h1>CatButler</h1><p>Offline — open once online to cache the app, then it will start instantly.</p></body></html>',
-      { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-    );
-  });
+function shellName(url) {
+  const name = (url.pathname || '').split('/').pop() || '';
+  return (
+    name === '' ||
+    name === 'index.html' ||
+    name === 'app.js' ||
+    name === 'sw.js' ||
+    name === 'manifest.json' ||
+    url.pathname.endsWith('/')
+  );
 }
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
+
   const url = new URL(req.url);
-
-  if (url.searchParams.has('_cb') || url.searchParams.has('v')) return;
-
-  if (url.pathname.endsWith('/version.json') || url.pathname === '/version.json') {
-    event.respondWith(
-      fetch(req, { cache: 'no-store' })
-        .then((res) => res)
-        .catch(async () => {
-          const cached = await caches.match('./version.json');
-          return cached || new Response('{"version":"offline"}', {
-            headers: { 'Content-Type': 'application/json' }
-          });
-        })
-    );
+  if (url.origin !== self.location.origin) {
+    event.respondWith(fetch(req).catch(() => new Response('', { status: 503 })));
     return;
   }
 
-  if (url.origin !== self.location.origin) return;
+  const navigate = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
+  const isShell = navigate || shellName(url);
 
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/' || url.pathname.endsWith('/')) {
-    event.respondWith(staleWhileRevalidate(req, './index.html'));
+  // App shell: always try network first (ignore query string for cache key of app.js)
+  if (isShell) {
+    event.respondWith((async () => {
+      try {
+        const net = await fetch(req, { cache: 'no-store' });
+        if (net && net.ok) {
+          const cache = await caches.open(CACHE);
+          // Store under both the request URL and clean path for offline
+          try { await cache.put(req, net.clone()); } catch (_) {}
+          if (url.pathname.endsWith('app.js') || url.pathname.endsWith('/app.js')) {
+            try {
+              const clean = new Request(new URL('app.js', self.registration.scope).href, { credentials: 'same-origin' });
+              await cache.put(clean, net.clone());
+            } catch (_) {}
+          }
+          if (navigate || url.pathname.endsWith('index.html') || url.pathname.endsWith('/')) {
+            try {
+              const cleanIdx = new Request(new URL('index.html', self.registration.scope).href, { credentials: 'same-origin' });
+              await cache.put(cleanIdx, net.clone());
+              await cache.put(new Request(self.registration.scope), net.clone());
+            } catch (_) {}
+          }
+          return net;
+        }
+      } catch (_) {}
+      // Offline fallback
+      const cached = await caches.match(req);
+      if (cached) return cached;
+      if (url.pathname.endsWith('app.js')) {
+        const c = await caches.match('./app.js') || await caches.match(new URL('app.js', self.registration.scope).href);
+        if (c) return c;
+      }
+      if (navigate) {
+        const c = await caches.match('./index.html') || await caches.match(self.registration.scope);
+        if (c) return c;
+      }
+      return new Response('Offline', { status: 503, statusText: 'Offline' });
+    })());
     return;
   }
 
+  // Static assets: cache-first + background refresh
   event.respondWith(
     caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => cached || Response.error());
-      return cached || networkFetch;
+      const refresh = fetch(req).then((res) => {
+        if (res && res.ok) {
+          caches.open(CACHE).then((c) => c.put(req, res.clone())).catch(() => {});
+        }
+        return res;
+      }).catch(() => null);
+      if (cached) {
+        refresh.catch(() => {});
+        return cached;
+      }
+      return refresh.then((res) => res || new Response('Offline', { status: 503 }));
     })
   );
 });
