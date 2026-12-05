@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.0.32",
-  "notes": "v6.0.32: permanent cross-platform scroll rewrite — document never scrolls; dedicated #app-scroll container (Android Chrome/Firefox, iOS Safari, desktop).",
-  "notesZh": "v6.0.32：永久跨平台捲動重寫 — 文件本身不捲動；改用專用 #app-scroll 容器（Android Chrome/Firefox、iOS Safari、桌面）。"
+  "version": "CatButler-5.3.36",
+  "notes": "v5.3.36: Calculator — removed ( button.",
+  "notesZh": "v5.3.36：計算機移除「(」鍵。"
 }
