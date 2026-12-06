@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.0.34",
-  "notes": "v6.0.34: trip/project hero controls clear status-bar safe-area; stronger frosted buttons + top scrim so Back/Edit stay visible on cover photos.",
-  "notesZh": "v6.0.34：旅程／專案封面頂部按鈕避開狀態列 safe-area；強化毛玻璃按鈕與頂部遮罩，確保返回／編輯在封面圖上清晰可見。"
+  "version": "CatButler-6.0.37",
+  "notes": "v6.0.37: Remaining gap fixes — strict isNil, network-first SW HTML, SW update on focus, use strict.",
+  "notesZh": "v6.0.37：剩餘差距修復 — 嚴格 isNil、HTML 網路優先 SW、聚焦時檢查更新、use strict。"
 }

@@ -25,13 +25,23 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="6.0.34">
+  <meta name="cb-build" content="6.0.37">
 
   <!-- Fast offline boot: register SW early + instant splash -->
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function () {});
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+          try { reg.update(); } catch (e) {}
+        }).catch(function () {});
+      });
+      // Re-check for a new SW when the app becomes visible (reduces stale cache risk)
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && navigator.serviceWorker.getRegistration) {
+          navigator.serviceWorker.getRegistration('./sw.js').then(function (reg) {
+            if (reg) try { reg.update(); } catch (e) {}
+          }).catch(function () {});
+        }
       });
     }
   </script>
@@ -131,16 +141,24 @@
        Document (html/body) never scrolls. All page scroll happens inside #app-scroll.
        Modals are position:fixed siblings outside #app-scroll.
     ========== */
+    /* Cross-platform shell: document does not scroll; #app-scroll is the only page scroller.
+       Avoid 100dvh-only sizing (unstable on Android Chrome/Firefox URL bar resize). */
     html, body {
       height: 100%;
-      height: 100dvh;
-      max-height: 100dvh;
+      max-height: 100%;
       margin: 0;
       padding: 0;
       overflow: hidden;
       overscroll-behavior: none;
       -webkit-text-size-adjust: 100%;
-      touch-action: manipulation;
+      text-size-adjust: 100%;
+      touch-action: auto; /* do not block child pan-y on Android WebView/Firefox */
+    }
+    @supports (height: 100dvh) {
+      html, body {
+        height: 100dvh;
+        max-height: 100dvh;
+      }
     }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -152,21 +170,27 @@
     }
     #app-scroll {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       z-index: 0;
+      box-sizing: border-box;
       overflow-x: hidden;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
       touch-action: pan-y pinch-zoom;
-      height: 100%;
-      height: 100dvh;
-      max-height: 100dvh;
+      /* Fill viewport without relying solely on 100dvh */
+      height: auto;
+      max-height: none;
       background: #FAF7F2;
+      /* iOS/Android safe areas: padding handled by header/footer utilities */
     }
     #app-scroll.cb-scroll-locked {
       overflow: hidden !important;
       overscroll-behavior: none;
+      touch-action: none;
     }
     .cb-main-shell, main, .page-pane {
       overflow: visible !important;
@@ -2174,7 +2198,8 @@
             <div id="ad-type-label" class="text-[11px] text-jp-muted font-semibold">Type</div>
             <div id="ad-member-name" class="hidden">Member</div>
           </div>
-          <div class="flex gap-1.5 flex-shrink-0">
+          <div class="flex gap-1.5 flex-shrink-0 flex-wrap justify-end">
+            <button type="button" id="ad-btn-reconcile" class="btn-modal-secondary">Reconcile</button>
             <button type="button" id="ad-btn-edit" class="btn-modal-secondary">Edit</button>
             <button type="button" id="ad-btn-delete" class="btn-modal-danger">Delete</button>
           </div>
@@ -2222,6 +2247,44 @@
         <div id="ad-edit-actions" class="hidden flex gap-2">
           <button type="button" id="ad-btn-cancel-edit" class="flex-1 py-2.5 rounded-xl border border-jp-border text-xs font-semibold text-jp-muted">Cancel</button>
           <button type="button" id="ad-btn-save" class="btn-modal-primary flex-1">Save</button>
+        </div>
+
+        <!-- Last reconcile glance -->
+        <p id="ad-last-reconcile" class="hidden text-[11px] text-jp-muted leading-snug"></p>
+
+        <!-- Reconcile panel -->
+        <div id="ad-reconcile-panel" class="hidden space-y-3 rounded-2xl border border-jp-border bg-[#FAF7F2] p-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 id="ad-recon-title" class="text-sm font-bold text-jp-text">Reconcile with statement</h4>
+              <p id="ad-recon-sub" class="text-[11px] text-jp-muted mt-0.5">Compare book balance to your bank or card statement, then align them.</p>
+            </div>
+            <button type="button" id="ad-recon-cancel" class="text-xs font-semibold text-jp-muted px-2 py-1 rounded-lg hover:bg-white">Close</button>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <div id="lbl-ad-recon-book" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-0.5">Book balance</div>
+              <div id="ad-recon-book" class="text-sm font-extrabold text-jp-text">—</div>
+            </div>
+            <div>
+              <label for="ad-recon-statement" id="lbl-ad-recon-statement" class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-0.5">Statement balance</label>
+              <input type="text" inputmode="decimal" data-money="1" data-allow-negative="1" id="ad-recon-statement" class="w-full px-3 py-2 bg-white border border-jp-border rounded-xl text-sm font-extrabold text-jp-text" placeholder="0.00" autocomplete="off" />
+            </div>
+          </div>
+          <div>
+            <label for="ad-recon-date" id="lbl-ad-recon-date" class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-0.5">As of date</label>
+            <input type="date" id="ad-recon-date" class="w-full px-3 py-2 bg-white border border-jp-border rounded-xl text-sm font-semibold" />
+          </div>
+          <div class="flex items-center justify-between gap-2 rounded-xl bg-white border border-jp-border px-3 py-2.5">
+            <span id="lbl-ad-recon-diff" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted">Difference</span>
+            <span id="ad-recon-diff" class="text-sm font-extrabold text-jp-text">—</span>
+          </div>
+          <label class="flex items-start gap-2 text-xs text-jp-text cursor-pointer">
+            <input type="checkbox" id="ad-recon-create-tx" class="mt-0.5" checked />
+            <span id="lbl-ad-recon-create-tx">Create adjustment record (recommended for a clear audit trail)</span>
+          </label>
+          <p id="ad-recon-hint" class="text-[10px] text-jp-muted leading-snug">If unchecked, only the book balance is updated to match the statement.</p>
+          <button type="button" id="ad-recon-apply" class="btn-modal-primary w-full">Apply reconciliation</button>
         </div>
 
         <!-- Divider -->
@@ -3115,10 +3178,21 @@
 
   <script>
   (() => {
+    'use strict';
+
+    /** Nullish check without loose == (standards-friendly). */
+    function isNil(v) { return v === null || v === undefined; }
+
+    /** Assign HTML only to elements; callers must pass pre-escaped / trusted strings. */
+    function setHtml(el, htmlStr) {
+      if (!el) return;
+      el.innerHTML = isNil(htmlStr) ? '' : String(htmlStr);
+    }
+
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.34';
+    const APP_VERSION = 'CatButler-6.0.37';
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -3305,6 +3379,24 @@
         sharedOwnership: 'Shared (Household)',
         sharedOwnershipHint: 'Visible to all members when filtering accounts',
         accountDetail: 'Account Detail',
+        reconcile: 'Reconcile',
+        reconcileTitle: 'Reconcile with statement',
+        reconcileSub: 'Compare book balance to your bank or card statement, then align them.',
+        reconcileBook: 'Book balance',
+        reconcileStatement: 'Statement balance',
+        reconcileAsOf: 'As of date',
+        reconcileDiff: 'Difference',
+        reconcileCreateTx: 'Create adjustment record (recommended for a clear audit trail)',
+        reconcileHint: 'If unchecked, only the book balance is updated to match the statement.',
+        reconcileApply: 'Apply reconciliation',
+        reconcileClose: 'Close',
+        reconcileMatched: 'Already matches the statement',
+        reconcileDone: 'Reconciled',
+        reconcileNeedAmount: 'Enter the statement balance',
+        reconcileAdjustNote: 'Reconciliation adjustment',
+        reconcileLast: 'Last reconciled',
+        catAdjustIn: 'Reconcile +',
+        catAdjustOut: 'Reconcile −',
         tapForDetails: 'Tap for details',
         dueDay: 'Due',
         linkedAccounts: 'Linked accounts',
@@ -3788,6 +3880,24 @@
         sharedOwnership: '共用（家庭）',
         sharedOwnershipHint: '篩選戶口時對所有成員可見',
         accountDetail: '戶口詳情',
+        reconcile: '對帳',
+        reconcileTitle: '與結單對帳',
+        reconcileSub: '將帳簿結餘與銀行或信用卡結單比對，並對齊差額。',
+        reconcileBook: '帳簿結餘',
+        reconcileStatement: '結單結餘',
+        reconcileAsOf: '結單日期',
+        reconcileDiff: '差額',
+        reconcileCreateTx: '建立調整紀錄（建議，方便日後查核）',
+        reconcileHint: '若不勾選，只會把帳簿結餘改為與結單一致。',
+        reconcileApply: '套用對帳',
+        reconcileClose: '關閉',
+        reconcileMatched: '已與結單一致',
+        reconcileDone: '已對帳',
+        reconcileNeedAmount: '請輸入結單結餘',
+        reconcileAdjustNote: '對帳調整',
+        reconcileLast: '上次對帳',
+        catAdjustIn: '對帳調增',
+        catAdjustOut: '對帳調減',
         tapForDetails: '點擊查看詳情',
         dueDay: '到期日',
         linkedAccounts: '連結戶口',
@@ -3962,6 +4072,7 @@
       const tm = (tx && tx.time) ? String(tx.time) : '--:--';
       return `${d} ${tm}`;
     }
+    /** Escape text for safe interpolation into HTML templates. */
     function escHtml(str) {
       return String(str ?? '').replace(/[&<>"']/g, ch => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -4275,7 +4386,7 @@
       groups.forEach(g => {
         const items = state.accounts
           .filter(a => (a.kind || 'BANK') === g.kind)
-          .filter(a => memberFilter == null ? true : accountVisibleForMembers(a, memberFilter))
+          .filter(a => isNil(memberFilter) ? true : accountVisibleForMembers(a, memberFilter))
           .sort((a, b) => compareAlpha(a.name, b.name));
         if (!items.length) return;
         const og = document.createElement('optgroup');
@@ -4318,10 +4429,10 @@
       if (!u.filterYear) u.filterYear = String(new Date().getFullYear());
       if (!u.filterDay) u.filterDay = localDateStr();
       if (u.period !== 'day' && u.period !== 'month' && u.period !== 'year') u.period = 'day';
-      if (u.filterMember == null) u.filterMember = 'ALL';
-      if (u.filterType == null) u.filterType = 'ALL';
-      if (u.filterTrip == null) u.filterTrip = 'ALL';
-      if (u.filterCategory == null) u.filterCategory = 'ALL';
+      if (isNil(u.filterMember)) u.filterMember = 'ALL';
+      if (isNil(u.filterType)) u.filterType = 'ALL';
+      if (isNil(u.filterTrip)) u.filterTrip = 'ALL';
+      if (isNil(u.filterCategory)) u.filterCategory = 'ALL';
       if (!u.recordsPage) u.recordsPage = 1;
       if (!u.recordsPageSize) u.recordsPageSize = 20;
       if (!u.dashMember) u.dashMember = 'ALL';
@@ -4594,14 +4705,14 @@
       (state.trips || []).forEach(tr => {
         const ns = normalizeTripStatus(tr.status);
         if (tr.status !== ns) { tr.status = ns; changed = true; }
-        if (tr.locked == null) { tr.locked = tr.status === 'archived'; changed = true; }
+        if (isNil(tr.locked)) { tr.locked = tr.status === 'archived'; changed = true; }
         if (!Array.isArray(tr.guests)) { tr.guests = []; changed = true; }
         if (!Array.isArray(tr.memberIds)) { tr.memberIds = []; changed = true; }
       });
       (state.transactions || []).forEach(tx => {
-        if (tx.excludeFromTripSplit == null) { tx.excludeFromTripSplit = false; }
-        if (tx.tripPaidBy == null) tx.tripPaidBy = null;
-        if (tx.tripSplitIds == null) tx.tripSplitIds = null;
+        if (isNil(tx.excludeFromTripSplit)) { tx.excludeFromTripSplit = false; }
+        if (isNil(tx.tripPaidBy)) tx.tripPaidBy = null;
+        if (isNil(tx.tripSplitIds)) tx.tripSplitIds = null;
       });
       if (changed) saveState();
     }
@@ -4624,7 +4735,7 @@
       if (!p) return p;
       if (!p.emoji) p.emoji = '📁';
       if (!p.coverColor) p.coverColor = pickProjectCoverColor(p.id || p.name);
-      if (p.coverImage == null) p.coverImage = '';
+      if (isNil(p.coverImage)) p.coverImage = '';
       if (!p.coverPosition) p.coverPosition = '50% 50%';
       if (!Array.isArray(p.memberIds)) p.memberIds = p.memberId ? [p.memberId] : [];
       return p;
@@ -5075,7 +5186,7 @@
       const paid = {};
       const share = {};
       let spent = 0;
-      const ensure = (k) => { if (paid[k] == null) paid[k] = 0; if (share[k] == null) share[k] = 0; };
+      const ensure = (k) => { if (isNil(paid[k])) paid[k] = 0; if (isNil(share[k])) share[k] = 0; };
       getTripDefaultSplitKeys(tr).forEach(ensure);
       txs.forEach(tx => {
         const hkd = convertToHKD(tx.amount, tx.currency || tr.currency, tr.id);
@@ -5439,12 +5550,24 @@
         document.body.dataset.cbScrollY = '';
         if (sc) {
           sc.classList.remove('cb-scroll-locked');
-          sc.style.overflow = '';
-          sc.style.touchAction = '';
+          // Clear inline traps so stylesheet rules (#app-scroll overflow-y: auto) apply again
+          try {
+            sc.style.overflow = '';
+            sc.style.overflowY = '';
+            sc.style.overflowX = '';
+            sc.style.touchAction = '';
+            sc.style.height = '';
+            sc.style.maxHeight = '';
+            sc.style.position = '';
+          } catch (_) {}
           const y = parseInt(sc.dataset.cbScrollY || '0', 10) || 0;
           sc.dataset.cbScrollY = '';
           requestAnimationFrame(() => {
-            try { sc.scrollTop = y; } catch (_) {}
+            try {
+              sc.scrollTop = y;
+              // Android Firefox: force reflow so overflow-y:auto takes effect after lock
+              void sc.offsetHeight;
+            } catch (_) {}
           });
         }
       } catch (_) {}
@@ -8148,7 +8271,11 @@
 
       // Recent 10 txns related to this account
       const related = state.transactions
-        .filter(tx => tx.accountId === id || tx.fromId === id || tx.toId === id)
+        .filter(tx =>
+          tx.accountId === id ||
+          tx.fromAccountId === id || tx.toAccountId === id ||
+          tx.fromId === id || tx.toId === id /* legacy field names */
+        )
         .sort(compareTxDesc)
         .slice(0, 10);
       const listEl = document.getElementById('ad-recent-list');
@@ -8172,11 +8299,14 @@
         });
       }
 
+      refreshAdLastReconcile(acc);
+      setReconcilePanelOpen(false);
       showModal('modal-asset-detail');
     }
 
     function setAssetDetailEditMode(on) {
       _adEditing = !!on;
+      if (on) try { setReconcilePanelOpen(false); } catch (_) {}
       const show = (id, visible) => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden', !visible);
@@ -8211,6 +8341,154 @@
         };
         memberChips('ad-owners-chips', adOwners, toggle);
       }
+    }
+
+
+    function ensureAdjustCategory(type) {
+      const isIn = type === 'INCOME';
+      const id = isIn ? 'cat_adjust_in' : 'cat_adjust_out';
+      let c = (state.categories || []).find(x => x.id === id);
+      if (!c) {
+        c = {
+          id,
+          type: isIn ? 'INCOME' : 'EXPENSE',
+          name: t(isIn ? 'catAdjustIn' : 'catAdjustOut'),
+          icon: '⚖️',
+          budget: 0,
+          system: true
+        };
+        state.categories.push(c);
+      } else {
+        c.name = t(isIn ? 'catAdjustIn' : 'catAdjustOut');
+        c.type = isIn ? 'INCOME' : 'EXPENSE';
+      }
+      return id;
+    }
+
+    function updateReconcileDiff() {
+      const acc = state.accounts.find(a => a.id === _adCurrentId);
+      if (!acc) return;
+      const book = Number(acc.balance) || 0;
+      const raw = document.getElementById('ad-recon-statement')?.value;
+      const stmt = parseMoneyInput(raw);
+      const diffEl = document.getElementById('ad-recon-diff');
+      if (!diffEl) return;
+      if (raw === '' || isNil(raw) || isNaN(stmt)) {
+        diffEl.textContent = '—';
+        diffEl.className = 'text-sm font-extrabold text-jp-muted';
+        return;
+      }
+      const diff = roundMoney(stmt - book);
+      const cur = acc.currency || state.baseCurrency || 'HKD';
+      const sign = diff > 0 ? '+' : '';
+      diffEl.textContent = sign + formatMoney(diff, cur);
+      diffEl.className = 'text-sm font-extrabold ' + (diff === 0 ? 'text-jp-sage' : (diff > 0 ? 'text-jp-sage' : 'text-rose-600'));
+    }
+
+    function setReconcilePanelOpen(on) {
+      const panel = document.getElementById('ad-reconcile-panel');
+      if (!panel) return;
+      panel.classList.toggle('hidden', !on);
+      if (!on) return;
+      const acc = state.accounts.find(a => a.id === _adCurrentId);
+      if (!acc) return;
+      const cur = acc.currency || state.baseCurrency || 'HKD';
+      const bookEl = document.getElementById('ad-recon-book');
+      if (bookEl) bookEl.textContent = formatMoney(acc.balance, cur);
+      const stmt = document.getElementById('ad-recon-statement');
+      if (stmt) stmt.value = formatMoneyInput(Number(acc.balance) || 0);
+      const dateEl = document.getElementById('ad-recon-date');
+      if (dateEl) dateEl.value = localDateStr();
+      const createTx = document.getElementById('ad-recon-create-tx');
+      if (createTx) createTx.checked = true;
+      updateReconcileDiff();
+      try { stmt && stmt.focus(); } catch (_) {}
+    }
+
+    function refreshAdLastReconcile(acc) {
+      const el = document.getElementById('ad-last-reconcile');
+      if (!el || !acc) return;
+      if (acc.lastReconciledAt != null && acc.lastReconciledAt !== '') {
+        const cur = acc.currency || state.baseCurrency || 'HKD';
+        const bal = acc.lastReconciledBalance != null ? formatMoney(acc.lastReconciledBalance, cur) : '—';
+        el.textContent = t('reconcileLast') + ': ' + acc.lastReconciledAt + ' · ' + bal;
+        el.classList.remove('hidden');
+      } else {
+        el.textContent = '';
+        el.classList.add('hidden');
+      }
+    }
+
+    function applyAccountReconcile() {
+      if (!_adCurrentId) return;
+      const acc = state.accounts.find(a => a.id === _adCurrentId);
+      if (!acc) return;
+      const raw = document.getElementById('ad-recon-statement')?.value;
+      if (raw === '' || isNil(raw)) {
+        toast(t('reconcileNeedAmount'), 'error');
+        return;
+      }
+      const statement = parseMoneyInput(raw);
+      if (isNaN(statement)) {
+        toast(state.lang === 'zh' ? '金額無效' : 'Invalid amount', 'error');
+        return;
+      }
+      const book = Number(acc.balance) || 0;
+      const diff = roundMoney(statement - book);
+      const asOf = (document.getElementById('ad-recon-date')?.value || localDateStr());
+      const createTx = !!(document.getElementById('ad-recon-create-tx')?.checked);
+      const cur = acc.currency || state.baseCurrency || 'HKD';
+
+      if (Math.abs(diff) < 0.0005) {
+        acc.lastReconciledAt = asOf;
+        acc.lastReconciledBalance = roundMoney(statement);
+        saveState();
+        setReconcilePanelOpen(false);
+        openAssetDetail(_adCurrentId);
+        toast(t('reconcileMatched'), 'success');
+        return;
+      }
+
+      if (createTx) {
+        // Move book toward statement via a normal balance-affecting txn
+        let type;
+        if (acc.kind === 'CREDIT') {
+          type = diff > 0 ? 'EXPENSE' : 'INCOME'; // higher owed → expense; lower owed → income
+        } else {
+          type = diff > 0 ? 'INCOME' : 'EXPENSE';
+        }
+        const amt = roundMoney(Math.abs(diff));
+        const owners = getAccountMemberIds(acc);
+        const tx = {
+          id: uid('tx'),
+          type,
+          amount: amt,
+          currency: cur,
+          accountId: acc.id,
+          categoryId: ensureAdjustCategory(type),
+          date: asOf,
+          time: (typeof localTimeStr === 'function' ? localTimeStr() : '12:00'),
+          note: t('reconcileAdjustNote') + ' · ' + asOf,
+          memberIds: owners.length ? owners : ['common'],
+          isReconcileAdjust: true
+        };
+        state.transactions.push(tx);
+        try { applyTxBalance(tx, 1); } catch (e) { console.error(e); }
+        // Guard: force exact statement in case of FX/rounding edge cases
+        acc.balance = roundMoney(statement);
+      } else {
+        acc.balance = roundMoney(statement);
+      }
+
+      acc.lastReconciledAt = asOf;
+      acc.lastReconciledBalance = roundMoney(statement);
+      saveState();
+      setReconcilePanelOpen(false);
+      openAssetDetail(_adCurrentId);
+      try { renderAssets(); } catch (_) {}
+      try { if (typeof renderDashboard === 'function') renderDashboard(); } catch (_) {}
+      try { if (typeof renderRecords === 'function') renderRecords(); } catch (_) {}
+      toast(t('reconcileDone'), 'success');
     }
 
     function saveAssetDetail() {
@@ -8678,7 +8956,7 @@
       if (!tr) return tr;
       if (!tr.emoji) tr.emoji = '✈️';
       if (!tr.coverColor) tr.coverColor = pickTripCoverColor(tr.id || tr.name);
-      if (tr.coverImage == null || tr.coverImage === '') tr.coverImage = TRIP_DEFAULT_COVER;
+      if (isNil(tr.coverImage) || tr.coverImage === '') tr.coverImage = TRIP_DEFAULT_COVER;
       if (!tr.coverPosition) tr.coverPosition = '50% 50%';
       return tr;
     }
@@ -10572,6 +10850,20 @@
       // Asset detail modal buttons
       const adEditBtn = document.getElementById('ad-btn-edit');
       if (adEditBtn) adEditBtn.onclick = () => setAssetDetailEditMode(true);
+      const adReconBtn = document.getElementById('ad-btn-reconcile');
+      if (adReconBtn) adReconBtn.onclick = () => {
+        try { setAssetDetailEditMode(false); } catch (_) {}
+        setReconcilePanelOpen(true);
+      };
+      const adReconCancel = document.getElementById('ad-recon-cancel');
+      if (adReconCancel) adReconCancel.onclick = () => setReconcilePanelOpen(false);
+      const adReconApply = document.getElementById('ad-recon-apply');
+      if (adReconApply) adReconApply.onclick = () => applyAccountReconcile();
+      const adReconStmt = document.getElementById('ad-recon-statement');
+      if (adReconStmt) {
+        adReconStmt.addEventListener('input', updateReconcileDiff);
+        adReconStmt.addEventListener('change', updateReconcileDiff);
+      }
       const adCancelBtn = document.getElementById('ad-btn-cancel-edit');
       if (adCancelBtn) adCancelBtn.onclick = () => { setAssetDetailEditMode(false); if (_adCurrentId) openAssetDetail(_adCurrentId); };
       const adSaveBtn = document.getElementById('ad-btn-save');
@@ -12288,6 +12580,17 @@
         'ad-type-label': 'type',
         'ad-member-name': 'member',
         'ad-btn-edit': 'edit',
+        'ad-btn-reconcile': 'reconcile',
+        'ad-recon-title': 'reconcileTitle',
+        'ad-recon-sub': 'reconcileSub',
+        'lbl-ad-recon-book': 'reconcileBook',
+        'lbl-ad-recon-statement': 'reconcileStatement',
+        'lbl-ad-recon-date': 'reconcileAsOf',
+        'lbl-ad-recon-diff': 'reconcileDiff',
+        'lbl-ad-recon-create-tx': 'reconcileCreateTx',
+        'ad-recon-hint': 'reconcileHint',
+        'ad-recon-apply': 'reconcileApply',
+        'ad-recon-cancel': 'reconcileClose',
         'lbl-ad-owners': 'ownersLabel',
         'lbl-ad-owners-hint': 'ownersHint',
         'lbl-ad-balance': 'balanceLabelShort',
@@ -12513,7 +12816,7 @@
           // Ensure FX table has this code as 1 if it is base-like HKD
           if (!state.fxRates) state.fxRates = {};
           if (code === 'HKD') state.fxRates.HKD = 1;
-          else if (state.fxRates[code] == null) state.fxRates[code] = state.fxRates[code] || 1;
+          else if (state.isNil(fxRates[code])) state.fxRates[code] = state.fxRates[code] || 1;
           renderOnboardCurrencyChips();
           try { saveState(); } catch (_) {}
         };
@@ -12959,6 +13262,10 @@
         setTimeout(() => { try { checkForAppUpdate(false); } catch (_) {} }, 1200);
         if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
           navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+            try { reg.update(); } catch (_) {}
+            try {
+              setInterval(() => { try { reg.update(); } catch (_) {} }, 60 * 60 * 1000);
+            } catch (_) {}
             if (reg.waiting) {
               latestRemoteBuild = latestRemoteBuild || { version: 'New', notes: '', notesZh: '' };
               renderUpdateBanner();
