@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.0.38",
-  "notes": "v6.0.38: Multi-currency amounts on Add Record (income/expense/transfer); wallet low-balance alerts with one-tap recharge transfer; HTML/JS standards polish.",
-  "notesZh": "v6.0.38：記帳表單支援多貨幣金額（收支／轉帳）；電子錢包低餘額提醒與一鍵充值轉帳；HTML/JS 標準化微調。"
+  "version": "CatButler-6.0.43",
+  "notes": "v6.0.43: Projects dual-mode — Spending project or Saving plan (Option A: income=contribution, expense=withdrawal). Dashboard/detail progress, wizard type picker, demo Emergency Fund.",
+  "notesZh": "v6.0.43：專案雙模式 — 支出專案或儲蓄計劃（方案A：收入=存入、支出=提取）。儀表板／詳情進度、精靈類型選擇、示範緊急備用金。"
 }

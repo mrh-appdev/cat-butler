@@ -1,5 +1,5 @@
 /* CatButler service worker — offline shell, standards-based Cache API only (no commercial SDKs) */
-const CACHE_NAME = 'catbutler-v6.0.38';
+const CACHE_NAME = 'catbutler-v6.0.43';
 const APP_SHELL = [
   './',
   './index.html',

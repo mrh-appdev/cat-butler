@@ -25,7 +25,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="6.0.37">
+  <meta name="cb-build" content="6.0.43">
 
   <!-- Fast offline boot: register SW early + instant splash -->
   <script>
@@ -317,15 +317,23 @@
     .dash-trip-card .cover {
       position: relative; aspect-ratio: 16/10; background-size: cover; background-position: center;
     }
+    .dash-trip-card .cover-emoji {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.35rem; line-height: 1;
+      pointer-events: none; z-index: 0;
+      filter: drop-shadow(0 1px 2px rgba(46,34,64,0.12));
+      user-select: none;
+    }
     .dash-trip-card .cover-badge {
-      position: absolute; top: 0.65rem; left: 0.65rem;
+      position: absolute; top: 0.65rem; left: 0.65rem; z-index: 1;
       padding: 0.2rem 0.55rem; border-radius: 9999px;
       background: rgba(255,255,255,0.88); backdrop-filter: blur(8px);
       font-size: 0.65rem; font-weight: 700; color: #2E2240;
       max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .dash-trip-card .cover-pct {
-      position: absolute; left: 0.65rem; bottom: 0.65rem;
+      position: absolute; left: 0.65rem; bottom: 0.65rem; z-index: 1;
       padding: 0.2rem 0.55rem; border-radius: 9999px;
       background: rgba(30,24,38,0.55); color: #fff;
       font-size: 0.65rem; font-weight: 700; backdrop-filter: blur(6px);
@@ -456,23 +464,26 @@
 
 /* ========== Trip Detail: magazine full-bleed hero + overlapping content card ========== */
     .trip-hero-cover {
-      aspect-ratio: 4 / 3;
-      max-height: min(48vh, 26rem);
+      aspect-ratio: 16 / 11;
+      max-height: min(56vh, 22rem);
+      min-height: 12rem;
       border-radius: 0;
       /* Do not pad the cover itself — keeps photo full-bleed; controls clear safe-area via top offset */
       padding-top: 0;
     }
     @media (min-width: 640px) {
       .trip-hero-cover {
-        aspect-ratio: 16 / 10;
-        max-height: 16rem;
+        aspect-ratio: 16 / 9;
+        max-height: 20rem;
+        min-height: 14rem;
         border-radius: 1rem 1rem 0 0;
       }
     }
     @media (min-width: 1024px) {
       .trip-hero-cover {
-        aspect-ratio: 16 / 10;
-        max-height: 12rem;
+        aspect-ratio: 16 / 9;
+        max-height: 16rem;
+        min-height: 12rem;
         border-radius: 0;
       }
     }
@@ -532,7 +543,8 @@
       }
       [id^="modal-"].cb-pane-mode .trip-hero-cover {
         border-radius: 0 !important;
-        max-height: 11rem !important;
+        max-height: 15rem !important;
+        min-height: 11rem !important;
       }
     }
     @media (min-width: 1024px) {
@@ -1631,6 +1643,15 @@
 
         <!-- ASSETS -->
         <section id="page-assets" class="page-pane hidden space-y-8">
+          <!-- Sticky category shortcuts (saves scroll on long asset lists) -->
+          <div id="assets-jump-bar" class="sticky top-0 z-20 -mx-1 px-1 py-2 bg-cb-bg/95 backdrop-blur-sm border-b border-jp-border/60">
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-assets-jump="section-banks" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">🏦 <span data-i18n-jump="banksJump">Banks</span></button>
+              <button type="button" data-assets-jump="section-wallets" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">👛 <span data-i18n-jump="walletsJump">Wallets &amp; Floats</span></button>
+              <button type="button" data-assets-jump="section-cards" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">💳 <span data-i18n-jump="cardsJump">Cards</span></button>
+              <button type="button" data-assets-jump="section-terms" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">📅 <span data-i18n-jump="termsJump">Term Investments</span></button>
+            </div>
+          </div>
           <div class="cb-card p-5 rounded-2xl space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -1643,23 +1664,23 @@
               <span id="lbl-assets-net" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted">Net Liquid</span>
               <div id="assets-net-total" class="text-xl font-extrabold text-jp-text mt-0.5">$0</div>
             </div>
-            <div>
+            <div id="section-banks" class="scroll-mt-16">
               <div class="flex justify-between mb-2"><h4 id="lbl-banks" class="text-sm font-bold">🏦 Banks</h4><span id="sub-banks" class="text-xs font-bold text-jp-sage"></span></div>
               <div id="grid-banks" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
             </div>
             <div class="border-b-2 border-dashed border-jp-border"></div>
-            <div>
+            <div id="section-wallets" class="scroll-mt-16">
               <div class="flex justify-between mb-2"><h4 id="lbl-wallets" class="text-sm font-bold">👛 Wallets & Floats</h4><span id="sub-wallets" class="text-xs font-bold text-amber-700"></span></div>
               <div id="grid-wallets" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
             </div>
             <div class="border-b-2 border-dashed border-jp-border"></div>
-            <div>
+            <div id="section-cards" class="scroll-mt-16">
               <div class="flex justify-between mb-2"><h4 id="lbl-cards" class="text-sm font-bold">💳 Credit Cards</h4><span id="sub-cards" class="text-xs font-bold text-rose-600"></span></div>
               <div id="grid-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
             </div>
           </div>
 
-          <div class="cb-card p-5 rounded-2xl space-y-4">
+          <div id="section-terms" class="cb-card p-5 rounded-2xl space-y-4 scroll-mt-16">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h3 id="lbl-term-invest" class="text-xl font-bold text-jp-text">Term Investments</h3>
@@ -1756,7 +1777,7 @@
                   <span class="w-9 h-9 rounded-xl bg-violet-50 flex items-center justify-center text-base flex-shrink-0">📁</span>
                   <div class="min-w-0 flex-1">
                     <div id="lbl-projects" class="text-sm font-bold text-jp-text">Projects</div>
-                    <div id="lbl-projects-sub" class="text-[11px] text-jp-muted">Open-ended budgets for goals & spending</div>
+                    <div id="lbl-projects-sub" class="text-[11px] text-jp-muted">Spending budgets & saving plans for goals</div>
                     <div id="settings-projects" class="flex flex-wrap gap-1 mt-1.5"></div>
                   </div>
                   <span class="text-jp-subtle text-lg flex-shrink-0">›</span>
@@ -1890,16 +1911,17 @@
                   <li>Third-party open-source components (e.g. Tailwind CSS) remain under their respective licences</li>
                 </ul>
               </details>
-              <details class="bg-[#FAF7F2] rounded-xl border border-jp-border p-3">
-                <summary class="text-xs font-bold text-jp-text cursor-pointer">Copyright &amp; licence notes</summary>
-                <div class="mt-2 text-[11px] text-jp-muted space-y-1.5">
-                  <p>© 2026 貓管家 CatButler · Designed by <strong>Mr H</strong>.</p>
-                  <p>This application is provided for <strong>non-commercial, personal and educational use</strong> only. Redistribution or commercial use without permission is not permitted.</p>
-                  <p>All application logic, UI design and documentation are the intellectual property of the designer unless otherwise noted.</p>
-                  <p>Third-party open-source libraries (including Tailwind CSS and any other components bundled for offline use) remain under their own licences. No claim of ownership is made over those components.</p>
-                  <p>The designer (Mr H) accepts no liability for any direct or indirect loss, data loss, or other damage resulting from the use or inability to use this application. Use at your own risk. Always keep independent backups of important financial records.</p>
+              <div id="settings-legal" class="rounded-2xl border border-jp-border bg-[#FAF7F2]/80 p-4 space-y-3">
+                <p id="lbl-legal-heading" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted">Legal &amp; Copyright</p>
+                <div class="text-[11px] text-jp-muted space-y-2 leading-relaxed">
+                  <p id="legal-line-1"><strong>© 2026 貓管家 CatButler</strong> · Designed and developed by <strong>Mr H</strong>. All rights reserved.</p>
+                  <p id="legal-line-2">This software, including its source code, user interface design, documentation, icons (except third-party assets), and related materials, is the exclusive intellectual property of the designer (Mr H). Unauthorised copying, modification, redistribution, reverse engineering, or commercial exploitation is strictly prohibited without prior written permission from the copyright holder.</p>
+                  <p id="legal-line-3">CatButler is licensed for <strong>personal, non-commercial, and educational use only</strong>. You may use it for private household bookkeeping. You may not sell, sublicense, host as a paid service, or incorporate it into commercial products.</p>
+                  <p id="legal-line-4">Third-party open-source components (including Tailwind CSS and any other libraries bundled for offline use) remain the property of their respective authors and are used under their own licences. No ownership claim is made over those components.</p>
+                  <p id="legal-line-5"><strong>Disclaimer:</strong> This application is provided “as is”, without warranty of any kind, express or implied. The designer accepts no liability for any direct, indirect, incidental, or consequential loss — including data loss, financial loss, or business interruption — arising from use of or inability to use this application. Always maintain independent backups of important financial records. Use at your own risk.</p>
+                  <p id="legal-line-6">By using CatButler you acknowledge that you have read and understood these terms. For permissions or notices, contact the designer through the distribution channel where you obtained this build.</p>
                 </div>
-              </details>
+              </div>
             </div>
 
             
@@ -1907,7 +1929,7 @@
           
         </section>
         <footer id="app-copyright" class="text-center py-4 px-3 text-[10px] text-jp-subtle leading-relaxed">
-      <span id="copyright-text">© 2026 貓管家 CatButler · Designed by Mr H · Non-commercial / educational use · Third-party open source under own licences · No liability for data loss</span>
+      <span id="copyright-text">© 2026 貓管家 CatButler · Designed by Mr H · All rights reserved · Personal / non-commercial use only · No warranty · No liability for data loss</span>
     </footer>
 </main>
     </div>
@@ -2212,7 +2234,7 @@
           </div>
           <div class="flex gap-1.5 flex-shrink-0 flex-wrap justify-end">
             <button type="button" id="ad-btn-reconcile" class="btn-modal-secondary">Reconcile</button>
-            <button type="button" id="ad-btn-edit" class="btn-modal-secondary">Edit</button>
+            <button type="button" id="ad-btn-edit" class="px-3 py-1.5 rounded-xl bg-[#E5D9F2] text-jp-terracotta text-xs font-bold border border-[#E5D9F2] hover:bg-[#e5daf3] transition">Edit</button>
             <button type="button" id="ad-btn-delete" class="btn-modal-danger">Delete</button>
           </div>
         </div>
@@ -2268,10 +2290,10 @@
         <div id="ad-reconcile-panel" class="hidden space-y-3 rounded-2xl border border-jp-border bg-[#FAF7F2] p-4">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <h4 id="ad-recon-title" class="text-sm font-bold text-jp-text">Reconcile with statement</h4>
+              <h4 id="ad-recon-title" class="text-sm font-bold text-jp-text">Reconciliation</h4>
               <p id="ad-recon-sub" class="text-[11px] text-jp-muted mt-0.5">Compare book balance to your bank or card statement, then align them.</p>
             </div>
-            <button type="button" id="ad-recon-cancel" class="text-xs font-semibold text-jp-muted px-2 py-1 rounded-lg hover:bg-white">Close</button>
+            <button type="button" id="ad-recon-cancel" class="w-8 h-8 rounded-xl bg-white/90 hover:bg-white border border-jp-border text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0" title="Close" aria-label="Close">&times;</button>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -2293,10 +2315,10 @@
           </div>
           <label class="flex items-start gap-2 text-xs text-jp-text cursor-pointer">
             <input type="checkbox" id="ad-recon-create-tx" class="mt-0.5" checked />
-            <span id="lbl-ad-recon-create-tx">Create adjustment record (recommended for a clear audit trail)</span>
+            <span id="lbl-ad-recon-create-tx">Post an adjustment transaction so the change is visible in Records</span>
           </label>
           <p id="ad-recon-hint" class="text-[10px] text-jp-muted leading-snug">If unchecked, only the book balance is updated to match the statement.</p>
-          <button type="button" id="ad-recon-apply" class="btn-modal-primary w-full">Apply reconciliation</button>
+          <button type="button" id="ad-recon-apply" class="btn-modal-primary w-full">Apply</button>
         </div>
 
         <!-- Divider -->
@@ -2657,7 +2679,7 @@
               <p id="lbl-trip-step1-sub" class="text-xs text-jp-muted mt-0.5">Cover, name, destination and emoji</p>
             </div>
             <div>
-              <label class="block text-xs font-bold text-jp-muted mb-1.5">Cover image</label>
+              <label class="block text-xs font-bold text-jp-muted mb-1.5" id="lbl-trip-cover">Cover image</label>
               <div id="trip-cover-preview" class="relative w-full max-w-[14rem] mx-auto aspect-square rounded-2xl overflow-hidden border border-jp-border bg-[#F3D5C8] flex items-center justify-center touch-none select-none">
                 <img id="trip-cover-preview-img" class="absolute inset-0 w-full h-full object-cover hidden cursor-grab active:cursor-grabbing" alt="" draggable="false"/>
                 <span id="trip-cover-preview-emoji" class="text-5xl relative z-[1] pointer-events-none">✈️</span>
@@ -2669,7 +2691,16 @@
                   <input type="file" id="trip-cover-file" accept="image/*" class="hidden"/>
                   <span id="lbl-trip-cover-pick">+ Upload cover</span>
                 </label>
-                <span id="lbl-trip-cover-hint" class="text-[10px] text-jp-muted">Optional · auto-cropped</span>
+                <button type="button" id="btn-trip-cover-clear-inline" class="hidden px-3 py-2 rounded-xl border border-jp-border bg-white text-xs font-semibold text-jp-muted hover:bg-[#FAF7F2]">Remove photo</button>
+                <span id="lbl-trip-cover-hint" class="text-[10px] text-jp-muted">Optional · no photo by default</span>
+              </div>
+              <div class="mt-3">
+                <label class="block text-xs font-bold text-jp-muted mb-1.5" id="lbl-trip-cover-bg">Cover background</label>
+                <div class="rounded-xl border border-jp-border bg-[#FAF7F2] p-2.5">
+                  <div class="grid grid-cols-8 gap-1.5" id="trip-cover-swatches"></div>
+                  <input type="hidden" id="trip-cover-color" value="#F3D5C8">
+                </div>
+                <p class="text-[10px] text-jp-muted mt-1.5" id="lbl-trip-cover-bg-hint">Used when no photo is set — emoji sits on this colour</p>
               </div>
             </div>
             <div>
@@ -2794,7 +2825,7 @@
 
   <!-- Task Reminders -->
   <div data-cb-modal="1" id="modal-tasks" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
-    <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform">
+    <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform flex flex-col max-h-[min(92vh,40rem)]">
       <div class="bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] px-4 py-3.5 border-b border-[#E5D9F2] flex justify-between items-center gap-3 flex-shrink-0">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-[#F0EAE4] border border-[#E5D9F2] flex items-center justify-center text-jp-text flex-shrink-0 shadow-sm">
@@ -2807,9 +2838,9 @@
         </div>
         <button type="button" data-close="modal-tasks" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-[#E5D9F2]/80 text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0">&times;</button>
       </div>
-      <div id="tasks-list" class="p-5 max-h-[50vh] overflow-y-auto space-y-3"></div>
-      <div class="p-4 bg-[#FAF7F2] border-t border-jp-border flex justify-between">
-        <button id="btn-tasks-rules" class="px-3 py-2 text-xs font-semibold border border-jp-border rounded-xl">Manage Rules</button>
+      <div id="tasks-list" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1 min-h-0 overscroll-contain"></div>
+      <div class="p-3 sm:p-4 bg-[#FAF7F2] border-t border-jp-border flex justify-between flex-shrink-0">
+        <button id="btn-tasks-rules" class="px-3 py-2 text-xs font-semibold border border-jp-border rounded-xl bg-white">Manage Rules</button>
       </div>
     </div>
   </div>
@@ -2860,6 +2891,7 @@
             <select id="rule-freq" class="w-full px-3 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-xs font-semibold">
               <option value="MONTHLY">Monthly</option>
               <option value="WEEKLY">Weekly</option>
+              <option value="DAILY">Daily</option>
             </select>
           </div>
         </div>
@@ -3204,7 +3236,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.38';
+    const APP_VERSION = 'CatButler-6.0.43';
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -3239,22 +3271,33 @@
         members: 'Household Members', categoriesBudgets: 'Categories & Budgets', fxRates: 'Currency & FX Rates',
 
         projects: 'Projects', activeProjects: 'Active Projects', addProject: 'Add Project', editProject: 'Edit Project', viewProject: 'View Project',
-        manageProjects: 'Manage Projects', projectsSub: 'Open-ended budgets for goals & spending',
+        manageProjects: 'Manage Projects', projectsSub: 'Spending budgets & saving plans for goals',
         projectBasics: '1. Basic information', projectBasicsSub: 'Cover, name and start date',
         projectBudgetStep: '2. Budget', projectBudgetStepSub: 'How much for this project?',
+        projectTargetStep: '2. Target amount', projectTargetStepSub: 'How much do you want to save?',
         projectPeopleStep: '3. Participants', projectPeopleStepSub: 'Household members only',
         projectReadyTitle: 'Project is ready', projectReadyMsg: 'You can open it and start tagging expenses or income.',
-        projectName: 'Project name *', projectStart: 'Start date', projectOpenEnded: 'Open-ended — runs until you mark it complete',
-        projectBudget: 'Budget', projectExclude: 'Exclude from Regular Monthly Living Budget',
+        projectReadyTitleSave: 'Saving plan is ready', projectReadyMsgSave: 'Tag income to this plan as contributions. Expenses count as withdrawals.',
+        projectName: 'Project name *', projectNameSave: 'Plan name *', projectStart: 'Start date',
+        projectOpenEnded: 'Open-ended — runs until you mark it complete',
+        projectOpenEndedSave: 'Open-ended — save until you reach the target or mark complete',
+        projectBudget: 'Budget', projectTarget: 'Target amount', projectExclude: 'Exclude from Regular Monthly Living Budget',
         projectCreate: 'Create project', projectComplete: 'Complete Project', projectRestore: 'Restore to Active',
         projectSpent: 'Spent', projectIncome: 'Income', projectNet: 'Net', projectNoTx: 'No transactions on this project yet.',
+        projectNoTxSave: 'No contributions yet — tag income to this plan to start saving.',
+        projectWithdrawals: 'Withdrawals', projectContributions: 'Contributions', projectSaved: 'Saved',
+        projectStillToSave: 'Still to save', projectBudgetLeft: 'Budget left',
+        projectProgressSpend: 'Budget usage', projectProgressSave: 'Progress toward target',
+        projectModeSpend: 'Spending', projectModeSave: 'Saving plan',
+        projectMode: 'Plan type', projectModeSpendTitle: '📁 Spending project', projectModeSpendSub: 'Track a budget you spend against',
+        projectModeSaveTitle: '🎯 Saving plan', projectModeSaveSub: 'Accumulate toward a target amount',
         projectActive: 'Active', projectCompleted: 'Completed', planLabel: 'Plan', planNone: 'None',
-        noProjects: 'No active projects.', addExpenseToProject: 'Add expense',
+        noProjects: 'No active projects.', addExpenseToProject: 'Add expense', addContributionToProject: 'Add contribution',
 
         travelTrips: 'Travel Trips', recurringRules: 'Recurring Rules', pinSecurity: 'PIN & Security',
         dataBackup: 'Data & Backup', downloadJson: 'JSON Export', encryptedBackup: 'Encrypted Backup',
         restore: 'Restore from Backup', resetApp: 'Reset App / Start Fresh', noPin: 'No PIN set', pinActive: 'PIN protection: ACTIVE',
-        liquidAssets: 'Liquid Assets & Cards', banks: 'Banks', wallets: 'Wallets & Floats', creditCards: 'Credit Cards',
+        liquidAssets: 'Liquid Assets & Cards', banksJump: 'Banks', walletsJump: 'Wallets & Floats', cardsJump: 'Cards', termsJump: 'Term Investments', banks: 'Banks', wallets: 'Wallets & Floats', creditCards: 'Credit Cards',
         termInvestments: 'Term Investments', netLiquid: 'Net Liquid', cardDebt: 'Card Debt',
         onboardTitle: 'Welcome to CatButler', onboardSub: 'Your private family ledger — data stays on this device.',
         onboardStart: 'Get started', onboardSkip: 'Skip setup', onboardNext: 'Next', onboardBack: 'Back', onboardFinish: 'Start using',
@@ -3387,20 +3430,20 @@
         membersHint: 'Add the people you track spending for. You can edit later in Settings.',
         budgetsHint: 'Set monthly limits. Skip if you prefer to do this later.',
         accountsHint: 'Add at least one account so you can log transactions.',
-        none: 'None', wholeFamily: 'Whole Family', dueWindowSub: 'pending · due within 7 days', allCaughtUp: 'No pending tasks due within 7 days ✨', overdueDays: 'Overdue', dueToday: 'Due today', dueInDays: 'Due in', daysShort: 'd', ruleExpense: 'Recurring Expense', ruleIncome: 'Recurring Income', ruleTransfer: 'Recurring Transfer', ruleMonthly: 'Monthly', ruleWeekly: 'Weekly', ruleAuto: 'Auto-post on due', ruleRemind: 'Remind in Due Tasks', ruleAutoShort: 'Auto', ruleRemindShort: 'Remind', rulePaused: 'Paused', ruleEnded: 'Ended', ruleLastDay: 'Last day of month', ruleSourceExp: 'Pay from Account', ruleSourceInc: 'Receiving Account', ruleSourceTrn: 'From Account', ruleDestTrn: 'To Account', ruleCatExp: 'Expense Category', ruleCatInc: 'Income Category', ruleEnabledLbl: 'Active (uncheck to pause)', ruleEndDateLbl: 'End Date (optional)', ruleModeLbl: 'Execution', ruleTitleLbl: 'Title', ruleFreqLbl: 'Frequency', ruleDowLbl: 'Day of Week', ruleDomLbl: 'Day of Month (1–31)', rulePauseBtn: 'Pause', ruleResumeBtn: 'Resume', settleTerm: 'Settle', fdMaturity: 'Term Maturity', dismiss: 'Dismiss', doIt: 'Do it', onboardChoiceTitle: 'Choose how you\'d like to begin', choiceFreshTitle: '🚀 Start Fresh Setup', choiceFreshDesc: 'Configure your members, budgets, and accounts step-by-step.', choiceDemoTitle: '🎮 Try with Sample Data', choiceDemoDesc: 'Explore populated charts, budgets, trips, and due tasks. Reset anytime.', choiceRestoreTitle: '📂 Restore from Backup', choiceRestoreDesc: 'Import an existing JSON or AES encrypted backup file.', onboardExploreDemo: 'Explore Demo', onboardChooseBackup: 'Choose Backup File', demoBannerTitle: 'Demo Mode · Sample Data', demoBannerDesc: 'You are exploring sample data. Clear it anytime to start your real ledger.', demoBannerBtn: '✨ Clear & Run Setup Wizard', demoLoadedToast: 'Sample data loaded — feel free to explore!', demoExportBlocked: 'Demo Mode: clear sample data and add real records before creating backups.', updateBannerTitle: 'New Version Available', updateBannerDesc: 'Refresh to load the latest build. Your local data stays safe.', updateRefreshBtn: '🔄 Refresh Now', updateLaterBtn: 'Later', checkUpdateBtn: '🔄 Check for Updates', updateChecking: 'Checking for updates...', updateUpToDate: 'You are on the latest build.', updateOffline: 'You are offline. Connect to the internet to check for updates.', updateLocalFile: 'Online update check requires web hosting (HTTPS) with version.json.', updateCheckFailed: 'Could not reach version.json on this host.', updateFoundToast: 'New build available!', installPwaBtn: '📲 Install App', pwaInstalledToast: 'CatButler installed!',
+        none: 'None', wholeFamily: 'Whole Family', dueWindowSub: 'pending · due within 7 days', allCaughtUp: 'No pending tasks due within 7 days ✨', overdueDays: 'Overdue', dueToday: 'Due today', dueInDays: 'Due in', daysShort: 'd', ruleExpense: 'Recurring Expense', ruleIncome: 'Recurring Income', ruleTransfer: 'Recurring Transfer', ruleMonthly: 'Monthly', ruleWeekly: 'Weekly', ruleDaily: 'Daily', ruleAuto: 'Auto-post on due', ruleRemind: 'Remind in Due Tasks', ruleAutoShort: 'Auto', ruleRemindShort: 'Remind', rulePaused: 'Paused', ruleEnded: 'Ended', ruleLastDay: 'Last day of month', ruleSourceExp: 'Pay from Account', ruleSourceInc: 'Receiving Account', ruleSourceTrn: 'From Account', ruleDestTrn: 'To Account', ruleCatExp: 'Expense Category', ruleCatInc: 'Income Category', ruleEnabledLbl: 'Active (uncheck to pause)', ruleEndDateLbl: 'End Date (optional)', ruleModeLbl: 'Execution', ruleTitleLbl: 'Title', ruleFreqLbl: 'Frequency', ruleDowLbl: 'Day of Week', ruleDomLbl: 'Day of Month (1–31)', rulePauseBtn: 'Pause', ruleResumeBtn: 'Resume', settleTerm: 'Settle', fdMaturity: 'Term Maturity', dismiss: 'Dismiss', doIt: 'Do it', onboardChoiceTitle: 'Choose how you\'d like to begin', choiceFreshTitle: '🚀 Start Fresh Setup', choiceFreshDesc: 'Configure your members, budgets, and accounts step-by-step.', choiceDemoTitle: '🎮 Try with Sample Data', choiceDemoDesc: 'Explore populated charts, budgets, trips, and due tasks. Reset anytime.', choiceRestoreTitle: '📂 Restore from Backup', choiceRestoreDesc: 'Import an existing JSON or AES encrypted backup file.', onboardExploreDemo: 'Explore Demo', onboardChooseBackup: 'Choose Backup File', demoBannerTitle: 'Demo Mode · Sample Data', demoBannerDesc: 'You are exploring sample data. Clear it anytime to start your real ledger.', demoBannerBtn: '✨ Clear & Run Setup Wizard', demoLoadedToast: 'Sample data loaded — feel free to explore!', demoExportBlocked: 'Demo Mode: clear sample data and add real records before creating backups.', updateBannerTitle: 'New Version Available', updateBannerDesc: 'Refresh to load the latest build. Your local data stays safe.', updateRefreshBtn: '🔄 Refresh Now', updateLaterBtn: 'Later', checkUpdateBtn: '🔄 Check for Updates', updateChecking: 'Checking for updates...', updateUpToDate: 'You are on the latest build.', updateOffline: 'You are offline. Connect to the internet to check for updates.', updateLocalFile: 'Online update check requires web hosting (HTTPS) with version.json.', updateCheckFailed: 'Could not reach version.json on this host.', updateFoundToast: 'New build available!', installPwaBtn: '📲 Install App', pwaInstalledToast: 'CatButler installed!',
         sharedOwnership: 'Shared (Household)',
         sharedOwnershipHint: 'Visible to all members when filtering accounts',
         accountDetail: 'Account Detail',
         reconcile: 'Reconcile',
-        reconcileTitle: 'Reconcile with statement',
+        reconcileTitle: 'Reconciliation',
         reconcileSub: 'Compare book balance to your bank or card statement, then align them.',
         reconcileBook: 'Book balance',
         reconcileStatement: 'Statement balance',
         reconcileAsOf: 'As of date',
         reconcileDiff: 'Difference',
-        reconcileCreateTx: 'Create adjustment record (recommended for a clear audit trail)',
+        reconcileCreateTx: 'Post an adjustment transaction so the change is visible in Records',
         reconcileHint: 'If unchecked, only the book balance is updated to match the statement.',
-        reconcileApply: 'Apply reconciliation',
+        reconcileApply: 'Apply',
         reconcileClose: 'Close',
         reconcileMatched: 'Already matches the statement',
         reconcileDone: 'Reconciled',
@@ -3470,22 +3513,33 @@
         members: 'Household Members', categoriesBudgets: 'Categories & Budgets', fxRates: 'Currency & FX Rates',
 
         projects: 'Projects', activeProjects: 'Active Projects', addProject: 'Add Project', editProject: 'Edit Project', viewProject: 'View Project',
-        manageProjects: 'Manage Projects', projectsSub: 'Open-ended budgets for goals & spending',
+        manageProjects: 'Manage Projects', projectsSub: 'Spending budgets & saving plans for goals',
         projectBasics: '1. Basic information', projectBasicsSub: 'Cover, name and start date',
         projectBudgetStep: '2. Budget', projectBudgetStepSub: 'How much for this project?',
+        projectTargetStep: '2. Target amount', projectTargetStepSub: 'How much do you want to save?',
         projectPeopleStep: '3. Participants', projectPeopleStepSub: 'Household members only',
         projectReadyTitle: 'Project is ready', projectReadyMsg: 'You can open it and start tagging expenses or income.',
-        projectName: 'Project name *', projectStart: 'Start date', projectOpenEnded: 'Open-ended — runs until you mark it complete',
-        projectBudget: 'Budget', projectExclude: 'Exclude from Regular Monthly Living Budget',
+        projectReadyTitleSave: 'Saving plan is ready', projectReadyMsgSave: 'Tag income to this plan as contributions. Expenses count as withdrawals.',
+        projectName: 'Project name *', projectNameSave: 'Plan name *', projectStart: 'Start date',
+        projectOpenEnded: 'Open-ended — runs until you mark it complete',
+        projectOpenEndedSave: 'Open-ended — save until you reach the target or mark complete',
+        projectBudget: 'Budget', projectTarget: 'Target amount', projectExclude: 'Exclude from Regular Monthly Living Budget',
         projectCreate: 'Create project', projectComplete: 'Complete Project', projectRestore: 'Restore to Active',
         projectSpent: 'Spent', projectIncome: 'Income', projectNet: 'Net', projectNoTx: 'No transactions on this project yet.',
+        projectNoTxSave: 'No contributions yet — tag income to this plan to start saving.',
+        projectWithdrawals: 'Withdrawals', projectContributions: 'Contributions', projectSaved: 'Saved',
+        projectStillToSave: 'Still to save', projectBudgetLeft: 'Budget left',
+        projectProgressSpend: 'Budget usage', projectProgressSave: 'Progress toward target',
+        projectModeSpend: 'Spending', projectModeSave: 'Saving plan',
+        projectMode: 'Plan type', projectModeSpendTitle: '📁 Spending project', projectModeSpendSub: 'Track a budget you spend against',
+        projectModeSaveTitle: '🎯 Saving plan', projectModeSaveSub: 'Accumulate toward a target amount',
         projectActive: 'Active', projectCompleted: 'Completed', planLabel: 'Plan', planNone: 'None',
-        noProjects: 'No active projects.', addExpenseToProject: 'Add expense',
+        noProjects: 'No active projects.', addExpenseToProject: 'Add expense', addContributionToProject: 'Add contribution',
 
         travelTrips: 'Travel Trips', recurringRules: 'Recurring Rules', pinSecurity: 'PIN & Security',
         dataBackup: 'Data & Backup', downloadJson: 'JSON Export', encryptedBackup: 'Encrypted Backup',
         restore: 'Restore from Backup', resetApp: 'Reset App / Start Fresh', noPin: 'No PIN set', pinActive: 'PIN protection: ACTIVE',
-        liquidAssets: 'Liquid Assets & Cards', banks: 'Banks', wallets: 'Wallets & Floats', creditCards: 'Credit Cards',
+        liquidAssets: 'Liquid Assets & Cards', banksJump: 'Banks', walletsJump: 'Wallets & Floats', cardsJump: 'Cards', termsJump: 'Term Investments', banks: 'Banks', wallets: 'Wallets & Floats', creditCards: 'Credit Cards',
         termInvestments: 'Term Investments', netLiquid: 'Net Liquid', cardDebt: 'Card Debt',
         onboardTitle: 'Welcome to CatButler', onboardSub: 'Your private family ledger — data stays on this device.',
         onboardStart: 'Get started', onboardSkip: 'Skip setup', onboardNext: 'Next', onboardBack: 'Back', onboardFinish: 'Start using',
@@ -3618,7 +3672,7 @@
         membersHint: 'Add the people you track spending for. You can edit later in Settings.',
         budgetsHint: 'Set monthly limits. Skip if you prefer to do this later.',
         accountsHint: 'Add at least one account so you can log transactions.',
-        none: 'None', wholeFamily: 'Whole Family', dueWindowSub: 'pending · due within 7 days', allCaughtUp: 'No pending tasks due within 7 days ✨', overdueDays: 'Overdue', dueToday: 'Due today', dueInDays: 'Due in', daysShort: 'd', ruleExpense: 'Recurring Expense', ruleIncome: 'Recurring Income', ruleTransfer: 'Recurring Transfer', ruleMonthly: 'Monthly', ruleWeekly: 'Weekly', ruleAuto: 'Auto-post on due', ruleRemind: 'Remind in Due Tasks', ruleAutoShort: 'Auto', ruleRemindShort: 'Remind', rulePaused: 'Paused', ruleEnded: 'Ended', ruleLastDay: 'Last day of month', ruleSourceExp: 'Pay from Account', ruleSourceInc: 'Receiving Account', ruleSourceTrn: 'From Account', ruleDestTrn: 'To Account', ruleCatExp: 'Expense Category', ruleCatInc: 'Income Category', ruleEnabledLbl: 'Active (uncheck to pause)', ruleEndDateLbl: 'End Date (optional)', ruleModeLbl: 'Execution', ruleTitleLbl: 'Title', ruleFreqLbl: 'Frequency', ruleDowLbl: 'Day of Week', ruleDomLbl: 'Day of Month (1–31)', rulePauseBtn: 'Pause', ruleResumeBtn: 'Resume', settleTerm: 'Settle', fdMaturity: 'Term Maturity', dismiss: 'Dismiss', doIt: 'Do it', onboardChoiceTitle: 'Choose how you\'d like to begin', choiceFreshTitle: '🚀 Start Fresh Setup', choiceFreshDesc: 'Configure your members, budgets, and accounts step-by-step.', choiceDemoTitle: '🎮 Try with Sample Data', choiceDemoDesc: 'Explore populated charts, budgets, trips, and due tasks. Reset anytime.', choiceRestoreTitle: '📂 Restore from Backup', choiceRestoreDesc: 'Import an existing JSON or AES encrypted backup file.', onboardExploreDemo: 'Explore Demo', onboardChooseBackup: 'Choose Backup File', demoBannerTitle: 'Demo Mode · Sample Data', demoBannerDesc: 'You are exploring sample data. Clear it anytime to start your real ledger.', demoBannerBtn: '✨ Clear & Run Setup Wizard', demoLoadedToast: 'Sample data loaded — feel free to explore!', demoExportBlocked: 'Demo Mode: clear sample data and add real records before creating backups.', updateBannerTitle: 'New Version Available', updateBannerDesc: 'Refresh to load the latest build. Your local data stays safe.', updateRefreshBtn: '🔄 Refresh Now', updateLaterBtn: 'Later', checkUpdateBtn: '🔄 Check for Updates', updateChecking: 'Checking for updates...', updateUpToDate: 'You are on the latest build.', updateOffline: 'You are offline. Connect to the internet to check for updates.', updateLocalFile: 'Online update check requires web hosting (HTTPS) with version.json.', updateCheckFailed: 'Could not reach version.json on this host.', updateFoundToast: 'New build available!', installPwaBtn: '📲 Install App', pwaInstalledToast: 'CatButler installed!',
+        none: 'None', wholeFamily: 'Whole Family', dueWindowSub: 'pending · due within 7 days', allCaughtUp: 'No pending tasks due within 7 days ✨', overdueDays: 'Overdue', dueToday: 'Due today', dueInDays: 'Due in', daysShort: 'd', ruleExpense: 'Recurring Expense', ruleIncome: 'Recurring Income', ruleTransfer: 'Recurring Transfer', ruleMonthly: 'Monthly', ruleWeekly: 'Weekly', ruleDaily: 'Daily', ruleAuto: 'Auto-post on due', ruleRemind: 'Remind in Due Tasks', ruleAutoShort: 'Auto', ruleRemindShort: 'Remind', rulePaused: 'Paused', ruleEnded: 'Ended', ruleLastDay: 'Last day of month', ruleSourceExp: 'Pay from Account', ruleSourceInc: 'Receiving Account', ruleSourceTrn: 'From Account', ruleDestTrn: 'To Account', ruleCatExp: 'Expense Category', ruleCatInc: 'Income Category', ruleEnabledLbl: 'Active (uncheck to pause)', ruleEndDateLbl: 'End Date (optional)', ruleModeLbl: 'Execution', ruleTitleLbl: 'Title', ruleFreqLbl: 'Frequency', ruleDowLbl: 'Day of Week', ruleDomLbl: 'Day of Month (1–31)', rulePauseBtn: 'Pause', ruleResumeBtn: 'Resume', settleTerm: 'Settle', fdMaturity: 'Term Maturity', dismiss: 'Dismiss', doIt: 'Do it', onboardChoiceTitle: 'Choose how you\'d like to begin', choiceFreshTitle: '🚀 Start Fresh Setup', choiceFreshDesc: 'Configure your members, budgets, and accounts step-by-step.', choiceDemoTitle: '🎮 Try with Sample Data', choiceDemoDesc: 'Explore populated charts, budgets, trips, and due tasks. Reset anytime.', choiceRestoreTitle: '📂 Restore from Backup', choiceRestoreDesc: 'Import an existing JSON or AES encrypted backup file.', onboardExploreDemo: 'Explore Demo', onboardChooseBackup: 'Choose Backup File', demoBannerTitle: 'Demo Mode · Sample Data', demoBannerDesc: 'You are exploring sample data. Clear it anytime to start your real ledger.', demoBannerBtn: '✨ Clear & Run Setup Wizard', demoLoadedToast: 'Sample data loaded — feel free to explore!', demoExportBlocked: 'Demo Mode: clear sample data and add real records before creating backups.', updateBannerTitle: 'New Version Available', updateBannerDesc: 'Refresh to load the latest build. Your local data stays safe.', updateRefreshBtn: '🔄 Refresh Now', updateLaterBtn: 'Later', checkUpdateBtn: '🔄 Check for Updates', updateChecking: 'Checking for updates...', updateUpToDate: 'You are on the latest build.', updateOffline: 'You are offline. Connect to the internet to check for updates.', updateLocalFile: 'Online update check requires web hosting (HTTPS) with version.json.', updateCheckFailed: 'Could not reach version.json on this host.', updateFoundToast: 'New build available!', installPwaBtn: '📲 Install App', pwaInstalledToast: 'CatButler installed!',
         sharedOwnership: 'Shared (Household)',
         sharedOwnershipHint: 'Visible to all members when filtering accounts',
         accountDetail: 'Account Detail',
@@ -3671,6 +3725,27 @@
         customEmoji: 'Custom emoji',
         editMember: 'Edit Member',
         addMember: 'Add Member',
+        reconcile: 'Reconcile',
+        reconcileTitle: 'Reconciliation',
+        reconcileSub: 'Compare book balance to your bank or card statement, then align them.',
+        reconcileBook: 'Book balance',
+        reconcileStatement: 'Statement balance',
+        reconcileAsOf: 'As of date',
+        reconcileDiff: 'Difference',
+        reconcileCreateTx: 'Post an adjustment transaction so the change is visible in Records',
+        reconcileHint: 'If unchecked, only the book balance is updated to match the statement.',
+        reconcileApply: 'Apply',
+        reconcileClose: 'Close',
+        reconcileMatched: 'Already matches the statement',
+        reconcileDone: 'Reconciled',
+        reconcileNeedAmount: 'Enter the statement balance',
+        reconcileAdjustNote: 'Reconciliation adjustment',
+        reconcileLast: 'Last reconciled',
+        catAdjustIn: 'Reconcile +',
+        catAdjustOut: 'Reconcile −',
+        coverBackground: 'Cover background',
+        coverBackgroundHint: 'Used when no photo is set — emoji sits on this colour',
+
         // --- additional UI labels (HK localisation completeness) ---
         calculator: 'Calculator', useResult: 'Use result',
         settleTermDeposit: 'Settle Term Deposit',
@@ -3740,22 +3815,33 @@
         members: '家庭成員', categoriesBudgets: '類別與預算', fxRates: '匯率（相對 1 港元）',
 
         projects: '專案', activeProjects: '進行中的專案', addProject: '新增專案', editProject: '編輯專案', viewProject: '檢視專案',
-        manageProjects: '管理專案', projectsSub: '開放式預算，追蹤目標與開支',
+        manageProjects: '管理專案', projectsSub: '支出預算與儲蓄計劃，追蹤目標',
         projectBasics: '1. 基本資料', projectBasicsSub: '封面、名稱與開始日期',
         projectBudgetStep: '2. 預算', projectBudgetStepSub: '這個專案預算多少？',
+        projectTargetStep: '2. 目標金額', projectTargetStepSub: '你想儲蓄多少？',
         projectPeopleStep: '3. 參與成員', projectPeopleStepSub: '僅限家庭成員',
         projectReadyTitle: '專案已就緒', projectReadyMsg: '可以開啟專案並標記支出或收入。',
-        projectName: '專案名稱 *', projectStart: '開始日期', projectOpenEnded: '無結束日（開放式）— 直至你標記完成',
-        projectBudget: '預算', projectExclude: '不計入日常每月生活預算',
+        projectReadyTitleSave: '儲蓄計劃已就緒', projectReadyMsgSave: '將收入標記到此計劃作為存入；支出則計為提取。',
+        projectName: '專案名稱 *', projectNameSave: '計劃名稱 *', projectStart: '開始日期',
+        projectOpenEnded: '無結束日（開放式）— 直至你標記完成',
+        projectOpenEndedSave: '開放式 — 儲至達標或你標記完成',
+        projectBudget: '預算', projectTarget: '目標金額', projectExclude: '不計入日常每月生活預算',
         projectCreate: '建立專案', projectComplete: '完成專案', projectRestore: '恢復為進行中',
         projectSpent: '已用', projectIncome: '收入', projectNet: '淨額', projectNoTx: '此專案尚無交易。',
+        projectNoTxSave: '尚無存入 — 將收入標記到此計劃開始儲蓄。',
+        projectWithdrawals: '提取', projectContributions: '存入', projectSaved: '已儲',
+        projectStillToSave: '尚欠目標', projectBudgetLeft: '剩餘預算',
+        projectProgressSpend: '預算使用', projectProgressSave: '目標進度',
+        projectModeSpend: '支出專案', projectModeSave: '儲蓄計劃',
+        projectMode: '計劃類型', projectModeSpendTitle: '📁 支出專案', projectModeSpendSub: '追蹤你可動用的預算',
+        projectModeSaveTitle: '🎯 儲蓄計劃', projectModeSaveSub: '累積至目標金額',
         projectActive: '進行中', projectCompleted: '已完成', planLabel: '計劃', planNone: '無',
-        noProjects: '沒有進行中的專案。', addExpenseToProject: '新增支出',
+        noProjects: '沒有進行中的專案。', addExpenseToProject: '新增支出', addContributionToProject: '新增存入',
 
         travelTrips: '旅行專案', recurringRules: '循環規則', pinSecurity: 'PIN 與保安',
         dataBackup: '資料與備份', downloadJson: '匯出 JSON', encryptedBackup: '加密備份',
         restore: '從備份還原', resetApp: '重設應用', noPin: '未設定 PIN', pinActive: 'PIN 保護：已啟用',
-        liquidAssets: '流動資產與卡', banks: '銀行戶口', wallets: '錢包／零用金', creditCards: '信用卡',
+        liquidAssets: '流動資產與卡', banksJump: '銀行', walletsJump: '錢包／儲值', cardsJump: '信用卡', termsJump: '定期投資', banks: '銀行戶口', wallets: '錢包／零用金', creditCards: '信用卡',
         termInvestments: '定期存款', netLiquid: '淨流動資產', cardDebt: '卡數欠款',
         onboardTitle: '歡迎使用 貓管家', onboardSub: '私密家庭帳簿 — 資料只保存在本裝置。',
         onboardStart: '開始設定', onboardSkip: '略過設定', onboardNext: '下一步', onboardBack: '上一步', onboardFinish: '開始使用',
@@ -3888,20 +3974,20 @@
         membersHint: '新增需要追蹤開支的成員，稍後可在設定中修改。',
         budgetsHint: '設定每月上限；可略過稍後再設。',
         accountsHint: '請至少新增一個戶口以便記帳。',
-        none: '無', wholeFamily: '全家共同', dueWindowSub: '項待辦 · 7日內到期', allCaughtUp: '7日內沒有未完成的待辦事項 ✨', overdueDays: '逾期', dueToday: '今日到期', dueInDays: '將於', daysShort: '日後到期', ruleExpense: '定期支出', ruleIncome: '定期收入', ruleTransfer: '定期轉帳', ruleMonthly: '每月', ruleWeekly: '每週', ruleAuto: '到期自動入帳', ruleRemind: '僅在待辦提醒', ruleAutoShort: '自動', ruleRemindShort: '提醒', rulePaused: '已暫停', ruleEnded: '已結束', ruleLastDay: '每月最後一日', ruleSourceExp: '付款戶口', ruleSourceInc: '收款戶口', ruleSourceTrn: '轉出戶口', ruleDestTrn: '轉入戶口', ruleCatExp: '支出類別', ruleCatInc: '收入類別', ruleEnabledLbl: '啟用中（取消勾選以暫停）', ruleEndDateLbl: '結束日期（可選）', ruleModeLbl: '執行方式', ruleTitleLbl: '名稱', ruleFreqLbl: '頻率', ruleDowLbl: '星期', ruleDomLbl: '每月日期（1–31）', rulePauseBtn: '暫停', ruleResumeBtn: '恢復', settleTerm: '結算', fdMaturity: '定期到期', dismiss: '略過', doIt: '執行', onboardChoiceTitle: '選擇開始方式', choiceFreshTitle: '🚀 開始全新設定', choiceFreshDesc: '按步驟設定家庭成員、類別預算及戶口。', choiceDemoTitle: '🎮 以範例資料試用', choiceDemoDesc: '立即體驗圖表、預算、旅行專案與待辦提醒，可隨時一鍵清除。', choiceRestoreTitle: '📂 從備份還原', choiceRestoreDesc: '匯入現有的 JSON 或 AES 加密備份檔案。', onboardExploreDemo: '進入試用', onboardChooseBackup: '選擇備份檔案', demoBannerTitle: '範例試用模式', demoBannerDesc: '您正在瀏覽互動範例資料，可隨時清除並設定真實帳簿。', demoBannerBtn: '✨ 清除範例並開始設定', demoLoadedToast: '已載入範例資料，歡迎試用！', demoExportBlocked: '範例試用模式：請先清除範例資料並建立真實紀錄後再匯出備份。', updateBannerTitle: '發現新版本', updateBannerDesc: '點擊立即重新整理以更新至最新版本（本機帳簿資料不會受影響）。', updateRefreshBtn: '🔄 立即更新', updateLaterBtn: '稍後', checkUpdateBtn: '🔄 檢查更新', updateChecking: '正在檢查更新⋯', updateUpToDate: '目前已是最新版本。', updateOffline: '目前為離線狀態，請連線後再檢查更新。', updateLocalFile: '線上檢查更新需透過網站（HTTPS）託管並放置 version.json。', updateCheckFailed: '無法讀取此主機上的 version.json。', updateFoundToast: '發現新版本！', installPwaBtn: '📲 安裝應用程式', pwaInstalledToast: '已安裝 貓管家 CatButler！',
+        none: '無', wholeFamily: '全家共同', dueWindowSub: '項待辦 · 7日內到期', allCaughtUp: '7日內沒有未完成的待辦事項 ✨', overdueDays: '逾期', dueToday: '今日到期', dueInDays: '將於', daysShort: '日後到期', ruleExpense: '定期支出', ruleIncome: '定期收入', ruleTransfer: '定期轉帳', ruleMonthly: '每月', ruleWeekly: '每週', ruleDaily: '每日', ruleAuto: '到期自動入帳', ruleRemind: '僅在待辦提醒', ruleAutoShort: '自動', ruleRemindShort: '提醒', rulePaused: '已暫停', ruleEnded: '已結束', ruleLastDay: '每月最後一日', ruleSourceExp: '付款戶口', ruleSourceInc: '收款戶口', ruleSourceTrn: '轉出戶口', ruleDestTrn: '轉入戶口', ruleCatExp: '支出類別', ruleCatInc: '收入類別', ruleEnabledLbl: '啟用中（取消勾選以暫停）', ruleEndDateLbl: '結束日期（可選）', ruleModeLbl: '執行方式', ruleTitleLbl: '名稱', ruleFreqLbl: '頻率', ruleDowLbl: '星期', ruleDomLbl: '每月日期（1–31）', rulePauseBtn: '暫停', ruleResumeBtn: '恢復', settleTerm: '結算', fdMaturity: '定期到期', dismiss: '略過', doIt: '執行', onboardChoiceTitle: '選擇開始方式', choiceFreshTitle: '🚀 開始全新設定', choiceFreshDesc: '按步驟設定家庭成員、類別預算及戶口。', choiceDemoTitle: '🎮 以範例資料試用', choiceDemoDesc: '立即體驗圖表、預算、旅行專案與待辦提醒，可隨時一鍵清除。', choiceRestoreTitle: '📂 從備份還原', choiceRestoreDesc: '匯入現有的 JSON 或 AES 加密備份檔案。', onboardExploreDemo: '進入試用', onboardChooseBackup: '選擇備份檔案', demoBannerTitle: '範例試用模式', demoBannerDesc: '您正在瀏覽互動範例資料，可隨時清除並設定真實帳簿。', demoBannerBtn: '✨ 清除範例並開始設定', demoLoadedToast: '已載入範例資料，歡迎試用！', demoExportBlocked: '範例試用模式：請先清除範例資料並建立真實紀錄後再匯出備份。', updateBannerTitle: '發現新版本', updateBannerDesc: '點擊立即重新整理以更新至最新版本（本機帳簿資料不會受影響）。', updateRefreshBtn: '🔄 立即更新', updateLaterBtn: '稍後', checkUpdateBtn: '🔄 檢查更新', updateChecking: '正在檢查更新⋯', updateUpToDate: '目前已是最新版本。', updateOffline: '目前為離線狀態，請連線後再檢查更新。', updateLocalFile: '線上檢查更新需透過網站（HTTPS）託管並放置 version.json。', updateCheckFailed: '無法讀取此主機上的 version.json。', updateFoundToast: '發現新版本！', installPwaBtn: '📲 安裝應用程式', pwaInstalledToast: '已安裝 貓管家 CatButler！',
         sharedOwnership: '共用（家庭）',
         sharedOwnershipHint: '篩選戶口時對所有成員可見',
         accountDetail: '戶口詳情',
         reconcile: '對帳',
-        reconcileTitle: '與結單對帳',
+        reconcileTitle: '對帳',
         reconcileSub: '將帳簿結餘與銀行或信用卡結單比對，並對齊差額。',
         reconcileBook: '帳簿結餘',
         reconcileStatement: '結單結餘',
         reconcileAsOf: '結單日期',
         reconcileDiff: '差額',
-        reconcileCreateTx: '建立調整紀錄（建議，方便日後查核）',
+        reconcileCreateTx: '建立調整交易，讓變更出現在紀錄中',
         reconcileHint: '若不勾選，只會把帳簿結餘改為與結單一致。',
-        reconcileApply: '套用對帳',
+        reconcileApply: '套用',
         reconcileClose: '關閉',
         reconcileMatched: '已與結單一致',
         reconcileDone: '已對帳',
@@ -4668,6 +4754,8 @@
       try { migrateTripCovers(); } catch (_) {}
 
         migrateOwnershipModel();
+        // Normalize project mode + cover fields for legacy records
+        try { (state.projects || []).forEach(p => ensureProjectCoverFields(p)); } catch (_) {}
         // One-time: seed monthly backup reminder if user never had it (deleted rules stay deleted)
         try { ensureSystemBackupRule(); } catch (_) {}
       } catch (e) {
@@ -4775,7 +4863,12 @@
       if (isNil(p.coverImage)) p.coverImage = '';
       if (!p.coverPosition) p.coverPosition = '50% 50%';
       if (!Array.isArray(p.memberIds)) p.memberIds = p.memberId ? [p.memberId] : [];
+      // Dual-mode: 'spend' (budget envelope) | 'save' (saving plan). Default spend for legacy records.
+      if (p.mode !== 'save' && p.mode !== 'spend') p.mode = 'spend';
       return p;
+    }
+    function isProjectSaveMode(p) {
+      return p && p.mode === 'save';
     }
     function computeProjectTotals(p) {
       if (!p) return { spent: 0, income: 0, net: 0 };
@@ -4788,6 +4881,38 @@
       });
       return { spent, income, net: income - spent };
     }
+    /**
+     * Unified progress for spend vs save plans.
+     * Spend: pct = spent / budget (usage). Save (Option A): saved = income − spent (net), pct = saved / target.
+     */
+    function computePlanProgress(p) {
+      const tot = computeProjectTotals(p);
+      const target = Number(p && p.budgetHKD) || 0;
+      const save = isProjectSaveMode(p);
+      const value = save ? tot.net : tot.spent;
+      const pctRaw = target > 0 ? (value / target) * 100 : 0;
+      const pct = Math.round(Math.min(999, pctRaw));
+      const barW = target > 0 ? Math.min(100, Math.max(0, pctRaw)) : 0;
+      let barColor = '#6D3A9B';
+      if (save) {
+        if (pct >= 100) barColor = '#5A8A62';
+        else if (pct >= 80) barColor = '#6D3A9B';
+        else if (pct >= 50) barColor = '#8B6B8F';
+        else barColor = '#A89BB0';
+      } else {
+        if (pct > 100) barColor = '#D95368';
+        else if (pct >= 80) barColor = '#F5B718';
+        else if (pct >= 50) barColor = '#5A8A62';
+      }
+      const remaining = target - value;
+      return {
+        tot, target, value, pct, barW, barColor, remaining, save,
+        // Option A aliases
+        contributions: tot.income,
+        withdrawals: tot.spent,
+        saved: tot.net
+      };
+    }
     let projectWizardStep = 1;
     let projectWizardMode = 'create';
     let projectMembersSel = [];
@@ -4799,14 +4924,20 @@
       const em = document.getElementById('project-cover-preview-emoji');
       const hint = document.getElementById('project-cover-reposition-hint');
       const clearBtn = document.getElementById('btn-project-cover-clear');
+      const clearInline = document.getElementById('btn-project-cover-clear-inline');
+      const box = document.getElementById('project-cover-preview');
       const src = window.__projectCoverDraft || '';
+      const color = document.getElementById('project-cover-color')?.value || pickProjectCoverColor(document.getElementById('project-id')?.value || 'p');
+      const emojiVal = (document.getElementById('project-emoji')?.value || '📁').trim() || '📁';
+      if (em) { em.textContent = emojiVal; em.classList.toggle('hidden', !!src); }
       if (img) {
         if (src) { img.src = src; img.classList.remove('hidden'); }
         else { img.removeAttribute('src'); img.classList.add('hidden'); }
       }
-      if (em) em.classList.toggle('hidden', !!src);
       if (hint) hint.classList.toggle('hidden', !src);
       if (clearBtn) clearBtn.classList.toggle('hidden', !src);
+      if (clearInline) clearInline.classList.toggle('hidden', !src);
+      if (box) box.style.background = src ? '' : color;
     }
 
     function setProjectWizardStep(step) {
@@ -4870,21 +5001,84 @@
       });
     }
 
+    function getProjectModeFromUI() {
+      const checked = document.querySelector('input[name="project-mode"]:checked');
+      return (checked && checked.value === 'save') ? 'save' : 'spend';
+    }
+    function setProjectModeUI(mode) {
+      const m = mode === 'save' ? 'save' : 'spend';
+      const spendRad = document.getElementById('project-mode-spend');
+      const saveRad = document.getElementById('project-mode-save');
+      if (spendRad) spendRad.checked = m === 'spend';
+      if (saveRad) saveRad.checked = m === 'save';
+      syncProjectModeLabels();
+    }
+    function syncProjectModeLabels() {
+      const save = getProjectModeFromUI() === 'save';
+      const step1Title = document.getElementById('lbl-proj-step1-title');
+      const step1Sub = document.getElementById('lbl-proj-step1-sub');
+      const step2Title = document.getElementById('lbl-proj-step2-title');
+      const step2Sub = document.getElementById('lbl-proj-step2-sub');
+      const step3Title = document.getElementById('lbl-proj-step3-title');
+      const step3Sub = document.getElementById('lbl-proj-step3-sub');
+      const budgetLbl = document.getElementById('lbl-project-budget');
+      const openLbl = document.getElementById('lbl-project-open');
+      const successTitle = document.getElementById('project-success-title');
+      const successMsg = document.getElementById('project-success-msg');
+      const nameLbl = document.getElementById('lbl-project-name');
+      const modeLbl = document.getElementById('lbl-project-mode');
+      const modeSpendTitle = document.getElementById('lbl-project-mode-spend-title');
+      const modeSpendSub = document.getElementById('lbl-project-mode-spend-sub');
+      const modeSaveTitle = document.getElementById('lbl-project-mode-save-title');
+      const modeSaveSub = document.getElementById('lbl-project-mode-save-sub');
+      if (step1Title) step1Title.textContent = t('projectBasics');
+      if (step1Sub) step1Sub.textContent = t('projectBasicsSub');
+      if (step2Title) step2Title.textContent = save ? t('projectTargetStep') : t('projectBudgetStep');
+      if (step2Sub) step2Sub.textContent = save ? t('projectTargetStepSub') : t('projectBudgetStepSub');
+      if (step3Title) step3Title.textContent = t('projectPeopleStep');
+      if (step3Sub) step3Sub.textContent = t('projectPeopleStepSub');
+      if (budgetLbl) budgetLbl.textContent = save ? t('projectTarget') : t('projectBudget');
+      if (openLbl) openLbl.textContent = save ? t('projectOpenEndedSave') : t('projectOpenEnded');
+      if (nameLbl) nameLbl.textContent = save ? t('projectNameSave') : t('projectName');
+      if (successTitle) successTitle.textContent = save ? t('projectReadyTitleSave') : t('projectReadyTitle');
+      if (successMsg) successMsg.textContent = save ? t('projectReadyMsgSave') : t('projectReadyMsg');
+      if (modeLbl) modeLbl.textContent = t('projectMode');
+      if (modeSpendTitle) modeSpendTitle.textContent = t('projectModeSpendTitle');
+      if (modeSpendSub) modeSpendSub.textContent = t('projectModeSpendSub');
+      if (modeSaveTitle) modeSaveTitle.textContent = t('projectModeSaveTitle');
+      if (modeSaveSub) modeSaveSub.textContent = t('projectModeSaveSub');
+      // Default emoji nudge when switching to save on a fresh create with stock emoji
+      const emojiEl = document.getElementById('project-emoji');
+      if (emojiEl && projectWizardMode === 'create') {
+        const cur = (emojiEl.value || '').trim();
+        if (save && (cur === '📁' || !cur)) { emojiEl.value = '🎯'; syncProjectCoverPreview(); }
+        else if (!save && cur === '🎯') { emojiEl.value = '📁'; syncProjectCoverPreview(); }
+      }
+      // Highlight mode chips
+      document.querySelectorAll('[data-project-mode-chip]').forEach(chip => {
+        const on = chip.getAttribute('data-project-mode-chip') === (save ? 'save' : 'spend');
+        chip.className = 'flex-1 px-3 py-2.5 rounded-2xl border text-left cursor-pointer transition ' +
+          (on ? 'bg-jp-terracotta/10 border-jp-terracotta ring-1 ring-jp-terracotta/30' : 'bg-white border-jp-border hover:bg-[#FAF7F2]');
+      });
+    }
+
     function collectProjectRecord(id) {
       const name = (document.getElementById('project-name')?.value || '').trim();
       const budgetRaw = document.getElementById('project-budget')?.value || '0';
       const budget = parseFloat(String(budgetRaw).replace(/,/g, '')) || 0;
       const existing = id ? getProject(id) : null;
+      const mode = getProjectModeFromUI();
       return {
         id: id || ('proj_' + Date.now()),
         name,
-        emoji: (document.getElementById('project-emoji')?.value || '📁').trim() || '📁',
+        mode,
+        emoji: (document.getElementById('project-emoji')?.value || (mode === 'save' ? '🎯' : '📁')).trim() || (mode === 'save' ? '🎯' : '📁'),
         startDate: document.getElementById('project-start')?.value || localDateStr(),
         budgetHKD: budget,
         excludeFromMonthlyBudget: !!(document.getElementById('project-exclude')?.checked),
         memberIds: [...projectMembersSel],
-        coverImage: window.__projectCoverDraft || existing?.coverImage || '',
-        coverColor: existing?.coverColor || pickProjectCoverColor(name),
+        coverImage: window.__projectCoverDraft || '',
+        coverColor: (document.getElementById('project-cover-color')?.value) || existing?.coverColor || pickProjectCoverColor(name),
         coverPosition: existing?.coverPosition || '50% 50%',
         status: existing ? normalizeProjectStatus(existing.status) : 'active',
         locked: existing ? !!existing.locked : false
@@ -4897,7 +5091,7 @@
       lastCreatedProjectId = null;
       document.getElementById('project-id').value = p ? p.id : '';
       document.getElementById('project-name').value = p ? p.name : '';
-      document.getElementById('project-emoji').value = p ? (p.emoji || '📁') : '📁';
+      document.getElementById('project-emoji').value = p ? (p.emoji || (p.mode === 'save' ? '🎯' : '📁')) : '📁';
       document.getElementById('project-start').value = p ? (p.startDate || localDateStr()) : localDateStr();
       const bud = document.getElementById('project-budget');
       if (bud) bud.value = formatMoneyInput ? formatMoneyInput(p ? p.budgetHKD : 10000) : String(p ? p.budgetHKD : 10000);
@@ -4905,6 +5099,10 @@
       if (ex) ex.checked = p ? !!p.excludeFromMonthlyBudget : true;
       projectMembersSel = p && p.memberIds ? [...p.memberIds] : (state.members || []).filter(m => m.id !== 'common').map(m => m.id);
       window.__projectCoverDraft = p && p.coverImage ? p.coverImage : '';
+      const pColor = document.getElementById('project-cover-color');
+      if (pColor) pColor.value = (p && p.coverColor) ? p.coverColor : pickProjectCoverColor(p?.id || 'new');
+      setProjectModeUI(p ? p.mode : 'spend');
+      renderCoverSwatches('project-cover-swatches', 'project-cover-color', () => syncProjectCoverPreview());
       syncProjectCoverPreview();
       renderProjectMemberChips();
       setProjectWizardStep(1);
@@ -4916,12 +5114,16 @@
       const p = ensureProjectCoverFields(getProject(id));
       if (!p) return;
       const zh = state.lang === 'zh';
+      const save = isProjectSaveMode(p);
       const titleEl = document.getElementById('project-detail-title');
       if (titleEl) { titleEl.textContent = p.name || t('projects'); titleEl.style.color = ''; titleEl.style.fontWeight = '800'; }
       const sub = document.getElementById('project-detail-sub');
-      if (sub) sub.textContent = (p.startDate || '') + (zh ? ' · 開放式' : ' · Open-ended');
+      if (sub) {
+        const modeTag = save ? (zh ? '儲蓄計劃' : 'Saving plan') : (zh ? '開放式專案' : 'Open-ended project');
+        sub.textContent = (p.startDate || '') + ' · ' + modeTag;
+      }
       const emojiEl = document.getElementById('project-detail-cover-emoji');
-      if (emojiEl) emojiEl.textContent = p.emoji || '📁';
+      if (emojiEl) emojiEl.textContent = p.emoji || (save ? '🎯' : '📁');
       const imgEl = document.getElementById('project-detail-cover-img');
       const fb = document.getElementById('project-detail-cover-fallback');
       const hero = document.getElementById('project-detail-hero');
@@ -4939,33 +5141,40 @@
         badge.textContent = isDone ? t('projectCompleted') : t('projectActive');
         badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold ' + (isDone ? 'bg-[#F0EAE4] text-jp-muted' : 'bg-white/90 text-jp-terracotta');
       }
-      const tot = computeProjectTotals(p);
-      const budget = Number(p.budgetHKD) || 0;
-      const left = budget - tot.spent;
+      const modeBadge = document.getElementById('project-detail-mode-badge');
+      if (modeBadge) {
+        modeBadge.textContent = save ? t('projectModeSave') : t('projectModeSpend');
+        modeBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold ' +
+          (save ? 'bg-[#eef4f0] text-[#3d6b48]' : 'bg-[#F0EAE4] text-jp-muted');
+      }
+      const prog = computePlanProgress(p);
       const spentEl = document.getElementById('project-detail-spent');
-      if (spentEl) spentEl.textContent = formatMoney(tot.spent);
+      if (spentEl) spentEl.textContent = formatMoney(save ? prog.withdrawals : prog.tot.spent);
       const leftEl = document.getElementById('project-detail-left');
       if (leftEl) {
-        leftEl.textContent = formatMoney(left);
-        leftEl.className = 'text-lg font-extrabold ' + (left >= 0 ? 'text-jp-sage' : 'text-rose-600');
+        leftEl.textContent = formatMoney(prog.remaining);
+        // Save: remaining to goal can be negative when over-saved (show green). Spend: over-budget red.
+        if (save) leftEl.className = 'text-lg font-extrabold ' + (prog.remaining <= 0 && prog.target > 0 ? 'text-jp-sage' : 'text-jp-text');
+        else leftEl.className = 'text-lg font-extrabold ' + (prog.remaining >= 0 ? 'text-jp-sage' : 'text-rose-600');
       }
       const incEl = document.getElementById('project-detail-income');
-      if (incEl) incEl.textContent = formatMoney(tot.income);
+      if (incEl) incEl.textContent = formatMoney(save ? prog.contributions : prog.tot.income);
       const netEl = document.getElementById('project-detail-net');
       if (netEl) {
-        netEl.textContent = formatMoney(tot.net);
-        netEl.className = 'text-lg font-extrabold ' + (tot.net >= 0 ? 'text-jp-sage' : 'text-rose-600');
+        netEl.textContent = formatMoney(save ? prog.saved : prog.tot.net);
+        netEl.className = 'text-lg font-extrabold ' + ((save ? prog.saved : prog.tot.net) >= 0 ? 'text-jp-sage' : 'text-rose-600');
       }
-      const pct = budget > 0 ? Math.round((tot.spent / budget) * 100) : 0;
       const bar = document.getElementById('project-detail-bar');
-      if (bar) { bar.style.width = Math.min(100, Math.max(0, pct)) + '%'; bar.style.background = pct > 100 ? '#D95368' : '#8B6B8F'; }
+      if (bar) { bar.style.width = prog.barW + '%'; bar.style.background = prog.barColor; }
       const pctEl = document.getElementById('project-detail-pct');
-      if (pctEl) pctEl.textContent = budget > 0 ? (pct + '%') : '—';
+      if (pctEl) pctEl.textContent = prog.target > 0 ? (prog.pct + '%') : '—';
+      const progLbl = document.getElementById('lbl-proj-det-progress');
+      if (progLbl) progLbl.textContent = save ? t('projectProgressSave') : t('projectProgressSpend');
       const txEl = document.getElementById('project-detail-txs');
       if (txEl) {
         txEl.innerHTML = '';
         const txs = (state.transactions || []).filter(tx => tx.projectId === id);
-        if (!txs.length) txEl.innerHTML = '<p class="text-xs text-jp-subtle">' + t('projectNoTx') + '</p>';
+        if (!txs.length) txEl.innerHTML = '<p class="text-xs text-jp-subtle">' + (save ? t('projectNoTxSave') : t('projectNoTx')) + '</p>';
         else {
           [...txs].sort((a,b) => String(b.date).localeCompare(String(a.date))).forEach(tx => {
             const cat = getCategory(tx.categoryId) || {};
@@ -4989,27 +5198,30 @@
         btnR.textContent = t('projectRestore');
       }
       const btnAdd = document.getElementById('btn-project-detail-add-tx');
+      const addLabel = save ? t('addContributionToProject') : t('addExpenseToProject');
       const lblAdd = document.getElementById('lbl-proj-det-add');
-      if (lblAdd) lblAdd.textContent = t('addExpenseToProject');
+      if (lblAdd) lblAdd.textContent = addLabel;
       else if (btnAdd) {
         const svg = btnAdd.querySelector('svg');
         btnAdd.textContent = '';
         if (svg) btnAdd.appendChild(svg);
         const sp = document.createElement('span');
         sp.id = 'lbl-proj-det-add';
-        sp.textContent = t('addExpenseToProject');
+        sp.textContent = addLabel;
         btnAdd.appendChild(sp);
       }
+      // Stash preferred tx type for the add button (save → income contribution)
+      if (btnAdd) btnAdd.dataset.preferType = save ? 'INCOME' : 'EXPENSE';
       const lblTxs = document.getElementById('lbl-proj-det-txs');
       if (lblTxs) lblTxs.textContent = zh ? '交易紀錄' : 'Transactions';
       const spentLbl = document.getElementById('lbl-proj-det-spent');
-      if (spentLbl) spentLbl.textContent = t('projectSpent');
+      if (spentLbl) spentLbl.textContent = save ? t('projectWithdrawals') : t('projectSpent');
       const leftLbl = document.getElementById('lbl-proj-det-left');
-      if (leftLbl) leftLbl.textContent = zh ? '剩餘預算' : 'Budget left';
+      if (leftLbl) leftLbl.textContent = save ? t('projectStillToSave') : t('projectBudgetLeft');
       const incLbl = document.getElementById('lbl-proj-det-income');
-      if (incLbl) incLbl.textContent = t('projectIncome');
+      if (incLbl) incLbl.textContent = save ? t('projectContributions') : t('projectIncome');
       const netLbl = document.getElementById('lbl-proj-det-net');
-      if (netLbl) netLbl.textContent = t('projectNet');
+      if (netLbl) netLbl.textContent = save ? t('projectSaved') : t('projectNet');
       window.__currentProjectId = id;
       showModal('modal-project-detail');
     }
@@ -5026,10 +5238,15 @@
       }
       filtered.sort((a,b) => String(b.startDate||'').localeCompare(String(a.startDate||''))).forEach(p => {
         ensureProjectCoverFields(p);
-        const tot = computeProjectTotals(p);
+        const prog = computePlanProgress(p);
+        const save = prog.save;
+        const amountLine = save
+          ? `${formatMoney(Math.max(0, prog.saved))} / ${formatMoney(prog.target)} · ${prog.target > 0 ? prog.pct + '%' : '—'}`
+          : `${formatMoney(prog.tot.spent)} / ${formatMoney(prog.target)}`;
+        const modeTag = save ? (' · ' + t('projectModeSave')) : '';
         const row = document.createElement('div');
         row.className = 'flex justify-between items-center gap-2 p-3 bg-[#FAF7F2] rounded-xl border border-jp-border';
-        row.innerHTML = `<div class="min-w-0 flex-1 cursor-pointer" data-pview="${escHtml(p.id)}"><div class="text-sm font-bold truncate">${escHtml(p.emoji||'📁')} ${escHtml(p.name)}</div><div class="text-[11px] text-jp-muted">${escHtml(formatMoney(tot.spent))} / ${escHtml(formatMoney(p.budgetHKD||0))}</div></div>
+        row.innerHTML = `<div class="min-w-0 flex-1 cursor-pointer" data-pview="${escHtml(p.id)}"><div class="text-sm font-bold truncate">${escHtml(p.emoji||(save?'🎯':'📁'))} ${escHtml(p.name)}<span class="text-[10px] font-semibold text-jp-muted">${escHtml(modeTag)}</span></div><div class="text-[11px] text-jp-muted">${escHtml(amountLine)}</div></div>
           <button type="button" class="px-2.5 py-1 text-xs border border-jp-border bg-white rounded-lg" data-pedit="${escHtml(p.id)}">${escHtml(t('edit'))}</button>`;
         list.appendChild(row);
       });
@@ -5117,38 +5334,49 @@
       const zh = state.lang === 'zh';
       active.forEach(p => {
         ensureProjectCoverFields(p);
-        const tot = computeProjectTotals(p);
-        const budget = Number(p.budgetHKD) || 0;
-        const pct = budget > 0 ? Math.min(999, Math.round((tot.spent / budget) * 100)) : 0;
-        const barW = budget > 0 ? Math.min(100, pct) : 0;
-        let barColor = '#6D3A9B';
-        if (pct > 100) barColor = '#D95368';
-        else if (pct >= 80) barColor = '#F5B718';
-        else if (pct >= 50) barColor = '#5A8A62';
-        const bgStyle = p.coverImage
+        const prog = computePlanProgress(p);
+        const save = prog.save;
+        const hasCoverImg = !!p.coverImage;
+        const bgStyle = hasCoverImg
           ? `background-image:url('${String(p.coverImage).replace(/'/g, "\\'")}');background-size:cover;background-position:${p.coverPosition||'50% 50%'};`
           : `background:${p.coverColor || pickProjectCoverColor(p.id)};`;
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'dash-trip-card focus:outline-none focus:ring-2 focus:ring-jp-terracotta/40';
         card.style.cssText = 'flex:0 0 auto;width:8.25rem;max-width:42vw;scroll-snap-align:start';
-        const sub = (zh ? '開放式專案' : 'Open-ended project') + (p.startDate ? (' · ' + p.startDate) : '');
+        const sub = (save
+          ? (zh ? '儲蓄計劃' : 'Saving plan')
+          : (zh ? '開放式專案' : 'Open-ended project')) + (p.startDate ? (' · ' + p.startDate) : '');
+        const emoji = p.emoji || (save ? '🎯' : '📁');
+        const coverEmojiHtml = hasCoverImg ? '' : `<span class="cover-emoji" aria-hidden="true">${escHtml(emoji)}</span>`;
+        const pctWord = save
+          ? (zh ? '已儲' : 'saved')
+          : (zh ? '已用' : 'funded');
+        const noTarget = save ? (zh ? '無目標' : 'No target') : (zh ? '無預算' : 'No budget');
+        const pctBadge = prog.target > 0 ? (prog.pct + '% ' + pctWord) : noTarget;
+        const fxLabel = save
+          ? (zh ? '已儲 / 目標' : 'Saved / target')
+          : (zh ? '專案預算' : 'Project budget');
+        const fxValue = save
+          ? `${formatMoney(Math.max(0, prog.saved))} / ${formatMoney(prog.target)}`
+          : `${formatMoney(prog.tot.spent)} / ${formatMoney(prog.target)}`;
         card.innerHTML = `
           <div class="cover" style="${bgStyle}">
-            <span class="cover-badge">${escHtml(p.emoji||'📁')} ${escHtml(p.name || (zh ? '專案' : 'Project'))}</span>
-            <span class="cover-pct">${budget > 0 ? (pct + '% ' + (zh ? '已用' : 'funded')) : (zh ? '無預算' : 'No budget')}</span>
+            ${coverEmojiHtml}
+            <span class="cover-badge">${escHtml(emoji)} ${escHtml(p.name || (zh ? '專案' : 'Project'))}</span>
+            <span class="cover-pct">${escHtml(pctBadge)}</span>
           </div>
           <div class="body">
             <div class="title truncate">${escHtml(p.name || (zh ? '專案' : 'Project'))}</div>
             <div class="sub truncate">${escHtml(sub)}</div>
-            <div class="bar-track"><div class="bar-fill" style="width:${barW}%;background:${barColor}"></div></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${prog.barW}%;background:${prog.barColor}"></div></div>
             <div class="flex justify-between text-[10px] font-bold text-jp-muted mt-1">
-              <span>${budget > 0 ? (pct + '% ' + (zh ? '已用' : 'funded')) : '—'}</span>
-              <span>${budget > 0 ? pct + '%' : ''}</span>
+              <span>${prog.target > 0 ? (prog.pct + '% ' + pctWord) : '—'}</span>
+              <span>${prog.target > 0 ? prog.pct + '%' : ''}</span>
             </div>
             <div class="fx-row">
-              <span>📁 ${zh ? '專案預算' : 'Project budget'}</span>
-              <span>${escHtml(formatMoney(tot.spent))} / ${escHtml(formatMoney(budget))}</span>
+              <span>${save ? '🎯' : '📁'} ${escHtml(fxLabel)}</span>
+              <span>${escHtml(fxValue)}</span>
             </div>
           </div>`;
         bindRailCardTap(card, () => openProjectDetail(p.id));
@@ -5386,11 +5614,12 @@
       ];
 
 
-      // 5b. Demo Project (open-ended)
+      // 5b. Demo Projects (spend + save)
       state.projects = [
         {
           id: 'proj_demo_home',
           name: zh ? '家居更新' : 'Home Refresh',
+          mode: 'spend',
           emoji: '🛋️',
           startDate: fmtOffset(-40),
           budgetHKD: 30000,
@@ -5398,6 +5627,21 @@
           memberIds: ['mem_dad', 'mem_mom'],
           coverImage: '',
           coverColor: '#E8B59B',
+          coverPosition: '50% 50%',
+          status: 'active',
+          locked: false
+        },
+        {
+          id: 'proj_demo_save',
+          name: zh ? '緊急備用金' : 'Emergency Fund',
+          mode: 'save',
+          emoji: '🎯',
+          startDate: fmtOffset(-60),
+          budgetHKD: 50000,
+          excludeFromMonthlyBudget: true,
+          memberIds: ['mem_dad', 'mem_mom'],
+          coverImage: '',
+          coverColor: '#C5D5C0',
           coverPosition: '50% 50%',
           status: 'active',
           locked: false
@@ -5450,7 +5694,9 @@
         { id: 'tx_demo_t2', type: 'EXPENSE', amount: 42000, currency: 'JPY', categoryId: 'cat_shopping', accountId: 'acc_card_red', date: fmtOffset(0), time: '15:10', note: zh ? '藥妝及手信' : 'Souvenirs & Pharmacy', memberIds: ['mem_mom'], tripId: 'trip_demo_tyo' },
         { id: 'tx_demo_proj1', type: 'EXPENSE', amount: 4800, currency: 'HKD', categoryId: 'cat_shopping', accountId: 'acc_hsbc', date: curMonthDay(5), time: '14:00', note: zh ? '油漆材料' : 'Paint & supplies', memberIds: ['mem_dad'], tripId: null, projectId: 'proj_demo_home' },
         { id: 'tx_demo_proj2', type: 'EXPENSE', amount: 12000, currency: 'HKD', categoryId: 'cat_housing', accountId: 'acc_hsbc', date: curMonthDay(8), time: '11:00', note: zh ? '木工訂金' : 'Carpentry deposit', memberIds: ['mem_dad', 'mem_mom'], tripId: null, projectId: 'proj_demo_home' },
-        { id: 'tx_demo_proj3', type: 'INCOME', amount: 2000, currency: 'HKD', categoryId: 'cat_other_inc', accountId: 'acc_hsbc', date: curMonthDay(9), time: '16:00', note: zh ? '舊家具轉售' : 'Sold old furniture', memberIds: ['mem_mom'], tripId: null, projectId: 'proj_demo_home' }
+        { id: 'tx_demo_proj3', type: 'INCOME', amount: 2000, currency: 'HKD', categoryId: 'cat_other_inc', accountId: 'acc_hsbc', date: curMonthDay(9), time: '16:00', note: zh ? '舊家具轉售' : 'Sold old furniture', memberIds: ['mem_mom'], tripId: null, projectId: 'proj_demo_home' },
+        { id: 'tx_demo_save1', type: 'INCOME', amount: 5000, currency: 'HKD', categoryId: 'cat_other_inc', accountId: 'acc_boc', date: curMonthDay(3), time: '09:30', note: zh ? '備用金存入' : 'Emergency fund top-up', memberIds: ['mem_dad', 'mem_mom'], tripId: null, projectId: 'proj_demo_save' },
+        { id: 'tx_demo_save2', type: 'INCOME', amount: 3000, currency: 'HKD', categoryId: 'cat_other_inc', accountId: 'acc_boc', date: curMonthDay(12), time: '10:00', note: zh ? '月中儲蓄' : 'Mid-month savings', memberIds: ['mem_mom'], tripId: null, projectId: 'proj_demo_save' }
       ];
 
       // 7. Recurring Rules (Salary already completed this month; Allowance due in 1d & Streaming due in 2d -> appear in Due Tasks)
@@ -6278,7 +6524,8 @@
     }
 
     function getRulePeriodKey(rule, dueDateStr) {
-      return rule.frequency === 'WEEKLY' ? dueDateStr : dueDateStr.slice(0, 7);
+      if (rule.frequency === 'WEEKLY' || rule.frequency === 'DAILY') return dueDateStr;
+      return dueDateStr.slice(0, 7);
     }
 
     function isRuleCycleCompleted(rule, dueDateStr) {
@@ -6303,7 +6550,18 @@
 
       let candidateStr = null;
 
-      if (rule.frequency === 'WEEKLY') {
+      if (rule.frequency === 'DAILY') {
+        const todayDueStr = localDateStr(today);
+        const tomorrowStr = localDateStr(addDaysDate(today, 1));
+        const createdOk = !rule.createdAt || rule.createdAt <= todayDueStr;
+        if (createdOk && !isRuleCycleCompleted(rule, todayDueStr)) {
+          candidateStr = todayDueStr;
+        } else if (!isRuleCycleCompleted(rule, tomorrowStr)) {
+          candidateStr = tomorrowStr;
+        } else {
+          candidateStr = localDateStr(addDaysDate(today, 2));
+        }
+      } else if (rule.frequency === 'WEEKLY') {
         const want = parseInt(rule.dayOfWeek, 10);
         const dow = isNaN(want) ? 1 : want;
         const deltaBack = (today.getDay() - dow + 7) % 7;
@@ -6531,7 +6789,7 @@
         const isSys = !!(rule.isSystemReminder || rule.id === 'rule_sys_backup');
         const icon = isSys ? '💾' : (rType === 'INCOME' ? '💵' : rType === 'TRANSFER' ? '↔️' : '💳');
         const modeTag = rule.autoRun === false ? t('ruleRemindShort') : t('ruleAutoShort');
-        const freqTag = rule.frequency === 'WEEKLY' ? t('ruleWeekly') : t('ruleMonthly');
+        const freqTag = rule.frequency === 'DAILY' ? t('ruleDaily') : (rule.frequency === 'WEEKLY' ? t('ruleWeekly') : t('ruleMonthly'));
         const subtitle = isSys
           ? `${info.dueDate} · ${freqTag} · ${state.lang === 'zh' ? '建議匯出 JSON / 加密備份' : 'Export JSON or encrypted backup'}`
           : `${info.dueDate} · ${freqTag} · ${modeTag}`;
@@ -6713,19 +6971,21 @@
             ? ''
             : `<div class="text-xs font-bold ${amtColor} mt-0.5">${amtPrefix}${escHtml(formatMoney(item.amount, item.currency))}</div>`;
           const row = document.createElement('div');
-          row.className = `p-4 rounded-xl border flex justify-between gap-3 items-center ${cardCls}`;
+          row.className = `p-3.5 sm:p-4 rounded-xl border ${cardCls}`;
           row.innerHTML = `
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-sm font-bold text-jp-text truncate">${escHtml(item.badge || '📌')} ${escHtml(item.title)}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st.cls}">${escHtml(st.text)}</span>
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-sm font-bold text-jp-text">${escHtml(item.badge || '📌')} ${escHtml(item.title)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${st.cls}">${escHtml(st.text)}</span>
+                </div>
+                <div class="text-[11px] text-jp-muted mt-0.5 leading-snug break-words">${escHtml(item.subtitle || item.dueDate)}</div>
+                ${amtHtml}
               </div>
-              <div class="text-[11px] text-jp-muted mt-0.5">${escHtml(item.subtitle || item.dueDate)}</div>
-              ${amtHtml}
-            </div>
-            <div class="flex gap-1.5 flex-shrink-0">
-              <button class="px-2 py-1 text-xs text-jp-muted hover:bg-white/70 rounded-lg" data-dismiss="${escHtml(item.key)}">${escHtml(t('dismiss'))}</button>
-              <button class="px-3 py-1.5 bg-jp-terracotta text-white text-xs font-bold rounded-xl" data-exec="${escHtml(item.key)}">${escHtml(actionText)}</button>
+              <div class="flex flex-col sm:flex-row gap-1.5 flex-shrink-0 items-stretch sm:items-center">
+                <button type="button" class="px-2.5 py-1.5 text-xs text-jp-muted hover:bg-white/70 rounded-lg border border-transparent hover:border-jp-border whitespace-nowrap" data-dismiss="${escHtml(item.key)}">${escHtml(t('dismiss'))}</button>
+                <button type="button" class="px-3 py-1.5 bg-jp-terracotta text-white text-xs font-bold rounded-xl whitespace-nowrap shadow-sm" data-exec="${escHtml(item.key)}">${escHtml(actionText)}</button>
+              </div>
             </div>`;
           list.appendChild(row);
         });
@@ -7308,7 +7568,8 @@
             const dest = tr.destination || '';
             const sub = [dest, tr.startDate && tr.endDate ? (tr.startDate + ' → ' + tr.endDate) : ''].filter(Boolean).join(' · ')
               || (zh ? '點擊查看詳情' : 'Tap for details');
-            const bgStyle = tr.coverImage
+            const hasCoverImg = !!tr.coverImage;
+            const bgStyle = hasCoverImg
               ? `background-image:url('${String(tr.coverImage).replace(/'/g, "\'")}');background-position:${tr.coverPosition || '50% 50%'};`
               : `background:${tr.coverColor || pickTripCoverColor(tr.id)};`;
             const card = document.createElement('button');
@@ -7322,9 +7583,12 @@
             const fxLabel = tr.currency
               ? (zh ? '已用匯率' : 'Used FX Rate')
               : (zh ? '未鎖定匯率' : 'FX not locked');
+            const emoji = tr.emoji || '✈️';
+            const coverEmojiHtml = hasCoverImg ? '' : `<span class="cover-emoji" aria-hidden="true">${escHtml(emoji)}</span>`;
             card.innerHTML = `
               <div class="cover" style="${bgStyle}">
-                <span class="cover-badge">${escHtml(tr.emoji || '✈️')} ${escHtml(tr.name || (zh ? '旅程' : 'Trip'))}</span>
+                ${coverEmojiHtml}
+                <span class="cover-badge">${escHtml(emoji)} ${escHtml(tr.name || (zh ? '旅程' : 'Trip'))}</span>
                 <span class="cover-pct">${budget > 0 ? (pct + '% ' + (zh ? '已用' : 'funded')) : (zh ? '無預算' : 'No budget')}</span>
               </div>
               <div class="body">
@@ -8094,7 +8358,8 @@
       document.getElementById('tx-time').value = tx ? (tx.time || localTimeStr()) : localTimeStr();
       document.getElementById('tx-note').value = tx ? (tx.note || '') : '';
       const _txDel = document.getElementById('btn-tx-delete'); if (_txDel) _txDel.classList.toggle('hidden', !tx);
-      txType = tx ? tx.type : 'EXPENSE';
+      txType = tx ? tx.type : (window.__preferTxType || 'EXPENSE');
+      if (window.__preferTxType) window.__preferTxType = null;
       txMembers = tx && tx.memberIds ? [...tx.memberIds] : ['common'];
       txPayers = (tx && Array.isArray(tx.tripPaidByIds) && tx.tripPaidByIds.length)
         ? [...tx.tripPaidByIds]
@@ -9140,7 +9405,8 @@
       if (!tr) return tr;
       if (!tr.emoji) tr.emoji = '✈️';
       if (!tr.coverColor) tr.coverColor = pickTripCoverColor(tr.id || tr.name);
-      if (isNil(tr.coverImage) || tr.coverImage === '') tr.coverImage = TRIP_DEFAULT_COVER;
+      if (isNil(tr.coverImage)) tr.coverImage = '';
+      // Empty string = no photo (emoji + coverColor used instead). Never force stock image.
       if (!tr.coverPosition) tr.coverPosition = '50% 50%';
       return tr;
     }
@@ -9499,15 +9765,40 @@
     let lastCreatedTripId = null;
     window.__tripCoverDraft = '';
 
+    function renderCoverSwatches(containerId, inputId, onPick) {
+      const sw = document.getElementById(containerId);
+      const colorInput = document.getElementById(inputId);
+      if (!sw || !colorInput) return;
+      const update = (hex) => {
+        colorInput.value = hex;
+        sw.querySelectorAll('button').forEach((btn, i) => {
+          const on = JP_SWATCHES[i] && JP_SWATCHES[i].hex.toLowerCase() === String(hex).toLowerCase();
+          btn.className = 'h-8 rounded-lg transition border-2 ' + (on ? 'border-jp-text ring-2 ring-offset-1 ring-jp-terracotta/40 scale-105' : 'border-transparent hover:scale-105');
+        });
+        if (typeof onPick === 'function') onPick(hex);
+      };
+      sw.innerHTML = '';
+      JP_SWATCHES.forEach(s => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.style.backgroundColor = s.hex;
+        b.title = s.name;
+        b.onclick = () => update(s.hex);
+        sw.appendChild(b);
+      });
+      update(colorInput.value || JP_SWATCHES[0].hex);
+    }
     function syncTripCoverPreview() {
       const img = document.getElementById('trip-cover-preview-img');
       const emoji = document.getElementById('trip-cover-preview-emoji');
       const clearBtn = document.getElementById('btn-trip-cover-clear');
+      const clearInline = document.getElementById('btn-trip-cover-clear-inline');
       const hint = document.getElementById('trip-cover-reposition-hint');
       const box = document.getElementById('trip-cover-preview');
       const data = window.__tripCoverDraft || '';
       const em = (document.getElementById('trip-emoji')?.value || '✈️').trim() || '✈️';
       const pos = window.__tripCoverPos || '50% 50%';
+      const color = document.getElementById('trip-cover-color')?.value || pickTripCoverColor(document.getElementById('trip-id')?.value || em);
       if (emoji) emoji.textContent = em;
       if (data) {
         if (img) {
@@ -9517,14 +9808,16 @@
         }
         if (emoji) emoji.classList.add('hidden');
         if (clearBtn) clearBtn.classList.remove('hidden');
+        if (clearInline) clearInline.classList.remove('hidden');
         if (hint) hint.classList.remove('hidden');
         if (box) box.style.background = '';
       } else {
         if (img) { img.removeAttribute('src'); img.classList.add('hidden'); }
         if (emoji) emoji.classList.remove('hidden');
         if (clearBtn) clearBtn.classList.add('hidden');
+        if (clearInline) clearInline.classList.add('hidden');
         if (hint) hint.classList.add('hidden');
-        if (box) box.style.background = pickTripCoverColor(document.getElementById('trip-id')?.value || em);
+        if (box) box.style.background = color;
       }
       const hidden = document.getElementById('trip-cover-data');
       if (hidden) hidden.value = data;
@@ -9685,14 +9978,16 @@
     function collectTripRecord(id) {
       const existing = id ? getTrip(id) : null;
       const emojiRaw = (document.getElementById('trip-emoji')?.value || '✈️').trim() || '✈️';
-      const cover = window.__tripCoverDraft || existing?.coverImage || TRIP_DEFAULT_COVER;
+      const cover = window.__tripCoverDraft || '';
+      const colorEl = document.getElementById('trip-cover-color');
+      const coverColor = (colorEl && colorEl.value) || existing?.coverColor || pickTripCoverColor(id || Math.random());
       return {
         id: id || uid('trip'),
         name: (document.getElementById('trip-name').value || '').trim(),
         emoji: emojiRaw,
         coverImage: cover,
         coverPosition: window.__tripCoverPos || existing?.coverPosition || '50% 50%',
-        coverColor: existing?.coverColor || pickTripCoverColor(id || Math.random()),
+        coverColor,
         destination: document.getElementById('trip-dest').value,
         currency: document.getElementById('trip-currency').value,
         lockedRate: parseFloat(document.getElementById('trip-rate').value) || 1,
@@ -9722,8 +10017,11 @@
       document.getElementById('trip-name').value = tr ? tr.name : '';
       const te = document.getElementById('trip-emoji'); if (te) te.value = (tr && tr.emoji) ? tr.emoji : '✈️';
       document.getElementById('trip-dest').value = tr ? (tr.destination || '') : '';
-      window.__tripCoverDraft = (tr && tr.coverImage) ? tr.coverImage : TRIP_DEFAULT_COVER;
+      window.__tripCoverDraft = (tr && tr.coverImage) ? tr.coverImage : '';
       window.__tripCoverPos = (tr && tr.coverPosition) ? tr.coverPosition : '50% 50%';
+      const colorInput = document.getElementById('trip-cover-color');
+      if (colorInput) colorInput.value = (tr && tr.coverColor) ? tr.coverColor : pickTripCoverColor(tr?.id || 'new');
+      renderCoverSwatches('trip-cover-swatches', 'trip-cover-color', () => syncTripCoverPreview());
       syncTripCoverPreview();
       bindTripCoverDrag();
       fillSelect(document.getElementById('trip-currency'), allCurrencies().map(c => ({ c })), x => x.c, x => x.c, tr?.currency || 'JPY');
@@ -9813,11 +10111,14 @@
         };
       }
       const clearCover = document.getElementById('btn-trip-cover-clear');
-      if (clearCover) clearCover.onclick = () => {
-        window.__tripCoverDraft = TRIP_DEFAULT_COVER;
+      const clearCoverFn = () => {
+        window.__tripCoverDraft = '';
         window.__tripCoverPos = '50% 50%';
         syncTripCoverPreview();
       };
+      if (clearCover) clearCover.onclick = clearCoverFn;
+      const clearInline = document.getElementById('btn-trip-cover-clear-inline');
+      if (clearInline) clearInline.onclick = clearCoverFn;
       const emojiInp = document.getElementById('trip-emoji');
       if (emojiInp) emojiInp.oninput = () => syncTripCoverPreview();
       setTripWizardStep(1);
@@ -9883,6 +10184,7 @@
       if (rf && rf.options.length >= 2) {
         rf.options[0].textContent = t('ruleMonthly');
         rf.options[1].textContent = t('ruleWeekly');
+        if (rf.options.length >= 3) rf.options[2].textContent = t('ruleDaily');
       }
       const rm = document.getElementById('rule-mode');
       if (rm && rm.options.length >= 2) {
@@ -9946,8 +10248,9 @@
       document.getElementById('rule-enabled').checked = r ? (r.enabled !== false) : true;
 
       const isW = freq === 'WEEKLY';
+      const isD = freq === 'DAILY';
       document.getElementById('rule-week-wrap').classList.toggle('hidden', !isW);
-      document.getElementById('rule-month-wrap').classList.toggle('hidden', isW);
+      document.getElementById('rule-month-wrap').classList.toggle('hidden', isW || isD);
       document.getElementById('btn-rule-delete').classList.toggle('hidden', !r);
       showModal('modal-rule');
     }
@@ -11393,6 +11696,21 @@
       const _el_38 = document.getElementById('btn-add-fd');
       if (_el_38) _el_38.onclick = () => openFd(null);
       const _el_39 = document.getElementById('tab-fd-active');
+
+      // Assets page category jump shortcuts
+      document.querySelectorAll('[data-assets-jump]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.getAttribute('data-assets-jump');
+          const el = document.getElementById(id);
+          if (!el) return;
+          try {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } catch (_) {
+            el.scrollIntoView(true);
+          }
+        };
+      });
+
       if (_el_39) _el_39.onclick = () => { state.ui.activeTermTab = 'active'; document.getElementById('tab-fd-active').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white shadow-sm'; document.getElementById('tab-fd-done').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-jp-muted'; renderAssets(); };
       const _el_40 = document.getElementById('tab-fd-done');
       if (_el_40) _el_40.onclick = () => { state.ui.activeTermTab = 'completed'; document.getElementById('tab-fd-done').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white shadow-sm'; document.getElementById('tab-fd-active').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-jp-muted'; renderAssets(); };
@@ -11587,6 +11905,7 @@
           state.projects.push(rec);
           lastCreatedProjectId = rec.id;
           saveState(); renderAll();
+          try { syncProjectModeLabels(); } catch (_) {}
           setProjectWizardStep(4);
           return;
         }
@@ -11624,7 +11943,10 @@
         });
       };
       const _pCoverClear = document.getElementById('btn-project-cover-clear');
-      if (_pCoverClear) _pCoverClear.onclick = () => { window.__projectCoverDraft = ''; syncProjectCoverPreview(); };
+      const _pClearFn = () => { window.__projectCoverDraft = ''; syncProjectCoverPreview(); };
+      if (_pCoverClear) _pCoverClear.onclick = _pClearFn;
+      const _pCoverClearInline = document.getElementById('btn-project-cover-clear-inline');
+      if (_pCoverClearInline) _pCoverClearInline.onclick = _pClearFn;
       const _pCover = document.getElementById('project-cover-file');
       if (_pCover) _pCover.onchange = async (e) => {
         const f = e.target.files && e.target.files[0];
@@ -11634,6 +11956,19 @@
           syncProjectCoverPreview();
         } catch (err) { console.warn(err); }
       };
+      const _pEmoji = document.getElementById('project-emoji');
+      if (_pEmoji) _pEmoji.oninput = () => syncProjectCoverPreview();
+      // Plan type (spend / save) radios
+      document.querySelectorAll('input[name="project-mode"]').forEach(r => {
+        r.onchange = () => syncProjectModeLabels();
+      });
+      document.querySelectorAll('[data-project-mode-chip]').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const mode = chip.getAttribute('data-project-mode-chip');
+          const rad = document.getElementById(mode === 'save' ? 'project-mode-save' : 'project-mode-spend');
+          if (rad) { rad.checked = true; syncProjectModeLabels(); }
+        });
+      });
       const _pdEdit = document.getElementById('btn-project-detail-edit');
       if (_pdEdit) _pdEdit.onclick = () => {
         const id = window.__currentProjectId;
@@ -11657,6 +11992,7 @@
       const _pdAdd = document.getElementById('btn-project-detail-add-tx');
       if (_pdAdd) _pdAdd.onclick = () => {
         window.__returnToProjectId = window.__currentProjectId;
+        window.__preferTxType = _pdAdd.dataset.preferType || 'EXPENSE';
         hideModal('modal-project-detail');
         setTimeout(() => openTx(null), 220);
       };
@@ -11794,9 +12130,11 @@
           const paused = r.enabled === false;
           const nextInfo = getRuleNextDueInfo(r);
           const ended = !paused && !nextInfo && !!r.endDate;
-          const sched = r.frequency === 'WEEKLY'
-            ? `${t('ruleWeekly')} (${dowNames()[parseInt(r.dayOfWeek, 10) || 0]})`
-            : `${t('ruleMonthly')} (${r.lastDayOfMonth || r.dayOfMonth === 'LAST' ? t('ruleLastDay') : (r.dayOfMonth || 1)})`;
+          const sched = r.frequency === 'DAILY'
+            ? t('ruleDaily')
+            : r.frequency === 'WEEKLY'
+              ? `${t('ruleWeekly')} (${dowNames()[parseInt(r.dayOfWeek, 10) || 0]})`
+              : `${t('ruleMonthly')} (${r.lastDayOfMonth || r.dayOfMonth === 'LAST' ? t('ruleLastDay') : (r.dayOfMonth || 1)})`;
           const accCur = getAccount(r.sourceAccountId)?.currency || 'HKD';
           const statusChip = paused
             ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-stone-200 text-stone-600">${escHtml(t('rulePaused'))}</span>`
@@ -11856,8 +12194,9 @@
       };
       const _ruleFreq = document.getElementById('rule-freq'); if (_ruleFreq) _ruleFreq.onchange = e => {
         const isW = e.target.value === 'WEEKLY';
+        const isD = e.target.value === 'DAILY';
         document.getElementById('rule-week-wrap').classList.toggle('hidden', !isW);
-        document.getElementById('rule-month-wrap').classList.toggle('hidden', isW);
+        document.getElementById('rule-month-wrap').classList.toggle('hidden', isW || isD);
       };
       const ruleLastDayChk = document.getElementById('rule-last-day');
       if (ruleLastDayChk) {
@@ -12744,6 +13083,13 @@
         kind.options[2].textContent = t('creditCard');
       }
       Lset('lbl-account-low-threshold', 'lowBalanceAlert');
+      Lset('ad-btn-reconcile', 'reconcile');
+      Lset('ad-recon-apply', 'reconcileApply');
+      // Assets jump chips
+      document.querySelectorAll('[data-i18n-jump]').forEach(sp => {
+        const k = sp.getAttribute('data-i18n-jump');
+        if (k && t(k)) sp.textContent = t(k);
+      });
       Lset('lbl-account-low-threshold-hint', 'lowBalanceHint');
 
       // Modal titles & form labels (ensure HK Chinese coverage)
@@ -12795,7 +13141,8 @@
         'lbl-ad-recon-create-tx': 'reconcileCreateTx',
         'ad-recon-hint': 'reconcileHint',
         'ad-recon-apply': 'reconcileApply',
-        'ad-recon-cancel': 'reconcileClose',
+        // close is icon-only
+        // 'ad-recon-cancel': 'reconcileClose',
         'lbl-ad-owners': 'ownersLabel',
         'lbl-ad-owners-hint': 'ownersHint',
         'lbl-ad-balance': 'balanceLabelShort',
@@ -12905,11 +13252,12 @@
           if (opt.value === 'TRANSFER') opt.textContent = t('ruleTransfer');
         });
       }
-      const ruleFreq = document.getElementById('rule-frequency');
+      const ruleFreq = document.getElementById('rule-freq');
       if (ruleFreq) {
         [...ruleFreq.options].forEach(opt => {
           if (opt.value === 'MONTHLY') opt.textContent = t('ruleMonthly');
           if (opt.value === 'WEEKLY') opt.textContent = t('ruleWeekly');
+          if (opt.value === 'DAILY') opt.textContent = t('ruleDaily');
         });
       }
       // Day of week options (0-6 or Mon-Sun labels)
@@ -13575,7 +13923,22 @@
               <p class="text-xs text-jp-muted mt-0.5" id="lbl-proj-step1-sub">Cover, name and start date</p>
             </div>
             <div>
-              <label class="block text-xs font-bold text-jp-muted mb-1.5">Cover image</label>
+              <label class="block text-xs font-bold text-jp-muted mb-1.5" id="lbl-project-mode">Plan type</label>
+              <div class="flex gap-2" role="radiogroup" aria-labelledby="lbl-project-mode">
+                <label data-project-mode-chip="spend" class="flex-1 px-3 py-2.5 rounded-2xl border bg-jp-terracotta/10 border-jp-terracotta ring-1 ring-jp-terracotta/30 text-left cursor-pointer transition">
+                  <input type="radio" name="project-mode" id="project-mode-spend" value="spend" class="sr-only" checked>
+                  <div class="text-xs font-bold text-jp-text" id="lbl-project-mode-spend-title">📁 Spending project</div>
+                  <div class="text-[10px] text-jp-muted mt-0.5 leading-snug" id="lbl-project-mode-spend-sub">Track a budget you spend against</div>
+                </label>
+                <label data-project-mode-chip="save" class="flex-1 px-3 py-2.5 rounded-2xl border bg-white border-jp-border hover:bg-[#FAF7F2] text-left cursor-pointer transition">
+                  <input type="radio" name="project-mode" id="project-mode-save" value="save" class="sr-only">
+                  <div class="text-xs font-bold text-jp-text" id="lbl-project-mode-save-title">🎯 Saving plan</div>
+                  <div class="text-[10px] text-jp-muted mt-0.5 leading-snug" id="lbl-project-mode-save-sub">Accumulate toward a target amount</div>
+                </label>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-jp-muted mb-1.5" id="lbl-project-cover">Cover image</label>
               <div id="project-cover-preview" class="relative w-full max-w-[14rem] mx-auto aspect-square rounded-2xl overflow-hidden border border-jp-border bg-[#DFD3DF] flex items-center justify-center touch-none select-none">
                 <img id="project-cover-preview-img" class="absolute inset-0 w-full h-full object-cover hidden cursor-grab active:cursor-grabbing" alt="" draggable="false"/>
                 <span id="project-cover-preview-emoji" class="text-5xl relative z-[1] pointer-events-none">📁</span>
@@ -13587,7 +13950,16 @@
                   <input type="file" id="project-cover-file" accept="image/*" class="hidden"/>
                   <span id="lbl-project-cover-pick">+ Upload cover</span>
                 </label>
-                <span id="lbl-project-cover-hint" class="text-[10px] text-jp-muted">Optional · auto-cropped</span>
+                <button type="button" id="btn-project-cover-clear-inline" class="hidden px-3 py-2 rounded-xl border border-jp-border bg-white text-xs font-semibold text-jp-muted hover:bg-[#FAF7F2]">Remove photo</button>
+                <span id="lbl-project-cover-hint" class="text-[10px] text-jp-muted">Optional · no photo by default</span>
+              </div>
+              <div class="mt-3">
+                <label class="block text-xs font-bold text-jp-muted mb-1.5" id="lbl-project-cover-bg">Cover background</label>
+                <div class="rounded-xl border border-jp-border bg-[#FAF7F2] p-2.5">
+                  <div class="grid grid-cols-8 gap-1.5" id="project-cover-swatches"></div>
+                  <input type="hidden" id="project-cover-color" value="#DFD3DF">
+                </div>
+                <p class="text-[10px] text-jp-muted mt-1.5" id="lbl-project-cover-bg-hint">Used when no photo is set — emoji sits on this colour</p>
               </div>
             </div>
             <div>
@@ -13671,6 +14043,7 @@
           <div class="space-y-1.5">
             <div class="flex flex-wrap items-center gap-1.5 mb-1">
               <span id="project-detail-status-badge" class="px-2 py-0.5 rounded-full bg-[#E5D9F2] text-jp-terracotta text-[10px] font-bold">Active</span>
+              <span id="project-detail-mode-badge" class="px-2 py-0.5 rounded-full bg-[#F0EAE4] text-jp-muted text-[10px] font-bold">Spending</span>
             </div>
             <h3 id="project-detail-title" class="text-[1.65rem] sm:text-2xl font-extrabold text-jp-text tracking-tight leading-tight">Project</h3>
             <p id="project-detail-sub" class="text-[13px] text-jp-muted leading-snug"></p>
@@ -13695,7 +14068,7 @@
           </div>
           <div class="space-y-1.5">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-jp-muted">Budget usage</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-jp-muted" id="lbl-proj-det-progress">Budget usage</span>
               <span id="project-detail-pct" class="text-[10px] font-bold text-jp-muted">—</span>
             </div>
             <div class="h-2 bg-[#F0EAE4] rounded-full overflow-hidden">
