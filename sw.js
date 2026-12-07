@@ -1,4 +1,5 @@
-const CACHE_NAME = 'catbutler-v5.3.15';
+/* CatButler service worker — offline shell, standards-based Cache API only (no commercial SDKs) */
+const CACHE_NAME = 'catbutler-v6.0.43';
 const APP_SHELL = [
   './',
   './index.html',
@@ -10,7 +11,8 @@ const APP_SHELL = [
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/icon-512-maskable.png'
+  './icons/icon-512-maskable.png',
+  './images/trip-default-cover.jpg'
 ];
 
 self.addEventListener('install', (event) => {
@@ -32,79 +34,111 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.map((k) => (k === CACHE_NAME ? null : caches.delete(k))))
+    ).then(() => self.clients.claim()).then(() =>
+      self.clients.matchAll({ type: 'window' }).then((clients) => {
+        clients.forEach((c) => c.postMessage({ type: 'CB_SW_ACTIVATED', version: CACHE_NAME }));
+      })
     )
   );
-  self.clients.claim();
 });
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
+  if (event.data && event.data.type === 'CLIENT_CLAIM') {
+    self.clients.claim();
+  }
 });
+
+/** Network-first for navigable HTML so updates land quickly; cache fallback when offline. */
+function networkFirstHtml(req, cacheKey) {
+  return fetch(req, { cache: 'no-store' })
+    .then(async (res) => {
+      if (res && res.ok) {
+        try {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(cacheKey || req, res.clone());
+        } catch (_) {}
+        return res;
+      }
+      const cached = await caches.match(cacheKey || req);
+      return cached || res;
+    })
+    .catch(async () => {
+      const cached = await caches.match(cacheKey || './index.html');
+      if (cached) return cached;
+      return new Response(
+        '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CatButler</title></head><body style="font-family:system-ui,sans-serif;padding:2rem;text-align:center;background:#FAF7F2;color:#2E2240"><h1>CatButler</h1><p>Offline — open once online to cache the app.</p></body></html>',
+        { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+      );
+    });
+}
+
+/** Stale-while-revalidate for static assets (icons, JS helper, images). */
+function staleWhileRevalidate(req) {
+  return caches.open(CACHE_NAME).then(async (cache) => {
+    const cached = await cache.match(req);
+    const networkPromise = fetch(req)
+      .then((res) => {
+        if (res && res.ok) {
+          cache.put(req, res.clone()).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => null);
+    if (cached) {
+      networkPromise.catch(() => {});
+      return cached;
+    }
+    const net = await networkPromise;
+    return net || Response.error();
+  });
+}
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
-  const url = new URL(req.url);
+  let url;
+  try {
+    url = new URL(req.url);
+  } catch (_) {
+    return;
+  }
 
-  // Bypass cache completely during update reloads
+  // Bypass cache when explicit cache-buster query is present
   if (url.searchParams.has('_cb') || url.searchParams.has('v')) return;
 
-  // version.json: network-first, never serve stale
-  if (url.pathname.endsWith('/version.json') || url.pathname === '/version.json') {
+  if (url.origin !== self.location.origin) return;
+
+  // Always try network for version metadata
+  if (url.pathname.endsWith('/version.json') || url.pathname.endsWith('version.json')) {
     event.respondWith(
       fetch(req, { cache: 'no-store' })
         .then((res) => res)
         .catch(async () => {
           const cached = await caches.match('./version.json');
           return cached || new Response('{"version":"offline"}', {
-            headers: { 'Content-Type': 'application/json' }
+            headers: { 'Content-Type': 'application/json; charset=utf-8' }
           });
         })
     );
     return;
   }
 
-  // Cross-origin: do not intercept (no CDN dependency left)
-  if (url.origin !== self.location.origin) return;
-
-  // HTML navigations: network-first with offline fallback to cached shell
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/' || url.pathname.endsWith('/')) {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(async () => {
-          const cached = (await caches.match('./index.html')) || (await caches.match('./'));
-          return cached || new Response(
-            '<!DOCTYPE html><html><body style="font-family:system-ui;padding:2rem;text-align:center;background:#FAF7F2;color:#3D3632"><h1>CatButler</h1><p>Offline — please reconnect once to install the app shell, then it will work offline.</p></body></html>',
-            { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-          );
-        })
-    );
+  // HTML / navigation: network-first (fixes stale shell after deploy)
+  if (
+    req.mode === 'navigate' ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('/') ||
+    url.pathname === '/' ||
+    /\/index\.html$/i.test(url.pathname)
+  ) {
+    event.respondWith(networkFirstHtml(req, './index.html'));
     return;
   }
 
-  // All same-origin assets (JS, icons, etc.): cache-first
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => cached || Response.error());
-      return cached || networkFetch;
-    })
-  );
+  // Other same-origin GETs: SWR
+  event.respondWith(staleWhileRevalidate(req));
 });

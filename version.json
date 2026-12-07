@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-5.3.15",
-  "notes": "v5.3.15: Add Record defaults trip to None (household); no auto-select of active/last trip.",
-  "notesZh": "v5.3.15：新增紀錄預設「無／家庭」旅程；不再自動選取進行中或上次的旅程。"
+  "version": "CatButler-6.0.43",
+  "notes": "v6.0.43: Projects dual-mode — Spending project or Saving plan (Option A: income=contribution, expense=withdrawal). Dashboard/detail progress, wizard type picker, demo Emergency Fund.",
+  "notesZh": "v6.0.43：專案雙模式 — 支出專案或儲蓄計劃（方案A：收入=存入、支出=提取）。儀表板／詳情進度、精靈類型選擇、示範緊急備用金。"
 }
