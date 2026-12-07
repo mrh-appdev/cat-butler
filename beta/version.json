@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.0.37",
-  "notes": "v6.0.37: Remaining gap fixes — strict isNil, network-first SW HTML, SW update on focus, use strict.",
-  "notesZh": "v6.0.37：剩餘差距修復 — 嚴格 isNil、HTML 網路優先 SW、聚焦時檢查更新、use strict。"
+  "version": "CatButler-6.0.38",
+  "notes": "v6.0.38: Multi-currency amounts on Add Record (income/expense/transfer); wallet low-balance alerts with one-tap recharge transfer; HTML/JS standards polish.",
+  "notesZh": "v6.0.38：記帳表單支援多貨幣金額（收支／轉帳）；電子錢包低餘額提醒與一鍵充值轉帳；HTML/JS 標準化微調。"
 }

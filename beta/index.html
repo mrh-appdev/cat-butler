@@ -2037,9 +2037,13 @@
           <div class="bg-[#FAF7F2] rounded-2xl border border-jp-border p-4">
             <div class="flex items-center justify-between gap-2 mb-1">
               <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted" id="lbl-tx-amount">Amount</label>
-              <button type="button" id="btn-tx-calc" class="w-8 h-8 rounded-lg bg-white border border-jp-border flex items-center justify-center hover:bg-[#F0EAE4] active:scale-95 transition text-jp-terracotta" title="Calculator" aria-label="Calculator"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="3.5" fill="#F0EAE4" stroke="#6D3A9B" stroke-width="1.6"/><rect x="7" y="5" width="10" height="4" rx="1.2" fill="#FFFCFA" stroke="#6D3A9B" stroke-width="1.2"/><circle cx="8.5" cy="13" r="1.15" fill="#6D3A9B"/><circle cx="12" cy="13" r="1.15" fill="#6D3A9B"/><circle cx="15.5" cy="13" r="1.15" fill="#6D3A9B"/><circle cx="8.5" cy="16.8" r="1.15" fill="#6D3A9B"/><circle cx="12" cy="16.8" r="1.15" fill="#6D3A9B"/><circle cx="15.5" cy="16.8" r="1.15" fill="#C9A227"/></svg></button>
+              <div class="flex items-center gap-1.5">
+                <select id="tx-currency" class="px-2 py-1 bg-white border border-jp-border rounded-lg text-xs font-bold text-jp-terracotta max-w-[5.5rem]" title="Currency" aria-label="Currency"></select>
+                <button type="button" id="btn-tx-calc" class="w-8 h-8 rounded-lg bg-white border border-jp-border flex items-center justify-center hover:bg-[#F0EAE4] active:scale-95 transition text-jp-terracotta" title="Calculator" aria-label="Calculator"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="3.5" fill="#F0EAE4" stroke="#6D3A9B" stroke-width="1.6"/><rect x="7" y="5" width="10" height="4" rx="1.2" fill="#FFFCFA" stroke="#6D3A9B" stroke-width="1.2"/><circle cx="8.5" cy="13" r="1.15" fill="#6D3A9B"/><circle cx="12" cy="13" r="1.15" fill="#6D3A9B"/><circle cx="15.5" cy="13" r="1.15" fill="#6D3A9B"/><circle cx="8.5" cy="16.8" r="1.15" fill="#6D3A9B"/><circle cx="12" cy="16.8" r="1.15" fill="#6D3A9B"/><circle cx="15.5" cy="16.8" r="1.15" fill="#C9A227"/></svg></button>
+              </div>
             </div>
             <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="tx-amount" class="w-full px-1 py-1 bg-transparent border-0 text-3xl font-extrabold text-jp-text tracking-tight focus:outline-none focus:ring-0" placeholder="0.00">
+            <div id="tx-amount-fx-hint" class="text-xs text-jp-sage mt-1 hidden"></div>
           </div>
           <div>
             <label class="block text-xs font-bold text-jp-muted mb-1" id="lbl-tx-category">Category</label>
@@ -2081,7 +2085,10 @@
         </div>
         <div id="tx-trn" class="hidden space-y-3">
           <div class="bg-[#FAF7F2] rounded-2xl border border-jp-border p-4">
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-1" id="lbl-tx-trn-amount">Amount</label>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-jp-muted" id="lbl-tx-trn-amount">Amount</label>
+              <select id="tx-trn-currency" class="px-2 py-1 bg-white border border-jp-border rounded-lg text-xs font-bold text-jp-terracotta max-w-[5.5rem]" title="Currency (From account)" aria-label="Transfer currency"></select>
+            </div>
             <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="tx-trn-amount" class="w-full px-1 py-1 bg-transparent border-0 text-3xl font-extrabold text-jp-text tracking-tight focus:outline-none focus:ring-0" placeholder="0.00">
             <div id="tx-fx-hint" class="text-xs text-jp-sage mt-1 hidden"></div>
           </div>
@@ -2167,6 +2174,11 @@
         <div id="account-credit-opts" class="hidden space-y-2 bg-rose-50/60 p-3 rounded-xl border border-rose-200/70">
           <label class="block text-[11px] font-semibold text-jp-muted mb-1.5">Payment Due Day (1–31)</label>
           <input type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="31" id="account-due-day" class="w-full px-4 py-3 bg-white border border-jp-border rounded-xl text-sm" placeholder="28">
+        </div>
+        <div id="account-wallet-opts" class="hidden space-y-2 bg-amber-50/60 p-3 rounded-xl border border-amber-200/70">
+          <label class="block text-[11px] font-semibold text-jp-muted mb-1.5" id="lbl-account-low-threshold">Low balance alert (optional)</label>
+          <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="account-low-threshold" class="w-full px-4 py-3 bg-white border border-jp-border rounded-xl text-sm" placeholder="e.g. 50">
+          <p class="text-[10px] text-jp-muted leading-snug" id="lbl-account-low-threshold-hint">When balance falls to or below this amount, a recharge task appears in Due Tasks.</p>
         </div>
         <div class="h-2"></div>
       </form>
@@ -3192,7 +3204,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.37';
+    const APP_VERSION = 'CatButler-6.0.38';
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -3311,7 +3323,7 @@
         amount: 'Amount', category: 'Category', account: 'Account', date: 'Date', time: 'Time', note: 'Note', otherNoBudget: 'Other Expense Categories (No Budget)', incomeCategories: 'Income Categories',
         from: 'From', to: 'To', type: 'Type', name: 'Name', currency: 'Currency',
         bankAccount: 'Liquid Bank / Savings', prepaidWallet: 'Prepaid Wallet / Float', creditCard: 'Credit Card',
-        paymentDueDay: 'Payment Due Day (1–31)', relationship: 'Relationship', avatar: 'Avatar', colour: 'Colour', notes: 'Notes',
+        paymentDueDay: 'Payment Due Day (1–31)', lowBalanceAlert: 'Low balance alert (optional)', lowBalanceHint: 'When balance falls to or below this amount, a recharge task appears in Due Tasks.', transferTopUp: 'Transfer', relationship: 'Relationship', avatar: 'Avatar', colour: 'Colour', notes: 'Notes',
         noData: 'No data yet.', pageOf: 'Page', recordsCount: 'records',
         autoRan: 'Auto-ran recurring rule(s)', lastInc: 'Last inc', thisInc: 'This inc', lastExp: 'Last exp', thisExp: 'This exp',
         skipBudgets: 'Skip budgets for now', addEditMember: '+ Add / edit member', addAccountDash: '+ Add account / card',
@@ -3542,7 +3554,7 @@
         amount: 'Amount', category: 'Category', account: 'Account', date: 'Date', time: 'Time', note: 'Note', otherNoBudget: 'Other Expense Categories (No Budget)', incomeCategories: 'Income Categories',
         from: 'From', to: 'To', type: 'Type', name: 'Name', currency: 'Currency',
         bankAccount: 'Liquid Bank / Savings', prepaidWallet: 'Prepaid Wallet / Float', creditCard: 'Credit Card',
-        paymentDueDay: 'Payment Due Day (1–31)', relationship: 'Relationship', avatar: 'Avatar', colour: 'Colour', notes: 'Notes',
+        paymentDueDay: 'Payment Due Day (1–31)', lowBalanceAlert: 'Low balance alert (optional)', lowBalanceHint: 'When balance falls to or below this amount, a recharge task appears in Due Tasks.', transferTopUp: 'Transfer', relationship: 'Relationship', avatar: 'Avatar', colour: 'Colour', notes: 'Notes',
         noData: 'No data yet.', pageOf: 'Page', recordsCount: 'records',
         autoRan: 'Auto-ran recurring rule(s)', lastInc: 'Last inc', thisInc: 'This inc', lastExp: 'Last exp', thisExp: 'This exp',
         skipBudgets: 'Skip budgets for now', addEditMember: '+ Add / edit member', addAccountDash: '+ Add account / card',
@@ -3812,7 +3824,7 @@
         amount: '金額', category: '類別', account: '戶口', date: '日期', time: '時間', note: '備註', otherNoBudget: '其他支出類別（未設預算）', incomeCategories: '收入類別',
         from: '由', to: '至', type: '類型', name: '名稱', currency: '貨幣',
         bankAccount: '銀行／儲蓄', prepaidWallet: '預付錢包／零用金', creditCard: '信用卡',
-        paymentDueDay: '付款到期日（1–31）', relationship: '關係', avatar: '頭像', colour: '顏色', notes: '備註',
+        paymentDueDay: '付款到期日（1–31）', lowBalanceAlert: '低餘額提醒（可選）', lowBalanceHint: '當餘額等於或低於此金額時，待辦清單會出現充值提醒。', transferTopUp: '轉帳充值', relationship: '關係', avatar: '頭像', colour: '顏色', notes: '備註',
         noData: '暫無資料。', pageOf: '第', recordsCount: '筆',
         autoRan: '已自動執行循環規則', lastInc: '上月收入', thisInc: '本月收入', lastExp: '上月支出', thisExp: '本月支出',
         skipBudgets: '暫時略過預算', addEditMember: '+ 新增／編輯成員', addAccountDash: '+ 新增戶口／卡',
@@ -4236,6 +4248,24 @@
       const toRate = state.fxRates[toCur] || 1;
       return roundMoney(hkd / toRate);
     }
+    function convertAmount(amount, fromCur, toCur, tripId) {
+      const a = Number(amount) || 0;
+      const fc = fromCur || state.baseCurrency || 'HKD';
+      const tc = toCur || state.baseCurrency || 'HKD';
+      if (fc === tc) return roundMoney(a);
+      // Prefer trip locked rate when converting from trip currency
+      const hkd = convertToHKD(a, fc, tripId || null);
+      if (tc === 'HKD') return roundMoney(hkd);
+      if (tripId) {
+        const tr = state.trips.find(x => x.id === tripId);
+        if (tr && tr.lockedRate && tr.currency === tc) {
+          const lr = Number(tr.lockedRate);
+          if (lr > 0) return roundMoney(hkd / lr);
+        }
+      }
+      const toRate = state.fxRates[tc] || 1;
+      return roundMoney(hkd / toRate);
+    }
     function applyTxBalance(tx, dir = 1) {
       if (!tx) return;
       if (tx.skipBalance) return;
@@ -4244,9 +4274,13 @@
         const from = getAccount(tx.fromAccountId);
         const to = getAccount(tx.toAccountId);
         const toAmt = Number(tx.toAmount != null ? tx.toAmount : amt) || 0;
+        // amount is in from-account (or tx.currency) units; toAmount is in to-account units
+        const fromDebit = (from && tx.currency && from.currency && tx.currency !== from.currency)
+          ? convertAmount(amt, tx.currency, from.currency, tx.tripId)
+          : amt;
         if (from) {
           const curBal = Number(from.balance) || 0;
-          from.balance = roundMoney(from.kind === 'CREDIT' ? curBal + dir * amt : curBal - dir * amt);
+          from.balance = roundMoney(from.kind === 'CREDIT' ? curBal + dir * fromDebit : curBal - dir * fromDebit);
         }
         if (to) {
           const curBal = Number(to.balance) || 0;
@@ -4255,11 +4289,14 @@
       } else {
         const acc = getAccount(tx.accountId);
         if (!acc) return;
+        const accCur = acc.currency || state.baseCurrency || 'HKD';
+        const txCur = tx.currency || accCur;
+        const impact = (txCur !== accCur) ? convertAmount(amt, txCur, accCur, tx.tripId) : amt;
         const curBal = Number(acc.balance) || 0;
         if (tx.type === 'EXPENSE') {
-          acc.balance = roundMoney(acc.kind === 'CREDIT' ? curBal + dir * amt : curBal - dir * amt);
+          acc.balance = roundMoney(acc.kind === 'CREDIT' ? curBal + dir * impact : curBal - dir * impact);
         } else if (tx.type === 'INCOME') {
-          acc.balance = roundMoney(acc.kind === 'CREDIT' ? curBal - dir * amt : curBal + dir * amt);
+          acc.balance = roundMoney(acc.kind === 'CREDIT' ? curBal - dir * impact : curBal + dir * impact);
         }
       }
     }
@@ -5337,8 +5374,8 @@
       state.accounts = [
         { id: 'acc_hsbc', kind: 'BANK', name: 'HSBC Main', balance: 62800.00, currency: 'HKD', memberId: 'mem_dad', memberIds: ['mem_dad'], paymentDueDay: '' },
         { id: 'acc_boc', kind: 'BANK', name: 'BOC Savings', balance: 38500.00, currency: 'HKD', memberId: 'mem_mom', memberIds: ['mem_mom'], paymentDueDay: '' },
-        { id: 'acc_oct_dad', kind: 'WALLET', name: zh ? '爸爸八達通' : 'Dad Octopus', balance: 480.50, currency: 'HKD', memberId: 'mem_dad', memberIds: ['mem_dad'], paymentDueDay: '' },
-        { id: 'acc_oct_kid', kind: 'WALLET', name: zh ? '哥哥八達通' : 'Alex Octopus', balance: 165.00, currency: 'HKD', memberId: 'mem_kid', memberIds: ['mem_kid'], paymentDueDay: '' },
+        { id: 'acc_oct_dad', kind: 'WALLET', name: zh ? '爸爸八達通' : 'Dad Octopus', balance: 480.50, currency: 'HKD', memberId: 'mem_dad', memberIds: ['mem_dad'], paymentDueDay: '', lowBalanceThreshold: 100 },
+        { id: 'acc_oct_kid', kind: 'WALLET', name: zh ? '哥哥八達通' : 'Alex Octopus', balance: 45.00, currency: 'HKD', memberId: 'mem_kid', memberIds: ['mem_kid'], paymentDueDay: '', lowBalanceThreshold: 50 },
         { id: 'acc_card_red', kind: 'CREDIT', name: 'HSBC Red Card', balance: 4280.00, currency: 'HKD', memberId: 'mem_dad', memberIds: ['mem_dad', 'mem_mom'], paymentDueDay: String(cardDueDay) }
       ];
 
@@ -6451,6 +6488,36 @@
         });
       });
 
+      // 1b. Wallet / prepaid cards with low balance threshold
+      state.accounts.filter(a => a.kind === 'WALLET' && a.lowBalanceThreshold != null && a.lowBalanceThreshold !== '').forEach(wallet => {
+        const bal = Number(wallet.balance) || 0;
+        const th = Number(wallet.lowBalanceThreshold);
+        const key = `lowbal_${wallet.id}`;
+        if (!(th >= 0)) return;
+        // Auto-clear dismiss once balance recovers so a future dip re-alerts
+        if (bal > th) {
+          const di = (state.dismissedTaskKeys || []).indexOf(key);
+          if (di >= 0) state.dismissedTaskKeys.splice(di, 1);
+          return;
+        }
+        if (dismissed.includes(key)) return;
+        due.push({
+          key,
+          kind: 'LOW_BALANCE',
+          dueDate: todayStr,
+          diffDays: 0,
+          badge: '👛',
+          title: state.lang === 'zh' ? `${wallet.name} 餘額偏低` : `${wallet.name} low balance`,
+          subtitle: state.lang === 'zh'
+            ? `餘額 ${formatMoney(bal, wallet.currency)} · 警戒 ${formatMoney(th, wallet.currency)}`
+            : `Balance ${formatMoney(bal, wallet.currency)} · Alert ${formatMoney(th, wallet.currency)}`,
+          amount: bal,
+          currency: wallet.currency || 'HKD',
+          targetId: wallet.id,
+          threshold: th
+        });
+      });
+
       // 2. Active Recurring Rules (Expenses, Incomes, Transfers) due within 7 days (or overdue) & not completed
       (state.recurringRules || []).forEach(rule => {
         const info = getRuleNextDueInfo(rule, todayStr);
@@ -6635,7 +6702,9 @@
           const amtPrefix = item.ruleType === 'INCOME' ? '+' : item.ruleType === 'EXPENSE' ? '-' : '';
           const actionText = item.kind === 'FD'
             ? t('settleTerm')
-            : (item.isSystemReminder ? (state.lang === 'zh' ? '去備份' : 'Back up') : t('doIt'));
+            : item.kind === 'LOW_BALANCE'
+              ? (state.lang === 'zh' ? '轉帳充值' : 'Transfer')
+              : (item.isSystemReminder ? (state.lang === 'zh' ? '去備份' : 'Back up') : t('doIt'));
           // Distinct card surfaces: overdue (rose), due today (amber), upcoming (default)
           let cardCls = 'bg-[#FAF7F2] border-jp-border';
           if (item.diffDays < 0) cardCls = 'bg-[#fdf2f4] border-[#e8c4ce]';
@@ -6672,6 +6741,48 @@
     function executeTask(key) {
       const task = getDueTasks().find(x => x.key === key);
       if (!task) return;
+      if (task.kind === 'LOW_BALANCE') {
+        const wallet = getAccount(task.targetId);
+        if (!wallet) return;
+        // Prefer a BANK owned by same member(s), else any BANK
+        const owners = getAccountMemberIds(wallet);
+        let src = state.accounts.find(a => a.kind === 'BANK' && getAccountMemberIds(a).some(m => owners.includes(m)));
+        if (!src) src = state.accounts.find(a => a.kind === 'BANK');
+        if (!src) src = state.accounts.find(a => a.kind !== 'CREDIT' && a.id !== wallet.id);
+        hideModal('modal-tasks');
+        openTx(null);
+        // Prefill as transfer toward this wallet
+        setTimeout(() => {
+          try {
+            setTxTypeUI('TRANSFER');
+            const fromSel = document.getElementById('tx-from');
+            const toSel = document.getElementById('tx-to');
+            if (src && fromSel) {
+              fillGroupedAccountsSelect(fromSel, src.id, null, accountOrderForType('TRANSFER'), owners.length ? owners : null);
+              fromSel.value = src.id;
+            }
+            if (toSel) {
+              fillGroupedAccountsSelect(toSel, wallet.id, null, accountOrderForType('TRANSFER'), owners.length ? owners : null);
+              toSel.value = wallet.id;
+            }
+            const th = Number(wallet.lowBalanceThreshold);
+            const bal = Number(wallet.balance) || 0;
+            // Suggest top-up to bring balance a bit above threshold (threshold + max(threshold, 50))
+            const suggest = (th >= 0) ? roundMoney(Math.max(th - bal, 0) + Math.max(th, 50)) : 100;
+            const amtEl = document.getElementById('tx-trn-amount');
+            if (amtEl && suggest > 0) amtEl.value = formatMoneyInput(suggest);
+            const noteEl = document.getElementById('tx-note');
+            if (noteEl) noteEl.value = state.lang === 'zh' ? `充值 ${wallet.name}` : `Top-up ${wallet.name}`;
+            const trnCur = document.getElementById('tx-trn-currency');
+            if (trnCur) {
+              delete trnCur.dataset.userPicked;
+              fillCurrencySelect(trnCur, (src && src.currency) || wallet.currency || 'HKD');
+            }
+            updateTxFxHint();
+          } catch (err) { console.error(err); }
+        }, 220);
+        return;
+      }
       if (task.kind === 'CREDIT') {
         const card = getAccount(task.targetId);
         if (!card) return;
@@ -7895,6 +8006,53 @@
     // =========================================================
     // 8. MODAL OPENERS / FORMS
     // =========================================================
+    function fillCurrencySelect(sel, selected) {
+      if (!sel) return;
+      const cur = selected || state.baseCurrency || 'HKD';
+      const opts = allCurrencies();
+      sel.innerHTML = opts.map(c => `<option value="${c}"${c === cur ? ' selected' : ''}>${c}</option>`).join('');
+      if (!opts.includes(cur)) {
+        sel.insertAdjacentHTML('afterbegin', `<option value="${cur}" selected>${cur}</option>`);
+      }
+    }
+    function syncTxCurrencyFromAccount() {
+      const sel = document.getElementById('tx-currency');
+      if (!sel || sel.dataset.userPicked === '1') return;
+      const acc = getAccount(document.getElementById('tx-account')?.value);
+      const cur = (acc && acc.currency) || state.baseCurrency || 'HKD';
+      fillCurrencySelect(sel, cur);
+      updateTxAmountFxHint();
+    }
+    function syncTrnCurrencyFromFrom() {
+      const sel = document.getElementById('tx-trn-currency');
+      if (!sel) return;
+      const from = getAccount(document.getElementById('tx-from')?.value);
+      const cur = (from && from.currency) || state.baseCurrency || 'HKD';
+      // Transfer amount currency follows From account (user can still pick another; conversion applied)
+      if (sel.dataset.userPicked !== '1') fillCurrencySelect(sel, cur);
+      else fillCurrencySelect(sel, sel.value || cur);
+      updateTxFxHint();
+    }
+    function updateTxAmountFxHint() {
+      const hint = document.getElementById('tx-amount-fx-hint');
+      if (!hint) return;
+      if (txType === 'TRANSFER') { hint.classList.add('hidden'); return; }
+      const acc = getAccount(document.getElementById('tx-account')?.value);
+      const amt = parseMoneyInput(document.getElementById('tx-amount')?.value);
+      const txCur = document.getElementById('tx-currency')?.value || (acc && acc.currency) || 'HKD';
+      const accCur = (acc && acc.currency) || state.baseCurrency || 'HKD';
+      if (!acc || !(amt > 0) || txCur === accCur) {
+        hint.classList.add('hidden');
+        return;
+      }
+      const planRaw = document.getElementById('tx-trip')?.value || '';
+      const tripId = planRaw.startsWith('t:') ? planRaw.slice(2) : null;
+      const converted = convertAmount(amt, txCur, accCur, tripId);
+      hint.textContent = state.lang === 'zh'
+        ? `≈ ${formatMoney(converted, accCur)} 將記入戶口`
+        : `≈ ${formatMoney(converted, accCur)} will post to account`;
+      hint.classList.remove('hidden');
+    }
     function updateTxFxHint() {
       const hint = document.getElementById('tx-fx-hint');
       if (!hint) return;
@@ -7905,13 +8063,20 @@
         hint.classList.add('hidden');
         return;
       }
+      const amtCur = document.getElementById('tx-trn-currency')?.value || from.currency || 'HKD';
       const fromCur = from.currency || 'HKD';
       const toCur = to.currency || 'HKD';
-      if (fromCur !== toCur && amt > 0) {
-        const fromRate = state.fxRates[fromCur] || 1;
-        const toRate = state.fxRates[toCur] || 1;
-        const converted = roundMoney((amt * fromRate) / toRate);
-        hint.textContent = `≈ ${formatMoney(converted, toCur)} (1 ${fromCur} = ${fromRate} HKD, 1 ${toCur} = ${toRate} HKD)`;
+      if (amt > 0 && (amtCur !== toCur || amtCur !== fromCur)) {
+        const fromImpact = convertAmount(amt, amtCur, fromCur, null);
+        const toImpact = convertAmount(amt, amtCur, toCur, null);
+        const parts = [];
+        if (amtCur !== fromCur) parts.push(state.lang === 'zh' ? `轉出 ${formatMoney(fromImpact, fromCur)}` : `from ${formatMoney(fromImpact, fromCur)}`);
+        parts.push(state.lang === 'zh' ? `轉入 ≈ ${formatMoney(toImpact, toCur)}` : `to ≈ ${formatMoney(toImpact, toCur)}`);
+        hint.textContent = parts.join(' · ');
+        hint.classList.remove('hidden');
+      } else if (fromCur !== toCur && amt > 0) {
+        const converted = convertAmount(amt, fromCur, toCur, null);
+        hint.textContent = `≈ ${formatMoney(converted, toCur)}`;
         hint.classList.remove('hidden');
       } else if (to.kind === 'CREDIT') {
         hint.textContent = state.lang === 'zh' ? '信用卡還款：將扣減卡數欠款' : 'Card payment: will reduce card balance owed';
@@ -7950,6 +8115,21 @@
       fillGroupedAccountsSelect(document.getElementById('tx-account'), tx?.accountId, null, order, txMembers);
       fillGroupedAccountsSelect(document.getElementById('tx-from'), tx?.fromAccountId, null, order, txMembers);
       fillGroupedAccountsSelect(document.getElementById('tx-to'), tx?.toAccountId, null, order, txMembers);
+      // Currency selects (income/expense amount currency; transfer amount currency)
+      const txCurSel = document.getElementById('tx-currency');
+      if (txCurSel) {
+        delete txCurSel.dataset.userPicked;
+        const defCur = tx?.currency || (getAccount(tx?.accountId)?.currency) || state.baseCurrency || 'HKD';
+        fillCurrencySelect(txCurSel, defCur);
+      }
+      const trnCurSel = document.getElementById('tx-trn-currency');
+      if (trnCurSel) {
+        delete trnCurSel.dataset.userPicked;
+        const defTrn = tx?.currency || (getAccount(tx?.fromAccountId)?.currency) || state.baseCurrency || 'HKD';
+        fillCurrencySelect(trnCurSel, defTrn);
+      }
+      updateTxAmountFxHint();
+      updateTxFxHint();
       // Plan: trips + projects (one max). Values: "" | "t:<id>" | "p:<id>"
       const tripChoices = state.trips.filter(t => isTripChipEligible(t) || (tx && tx.tripId === t.id));
       const projectChoices = (state.projects || []).filter(p => isProjectActive(p) || (tx && tx.projectId === p.id));
@@ -8177,6 +8357,10 @@
       memberChips('account-members', accountMembers, toggleAccMember);
       document.getElementById('account-due-day').value = acc?.paymentDueDay || '';
       document.getElementById('account-credit-opts').classList.toggle('hidden', (acc?.kind || 'BANK') !== 'CREDIT');
+      const lowEl = document.getElementById('account-low-threshold');
+      if (lowEl) lowEl.value = (acc && acc.lowBalanceThreshold != null && acc.lowBalanceThreshold !== '') ? formatMoneyInput(acc.lowBalanceThreshold) : '';
+      const wOpts = document.getElementById('account-wallet-opts');
+      if (wOpts) wOpts.classList.toggle('hidden', (acc?.kind || 'BANK') !== 'WALLET');
       document.getElementById('btn-account-delete').classList.toggle('hidden', !acc);
       // Tab: Account active
       const tabA = document.getElementById('tab-asset-account');
@@ -10698,9 +10882,17 @@
 
       // TX form
       document.querySelectorAll('.tx-type-btn').forEach(b => b.onclick = () => setTxTypeUI(b.dataset.txtype));
-      const _txFrom = document.getElementById('tx-from'); if (_txFrom) _txFrom.onchange = updateTxFxHint;
+      const _txFrom = document.getElementById('tx-from'); if (_txFrom) _txFrom.onchange = () => { const s = document.getElementById('tx-trn-currency'); if (s) delete s.dataset.userPicked; syncTrnCurrencyFromFrom(); updateTxFxHint(); };
       const _txTo = document.getElementById('tx-to'); if (_txTo) _txTo.onchange = updateTxFxHint;
       const _txTrnAmt = document.getElementById('tx-trn-amount'); if (_txTrnAmt) _txTrnAmt.oninput = updateTxFxHint;
+      const _txAcc = document.getElementById('tx-account');
+      if (_txAcc) _txAcc.onchange = () => { const s = document.getElementById('tx-currency'); if (s) delete s.dataset.userPicked; syncTxCurrencyFromAccount(); };
+      const _txAmt = document.getElementById('tx-amount');
+      if (_txAmt) _txAmt.oninput = updateTxAmountFxHint;
+      const _txCur = document.getElementById('tx-currency');
+      if (_txCur) _txCur.onchange = () => { _txCur.dataset.userPicked = '1'; updateTxAmountFxHint(); };
+      const _txTrnCur = document.getElementById('tx-trn-currency');
+      if (_txTrnCur) _txTrnCur.onchange = () => { _txTrnCur.dataset.userPicked = '1'; updateTxFxHint(); };
       const _form_0 = document.getElementById('form-tx');
       if (_form_0) _form_0.onsubmit = e => {
         e.preventDefault();
@@ -10721,14 +10913,18 @@
             toast(state.lang === 'zh' ? '轉帳資料無效（請確認戶口與正數金額）' : 'Invalid transfer (check accounts and positive amount)', 'error');
             return;
           }
-          const fromRate = state.fxRates[from.currency || 'HKD'] || 1;
-          const toRate = state.fxRates[to.currency || 'HKD'] || 1;
-          const converted = roundMoney((amt * fromRate) / toRate);
+          const amtCur = document.getElementById('tx-trn-currency')?.value || from.currency || 'HKD';
+          const fromCur = from.currency || 'HKD';
+          const toCur = to.currency || 'HKD';
+          // Store amount in chosen currency; compute impacts in each account currency
+          const fromImpact = convertAmount(amt, amtCur, fromCur, null);
+          const toImpact = convertAmount(amt, amtCur, toCur, null);
           rec = {
-            id: id || uid('tx'), type: 'TRANSFER', amount: amt, toAmount: converted,
-            currency: from.currency || 'HKD', fromAccountId: fromId, toAccountId: toId,
+            id: id || uid('tx'), type: 'TRANSFER', amount: amt, toAmount: toImpact,
+            currency: amtCur, fromAccountId: fromId, toAccountId: toId,
             date, time, note, memberIds: [...txMembers]
           };
+          // applyTxBalance will also convert if currency != from.currency; keep amount as entered
         } else {
           const amount = parseMoneyInput(document.getElementById('tx-amount').value);
           const categoryId = document.getElementById('tx-category').value;
@@ -10783,9 +10979,10 @@
             }
             if (state.ui) state.ui.lastTripId = tripId;
           }
+          const txCur = document.getElementById('tx-currency')?.value || acc.currency || state.baseCurrency || 'HKD';
           rec = {
             id: id || uid('tx'), type: txType, amount, categoryId, accountId,
-            currency: acc.currency || 'HKD', date, time, note, memberIds: [...txMembers], tripId, projectId,
+            currency: txCur, date, time, note, memberIds: [...txMembers], tripId, projectId,
             excludeFromTripSplit, tripPaidBy, tripPaidByIds, tripSplitIds
           };
         }
@@ -10815,6 +11012,8 @@
       if (_el_28) _el_28.onclick = () => openAccount(null);
       document.getElementById('account-kind').onchange = e => {
         document.getElementById('account-credit-opts').classList.toggle('hidden', e.target.value !== 'CREDIT');
+        const wOpts = document.getElementById('account-wallet-opts');
+        if (wOpts) wOpts.classList.toggle('hidden', e.target.value !== 'WALLET');
       };
       const _form_1 = document.getElementById('form-account');
       if (_form_1) _form_1.onsubmit = e => {
@@ -10822,13 +11021,17 @@
         const id = document.getElementById('account-id').value;
         const kind = document.getElementById('account-kind').value;
         const newMemberIds = [...(accountMembers || [])];
+        const lowRaw = document.getElementById('account-low-threshold')?.value;
+        const lowVal = (kind === 'WALLET' && lowRaw != null && String(lowRaw).trim() !== '')
+          ? parseMoneyInput(lowRaw) : null;
         const rec = {
           id: id || uid('acc'), kind,
           name: document.getElementById('account-name').value,
           balance: parseMoneyInput(document.getElementById('account-balance').value),
           currency: document.getElementById('account-currency').value,
           memberIds: newMemberIds,
-          paymentDueDay: kind === 'CREDIT' ? document.getElementById('account-due-day').value : ''
+          paymentDueDay: kind === 'CREDIT' ? document.getElementById('account-due-day').value : '',
+          lowBalanceThreshold: (kind === 'WALLET' && lowVal != null && !isNaN(lowVal)) ? lowVal : null
         };
         syncPrimaryMemberId(rec);
         if (id) { const i = state.accounts.findIndex(a => a.id === id); if (i >= 0) state.accounts[i] = rec; }
@@ -12540,6 +12743,8 @@
         kind.options[1].textContent = t('prepaidWallet');
         kind.options[2].textContent = t('creditCard');
       }
+      Lset('lbl-account-low-threshold', 'lowBalanceAlert');
+      Lset('lbl-account-low-threshold-hint', 'lowBalanceHint');
 
       // Modal titles & form labels (ensure HK Chinese coverage)
       const modalTxt = {
