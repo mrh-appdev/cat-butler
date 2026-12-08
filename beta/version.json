@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.1.9",
-  "notes": "v6.1.9: Trip/Project detail shows category summary with totals; expand for transaction breakdown.",
-  "notesZh": "v6.1.9：旅程／專案詳情改為按類別匯總金額；點擊展開個別交易明細。"
+  "version": "CatButler-7.0.1",
+  "notes": "v7.0.1: Local network P2P sync (Trystero, FamCare-style) — room code, merge/overwrite, Settings UI.",
+  "notesZh": "v7.0.1：區域網絡 P2P 同步（Trystero，參考 FamCare）— 房間碼、合併／覆寫、設定頁介面。"
 }

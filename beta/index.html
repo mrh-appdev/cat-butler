@@ -25,7 +25,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="6.1.9">
+  <meta name="cb-build" content="7.0.1">
 
   <!-- Fast offline boot: register SW early + instant splash -->
   <script>
@@ -1977,6 +1977,26 @@
                   </div>
                   <span class="text-jp-subtle text-lg flex-shrink-0">›</span>
                 </button>
+                <div class="settings-row px-4 py-3.5 border-t border-jp-border/50">
+                  <div class="flex items-start gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-[#E5D9F2] flex items-center justify-center text-base flex-shrink-0">🔄</span>
+                    <div class="min-w-0 flex-1 space-y-2">
+                      <div>
+                        <div id="lbl-sync" class="text-sm font-bold text-jp-text">Local network sync</div>
+                        <div id="lbl-sync-sub" class="text-[11px] text-jp-muted leading-snug">Peer-to-peer on the same Wi‑Fi. Same room code on both devices. No CatButler server.</div>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="sync-room-code" maxlength="12" autocomplete="off" spellcheck="false"
+                          class="flex-1 min-w-[7rem] px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-bold tracking-wider uppercase"
+                          placeholder="ROOM CODE" />
+                        <button type="button" id="btn-sync-join" class="px-3 py-2 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-[11px] font-bold rounded-xl shadow">Join</button>
+                        <button type="button" id="btn-sync-leave" class="hidden px-3 py-2 bg-white border border-jp-border text-jp-text text-[11px] font-semibold rounded-xl">Leave</button>
+                        <button type="button" id="btn-sync-push" class="hidden px-3 py-2 bg-[#E8F0EA] text-[#5A8A62] text-[11px] font-bold rounded-xl border border-[#cfe0d3]">Push</button>
+                      </div>
+                      <p id="sync-status" class="text-[11px] text-jp-muted font-medium">Not connected</p>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -2304,6 +2324,19 @@
       <div class="sheet-modal-footer flex items-center gap-2">
         <button type="button" id="btn-tx-delete" class="btn-modal-danger hidden">Delete</button>
         <button type="submit" form="form-tx" class="btn-modal-primary ml-auto">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sync: Merge / Overwrite choice -->
+  <div data-cb-modal="1" id="modal-sync-choice" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[130] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+    <div class="bg-jp-card rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md w-full border border-jp-border sheet-modal mx-auto p-5 space-y-3">
+      <h3 id="sync-choice-title" class="text-base font-extrabold text-jp-text">Data from peer</h3>
+      <p id="sync-choice-msg" class="text-xs text-jp-muted leading-relaxed">Another device sent a ledger snapshot. How should this device apply it?</p>
+      <div class="flex flex-col gap-2 pt-1">
+        <button type="button" id="btn-sync-merge" class="w-full py-3 rounded-2xl bg-jp-terracotta text-white text-sm font-bold shadow">Merge (keep both)</button>
+        <button type="button" id="btn-sync-overwrite" class="w-full py-3 rounded-2xl bg-white border border-jp-border text-jp-text text-sm font-bold">Overwrite this device</button>
+        <button type="button" id="btn-sync-cancel" class="w-full py-2.5 rounded-2xl text-jp-muted text-xs font-semibold">Cancel</button>
       </div>
     </div>
   </div>
@@ -3413,7 +3446,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.1.9';
+    const APP_VERSION = 'CatButler-7.0.1';
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -4920,6 +4953,9 @@
     function buildStatePayload() {
       return {
         version: APP_VERSION,
+        exportDate: new Date().toISOString(),
+        source: 'catbutler-sync',
+        syncOrigin: window.__cbSyncOrigin || '',
         baseCurrency: state.baseCurrency,
         fxRates: state.fxRates,
         customCurrencies: state.customCurrencies,
@@ -4937,6 +4973,239 @@
         onboarded: !!state.onboarded,
         isDemoMode: !!state.isDemoMode
       };
+    }
+
+    // ---- Local network sync (Trystero P2P, FamCare-style) ----
+    window.__cbSyncOrigin = window.__cbSyncOrigin || ('cb-' + Math.random().toString(36).slice(2, 10));
+    let _pendingSyncRemote = null;
+    let _syncBusy = false;
+
+    function cbRecordTime(x) {
+      if (!x || typeof x !== 'object') return 0;
+      if (x.updatedAt) return Number(x.updatedAt) || 0;
+      if (x.date) {
+        const tm = String(x.time || '12:00');
+        const iso = x.date + 'T' + (tm.length === 5 ? tm + ':00' : tm);
+        const tms = Date.parse(iso);
+        return isNaN(tms) ? 0 : tms;
+      }
+      return 0;
+    }
+
+    function cbMergeById(localArr, remoteArr) {
+      const map = new Map();
+      (Array.isArray(localArr) ? localArr : []).forEach(x => {
+        if (x && x.id != null) map.set(String(x.id), x);
+      });
+      (Array.isArray(remoteArr) ? remoteArr : []).forEach(x => {
+        if (!x || x.id == null) return;
+        const k = String(x.id);
+        const prev = map.get(k);
+        if (!prev || cbRecordTime(x) >= cbRecordTime(prev)) map.set(k, x);
+      });
+      return Array.from(map.values());
+    }
+
+    function cbMergeSyncData(local, remote) {
+      const dismissed = Array.from(new Set([
+        ...(Array.isArray(local.dismissedTaskKeys) ? local.dismissedTaskKeys : []),
+        ...(Array.isArray(remote.dismissedTaskKeys) ? remote.dismissedTaskKeys : [])
+      ]));
+      return {
+        baseCurrency: remote.baseCurrency || local.baseCurrency || 'HKD',
+        fxRates: Object.assign({}, local.fxRates || {}, remote.fxRates || {}),
+        customCurrencies: cbMergeById(local.customCurrencies, remote.customCurrencies),
+        members: cbMergeById(local.members, remote.members),
+        categories: cbMergeById(local.categories, remote.categories),
+        accounts: cbMergeById(local.accounts, remote.accounts),
+        fixedDeposits: cbMergeById(local.fixedDeposits, remote.fixedDeposits),
+        trips: cbMergeById(local.trips, remote.trips),
+        projects: cbMergeById(local.projects, remote.projects),
+        transactions: cbMergeById(local.transactions, remote.transactions),
+        recurringRules: cbMergeById(local.recurringRules, remote.recurringRules),
+        dismissedTaskKeys: dismissed,
+        lang: local.lang || remote.lang || 'en',
+        onboarded: !!(local.onboarded || remote.onboarded),
+        isDemoMode: false,
+        pinHash: local.pinHash || remote.pinHash || ''
+      };
+    }
+
+    function applySyncPayload(data, mode) {
+      if (!data || (!Array.isArray(data.transactions) && !Array.isArray(data.accounts) && !Array.isArray(data.members))) {
+        toast(state.lang === 'zh' ? '同步資料無效' : 'Invalid sync payload', 'error');
+        return;
+      }
+      const local = buildStatePayload();
+      let next;
+      if (mode === 'overwrite') {
+        next = {
+          baseCurrency: data.baseCurrency || local.baseCurrency,
+          fxRates: data.fxRates || local.fxRates,
+          customCurrencies: data.customCurrencies || [],
+          members: data.members || [],
+          categories: data.categories || [],
+          accounts: data.accounts || [],
+          fixedDeposits: data.fixedDeposits || [],
+          trips: data.trips || [],
+          projects: data.projects || [],
+          transactions: data.transactions || [],
+          recurringRules: data.recurringRules || [],
+          dismissedTaskKeys: data.dismissedTaskKeys || [],
+          lang: local.lang,
+          onboarded: true,
+          isDemoMode: false,
+          pinHash: local.pinHash
+        };
+      } else {
+        next = cbMergeSyncData(local, data);
+        next.pinHash = local.pinHash;
+        next.lang = local.lang;
+      }
+      Object.assign(state, next);
+      try { (state.projects || []).forEach(p => ensureProjectCoverFields(p)); } catch (_) {}
+      try { (state.trips || []).forEach(tr => ensureTripCoverFields(tr)); } catch (_) {}
+      try { ensureFxCategories(); } catch (_) {}
+      saveState();
+      try { renderAll(); } catch (e) { console.error(e); }
+      toast(mode === 'overwrite'
+        ? (state.lang === 'zh' ? '已用對方資料覆寫本機' : 'This device overwritten from peer')
+        : (state.lang === 'zh' ? '已合併雙方資料' : 'Merged both devices'), 'success');
+      try {
+        if (window.CatButlerSync && window.CatButlerSync.push) {
+          window.CatButlerSync.push(() => buildStatePayload());
+        }
+      } catch (_) {}
+    }
+
+    function updateSyncStatusUI(st) {
+      const el = document.getElementById('sync-status');
+      const btnJoin = document.getElementById('btn-sync-join');
+      const btnLeave = document.getElementById('btn-sync-leave');
+      const btnPush = document.getElementById('btn-sync-push');
+      const zh = state.lang === 'zh';
+      if (!el) return;
+      if (!st || !st.connected) {
+        el.textContent = zh ? '未連線' : 'Not connected';
+        el.className = 'text-[11px] text-jp-muted font-medium';
+        if (btnJoin) btnJoin.classList.remove('hidden');
+        if (btnLeave) btnLeave.classList.add('hidden');
+        if (btnPush) btnPush.classList.add('hidden');
+        return;
+      }
+      const peers = st.peers || 0;
+      const wait = st.waitingMs ? Math.round(st.waitingMs / 1000) : 0;
+      let msg = zh ? ('已加入房間 · 對端 ' + peers) : ('Joined · peers ' + peers);
+      if (peers === 0) msg += zh ? (' · 等待中 ' + wait + 's') : (' · waiting ' + wait + 's');
+      if (st.strategy) msg += ' · ' + st.strategy;
+      if (st.error) msg += zh ? (' · 錯誤：' + st.error) : (' · error: ' + st.error);
+      el.textContent = msg;
+      el.className = 'text-[11px] font-medium ' + (peers > 0 ? 'text-jp-sage' : 'text-jp-muted');
+      if (btnJoin) btnJoin.classList.add('hidden');
+      if (btnLeave) btnLeave.classList.remove('hidden');
+      if (btnPush) btnPush.classList.toggle('hidden', peers === 0);
+    }
+
+    function openSyncChoiceModal(remote) {
+      _pendingSyncRemote = remote;
+      const title = document.getElementById('sync-choice-title');
+      const msg = document.getElementById('sync-choice-msg');
+      const zh = state.lang === 'zh';
+      if (title) title.textContent = zh ? '收到對端資料' : 'Data from peer';
+      if (msg) {
+        const nTx = (remote.transactions || []).length;
+        const nAcc = (remote.accounts || []).length;
+        msg.textContent = zh
+          ? ('對方送來帳本快照（交易 ' + nTx + ' · 戶口 ' + nAcc + '）。請選擇如何套用到本機。')
+          : ('Peer sent a ledger snapshot (' + nTx + ' tx · ' + nAcc + ' accounts). How should this device apply it?');
+      }
+      showModal('modal-sync-choice');
+    }
+
+    function setupSyncUI() {
+      const btnJoin = document.getElementById('btn-sync-join');
+      const btnLeave = document.getElementById('btn-sync-leave');
+      const btnPush = document.getElementById('btn-sync-push');
+      const roomInput = document.getElementById('sync-room-code');
+      try {
+        const saved = localStorage.getItem('catbutler_sync_room');
+        if (saved && roomInput) roomInput.value = saved;
+      } catch (_) {}
+
+      if (btnJoin) btnJoin.onclick = async () => {
+        const code = (roomInput && roomInput.value || '').trim();
+        if (code.length < 4) {
+          toast(state.lang === 'zh' ? '房間碼至少 4 個字元' : 'Room code needs at least 4 characters', 'error');
+          return;
+        }
+        try { localStorage.setItem('catbutler_sync_room', code.toUpperCase()); } catch (_) {}
+        const api = window.CatButlerSync;
+        if (!api || !api.join) {
+          toast(state.lang === 'zh' ? '同步模組尚未載入（首次需網絡下載 Trystero）' : 'Sync module not loaded yet (needs network once for Trystero)', 'error');
+          return;
+        }
+        try {
+          btnJoin.disabled = true;
+          await api.join(code, () => buildStatePayload(), null);
+          toast(state.lang === 'zh' ? '已加入同步房間' : 'Joined sync room', 'success');
+          updateSyncStatusUI(api.getStatus && api.getStatus());
+        } catch (e) {
+          console.error(e);
+          toast((state.lang === 'zh' ? '無法加入：' : 'Join failed: ') + ((e && e.message) || e), 'error');
+        } finally {
+          btnJoin.disabled = false;
+        }
+      };
+      if (btnLeave) btnLeave.onclick = async () => {
+        try {
+          const api = window.CatButlerSync;
+          if (api && api.leave) await api.leave();
+          updateSyncStatusUI({ connected: false });
+          toast(state.lang === 'zh' ? '已離開同步房間' : 'Left sync room', 'success');
+        } catch (e) { console.warn(e); }
+      };
+      if (btnPush) btnPush.onclick = () => {
+        const api = window.CatButlerSync;
+        if (api && api.push) {
+          const ok = api.push(() => buildStatePayload());
+          toast(ok ? (state.lang === 'zh' ? '已推送本機資料' : 'Pushed local snapshot') : (state.lang === 'zh' ? '推送失敗' : 'Push failed'), ok ? 'success' : 'error');
+        }
+      };
+      const btnMerge = document.getElementById('btn-sync-merge');
+      const btnOw = document.getElementById('btn-sync-overwrite');
+      const btnCancel = document.getElementById('btn-sync-cancel');
+      if (btnMerge) btnMerge.onclick = () => {
+        hideModal('modal-sync-choice');
+        if (_pendingSyncRemote) applySyncPayload(_pendingSyncRemote, 'merge');
+        _pendingSyncRemote = null;
+        _syncBusy = false;
+      };
+      if (btnOw) btnOw.onclick = () => {
+        hideModal('modal-sync-choice');
+        if (_pendingSyncRemote) applySyncPayload(_pendingSyncRemote, 'overwrite');
+        _pendingSyncRemote = null;
+        _syncBusy = false;
+      };
+      if (btnCancel) btnCancel.onclick = () => {
+        hideModal('modal-sync-choice');
+        _pendingSyncRemote = null;
+        _syncBusy = false;
+      };
+
+      window.addEventListener('catbutler-sync-status', (ev) => {
+        try { updateSyncStatusUI(ev.detail); } catch (_) {}
+      });
+      window.addEventListener('catbutler-sync-data', (ev) => {
+        const remote = ev.detail;
+        if (!remote) return;
+        if (remote.source === 'catbutler-sync' && remote.exportDate) {
+          const age = Date.now() - new Date(remote.exportDate).getTime();
+          if (!isNaN(age) && age >= 0 && age < 1500 && remote.syncOrigin === window.__cbSyncOrigin) return;
+        }
+        if (_syncBusy) return;
+        _syncBusy = true;
+        openSyncChoiceModal(remote);
+      });
     }
 
     let _saveFailToastAt = 0;
@@ -14910,5 +15179,6 @@ function ensureSystemBackupRule() {
     </div>
   </div>
 
+<script type="module" src="./sync-trystero.js"></script>
 </body>
 </html>

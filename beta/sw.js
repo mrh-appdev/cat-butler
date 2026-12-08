@@ -1,5 +1,5 @@
 /* CatButler service worker — offline shell, standards-based Cache API only (no commercial SDKs) */
-const CACHE_NAME = 'catbutler-v6.1.9';
+const CACHE_NAME = 'catbutler-v7.0.1';
 const APP_SHELL = [
   './',
   './index.html',
@@ -12,8 +12,8 @@ const APP_SHELL = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-512-maskable.png',
-  './images/trip-default-cover.jpg'
-];
+  './images/trip-default-cover.jpg',
+  './sync-trystero.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
