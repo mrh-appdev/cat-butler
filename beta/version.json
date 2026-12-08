@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.1.2",
-  "notes": "v6.1.2: Meaningful FX/reconciliation titles; hide system categories from Monthly Overview charts; neutral chart tracks (no purple residual line); floating cards app-wide.",
-  "notesZh": "v6.1.2：匯兌／對帳改為可讀說明；每月概覽隱藏系統類別；圖表軌道改中性色（去掉紫線殘影）；全應用浮動卡片。"
+  "version": "CatButler-6.1.6",
+  "notes": "v6.1.6: Dashboard IA — filter → metrics → attention → plans → recent → budgets → charts; plans row hides when empty; budgets top 5; monthly overview collapsible on mobile.",
+  "notesZh": "v6.1.6：主頁資訊架構 — 篩選→指標→提醒→計劃→最近→預算→圖表；無計劃時隱藏列；預算只顯示前5；手機每月概覽可摺疊。"
 }

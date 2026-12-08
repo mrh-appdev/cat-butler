@@ -25,7 +25,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="6.1.2">
+  <meta name="cb-build" content="6.1.6">
 
   <!-- Fast offline boot: register SW early + instant splash -->
   <script>
@@ -290,6 +290,13 @@
 
     
     .dash-rail-wrap { position: relative; }
+    /* When only one of Trips/Projects is visible, span full width on tablet+ */
+    @media (min-width: 768px) {
+      #dash-plans-row:has(#dash-trips-section.hidden) #dash-projects-section:not(.hidden),
+      #dash-plans-row:has(#dash-projects-section.hidden) #dash-trips-section:not(.hidden) {
+        grid-column: 1 / -1;
+      }
+    }
     .dash-rail-arrow {
       position: absolute; top: 50%; transform: translateY(-50%);
       z-index: 5; width: 2.25rem; height: 2.25rem; border-radius: 9999px;
@@ -1032,7 +1039,14 @@
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #F0EAE4; }
-    ::-webkit-scrollbar-thumb { background: #E5D9F2; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: #D4CBC0; border-radius: 4px; }
+    /* Monthly overview charts: never show a residual horizontal scrollbar line */
+    #chart-mom, #chart-expense {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    #chart-mom::-webkit-scrollbar,
+    #chart-expense::-webkit-scrollbar { display: none; height: 0; width: 0; }
 
     /* iOS-style glass nav links */
     .nav-link { color: #7A7082; transition: all 0.2s ease; }
@@ -1460,7 +1474,7 @@
 
         <!-- DASHBOARD -->
         <section id="page-dashboard" class="page-pane space-y-5">
-          <!-- Member filter bar (avatar chips + privacy) — month/year picker removed from dashboard -->
+          <!-- 1. Member filter + privacy (top) -->
           <div class="cb-card px-3.5 py-3 rounded-2xl flex flex-wrap items-center gap-2.5 sm:gap-3">
             <span id="lbl-dash-member-filter" class="text-xs font-bold text-jp-muted flex-shrink-0">Member</span>
             <div id="dash-member-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0 flex-1 py-0.5"></div>
@@ -1470,7 +1484,7 @@
             </div>
           </div>
 
-          <!-- Metrics: mobile = surplus full width, income|expense same row · md+ three columns -->
+          <!-- 2. Metrics -->
           <div id="dash-metrics-row" class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
             <div class="cb-card p-5 rounded-2xl border border-[#F5B718]/35 shadow-sm flex flex-col col-span-2 md:col-span-1">
               <div class="flex justify-between items-start mb-1">
@@ -1499,47 +1513,57 @@
               <div id="mom-expense" class="text-[11px] font-semibold text-jp-muted mt-1">--</div>
             </div>
           </div>
+          <p id="dash-living-note" class="text-[11px] text-jp-muted px-1 -mt-2 leading-snug"></p>
 
-          <p id="dash-living-note" class="hidden text-[11px] text-jp-muted px-1 -mt-2 leading-snug"></p>
+          <!-- 3. Attention chips (over-budget, active plans, etc.) -->
+          <div id="dash-attention" class="hidden flex flex-wrap gap-2 px-0.5"></div>
 
-          <!-- Active Trips magazine cards — white card + horizontal swipe row -->
-          <div id="dash-trips-section" class="cb-card p-4 sm:p-5 rounded-2xl space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <h3 id="lbl-active-trips" class="text-base font-bold text-jp-text flex items-center gap-1.5"><span aria-hidden="true">✈️</span><span id="lbl-active-trips-text">Active Trips</span></h3>
-                <p id="lbl-active-trips-sub" class="text-xs text-jp-muted">Swipe · cover · progress · FX</p>
+          <!-- 4. Active Trips + Projects (hidden entirely when none active) -->
+          <div id="dash-plans-row" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-stretch">
+            <div id="dash-trips-section" class="hidden cb-card p-4 sm:p-5 rounded-2xl space-y-3 min-w-0 flex flex-col">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 id="lbl-active-trips" class="text-base font-bold text-jp-text flex items-center gap-1.5"><span aria-hidden="true">✈️</span><span id="lbl-active-trips-text">Active Trips</span></h3>
+                  <p id="lbl-active-trips-sub" class="text-xs text-jp-muted">Swipe · cover · progress · FX</p>
+                </div>
+                <button id="btn-dash-new-trip" class="btn-modal-secondary flex-shrink-0 text-xs">+ New Trip</button>
               </div>
-              <button id="btn-dash-new-trip" class="btn-modal-secondary flex-shrink-0 text-xs">+ New Trip</button>
+              <div class="dash-rail-wrap flex-1">
+                <button type="button" id="btn-trips-prev" class="dash-rail-arrow prev hidden" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19l-7-7 7-7"/></svg></button>
+                <button type="button" id="btn-trips-next" class="dash-rail-arrow next hidden" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+                <div id="dash-trips" class="dash-trips-rail" role="list"></div>
+              </div>
+              <div id="dash-trips-empty" class="hidden border border-dashed border-jp-border rounded-2xl p-5 text-center bg-[#FAF7F2]/60">
+                <p class="text-xs text-jp-muted mb-3" id="lbl-dash-trips-empty">No active trips yet</p>
+                <button type="button" id="btn-dash-new-trip-empty" class="btn-modal-primary">+ New Trip</button>
+              </div>
             </div>
-            <div class="dash-rail-wrap">
-              <button type="button" id="btn-trips-prev" class="dash-rail-arrow prev hidden" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19l-7-7 7-7"/></svg></button>
-              <button type="button" id="btn-trips-next" class="dash-rail-arrow next hidden" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
-              <div id="dash-trips" class="dash-trips-rail" role="list"></div>
-            </div>
-            <div id="dash-trips-empty" class="hidden border border-dashed border-jp-border rounded-2xl p-5 text-center bg-[#FAF7F2]/60">
-              <p class="text-xs text-jp-muted mb-3" id="lbl-dash-trips-empty">No active trips yet</p>
-              <button type="button" id="btn-dash-new-trip-empty" class="btn-modal-primary">+ New Trip</button>
+            <div id="dash-projects-section" class="hidden cb-card p-4 sm:p-5 rounded-2xl space-y-3 min-w-0 flex flex-col">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 id="lbl-active-projects" class="text-base font-bold text-jp-text flex items-center gap-1.5"><span aria-hidden="true">📁</span><span id="lbl-active-projects-text">Active Projects</span></h3>
+                  <p id="lbl-active-projects-sub" class="text-xs text-jp-muted">Swipe · cover · progress</p>
+                </div>
+                <button type="button" id="btn-dash-new-project" class="btn-modal-secondary flex-shrink-0 text-xs">+ Project</button>
+              </div>
+              <div class="dash-rail-wrap flex-1">
+                <button type="button" id="btn-projects-prev" class="dash-rail-arrow prev hidden" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19l-7-7 7-7"/></svg></button>
+                <button type="button" id="btn-projects-next" class="dash-rail-arrow next hidden" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+                <div id="dash-projects" class="dash-trips-rail" role="list"></div>
+              </div>
             </div>
           </div>
 
-
-
-          <!-- Active Projects -->
-          <div id="dash-projects-section" class="hidden cb-card p-4 sm:p-5 rounded-2xl space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <h3 id="lbl-active-projects" class="text-base font-bold text-jp-text flex items-center gap-1.5"><span aria-hidden="true">📁</span><span id="lbl-active-projects-text">Active Projects</span></h3>
-                <p id="lbl-active-projects-sub" class="text-xs text-jp-muted">Swipe · cover · progress</p>
-              </div>
-              <button type="button" id="btn-dash-new-project" class="btn-modal-secondary flex-shrink-0 text-xs">+ Project</button>
+          <!-- 5. Recent -->
+          <div class="cb-card p-5 rounded-2xl">
+            <div class="flex items-center justify-between mb-4">
+              <h3 id="lbl-recent" class="text-base font-bold text-jp-text">🕒 Recent (max 5)</h3>
+              <button id="btn-view-all-tx" class="text-xs font-semibold text-jp-terracotta hover:underline">View All</button>
             </div>
-            <div class="dash-rail-wrap">
-              <button type="button" id="btn-projects-prev" class="dash-rail-arrow prev hidden" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19l-7-7 7-7"/></svg></button>
-              <button type="button" id="btn-projects-next" class="dash-rail-arrow next hidden" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
-              <div id="dash-projects" class="dash-trips-rail" role="list"></div>
-            </div>
+            <div id="dash-recent" class="space-y-2"></div>
           </div>
 
+          <!-- 6. Category Budgets (top few) -->
           <div class="cb-card p-5 rounded-2xl" id="card-budget-jump">
             <div class="flex items-center justify-between gap-2 mb-3">
               <h3 id="lbl-category-budgets" class="text-base font-bold text-jp-text">🎯 Category Budgets</h3>
@@ -1548,21 +1572,19 @@
             <div id="dash-budgets" class="space-y-2"></div>
           </div>
 
-          <div class="cb-card p-5 rounded-2xl space-y-4">
-            <div class="flex items-center justify-between">
+          <!-- 7. Monthly overview (collapsible on mobile) -->
+          <div class="cb-card p-5 rounded-2xl space-y-4" id="card-monthly-overview">
+            <button type="button" id="btn-toggle-monthly-overview" class="w-full flex items-center justify-between gap-2 text-left">
               <h3 id="lbl-monthly-overview" class="text-base font-bold text-jp-text">📈 Monthly overview</h3>
-              <span id="lbl-this-vs-last" class="text-[10px] text-jp-muted font-semibold">This month vs last</span>
+              <span class="flex items-center gap-2 flex-shrink-0">
+                <span id="lbl-this-vs-last" class="text-[10px] text-jp-muted font-semibold hidden sm:inline">This month vs last</span>
+                <span id="monthly-overview-chevron" class="text-jp-muted text-sm transition-transform">▾</span>
+              </span>
+            </button>
+            <div id="monthly-overview-body">
+              <div id="chart-mom" class="w-full overflow-x-auto no-scrollbar"></div>
+              <div id="chart-expense" class="w-full overflow-x-auto no-scrollbar pt-3 mt-1 border-t border-[#E8E1D5]"></div>
             </div>
-            <div id="chart-mom" class="w-full overflow-x-auto"></div>
-            <div id="chart-expense" class="w-full overflow-x-auto pt-3 mt-1 border-t border-[#EDE6DC]"></div>
-          </div>
-
-          <div class="cb-card p-5 rounded-2xl">
-            <div class="flex items-center justify-between mb-4">
-              <h3 id="lbl-recent" class="text-base font-bold text-jp-text">🕒 Recent (max 5)</h3>
-              <button id="btn-view-all-tx" class="text-xs font-semibold text-jp-terracotta hover:underline">View All</button>
-            </div>
-            <div id="dash-recent" class="space-y-2"></div>
           </div>
         </section>
 
@@ -1710,11 +1732,14 @@
         <section id="page-assets" class="page-pane hidden space-y-8">
           <!-- Sticky category shortcuts (saves scroll on long asset lists) -->
           <div id="assets-jump-bar" class="sticky top-0 z-20 -mx-1 px-1 py-2 bg-cb-bg/95 backdrop-blur-sm border-b border-jp-border/60">
-            <div class="flex flex-wrap gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" data-assets-jump="section-banks" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">🏦 <span data-i18n-jump="banksJump">Banks</span></button>
               <button type="button" data-assets-jump="section-wallets" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">👛 <span data-i18n-jump="walletsJump">Wallets &amp; Floats</span></button>
               <button type="button" data-assets-jump="section-cards" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">💳 <span data-i18n-jump="cardsJump">Cards</span></button>
               <button type="button" data-assets-jump="section-terms" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">📅 <span data-i18n-jump="termsJump">Term Investments</span></button>
+              <button type="button" id="btn-assets-privacy" class="ml-auto w-9 h-9 rounded-full bg-[#F0EAE4] hover:bg-[#E8E1D5] text-jp-terracotta flex items-center justify-center transition active:scale-95 flex-shrink-0" title="Show/hide amounts" aria-label="Show/hide amounts" data-icon="eye">
+                <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="#6D3A9B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2" fill="#E5D9F2" stroke="#6D3A9B"/></svg>
+              </button>
             </div>
           </div>
           <div class="cb-card p-5 rounded-2xl space-y-5">
@@ -3323,7 +3348,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.1.2';
+    const APP_VERSION = 'CatButler-6.1.6';
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -5474,6 +5499,108 @@
       setTimeout(update, 80);
     }
 
+    function syncDashPlansRow() {
+      const row = document.getElementById('dash-plans-row');
+      const trips = document.getElementById('dash-trips-section');
+      const projects = document.getElementById('dash-projects-section');
+      if (!row) return;
+      const hasTrips = trips && !trips.classList.contains('hidden');
+      const hasProjects = projects && !projects.classList.contains('hidden');
+      if (hasTrips || hasProjects) row.classList.remove('hidden');
+      else row.classList.add('hidden');
+    }
+
+    /** Compact attention chips: over-budget, active trips/projects near limit */
+    function renderDashAttention(budgeted) {
+      const box = document.getElementById('dash-attention');
+      if (!box) return;
+      box.innerHTML = '';
+      const zh = state.lang === 'zh';
+      const chips = [];
+      const over = (budgeted || []).filter(b => b.pct >= 100).slice(0, 2);
+      over.forEach(({ cat, pct }) => {
+        chips.push({
+          text: zh ? `${cat.icon || ''} ${cat.name} 已用 ${pct}%` : `${cat.icon || ''} ${cat.name} ${pct}% used`,
+          cls: 'bg-rose-50 text-rose-700 border-rose-200',
+          onClick: () => { try { document.getElementById('btn-dash-manage-budgets')?.click(); } catch (_) {} }
+        });
+      });
+      const activeTrips = (state.trips || []).filter(t => isTripActive(t));
+      if (activeTrips.length) {
+        chips.push({
+          text: zh ? `✈️ ${activeTrips.length} 個進行中旅程` : `✈️ ${activeTrips.length} active trip(s)`,
+          cls: 'bg-[#E5D9F2]/70 text-jp-terracotta border-jp-border',
+          onClick: () => {
+            const el = document.getElementById('dash-trips-section');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+      }
+      const activeProjects = (state.projects || []).filter(isProjectActive);
+      if (activeProjects.length) {
+        chips.push({
+          text: zh ? `📁 ${activeProjects.length} 個進行中專案` : `📁 ${activeProjects.length} active project(s)`,
+          cls: 'bg-[#E8F0EA] text-[#5A8A62] border-jp-border',
+          onClick: () => {
+            const el = document.getElementById('dash-projects-section');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+      }
+      // Near-target saving plans
+      activeProjects.forEach(p => {
+        try {
+          const prog = computePlanProgress(p);
+          if (prog && prog.save && prog.target > 0 && prog.pct >= 80 && prog.pct < 100) {
+            chips.push({
+              text: zh ? `🎯 ${p.name || '計劃'} 已儲 ${prog.pct}%` : `🎯 ${p.name || 'Plan'} ${prog.pct}% saved`,
+              cls: 'bg-[#FBF0D0] text-amber-800 border-amber-200',
+              onClick: () => { try { openProjectDetail(p.id); } catch (_) {} }
+            });
+          }
+        } catch (_) {}
+      });
+      if (!chips.length) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      chips.slice(0, 5).forEach(c => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold border transition active:scale-95 ' + c.cls;
+        b.textContent = c.text.trim();
+        b.onclick = c.onClick;
+        box.appendChild(b);
+      });
+    }
+
+    function initMonthlyOverviewToggle() {
+      const btn = document.getElementById('btn-toggle-monthly-overview');
+      const body = document.getElementById('monthly-overview-body');
+      const chev = document.getElementById('monthly-overview-chevron');
+      if (!btn || !body) return;
+      const KEY = 'catbutler_dash_monthly_collapsed';
+      const isMobile = () => window.matchMedia && window.matchMedia('(max-width: 639px)').matches;
+      const apply = (collapsed) => {
+        body.classList.toggle('hidden', !!collapsed);
+        if (chev) chev.style.transform = collapsed ? 'rotate(-90deg)' : '';
+        btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      };
+      let collapsed;
+      try {
+        const stored = localStorage.getItem(KEY);
+        if (stored === '1' || stored === '0') collapsed = stored === '1';
+        else collapsed = isMobile(); // default: collapsed on phone
+      } catch (_) { collapsed = isMobile(); }
+      apply(collapsed);
+      btn.onclick = () => {
+        collapsed = !collapsed;
+        try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (_) {}
+        apply(collapsed);
+      };
+    }
+
     function renderDashProjects() {
       const section = document.getElementById('dash-projects-section');
       const el = document.getElementById('dash-projects');
@@ -7556,17 +7683,30 @@ function ensureSystemBackupRule() {
       // Keep currency-ish shape but hide digits: ***,***.**
       return '***,***.**';
     }
-    function syncDashPrivacyButton() {
-      const btn = document.getElementById('btn-dash-privacy');
-      if (!btn) return;
-      const hide = isDashPrivacyOn();
-      btn.innerHTML = hide
+    function privacyEyeSvg(hide) {
+      return hide
         ? `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#8A7F78" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M9.88 9.88A3.2 3.2 0 0012 15.2c.7 0 1.35-.22 1.88-.6"/><path d="M6.1 6.3C4.2 7.7 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.9 0 3.6-.5 5-1.3"/><path d="M14.2 5.6A9 9 0 0112 5.5C6 5.5 2.5 12 2.5 12"/><path d="M17.5 9.5C19.4 10.8 21.5 12 21.5 12s-1.3 2.4-3.5 4.2"/></svg>`
         : `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#6D3A9B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2" fill="#E5D9F2" stroke="#6D3A9B"/></svg>`;
-      btn.title = hide
+    }
+    function syncDashPrivacyButton() {
+      const hide = isDashPrivacyOn();
+      const title = hide
         ? (state.lang === 'zh' ? '顯示金額' : 'Show amounts')
         : (state.lang === 'zh' ? '隱藏金額' : 'Hide amounts');
-      btn.setAttribute('aria-label', btn.title);
+      const html = privacyEyeSvg(hide);
+      ['btn-dash-privacy', 'btn-assets-privacy'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.innerHTML = html;
+        btn.title = title;
+        btn.setAttribute('aria-label', title);
+      });
+    }
+    function togglePrivacyMode() {
+      setDashPrivacy(!isDashPrivacyOn());
+      syncDashPrivacyButton();
+      try { renderDashboard(); } catch (e) { console.error(e); }
+      try { renderAssets(); } catch (e) { console.error(e); }
     }
 
     function renderDashMemberChips() {
@@ -7677,22 +7817,18 @@ function ensureSystemBackupRule() {
         const note = document.getElementById('dash-living-note');
         if (note) {
           const zh = state.lang === 'zh';
+          note.classList.remove('hidden');
           if (excludePlans) {
             const month = state.ui.filterMonth || localMonthStr();
             const allMonth = filterTransactions({ member, month, trip: 'ALL', type: 'ALL', excludeTripBudget: false });
             const exclN = allMonth.filter(isExcludedFromLivingBudget).length;
-            if (exclN > 0) {
-              note.classList.remove('hidden');
-              note.textContent = zh
-                ? `僅日常生活 · 另有 ${exclN} 筆旅程／專案未計入（可點「僅生活／含旅程專案」切換）`
-                : `Living only · ${exclN} trip/project txn(s) not counted (use Living / Incl. plans toggle)`;
-            } else {
-              note.classList.add('hidden');
-              note.textContent = '';
-            }
+            note.textContent = exclN > 0
+              ? (zh
+                ? `範圍：僅日常生活 · ${exclN} 筆旅程／專案未計入（點右側按鈕切換）`
+                : `Scope: Living only · ${exclN} trip/project txn(s) excluded (toggle on surplus card)`)
+              : (zh ? '範圍：僅日常生活' : 'Scope: Living only');
           } else {
-            note.classList.remove('hidden');
-            note.textContent = zh ? '合計已包含旅程與專案' : 'Totals include trips & projects';
+            note.textContent = zh ? '範圍：合計已包含旅程與專案' : 'Scope: Totals include trips & projects';
           }
         }
       } catch (_) {}
@@ -7734,15 +7870,27 @@ function ensureSystemBackupRule() {
         })
         .sort((a, b) => (b.ratio - a.ratio) || (b.spent - a.spent) || compareAlpha(a.cat.name, b.cat.name));
 
-      budgeted.forEach(({ cat, spent, pct }) => {
+      const topBudgets = budgeted.slice(0, 5);
+      topBudgets.forEach(({ cat, spent, pct }) => {
         const barPct = Math.min(100, Math.max(0, pct));
         const tone = budgetTone(pct);
         const row = document.createElement('div');
         row.className = 'space-y-1';
-        row.innerHTML = `<div class="flex justify-between items-center text-xs font-semibold gap-2"><span class="truncate">${escHtml(cat.icon)} ${escHtml(cat.name)}</span><span class="flex items-center gap-2 flex-shrink-0"><span class="text-[10px] text-jp-muted font-medium">${escHtml(formatMoney(spent).replace('HKD ', ''))} / ${escHtml(formatMoney(cat.budget).replace('HKD ', ''))}</span><span class="${tone.textCls} font-bold w-9 text-right">${pct}%</span></span></div><div class="w-full h-2 bg-[#F0EAE4] rounded-full overflow-hidden"><div class="h-full rounded-full transition-all" style="width:${barPct}%;${tone.barStyle}"></div></div>`;
+        const spentTxt = hideAmt ? maskMoneyDisplay() : formatMoney(spent).replace('HKD ', '');
+        const budTxt = hideAmt ? maskMoneyDisplay() : formatMoney(cat.budget).replace('HKD ', '');
+        row.innerHTML = `<div class="flex justify-between items-center text-xs font-semibold gap-2"><span class="truncate">${escHtml(cat.icon)} ${escHtml(cat.name)}</span><span class="flex items-center gap-2 flex-shrink-0"><span class="text-[10px] text-jp-muted font-medium">${escHtml(spentTxt)} / ${escHtml(budTxt)}</span><span class="${tone.textCls} font-bold w-9 text-right">${pct}%</span></span></div><div class="w-full h-2 bg-[#F0EAE4] rounded-full overflow-hidden"><div class="h-full rounded-full transition-all" style="width:${barPct}%;${tone.barStyle}"></div></div>`;
         budEl.appendChild(row);
       });
       if (!budEl.children.length) budEl.innerHTML = '<p class="text-xs text-jp-subtle">' + t('noBudgets') + '</p>';
+      else if (budgeted.length > 5) {
+        const more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'text-[11px] font-bold text-jp-terracotta hover:underline pt-1';
+        more.textContent = (state.lang === 'zh' ? `另有 ${budgeted.length - 5} 個預算 · 管理` : `+${budgeted.length - 5} more · Manage`) + ' →';
+        more.onclick = () => { try { document.getElementById('btn-dash-manage-budgets')?.click(); } catch (_) {} };
+        budEl.appendChild(more);
+      }
+      try { renderDashAttention(budgeted); } catch (e) { console.warn(e); }
 
       // Recent (sorted by date & time descending, displaying date & time)
       const recent = document.getElementById('dash-recent');
@@ -7832,6 +7980,7 @@ function ensureSystemBackupRule() {
       }
       try { syncRailArrows('dash-trips', 'btn-trips-prev', 'btn-trips-next'); } catch (_) {}
       try { renderDashProjects(); } catch (e) { console.warn(e); }
+      try { syncDashPlansRow(); } catch (e) { console.warn(e); }
       try { syncRailArrows('dash-projects', 'btn-projects-prev', 'btn-projects-next'); } catch (_) {}
     }
 
@@ -8286,6 +8435,8 @@ function ensureSystemBackupRule() {
       const gWallets = document.getElementById('grid-wallets');
       const gCards = document.getElementById('grid-cards');
       gBanks.innerHTML = ''; gWallets.innerHTML = ''; gCards.innerHTML = '';
+      const hideAmt = isDashPrivacyOn();
+      const moneyOrMask = (amt, cur) => hideAmt ? maskMoneyDisplay() : formatMoney(amt, cur);
 
       const sortedAccounts = [...state.accounts].sort((a, b) => {
         const ma = getAccountMemberIds(a).map(id => getMember(id).name).join(',') || t('sharedOwnership');
@@ -8320,7 +8471,7 @@ function ensureSystemBackupRule() {
           </div>
           <h4 class="text-sm font-bold text-jp-text truncate">${escHtml(acc.name)}</h4>
           ${acc.paymentDueDay ? `<p class="text-[10px] text-rose-600 font-semibold">${escHtml(t('dueDay'))}: ${escHtml(String(acc.paymentDueDay))}</p>` : ''}
-          <div class="text-xl font-extrabold tracking-tight ${acc.kind === 'CREDIT' ? 'text-rose-600' : 'text-jp-text'}">${escHtml(formatMoney(bal, acc.currency))}</div>`;
+          <div class="text-xl font-extrabold tracking-tight ${acc.kind === 'CREDIT' ? 'text-rose-600' : 'text-jp-text'}">${escHtml(moneyOrMask(bal, acc.currency))}</div>`;
         card.onclick = () => openAssetDetail(acc.id);
         if (acc.kind === 'CREDIT') gCards.appendChild(card);
         else if (acc.kind === 'WALLET') gWallets.appendChild(card);
@@ -8334,7 +8485,8 @@ function ensureSystemBackupRule() {
       const netLiquid = banks + wallets - debt;
       const netEl = document.getElementById('assets-net-total');
       if (netEl) {
-        netEl.textContent = netLiquid < 0 ? ('-' + formatMoney(Math.abs(netLiquid), baseCur)) : formatMoney(netLiquid, baseCur);
+        if (hideAmt) netEl.textContent = maskMoneyDisplay();
+        else netEl.textContent = netLiquid < 0 ? ('-' + formatMoney(Math.abs(netLiquid), baseCur)) : formatMoney(netLiquid, baseCur);
         netEl.className = 'text-xl font-extrabold mt-0.5 ' + (netLiquid < 0 ? 'text-rose-600' : 'text-jp-text');
       }
       const lblNet = document.getElementById('lbl-assets-net');
@@ -8342,9 +8494,9 @@ function ensureSystemBackupRule() {
         const baseLabel = (state.lang === 'zh' ? '淨流動資產' : 'Net Liquid') + ' (' + baseCur + ')';
         lblNet.textContent = baseLabel;
       }
-      const _subB = document.getElementById('sub-banks'); if (_subB) _subB.textContent = formatMoney(banks, baseCur);
-      const _subW = document.getElementById('sub-wallets'); if (_subW) _subW.textContent = formatMoney(wallets, baseCur);
-      const _subC = document.getElementById('sub-cards'); if (_subC) _subC.textContent = formatMoney(debt, baseCur);
+      const _subB = document.getElementById('sub-banks'); if (_subB) _subB.textContent = moneyOrMask(banks, baseCur);
+      const _subW = document.getElementById('sub-wallets'); if (_subW) _subW.textContent = moneyOrMask(wallets, baseCur);
+      const _subC = document.getElementById('sub-cards'); if (_subC) _subC.textContent = moneyOrMask(debt, baseCur);
 
 
       // Term deposits — aligned with Liquid Assets & Cards card style
@@ -8407,13 +8559,13 @@ function ensureSystemBackupRule() {
           </div>
           <h4 class="text-sm font-bold text-jp-text truncate">${escHtml(fd.bank)}</h4>
           <p class="text-[10px] text-jp-muted font-semibold">${escHtml(fd.startDate)} → ${escHtml(fd.dueDate)}</p>
-          <div class="text-xl font-extrabold tracking-tight text-jp-text">${escHtml(formatMoney(p, fd.currency))}</div>
-          <div class="text-[11px] text-jp-sage font-semibold">+${escHtml(formatMoney(int, fd.currency))} ${state.lang === 'zh' ? '預期回報' : 'est. return'}</div>`;
+          <div class="text-xl font-extrabold tracking-tight text-jp-text">${escHtml(hideAmt ? maskMoneyDisplay() : formatMoney(p, fd.currency))}</div>
+          <div class="text-[11px] text-jp-sage font-semibold">${hideAmt ? maskMoneyDisplay() : ('+' + formatMoney(int, fd.currency))} ${state.lang === 'zh' ? '預期回報' : 'est. return'}</div>`;
         card.onclick = () => openFdDetail(fd.id);
         fdList.appendChild(card);
       });
-      const _fdP = document.getElementById('fd-principal-total'); if (_fdP) _fdP.textContent = formatMoney(prin, state.baseCurrency || 'HKD');
-      const _fdI = document.getElementById('fd-interest-total'); if (_fdI) _fdI.textContent = '+' + formatMoney(interest, state.baseCurrency || 'HKD');
+      const _fdP = document.getElementById('fd-principal-total'); if (_fdP) _fdP.textContent = hideAmt ? maskMoneyDisplay() : formatMoney(prin, state.baseCurrency || 'HKD');
+      const _fdI = document.getElementById('fd-interest-total'); if (_fdI) _fdI.textContent = hideAmt ? maskMoneyDisplay() : ('+' + formatMoney(interest, state.baseCurrency || 'HKD'));
       const _lblPrin = document.getElementById('lbl-fd-principal'); if (_lblPrin) _lblPrin.textContent = (state.lang==='zh'?'本金合計':'Total Principal') + ' (' + (state.baseCurrency||'HKD') + ')';
       const _lblRet = document.getElementById('lbl-fd-returns'); if (_lblRet) _lblRet.textContent = (state.lang==='zh'?'預計回報':'Est. Returns') + ' (' + (state.baseCurrency||'HKD') + ')';
     }
@@ -11017,14 +11169,10 @@ function ensureSystemBackupRule() {
         syncDashIncludePlansButton();
       }
       const btnDashPrivacy = document.getElementById('btn-dash-privacy');
-      if (btnDashPrivacy) {
-        btnDashPrivacy.onclick = () => {
-          setDashPrivacy(!isDashPrivacyOn());
-          syncDashPrivacyButton();
-          try { renderDashboard(); } catch (e) { console.error(e); }
-        };
-        syncDashPrivacyButton();
-      }
+      if (btnDashPrivacy) btnDashPrivacy.onclick = () => togglePrivacyMode();
+      const btnAssetsPrivacy = document.getElementById('btn-assets-privacy');
+      if (btnAssetsPrivacy) btnAssetsPrivacy.onclick = () => togglePrivacyMode();
+      syncDashPrivacyButton();
 
       // Amount calculator
       let calcExpr = '0';
@@ -14204,6 +14352,7 @@ function ensureSystemBackupRule() {
         try { ensureUiDefaults(); } catch (e) { console.warn('ensureUiDefaults', e); }
         try { populateFilters(); } catch (e) { console.warn('populateFilters', e); }
         try { setupEvents(); } catch (e) { console.warn('setupEvents', e); }
+        try { initMonthlyOverviewToggle(); } catch (e) { console.warn('monthlyOverview', e); }
         try { applyUILanguage(); } catch (e) { console.warn(e); }
         const sv = document.getElementById('sidebar-version-badge');
         if (sv) sv.textContent = 'v' + String(APP_VERSION).replace(/^CatButler-/, '');
