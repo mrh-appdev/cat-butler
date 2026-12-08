@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.1.8",
-  "notes": "v6.1.8: Assets shortcut label walletsJump ZH 錢包／儲值 → 錢包／零用金.",
-  "notesZh": "v6.1.8：資產頁捷徑「錢包／儲值」改為「錢包／零用金」。"
+  "version": "CatButler-6.1.9",
+  "notes": "v6.1.9: Trip/Project detail shows category summary with totals; expand for transaction breakdown.",
+  "notesZh": "v6.1.9：旅程／專案詳情改為按類別匯總金額；點擊展開個別交易明細。"
 }

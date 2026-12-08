@@ -25,7 +25,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="6.1.8">
+  <meta name="cb-build" content="6.1.9">
 
   <!-- Fast offline boot: register SW early + instant splash -->
   <script>
@@ -3383,7 +3383,7 @@
             <div id="trip-detail-suggest" class="space-y-1.5 text-xs"></div>
           </div>
           <div>
-            <h4 class="text-sm font-semibold text-jp-text mb-2" id="lbl-trip-txs">Transactions</h4>
+            <h4 class="text-sm font-semibold text-jp-text mb-2" id="lbl-trip-txs">By category</h4>
             <div id="trip-detail-txs" class="space-y-2"></div>
           </div>
           <div class="flex flex-wrap gap-2 pt-1">
@@ -3413,7 +3413,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.1.8';
+    const APP_VERSION = 'CatButler-6.1.9';
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -3567,7 +3567,7 @@
         tripAddGuest: '+ Add', tripGuestName: 'Guest name', tripCreate: 'Create trip',
         tripViewTrip: 'View trip', tripWizClose: 'Close', tripSpent: 'Spent', tripLeft: 'Left',
         tripTotalSpend: 'Total spend', tripBudgetLeft: 'Budget left', tripBudgetUsage: 'Budget usage',
-        tripSettlement: 'Settlement', tripSuggested: 'Suggested payments', tripTxs: 'Transactions',
+        tripSettlement: 'Settlement', tripSuggested: 'Suggested payments', tripTxs: 'By category', projectByCategory: 'By category',
         tripAddExpense: 'Add expense to this trip', tripSettleNote: 'Settlement is a share report only — it does not move wallet balances.', tripNoSettle: 'No expenses in settlement yet.', tripNothingSettle: 'Nothing to settle (or no data yet)', tripNoTx: 'No transactions on this trip.',
         tripActive: 'Active', tripArchived: 'Archived', tripLocked: 'Locked',
         dragReposition: 'Drag to reposition', removeCover: 'Remove',
@@ -3811,7 +3811,7 @@
         tripAddGuest: '+ Add', tripGuestName: 'Guest name', tripCreate: 'Create trip',
         tripViewTrip: 'View trip', tripWizClose: 'Close', tripSpent: 'Spent', tripLeft: 'Left',
         tripTotalSpend: 'Total spend', tripBudgetLeft: 'Budget left', tripBudgetUsage: 'Budget usage',
-        tripSettlement: 'Settlement', tripSuggested: 'Suggested payments', tripTxs: 'Transactions',
+        tripSettlement: 'Settlement', tripSuggested: 'Suggested payments', tripTxs: 'By category', projectByCategory: 'By category',
         tripAddExpense: 'Add expense to this trip', tripSettleNote: 'Settlement is a share report only — it does not move wallet balances.', tripNoSettle: 'No expenses in settlement yet.', tripNothingSettle: 'Nothing to settle (or no data yet)', tripNoTx: 'No transactions on this trip.',
         tripActive: 'Active', tripArchived: 'Archived', tripLocked: 'Locked',
         dragReposition: 'Drag to reposition', removeCover: 'Remove',
@@ -4115,7 +4115,7 @@
         tripAddGuest: '+ 新增', tripGuestName: '訪客名稱', tripCreate: '建立旅程',
         tripViewTrip: '查看旅程', tripWizClose: '關閉', tripSpent: '已用', tripLeft: '剩餘',
         tripTotalSpend: '總支出', tripBudgetLeft: '剩餘預算', tripBudgetUsage: '預算使用',
-        tripSettlement: '分攤結算', tripSuggested: '建議轉帳', tripTxs: '交易紀錄',
+        tripSettlement: '分攤結算', tripSuggested: '建議轉帳', tripTxs: '按類別', projectByCategory: '按類別',
         tripAddExpense: '新增此旅程支出', tripSettleNote: '結算僅為分攤報告，不會移動錢包餘額。', tripNoSettle: '尚未有可分攤的支出。', tripNothingSettle: '無需互找（或尚無資料）', tripNoTx: '此旅程尚無交易。',
         tripActive: '進行中', tripArchived: '已封存', tripLocked: '已鎖定',
         dragReposition: '拖曳調整構圖', removeCover: '移除',
@@ -5362,6 +5362,110 @@
       window.__projectReturnTo = returnTo || null;
     }
 
+    /**
+     * Category summary list for trip/project detail.
+     * Shows total per category; tap expands transaction breakdown.
+     */
+    function renderCategorySummaryList(container, txs, opts) {
+      if (!container) return;
+      const zh = state.lang === 'zh';
+      const emptyMsg = (opts && opts.emptyMsg) || (zh ? '尚無紀錄' : 'No transactions yet');
+      const onTxClick = (opts && opts.onTxClick) || (() => {});
+      container.innerHTML = '';
+      const list = Array.isArray(txs) ? txs : [];
+      if (!list.length) {
+        container.innerHTML = `<p class="text-xs text-jp-subtle py-2">${escHtml(emptyMsg)}</p>`;
+        return;
+      }
+      const groups = new Map();
+      list.forEach(tx => {
+        const catId = tx.categoryId || (tx.type === 'TRANSFER' ? '__transfer__' : '__other__');
+        if (!groups.has(catId)) groups.set(catId, { catId, txs: [], expenseHkd: 0, incomeHkd: 0, count: 0 });
+        const g = groups.get(catId);
+        g.txs.push(tx);
+        g.count += 1;
+        const hkd = convertToHKD(tx.amount, tx.currency || 'HKD', tx.tripId);
+        if (tx.type === 'INCOME') g.incomeHkd += hkd;
+        else if (tx.type === 'EXPENSE') g.expenseHkd += hkd;
+        else g.expenseHkd += hkd; // transfers counted as outflow-ish for bar scale
+      });
+      const rows = [...groups.values()].sort((a, b) => {
+        const ta = a.expenseHkd + a.incomeHkd;
+        const tb = b.expenseHkd + b.incomeHkd;
+        return tb - ta;
+      });
+      const maxAmt = Math.max(...rows.map(r => Math.max(r.expenseHkd, r.incomeHkd)), 1);
+
+      rows.forEach(g => {
+        let cat = getCategory(g.catId) || {};
+        let icon = cat.icon || '📝';
+        let name = cat.name || (zh ? '其他' : 'Other');
+        if (g.catId === '__transfer__') {
+          icon = '↔';
+          name = zh ? '轉帳' : 'Transfer';
+        }
+        const netExpense = g.expenseHkd;
+        const netIncome = g.incomeHkd;
+        let totalLabel = '';
+        if (netExpense > 0 && netIncome > 0) {
+          totalLabel = (zh ? '支 ' : 'Out ') + formatMoney(netExpense) + ' · ' + (zh ? '收 ' : 'In ') + formatMoney(netIncome);
+        } else if (netIncome > 0) {
+          totalLabel = '+' + formatMoney(netIncome);
+        } else {
+          totalLabel = formatMoney(netExpense);
+        }
+        const barPct = Math.min(100, Math.round((Math.max(netExpense, netIncome) / maxAmt) * 100));
+        const wrap = document.createElement('div');
+        wrap.className = 'rounded-xl border border-jp-border bg-[#FFFCFA] overflow-hidden';
+        const head = document.createElement('button');
+        head.type = 'button';
+        head.className = 'w-full text-left px-3 py-2.5 hover:bg-[#FAF7F2] transition active:scale-[0.99]';
+        head.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0 flex items-center gap-2">
+              <span class="text-base flex-shrink-0">${escHtml(icon)}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-jp-text truncate">${escHtml(name)}</div>
+                <div class="text-[10px] text-jp-muted font-semibold">${g.count} ${zh ? '筆' : (g.count === 1 ? 'txn' : 'txns')}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <span class="text-xs font-extrabold text-jp-text">${escHtml(totalLabel)}</span>
+              <span class="cat-sum-chevron text-jp-muted text-[10px] transition-transform">▸</span>
+            </div>
+          </div>
+          <div class="mt-1.5 h-1.5 bg-[#F0EAE4] rounded-full overflow-hidden">
+            <div class="h-full rounded-full bg-[#6D3A9B]/75" style="width:${barPct}%"></div>
+          </div>`;
+        const detail = document.createElement('div');
+        detail.className = 'hidden border-t border-jp-border/60 bg-[#FAF7F2]/50 px-2 py-1';
+        const sortedTx = [...g.txs].sort((a, b) =>
+          String(b.date || '').localeCompare(String(a.date || '')) ||
+          String(b.time || '').localeCompare(String(a.time || ''))
+        );
+        sortedTx.forEach(tx => {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'w-full flex justify-between items-center gap-2 py-2 px-1.5 rounded-lg text-xs hover:bg-white transition text-left';
+          const sign = tx.type === 'INCOME' ? '+' : (tx.type === 'EXPENSE' ? '−' : '↔');
+          const amtCls = tx.type === 'INCOME' ? 'text-jp-sage' : (tx.type === 'EXPENSE' ? 'text-jp-text' : 'text-jp-muted');
+          row.innerHTML = `<span class="min-w-0 truncate"><span class="font-semibold">${escHtml(formatTxDisplayIcon(tx))} ${escHtml(formatTxDisplayTitle(tx))}</span>
+            <span class="text-jp-muted font-medium"> · ${escHtml(tx.date || '')}</span></span>
+            <span class="font-bold flex-shrink-0 ${amtCls}">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</span>`;
+          row.onclick = (e) => { e.stopPropagation(); onTxClick(tx); };
+          detail.appendChild(row);
+        });
+        head.onclick = () => {
+          const open = detail.classList.toggle('hidden') === false;
+          const chev = head.querySelector('.cat-sum-chevron');
+          if (chev) chev.style.transform = open ? 'rotate(90deg)' : '';
+        };
+        wrap.appendChild(head);
+        wrap.appendChild(detail);
+        container.appendChild(wrap);
+      });
+    }
+
     function openProjectDetail(id) {
       const p = ensureProjectCoverFields(getProject(id));
       if (!p) return;
@@ -5424,20 +5528,15 @@
       if (progLbl) progLbl.textContent = save ? t('projectProgressSave') : t('projectProgressSpend');
       const txEl = document.getElementById('project-detail-txs');
       if (txEl) {
-        txEl.innerHTML = '';
         const txs = (state.transactions || []).filter(tx => tx.projectId === id);
-        if (!txs.length) txEl.innerHTML = '<p class="text-xs text-jp-subtle">' + (save ? t('projectNoTxSave') : t('projectNoTx')) + '</p>';
-        else {
-          [...txs].sort((a,b) => String(b.date).localeCompare(String(a.date))).forEach(tx => {
-            const cat = getCategory(tx.categoryId) || {};
-            const row = document.createElement('div');
-            row.className = 'flex justify-between py-2 border-b border-jp-border/40 text-xs cursor-pointer hover:bg-[#FAF7F2]';
-            const sign = tx.type === 'INCOME' ? '+' : (tx.type === 'EXPENSE' ? '-' : '');
-            row.innerHTML = `<span>${escHtml(formatTxDisplayIcon(tx))} ${escHtml(formatTxDisplayTitle(tx))} <span class="text-jp-muted">${escHtml(tx.date)}</span></span><span class="font-bold ${tx.type==='INCOME'?'text-jp-sage':''}">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</span>`;
-            row.onclick = () => { hideModal('modal-project-detail'); setTimeout(() => openTx(tx.id), 200); };
-            txEl.appendChild(row);
-          });
-        }
+        renderCategorySummaryList(txEl, txs, {
+          emptyMsg: save ? t('projectNoTxSave') : t('projectNoTx'),
+          onTxClick: (tx) => {
+            window.__returnToProjectId = id;
+            hideModal('modal-project-detail');
+            setTimeout(() => openTx(tx.id), 200);
+          }
+        });
       }
       const btnC = document.getElementById('btn-project-detail-complete');
       const btnR = document.getElementById('btn-project-detail-restore');
@@ -5465,7 +5564,7 @@
       // Stash preferred tx type for the add button (save → income contribution)
       if (btnAdd) btnAdd.dataset.preferType = save ? 'INCOME' : 'EXPENSE';
       const lblTxs = document.getElementById('lbl-proj-det-txs');
-      if (lblTxs) lblTxs.textContent = zh ? '交易紀錄' : 'Transactions';
+      if (lblTxs) lblTxs.textContent = t('projectByCategory') || (zh ? '按類別' : 'By category');
       const spentLbl = document.getElementById('lbl-proj-det-spent');
       if (spentLbl) spentLbl.textContent = save ? t('projectWithdrawals') : t('projectSpent');
       const leftLbl = document.getElementById('lbl-proj-det-left');
@@ -10217,20 +10316,15 @@ function ensureSystemBackupRule() {
       const txs = state.transactions.filter(tx => tx.tripId === id);
       const txEl = document.getElementById('trip-detail-txs');
       if (txEl) {
-      txEl.innerHTML = '';
-      if (!txs.length) txEl.innerHTML = '<div class="text-center py-6"><div class="text-2xl mb-1">🧾</div><p class="text-xs text-jp-subtle">' + t('tripNoTx') + '</p></div>';
-      else {
-        [...txs].sort((a, b) => b.date.localeCompare(a.date) || String(b.time||'').localeCompare(String(a.time||''))).forEach(tx => {
-          const cat = getCategory(tx.categoryId);
-          const excl = tx.excludeFromTripSplit ? (zh ? ' · 不入結算' : ' · excl. settle') : '';
-          const row = document.createElement('div');
-          row.className = 'flex justify-between py-2 border-b border-jp-border/40 text-xs cursor-pointer hover:bg-[#FAF7F2]';
-          row.onclick = () => { window.__returnToTripId = id; hideModal('modal-trip-detail'); setTimeout(() => openTx(tx.id), 200); };
-          row.innerHTML = `<span>${escHtml(formatTxDisplayIcon(tx))} ${escHtml(formatTxDisplayTitle(tx))} <span class="text-jp-muted">${escHtml(tx.date)}${excl}</span></span><span class="font-bold">${escHtml(formatMoney(tx.amount, tx.currency || tr.currency))}</span>`;
-          txEl.appendChild(row);
+        renderCategorySummaryList(txEl, txs, {
+          emptyMsg: t('tripNoTx'),
+          onTxClick: (tx) => {
+            window.__returnToTripId = id;
+            hideModal('modal-trip-detail');
+            setTimeout(() => openTx(tx.id), 200);
+          }
         });
       }
-      } // end if (txEl)
 
       const summaryText = () => {
         const lines = [
@@ -14804,7 +14898,7 @@ function ensureSystemBackupRule() {
             <span id="lbl-proj-det-add">Add expense</span>
           </button>
           <div>
-            <h4 class="text-sm font-semibold text-jp-text mb-2" id="lbl-proj-det-txs">Transactions</h4>
+            <h4 class="text-sm font-semibold text-jp-text mb-2" id="lbl-proj-det-txs">By category</h4>
             <div id="project-detail-txs" class="space-y-2"></div>
           </div>
           <div class="flex flex-wrap gap-2 pt-1">
