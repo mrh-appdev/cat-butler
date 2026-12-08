@@ -25,7 +25,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="6.0.43">
+  <meta name="cb-build" content="6.1.2">
 
   <!-- Fast offline boot: register SW early + instant splash -->
   <script>
@@ -127,8 +127,9 @@
           fontFamily: { sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'Noto Sans', 'sans-serif'] },
           boxShadow: {
             'cb-sm': '0 2px 8px rgba(61,54,50,0.04)',
-            'cb-card': '0 2px 8px rgba(61,54,50,0.04), 0 0 0 1px #E8E1D5',
-            'cb-elevated': '0 8px 24px rgba(46,34,64,0.08), 0 2px 6px rgba(46,34,64,0.04)',
+            'cb-card': '0 10px 28px rgba(46,34,64,0.07), 0 2px 8px rgba(46,34,64,0.04), 0 0 0 1px rgba(232,225,213,0.95)',
+            'cb-elevated': '0 12px 32px rgba(46,34,64,0.10), 0 3px 8px rgba(46,34,64,0.05)',
+            'cb-float': '0 12px 32px rgba(46,34,64,0.11), 0 4px 10px rgba(46,34,64,0.05)',
             'cb-overlay': '0 20px 48px rgba(0,0,0,0.22)'
           }
         }
@@ -307,13 +308,37 @@
       .dash-rail-arrow { width: 2rem; height: 2rem; }
     }
 
-    /* Active trip magazine card */
+    /* Active trip / project magazine card — floating */
     .dash-trip-card {
-      background: #FFFCFA; border: 1px solid #E8E1D5; border-radius: 1.25rem;
-      overflow: hidden; text-align: left; box-shadow: 0 2px 10px rgba(46,34,64,0.05);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      background: #FFFCFA;
+      border: 1px solid rgba(232,225,213,0.95);
+      border-radius: 1.25rem;
+      overflow: hidden; text-align: left;
+      box-shadow:
+        0 10px 26px rgba(46,34,64,0.09),
+        0 3px 8px rgba(46,34,64,0.05),
+        0 0 0 1px rgba(255,255,255,0.5) inset;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
-    .dash-trip-card:active { transform: scale(0.985); }
+    @media (hover: hover) and (pointer: fine) {
+      .dash-trip-card:hover {
+        box-shadow:
+          0 14px 32px rgba(46,34,64,0.12),
+          0 4px 12px rgba(46,34,64,0.06),
+          0 0 0 1px rgba(255,255,255,0.55) inset;
+        transform: translateY(-2px);
+      }
+    }
+    .dash-trip-card:active {
+      transform: scale(0.985) translateY(0);
+      box-shadow:
+        0 6px 16px rgba(46,34,64,0.08),
+        0 2px 6px rgba(46,34,64,0.04);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .dash-trip-card, .cb-card { transition: none !important; }
+      .dash-trip-card:hover { transform: none; }
+    }
     .dash-trip-card .cover {
       position: relative; aspect-ratio: 16/10; background-size: cover; background-position: center;
     }
@@ -601,27 +626,67 @@
       }
     }
 
-/* ========== Boutique Butler Elevation System (L0–L3) ========== */
-    /* L0 Canvas: App foundation */
-    .cb-canvas { background: #FAF7F2; }
-    /* L1 Surfaces: Scannable groupings – cards, rows, budget bars */
-    .cb-card, .card-quiet {
+/* ========== Floating card elevation (L0–L4) ========== */
+    .cb-canvas, html.bg-cb-bg, body.bg-cb-bg, #app-scroll {
+      background: #F3EFE8 !important;
+    }
+    .card-quiet {
       background: #FFFCFA !important;
       border: 1px solid #E8E1D5 !important;
       border-radius: 1rem !important;
-      box-shadow: 0 2px 8px rgba(61,54,50,0.04) !important;
+      box-shadow: 0 1px 3px rgba(46,34,64,0.03) !important;
     }
-    /* L2 Chrome: Persistent orientation – headers, docks, sticky bars */
+    .cb-card {
+      background: #FFFCFA !important;
+      border: 1px solid rgba(232,225,213,0.9) !important;
+      border-radius: 1.15rem !important;
+      box-shadow:
+        0 10px 28px rgba(46,34,64,0.07),
+        0 2px 8px rgba(46,34,64,0.04),
+        0 0 0 1px rgba(255,255,255,0.55) inset !important;
+      transition: box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    #dash-metrics-row > .cb-card {
+      box-shadow:
+        0 12px 32px rgba(46,34,64,0.09),
+        0 3px 10px rgba(46,34,64,0.05),
+        0 0 0 1px rgba(255,255,255,0.6) inset !important;
+    }
+    #dash-metrics-row > .cb-card:first-child {
+      box-shadow:
+        0 14px 36px rgba(109,58,155,0.10),
+        0 4px 12px rgba(46,34,64,0.05),
+        0 0 0 1px rgba(255,255,255,0.55) inset !important;
+    }
+    /* Records / assets panels that used flat jp-card */
+    #page-records > .bg-jp-card,
+    #page-assets .cb-card,
+    #page-settings .cb-card {
+      box-shadow:
+        0 10px 28px rgba(46,34,64,0.07),
+        0 2px 8px rgba(46,34,64,0.04) !important;
+    }
+    #page-records > .bg-jp-card {
+      background: #FFFCFA !important;
+      border-radius: 1.15rem !important;
+    }
     .cb-chrome {
-      background: rgba(250,247,242,0.88) !important;
+      background: rgba(250,247,242,0.90) !important;
       backdrop-filter: blur(16px) saturate(180%);
       -webkit-backdrop-filter: blur(16px) saturate(180%);
       border: 1px solid rgba(232,225,213,0.7);
+      box-shadow: 0 4px 16px rgba(46,34,64,0.05);
     }
-    /* L3 Overlays: Focused interactions – sheets, modals, wizards */
     .cb-overlay-surface {
       background: #FFFCFA !important;
       box-shadow: 0 20px 48px rgba(0,0,0,0.22) !important;
+    }
+    #page-dashboard.space-y-5 > * + * { margin-top: 1.35rem; }
+    #trip-detail-panel [class*="-mt-8"],
+    #project-detail-panel [class*="-mt-8"] {
+      box-shadow:
+        0 -4px 24px rgba(46,34,64,0.06),
+        0 12px 32px rgba(46,34,64,0.07) !important;
     }
 
     /* ========== Boutique Butler Buttons ========== */
@@ -1405,15 +1470,15 @@
             </div>
           </div>
 
-          <!-- Metrics: mobile stack · md+ one row (surplus | income | expense) -->
-          <div id="dash-metrics-row" class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
-            <div class="cb-card p-5 rounded-2xl border border-[#F5B718]/35 shadow-sm flex flex-col">
+          <!-- Metrics: mobile = surplus full width, income|expense same row · md+ three columns -->
+          <div id="dash-metrics-row" class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+            <div class="cb-card p-5 rounded-2xl border border-[#F5B718]/35 shadow-sm flex flex-col col-span-2 md:col-span-1">
               <div class="flex justify-between items-start mb-1">
-                <div id="lbl-dash-surplus" class="text-xs font-bold uppercase tracking-wider text-[#9A7817]">Net Surplus</div>
-                <span id="savings-rate" class="px-2 py-0.5 rounded-full bg-[#FBF0D0] text-[#9A7817] text-[10px] font-bold">0%</span>
+                <div id="lbl-dash-surplus" class="text-xs font-bold uppercase tracking-wider text-jp-sage">Net Surplus</div>
+                <span id="savings-rate" class="px-2 py-0.5 rounded-full bg-[#E8F0EA] text-[#5A8A62] text-[10px] font-bold">0%</span>
               </div>
               <div id="dash-surplus-cur" class="text-[11px] font-bold text-jp-muted leading-none">HKD</div>
-              <div id="dash-surplus" class="text-3xl font-extrabold text-jp-terracotta tracking-tight mt-0.5">0.00</div>
+              <div id="dash-surplus" class="text-3xl font-extrabold text-jp-sage tracking-tight mt-0.5">0.00</div>
               <div class="mt-auto flex items-end justify-between gap-2 pt-2">
                 <div id="mom-surplus" class="text-xs font-semibold text-jp-muted">-- vs last month</div>
                 <button type="button" id="btn-dash-include-plans" class="h-8 px-2.5 rounded-full bg-[#FAF7F2] border border-jp-border text-[10px] font-bold text-jp-muted hover:bg-[#F0EAE4] transition active:scale-95 flex items-center gap-1 flex-shrink-0" title="Include trip & project in living totals" aria-pressed="false">
@@ -1421,13 +1486,13 @@
                 </button>
               </div>
             </div>
-            <div class="cb-card p-4 sm:p-5 rounded-2xl">
+            <div class="cb-card p-4 sm:p-5 rounded-2xl min-w-0">
               <div id="lbl-dash-income" class="text-[11px] font-bold uppercase tracking-wider text-jp-sage mb-1">Total Income</div>
               <div id="dash-income-cur" class="text-[11px] font-bold text-jp-muted leading-none">HKD</div>
               <div id="dash-income" class="text-xl sm:text-2xl font-extrabold text-jp-sage tracking-tight mt-0.5">0.00</div>
               <div id="mom-income" class="text-[11px] font-semibold text-jp-muted mt-1">--</div>
             </div>
-            <div class="cb-card p-4 sm:p-5 rounded-2xl">
+            <div class="cb-card p-4 sm:p-5 rounded-2xl min-w-0">
               <div id="lbl-dash-expense" class="text-[11px] font-bold uppercase tracking-wider text-rose-600 mb-1">Total Expenses</div>
               <div id="dash-expense-cur" class="text-[11px] font-bold text-jp-muted leading-none">HKD</div>
               <div id="dash-expense" class="text-xl sm:text-2xl font-extrabold text-rose-600 tracking-tight mt-0.5">0.00</div>
@@ -1489,7 +1554,7 @@
               <span id="lbl-this-vs-last" class="text-[10px] text-jp-muted font-semibold">This month vs last</span>
             </div>
             <div id="chart-mom" class="w-full overflow-x-auto"></div>
-            <div id="chart-expense" class="w-full overflow-x-auto pt-2 border-t border-jp-border"></div>
+            <div id="chart-expense" class="w-full overflow-x-auto pt-3 mt-1 border-t border-[#EDE6DC]"></div>
           </div>
 
           <div class="cb-card p-5 rounded-2xl">
@@ -2123,6 +2188,14 @@
               <label class="block text-xs font-bold text-jp-muted mb-1" id="lbl-tx-to">To</label>
               <select id="tx-to" class="w-full px-3 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-xs font-semibold"></select>
             </div>
+          </div>
+          <div id="tx-trn-received-wrap" class="hidden">
+            <label class="block text-xs font-bold text-jp-muted mb-1" id="lbl-tx-trn-received">Amount received (to account)</label>
+            <div class="flex items-center gap-2">
+              <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="tx-trn-received" class="flex-1 px-3 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-bold" placeholder="0.00">
+              <span id="tx-trn-received-cur" class="text-xs font-bold text-jp-terracotta w-12 text-right">HKD</span>
+            </div>
+            <p id="lbl-tx-trn-received-hint" class="text-[11px] text-jp-muted mt-1 leading-snug">Leave blank to use the market rate. A different amount posts FX gain or loss.</p>
           </div>
         </div>
         <div>
@@ -2890,14 +2963,28 @@
             <label id="lbl-rule-freq" class="block text-xs font-bold text-jp-muted mb-1">Frequency</label>
             <select id="rule-freq" class="w-full px-3 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-xs font-semibold">
               <option value="MONTHLY">Monthly</option>
+              <option value="EVERY_N_MONTHS">Every N months</option>
               <option value="WEEKLY">Weekly</option>
               <option value="DAILY">Daily</option>
             </select>
           </div>
         </div>
-        <div>
-          <label id="lbl-rule-amount" class="block text-xs font-bold text-jp-muted mb-1">Amount</label>
-          <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="rule-amount" required class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-bold" placeholder="0.00">
+        <div id="rule-interval-wrap" class="hidden">
+          <label id="lbl-rule-interval" class="block text-xs font-bold text-jp-muted mb-1">Every how many months?</label>
+          <div class="flex items-center gap-3">
+            <input type="number" inputmode="numeric" pattern="[0-9]*" min="2" max="60" id="rule-interval-months" value="3" class="w-24 px-3 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-bold">
+            <span id="lbl-rule-interval-hint" class="text-[11px] text-jp-muted">e.g. 2 = bi-monthly, 3 = quarterly, 6 = half-yearly</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-[1fr_auto] gap-3 items-end">
+          <div>
+            <label id="lbl-rule-amount" class="block text-xs font-bold text-jp-muted mb-1">Amount</label>
+            <input type="text" inputmode="decimal" data-money="1" autocomplete="off" id="rule-amount" required class="w-full px-4 py-3 bg-[#FAF7F2] border border-jp-border rounded-xl text-lg font-bold tracking-wide" placeholder="0.00">
+          </div>
+          <div class="w-[6.5rem]">
+            <label id="lbl-rule-currency" class="block text-xs font-bold text-jp-muted mb-1">Currency</label>
+            <select id="rule-currency" class="w-full px-2 py-3 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm font-bold text-jp-terracotta"></select>
+          </div>
         </div>
         <div>
           <label id="lbl-rule-source" class="block text-xs font-bold text-jp-muted mb-1">Account</label>
@@ -3236,7 +3323,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.0.43';
+    const APP_VERSION = 'CatButler-6.1.2';
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -3322,7 +3409,7 @@
         guideTripsBody: 'Add Trip wizard: cover, budget, people. Tag records to a trip (default None). View Trip shows magazine cover, spend vs budget and settlement. Dashboard shows active trip cards.',
         guideBackupBody: 'JSON export anytime. AES on HTTPS/localhost. Lost PIN: Restore or Reset. Reset = full local wipe.',
         guideLimitsBody: 'Fully offline · Local storage only · No bank feed · AES needs secure context',
-        whatsNewTitle: "What's new in 6.0",
+        whatsNewTitle: "What's new in 6.1",
         whatsNew1: 'Projects — open-ended budgets, cover art, progress bars, Complete / Restore',
         whatsNew2: 'Dashboard Active Projects rail · trip & project magazine cards',
         whatsNew3: 'Desktop / tablet context pane — open details beside the main page',
@@ -3344,7 +3431,7 @@
         addAccountTitle: 'Add Account', editAccountTitle: 'Edit Account',
         termInvestment: 'Term Investment',
         firstSetup: 'First-time setup', chooseLang: 'Choose your language', continue: 'Continue',
-        monthlyOverview: 'Monthly overview', thisVsLast: 'This Month vs Last Month', expenseChart: 'Expense by category', expenseChartTop10: 'Expense by category (Top 10)', seeAllCategories: 'See all in Categories & Budgets →', seeAllRecords: 'See all in Records →', filterScopeLbl: 'Scope', filterTypeLbl: 'Type', filterMemberLbl: 'Member', allTag: 'All', householdTag: 'Household', tripsTag: 'Trips', allTripsTag: 'All Trips', thisMonthBtn: 'This Month', dayPeriod: 'Day', monthPeriod: 'Month', yearPeriod: 'Year', newTripBtn: '+ Add Trip', newProjectBtn: '+ Add Project', filtersLbl: 'Filters', filtersActive: 'Active', livingMode: 'Living', includePlansMode: 'Include Trips & Projects', recTapDay: 'tap a day for detail', recTapMonth: 'tap a month', netSurplus: 'Net Surplus', netLoss: 'Net Loss', recordsHintExcluded: 'Includes items excluded from the regular monthly living budget', loadingLbl: 'Loading…', payer: 'Who Paid (Payer)', equalSplit: 'Equal Split', lockedRate: 'Locked Rate', destination: 'Destination', excludeLivingBudget: 'Exclude from Regular Monthly Living Budget', settleTermDeposit: 'Settle Term Deposit', installApp: 'Install App', addToHome: 'Add to Home Screen', userManual: 'User Manual', quickGuide: 'Quick Guide', setupWizard: 'Setup Wizard', allMembers: 'All Members', sharedHousehold: 'Shared (Household)', householdCommon: 'Household Common', linkedAccounts: 'Linked Accounts', unlink: 'Unlink', fromAccount: 'From Account', toAccount: 'To Account', note: 'Note', dateTime: 'Date & Time', budgetChartTitle: 'Budget Usage vs Budget', usedLabel: 'Used', budgetLabel: 'Budget', totalBudgetLabel: 'Total',
+        monthlyOverview: 'Monthly overview', thisVsLast: 'This Month vs Last Month', expenseChart: 'Expense by category', expenseChartTop10: 'Expense by category (Top 10)', seeAllCategories: 'See all in Categories & Budgets →', seeAllRecords: 'See all in Records →', filterScopeLbl: 'Scope', filterTypeLbl: 'Type', filterMemberLbl: 'Member', allTag: 'All', householdTag: 'Household', tripsTag: 'Trips', allTripsTag: 'All Trips', thisMonthBtn: 'This Month', dayPeriod: 'Day', monthPeriod: 'Month', yearPeriod: 'Year', newTripBtn: '+ Add Trip', newProjectBtn: '+ Add Project', filtersLbl: 'Filters', filtersActive: 'Active', livingMode: 'Living', includePlansMode: 'Include Trips & Projects', recTapDay: 'tap a day for detail', recTapMonth: 'tap a month', netSurplus: 'Net Surplus', netLoss: 'Net Loss', recordsHintExcluded: 'Includes items excluded from the regular monthly living budget', loadingLbl: 'Loading…', payer: 'Who Paid (Payer)', equalSplit: 'Equal Split', lockedRate: 'Locked Rate', fxGain: 'FX Gain', fxLoss: 'FX Loss', txReceivedAmount: 'Amount received (to account)', txReceivedHint: 'Leave blank to use the market rate. A different amount posts FX gain or loss.', destination: 'Destination', excludeLivingBudget: 'Exclude from Regular Monthly Living Budget', settleTermDeposit: 'Settle Term Deposit', installApp: 'Install App', addToHome: 'Add to Home Screen', userManual: 'User Manual', quickGuide: 'Quick Guide', setupWizard: 'Setup Wizard', allMembers: 'All Members', sharedHousehold: 'Shared (Household)', householdCommon: 'Household Common', linkedAccounts: 'Linked Accounts', unlink: 'Unlink', fromAccount: 'From Account', toAccount: 'To Account', note: 'Note', dateTime: 'Date & Time', budgetChartTitle: 'Budget Usage vs Budget', usedLabel: 'Used', budgetLabel: 'Budget', totalBudgetLabel: 'Total',
         year: 'Year', month: 'Month', allMembers: 'All Members', allTypes: 'All Types', allRecords: 'All Records',
         householdOnly: 'Household Only', tripsOnly: 'Trips Only',
         addAccount: 'Add Account / Card', addTerm: 'Add Term', manageMembers: 'Manage Members',
@@ -3430,7 +3517,7 @@
         membersHint: 'Add the people you track spending for. You can edit later in Settings.',
         budgetsHint: 'Set monthly limits. Skip if you prefer to do this later.',
         accountsHint: 'Add at least one account so you can log transactions.',
-        none: 'None', wholeFamily: 'Whole Family', dueWindowSub: 'pending · due within 7 days', allCaughtUp: 'No pending tasks due within 7 days ✨', overdueDays: 'Overdue', dueToday: 'Due today', dueInDays: 'Due in', daysShort: 'd', ruleExpense: 'Recurring Expense', ruleIncome: 'Recurring Income', ruleTransfer: 'Recurring Transfer', ruleMonthly: 'Monthly', ruleWeekly: 'Weekly', ruleDaily: 'Daily', ruleAuto: 'Auto-post on due', ruleRemind: 'Remind in Due Tasks', ruleAutoShort: 'Auto', ruleRemindShort: 'Remind', rulePaused: 'Paused', ruleEnded: 'Ended', ruleLastDay: 'Last day of month', ruleSourceExp: 'Pay from Account', ruleSourceInc: 'Receiving Account', ruleSourceTrn: 'From Account', ruleDestTrn: 'To Account', ruleCatExp: 'Expense Category', ruleCatInc: 'Income Category', ruleEnabledLbl: 'Active (uncheck to pause)', ruleEndDateLbl: 'End Date (optional)', ruleModeLbl: 'Execution', ruleTitleLbl: 'Title', ruleFreqLbl: 'Frequency', ruleDowLbl: 'Day of Week', ruleDomLbl: 'Day of Month (1–31)', rulePauseBtn: 'Pause', ruleResumeBtn: 'Resume', settleTerm: 'Settle', fdMaturity: 'Term Maturity', dismiss: 'Dismiss', doIt: 'Do it', onboardChoiceTitle: 'Choose how you\'d like to begin', choiceFreshTitle: '🚀 Start Fresh Setup', choiceFreshDesc: 'Configure your members, budgets, and accounts step-by-step.', choiceDemoTitle: '🎮 Try with Sample Data', choiceDemoDesc: 'Explore populated charts, budgets, trips, and due tasks. Reset anytime.', choiceRestoreTitle: '📂 Restore from Backup', choiceRestoreDesc: 'Import an existing JSON or AES encrypted backup file.', onboardExploreDemo: 'Explore Demo', onboardChooseBackup: 'Choose Backup File', demoBannerTitle: 'Demo Mode · Sample Data', demoBannerDesc: 'You are exploring sample data. Clear it anytime to start your real ledger.', demoBannerBtn: '✨ Clear & Run Setup Wizard', demoLoadedToast: 'Sample data loaded — feel free to explore!', demoExportBlocked: 'Demo Mode: clear sample data and add real records before creating backups.', updateBannerTitle: 'New Version Available', updateBannerDesc: 'Refresh to load the latest build. Your local data stays safe.', updateRefreshBtn: '🔄 Refresh Now', updateLaterBtn: 'Later', checkUpdateBtn: '🔄 Check for Updates', updateChecking: 'Checking for updates...', updateUpToDate: 'You are on the latest build.', updateOffline: 'You are offline. Connect to the internet to check for updates.', updateLocalFile: 'Online update check requires web hosting (HTTPS) with version.json.', updateCheckFailed: 'Could not reach version.json on this host.', updateFoundToast: 'New build available!', installPwaBtn: '📲 Install App', pwaInstalledToast: 'CatButler installed!',
+        none: 'None', wholeFamily: 'Whole Family', dueWindowSub: 'pending · due within 7 days', allCaughtUp: 'No pending tasks due within 7 days ✨', overdueDays: 'Overdue', dueToday: 'Due today', dueInDays: 'Due in', daysShort: 'd', ruleExpense: 'Recurring Expense', ruleIncome: 'Recurring Income', ruleTransfer: 'Recurring Transfer', ruleMonthly: 'Monthly', ruleEveryNMonthsOpt: 'Every N months', ruleEveryNMonths: 'Every {n} months', ruleIntervalLbl: 'Every how many months?', ruleIntervalHint: 'e.g. 2 = bi-monthly, 3 = quarterly, 6 = half-yearly', ruleWeekly: 'Weekly', ruleDaily: 'Daily', ruleAuto: 'Auto-post on due', ruleRemind: 'Remind in Due Tasks', ruleAutoShort: 'Auto', ruleRemindShort: 'Remind', rulePaused: 'Paused', ruleEnded: 'Ended', ruleLastDay: 'Last day of month', ruleSourceExp: 'Pay from Account', ruleSourceInc: 'Receiving Account', ruleSourceTrn: 'From Account', ruleDestTrn: 'To Account', ruleCatExp: 'Expense Category', ruleCatInc: 'Income Category', ruleEnabledLbl: 'Active (uncheck to pause)', ruleEndDateLbl: 'End Date (optional)', ruleModeLbl: 'Execution', ruleTitleLbl: 'Title', ruleFreqLbl: 'Frequency', ruleDowLbl: 'Day of Week', ruleDomLbl: 'Day of Month (1–31)', rulePauseBtn: 'Pause', ruleResumeBtn: 'Resume', settleTerm: 'Settle', fdMaturity: 'Term Maturity', dismiss: 'Dismiss', doIt: 'Do it', onboardChoiceTitle: 'Choose how you\'d like to begin', choiceFreshTitle: '🚀 Start Fresh Setup', choiceFreshDesc: 'Configure your members, budgets, and accounts step-by-step.', choiceDemoTitle: '🎮 Try with Sample Data', choiceDemoDesc: 'Explore populated charts, budgets, trips, and due tasks. Reset anytime.', choiceRestoreTitle: '📂 Restore from Backup', choiceRestoreDesc: 'Import an existing JSON or AES encrypted backup file.', onboardExploreDemo: 'Explore Demo', onboardChooseBackup: 'Choose Backup File', demoBannerTitle: 'Demo Mode · Sample Data', demoBannerDesc: 'You are exploring sample data. Clear it anytime to start your real ledger.', demoBannerBtn: '✨ Clear & Run Setup Wizard', demoLoadedToast: 'Sample data loaded — feel free to explore!', demoExportBlocked: 'Demo Mode: clear sample data and add real records before creating backups.', updateBannerTitle: 'New Version Available', updateBannerDesc: 'Refresh to load the latest build. Your local data stays safe.', updateRefreshBtn: '🔄 Refresh Now', updateLaterBtn: 'Later', checkUpdateBtn: '🔄 Check for Updates', updateChecking: 'Checking for updates...', updateUpToDate: 'You are on the latest build.', updateOffline: 'You are offline. Connect to the internet to check for updates.', updateLocalFile: 'Online update check requires web hosting (HTTPS) with version.json.', updateCheckFailed: 'Could not reach version.json on this host.', updateFoundToast: 'New build available!', installPwaBtn: '📲 Install App', pwaInstalledToast: 'CatButler installed!',
         sharedOwnership: 'Shared (Household)',
         sharedOwnershipHint: 'Visible to all members when filtering accounts',
         accountDetail: 'Account Detail',
@@ -3586,7 +3673,7 @@
         addAccountTitle: 'Add Account', editAccountTitle: 'Edit Account',
         termInvestment: 'Term Investment',
         firstSetup: 'First-time setup', chooseLang: 'Choose your language', continue: 'Continue',
-        monthlyOverview: 'Monthly overview', thisVsLast: 'This Month vs Last Month', expenseChart: 'Expense by category', expenseChartTop10: 'Expense by category (Top 10)', seeAllCategories: 'See all in Categories & Budgets →', seeAllRecords: 'See all in Records →', filterScopeLbl: 'Scope', filterTypeLbl: 'Type', filterMemberLbl: 'Member', allTag: 'All', householdTag: 'Household', tripsTag: 'Trips', allTripsTag: 'All Trips', thisMonthBtn: 'This Month', dayPeriod: 'Day', monthPeriod: 'Month', yearPeriod: 'Year', newTripBtn: '+ Add Trip', newProjectBtn: '+ Add Project', filtersLbl: 'Filters', filtersActive: 'Active', livingMode: 'Living', includePlansMode: 'Include Trips & Projects', recTapDay: 'tap a day for detail', recTapMonth: 'tap a month', netSurplus: 'Net Surplus', netLoss: 'Net Loss', recordsHintExcluded: 'Includes items excluded from the regular monthly living budget', loadingLbl: 'Loading…', pinSub: 'Optional 6-digit lock for this device', versionUpdates: 'Version & Updates', about: 'About', clearCacheBtn: 'Clear cache & reload', clearCacheHint: 'If the app looks stuck on an old version, clear cache then reload.', clearCacheDone: 'Cache cleared — reloading…', clearCacheFail: 'Could not clear cache. Try browser site settings.', payer: 'Who Paid (Payer)', equalSplit: 'Equal Split', lockedRate: 'Locked Rate', destination: 'Destination', excludeLivingBudget: 'Exclude from Regular Monthly Living Budget', settleTermDeposit: 'Settle Term Deposit', installApp: 'Install App', addToHome: 'Add to Home Screen', userManual: 'User Manual', quickGuide: 'Quick Guide', setupWizard: 'Setup Wizard', allMembers: 'All Members', sharedHousehold: 'Shared (Household)', householdCommon: 'Household Common', linkedAccounts: 'Linked Accounts', unlink: 'Unlink', fromAccount: 'From Account', toAccount: 'To Account', note: 'Note', dateTime: 'Date & Time', budgetChartTitle: 'Budget Usage vs Budget', usedLabel: 'Used', budgetLabel: 'Budget', totalBudgetLabel: 'Total',
+        monthlyOverview: 'Monthly overview', thisVsLast: 'This Month vs Last Month', expenseChart: 'Expense by category', expenseChartTop10: 'Expense by category (Top 10)', seeAllCategories: 'See all in Categories & Budgets →', seeAllRecords: 'See all in Records →', filterScopeLbl: 'Scope', filterTypeLbl: 'Type', filterMemberLbl: 'Member', allTag: 'All', householdTag: 'Household', tripsTag: 'Trips', allTripsTag: 'All Trips', thisMonthBtn: 'This Month', dayPeriod: 'Day', monthPeriod: 'Month', yearPeriod: 'Year', newTripBtn: '+ Add Trip', newProjectBtn: '+ Add Project', filtersLbl: 'Filters', filtersActive: 'Active', livingMode: 'Living', includePlansMode: 'Include Trips & Projects', recTapDay: 'tap a day for detail', recTapMonth: 'tap a month', netSurplus: 'Net Surplus', netLoss: 'Net Loss', recordsHintExcluded: 'Includes items excluded from the regular monthly living budget', loadingLbl: 'Loading…', pinSub: 'Optional 6-digit lock for this device', versionUpdates: 'Version & Updates', about: 'About', clearCacheBtn: 'Clear cache & reload', clearCacheHint: 'If the app looks stuck on an old version, clear cache then reload.', clearCacheDone: 'Cache cleared — reloading…', clearCacheFail: 'Could not clear cache. Try browser site settings.', payer: 'Who Paid (Payer)', equalSplit: 'Equal Split', lockedRate: 'Locked Rate', fxGain: 'FX Gain', fxLoss: 'FX Loss', txReceivedAmount: 'Amount received (to account)', txReceivedHint: 'Leave blank to use the market rate. A different amount posts FX gain or loss.', destination: 'Destination', excludeLivingBudget: 'Exclude from Regular Monthly Living Budget', settleTermDeposit: 'Settle Term Deposit', installApp: 'Install App', addToHome: 'Add to Home Screen', userManual: 'User Manual', quickGuide: 'Quick Guide', setupWizard: 'Setup Wizard', allMembers: 'All Members', sharedHousehold: 'Shared (Household)', householdCommon: 'Household Common', linkedAccounts: 'Linked Accounts', unlink: 'Unlink', fromAccount: 'From Account', toAccount: 'To Account', note: 'Note', dateTime: 'Date & Time', budgetChartTitle: 'Budget Usage vs Budget', usedLabel: 'Used', budgetLabel: 'Budget', totalBudgetLabel: 'Total',
         year: 'Year', month: 'Month', allMembers: 'All Members', allTypes: 'All Types', allRecords: 'All Records',
         householdOnly: 'Household Only', tripsOnly: 'Trips Only',
         addAccount: 'Add Account / Card', addTerm: 'Add Term', manageMembers: 'Manage Members',
@@ -3672,7 +3759,7 @@
         membersHint: 'Add the people you track spending for. You can edit later in Settings.',
         budgetsHint: 'Set monthly limits. Skip if you prefer to do this later.',
         accountsHint: 'Add at least one account so you can log transactions.',
-        none: 'None', wholeFamily: 'Whole Family', dueWindowSub: 'pending · due within 7 days', allCaughtUp: 'No pending tasks due within 7 days ✨', overdueDays: 'Overdue', dueToday: 'Due today', dueInDays: 'Due in', daysShort: 'd', ruleExpense: 'Recurring Expense', ruleIncome: 'Recurring Income', ruleTransfer: 'Recurring Transfer', ruleMonthly: 'Monthly', ruleWeekly: 'Weekly', ruleDaily: 'Daily', ruleAuto: 'Auto-post on due', ruleRemind: 'Remind in Due Tasks', ruleAutoShort: 'Auto', ruleRemindShort: 'Remind', rulePaused: 'Paused', ruleEnded: 'Ended', ruleLastDay: 'Last day of month', ruleSourceExp: 'Pay from Account', ruleSourceInc: 'Receiving Account', ruleSourceTrn: 'From Account', ruleDestTrn: 'To Account', ruleCatExp: 'Expense Category', ruleCatInc: 'Income Category', ruleEnabledLbl: 'Active (uncheck to pause)', ruleEndDateLbl: 'End Date (optional)', ruleModeLbl: 'Execution', ruleTitleLbl: 'Title', ruleFreqLbl: 'Frequency', ruleDowLbl: 'Day of Week', ruleDomLbl: 'Day of Month (1–31)', rulePauseBtn: 'Pause', ruleResumeBtn: 'Resume', settleTerm: 'Settle', fdMaturity: 'Term Maturity', dismiss: 'Dismiss', doIt: 'Do it', onboardChoiceTitle: 'Choose how you\'d like to begin', choiceFreshTitle: '🚀 Start Fresh Setup', choiceFreshDesc: 'Configure your members, budgets, and accounts step-by-step.', choiceDemoTitle: '🎮 Try with Sample Data', choiceDemoDesc: 'Explore populated charts, budgets, trips, and due tasks. Reset anytime.', choiceRestoreTitle: '📂 Restore from Backup', choiceRestoreDesc: 'Import an existing JSON or AES encrypted backup file.', onboardExploreDemo: 'Explore Demo', onboardChooseBackup: 'Choose Backup File', demoBannerTitle: 'Demo Mode · Sample Data', demoBannerDesc: 'You are exploring sample data. Clear it anytime to start your real ledger.', demoBannerBtn: '✨ Clear & Run Setup Wizard', demoLoadedToast: 'Sample data loaded — feel free to explore!', demoExportBlocked: 'Demo Mode: clear sample data and add real records before creating backups.', updateBannerTitle: 'New Version Available', updateBannerDesc: 'Refresh to load the latest build. Your local data stays safe.', updateRefreshBtn: '🔄 Refresh Now', updateLaterBtn: 'Later', checkUpdateBtn: '🔄 Check for Updates', updateChecking: 'Checking for updates...', updateUpToDate: 'You are on the latest build.', updateOffline: 'You are offline. Connect to the internet to check for updates.', updateLocalFile: 'Online update check requires web hosting (HTTPS) with version.json.', updateCheckFailed: 'Could not reach version.json on this host.', updateFoundToast: 'New build available!', installPwaBtn: '📲 Install App', pwaInstalledToast: 'CatButler installed!',
+        none: 'None', wholeFamily: 'Whole Family', dueWindowSub: 'pending · due within 7 days', allCaughtUp: 'No pending tasks due within 7 days ✨', overdueDays: 'Overdue', dueToday: 'Due today', dueInDays: 'Due in', daysShort: 'd', ruleExpense: 'Recurring Expense', ruleIncome: 'Recurring Income', ruleTransfer: 'Recurring Transfer', ruleMonthly: 'Monthly', ruleEveryNMonthsOpt: 'Every N months', ruleEveryNMonths: 'Every {n} months', ruleIntervalLbl: 'Every how many months?', ruleIntervalHint: 'e.g. 2 = bi-monthly, 3 = quarterly, 6 = half-yearly', ruleWeekly: 'Weekly', ruleDaily: 'Daily', ruleAuto: 'Auto-post on due', ruleRemind: 'Remind in Due Tasks', ruleAutoShort: 'Auto', ruleRemindShort: 'Remind', rulePaused: 'Paused', ruleEnded: 'Ended', ruleLastDay: 'Last day of month', ruleSourceExp: 'Pay from Account', ruleSourceInc: 'Receiving Account', ruleSourceTrn: 'From Account', ruleDestTrn: 'To Account', ruleCatExp: 'Expense Category', ruleCatInc: 'Income Category', ruleEnabledLbl: 'Active (uncheck to pause)', ruleEndDateLbl: 'End Date (optional)', ruleModeLbl: 'Execution', ruleTitleLbl: 'Title', ruleFreqLbl: 'Frequency', ruleDowLbl: 'Day of Week', ruleDomLbl: 'Day of Month (1–31)', rulePauseBtn: 'Pause', ruleResumeBtn: 'Resume', settleTerm: 'Settle', fdMaturity: 'Term Maturity', dismiss: 'Dismiss', doIt: 'Do it', onboardChoiceTitle: 'Choose how you\'d like to begin', choiceFreshTitle: '🚀 Start Fresh Setup', choiceFreshDesc: 'Configure your members, budgets, and accounts step-by-step.', choiceDemoTitle: '🎮 Try with Sample Data', choiceDemoDesc: 'Explore populated charts, budgets, trips, and due tasks. Reset anytime.', choiceRestoreTitle: '📂 Restore from Backup', choiceRestoreDesc: 'Import an existing JSON or AES encrypted backup file.', onboardExploreDemo: 'Explore Demo', onboardChooseBackup: 'Choose Backup File', demoBannerTitle: 'Demo Mode · Sample Data', demoBannerDesc: 'You are exploring sample data. Clear it anytime to start your real ledger.', demoBannerBtn: '✨ Clear & Run Setup Wizard', demoLoadedToast: 'Sample data loaded — feel free to explore!', demoExportBlocked: 'Demo Mode: clear sample data and add real records before creating backups.', updateBannerTitle: 'New Version Available', updateBannerDesc: 'Refresh to load the latest build. Your local data stays safe.', updateRefreshBtn: '🔄 Refresh Now', updateLaterBtn: 'Later', checkUpdateBtn: '🔄 Check for Updates', updateChecking: 'Checking for updates...', updateUpToDate: 'You are on the latest build.', updateOffline: 'You are offline. Connect to the internet to check for updates.', updateLocalFile: 'Online update check requires web hosting (HTTPS) with version.json.', updateCheckFailed: 'Could not reach version.json on this host.', updateFoundToast: 'New build available!', installPwaBtn: '📲 Install App', pwaInstalledToast: 'CatButler installed!',
         sharedOwnership: 'Shared (Household)',
         sharedOwnershipHint: 'Visible to all members when filtering accounts',
         accountDetail: 'Account Detail',
@@ -3888,7 +3975,7 @@
         addAccountTitle: '新增戶口', editAccountTitle: '編輯戶口',
         termInvestment: '定期投資',
         firstSetup: '首次設定', chooseLang: '選擇語言', continue: '繼續',
-        monthlyOverview: '每月概覽', thisVsLast: '本月數據 · 對比上月 %', expenseChart: '支出類別圖表', expenseChartTop10: '支出類別圖表（前 10 項）', seeAllCategories: '查看全部類別與預算 →', seeAllRecords: '查看全部紀錄 →', filterScopeLbl: '範圍', filterTypeLbl: '類型', filterMemberLbl: '成員', allTag: '全部', householdTag: '家庭生活', tripsTag: '旅行', allTripsTag: '全部旅程', thisMonthBtn: '本月', dayPeriod: '日', monthPeriod: '月', yearPeriod: '年', newTripBtn: '+ 新增旅程', newProjectBtn: '+ 新增專案', filtersLbl: '篩選', filtersActive: '已啟用', livingMode: '日常生活', includePlansMode: '含旅程與專案', recTapDay: '點日子查看明細', recTapMonth: '點月份查看', netSurplus: '淨結餘', netLoss: '淨虧損', recordsHintExcluded: '含已標記「不計入生活預算」的旅程／專案', loadingLbl: '載入中…', pinSub: '本機可選 6 位數字鎖定', versionUpdates: '版本與更新', about: '關於', clearCacheBtn: '清除快取並重新載入', clearCacheHint: '若介面仍是舊版本，請清除快取後重新載入。', clearCacheDone: '已清除快取 — 正在重新載入…', clearCacheFail: '無法清除快取，請到瀏覽器網站設定清除資料。', payer: '付款人', equalSplit: '平均分攤', lockedRate: '鎖定匯率', destination: '目的地', excludeLivingBudget: '不計入日常每月生活預算', settleTermDeposit: '結算定期', installApp: '安裝應用程式', addToHome: '加入主畫面', userManual: '使用說明', quickGuide: '快速教學', setupWizard: '設定精靈', allMembers: '全部成員', sharedHousehold: '共用（家庭）', householdCommon: '全家共同', linkedAccounts: '連結戶口', unlink: '解除連結', fromAccount: '轉出戶口', toAccount: '轉入戶口', note: '備註', dateTime: '日期與時間', budgetChartTitle: '預算使用情況對比', usedLabel: '已使用', budgetLabel: '預算', totalBudgetLabel: '合計',
+        monthlyOverview: '每月概覽', thisVsLast: '本月數據 · 對比上月 %', expenseChart: '支出類別圖表', expenseChartTop10: '支出類別圖表（前 10 項）', seeAllCategories: '查看全部類別與預算 →', seeAllRecords: '查看全部紀錄 →', filterScopeLbl: '範圍', filterTypeLbl: '類型', filterMemberLbl: '成員', allTag: '全部', householdTag: '家庭生活', tripsTag: '旅行', allTripsTag: '全部旅程', thisMonthBtn: '本月', dayPeriod: '日', monthPeriod: '月', yearPeriod: '年', newTripBtn: '+ 新增旅程', newProjectBtn: '+ 新增專案', filtersLbl: '篩選', filtersActive: '已啟用', livingMode: '日常生活', includePlansMode: '含旅程與專案', recTapDay: '點日子查看明細', recTapMonth: '點月份查看', netSurplus: '淨結餘', netLoss: '淨虧損', recordsHintExcluded: '含已標記「不計入生活預算」的旅程／專案', loadingLbl: '載入中…', pinSub: '本機可選 6 位數字鎖定', versionUpdates: '版本與更新', about: '關於', clearCacheBtn: '清除快取並重新載入', clearCacheHint: '若介面仍是舊版本，請清除快取後重新載入。', clearCacheDone: '已清除快取 — 正在重新載入…', clearCacheFail: '無法清除快取，請到瀏覽器網站設定清除資料。', payer: '付款人', equalSplit: '平均分攤', lockedRate: '鎖定匯率', fxGain: '匯兌收益', fxLoss: '匯兌虧損', txReceivedAmount: '實收金額（轉入戶口）', txReceivedHint: '留空則按市價匯率。輸入不同金額會產生匯兌收益或虧損。', destination: '目的地', excludeLivingBudget: '不計入日常每月生活預算', settleTermDeposit: '結算定期', installApp: '安裝應用程式', addToHome: '加入主畫面', userManual: '使用說明', quickGuide: '快速教學', setupWizard: '設定精靈', allMembers: '全部成員', sharedHousehold: '共用（家庭）', householdCommon: '全家共同', linkedAccounts: '連結戶口', unlink: '解除連結', fromAccount: '轉出戶口', toAccount: '轉入戶口', note: '備註', dateTime: '日期與時間', budgetChartTitle: '預算使用情況對比', usedLabel: '已使用', budgetLabel: '預算', totalBudgetLabel: '合計',
         year: '年', month: '月', allMembers: '全部成員', allTypes: '全部類型', allRecords: '全部紀錄',
         householdOnly: '僅家庭生活', tripsOnly: '僅旅行',
         addAccount: '新增戶口／卡', addTerm: '新增定期', manageMembers: '管理成員',
@@ -3974,7 +4061,7 @@
         membersHint: '新增需要追蹤開支的成員，稍後可在設定中修改。',
         budgetsHint: '設定每月上限；可略過稍後再設。',
         accountsHint: '請至少新增一個戶口以便記帳。',
-        none: '無', wholeFamily: '全家共同', dueWindowSub: '項待辦 · 7日內到期', allCaughtUp: '7日內沒有未完成的待辦事項 ✨', overdueDays: '逾期', dueToday: '今日到期', dueInDays: '將於', daysShort: '日後到期', ruleExpense: '定期支出', ruleIncome: '定期收入', ruleTransfer: '定期轉帳', ruleMonthly: '每月', ruleWeekly: '每週', ruleDaily: '每日', ruleAuto: '到期自動入帳', ruleRemind: '僅在待辦提醒', ruleAutoShort: '自動', ruleRemindShort: '提醒', rulePaused: '已暫停', ruleEnded: '已結束', ruleLastDay: '每月最後一日', ruleSourceExp: '付款戶口', ruleSourceInc: '收款戶口', ruleSourceTrn: '轉出戶口', ruleDestTrn: '轉入戶口', ruleCatExp: '支出類別', ruleCatInc: '收入類別', ruleEnabledLbl: '啟用中（取消勾選以暫停）', ruleEndDateLbl: '結束日期（可選）', ruleModeLbl: '執行方式', ruleTitleLbl: '名稱', ruleFreqLbl: '頻率', ruleDowLbl: '星期', ruleDomLbl: '每月日期（1–31）', rulePauseBtn: '暫停', ruleResumeBtn: '恢復', settleTerm: '結算', fdMaturity: '定期到期', dismiss: '略過', doIt: '執行', onboardChoiceTitle: '選擇開始方式', choiceFreshTitle: '🚀 開始全新設定', choiceFreshDesc: '按步驟設定家庭成員、類別預算及戶口。', choiceDemoTitle: '🎮 以範例資料試用', choiceDemoDesc: '立即體驗圖表、預算、旅行專案與待辦提醒，可隨時一鍵清除。', choiceRestoreTitle: '📂 從備份還原', choiceRestoreDesc: '匯入現有的 JSON 或 AES 加密備份檔案。', onboardExploreDemo: '進入試用', onboardChooseBackup: '選擇備份檔案', demoBannerTitle: '範例試用模式', demoBannerDesc: '您正在瀏覽互動範例資料，可隨時清除並設定真實帳簿。', demoBannerBtn: '✨ 清除範例並開始設定', demoLoadedToast: '已載入範例資料，歡迎試用！', demoExportBlocked: '範例試用模式：請先清除範例資料並建立真實紀錄後再匯出備份。', updateBannerTitle: '發現新版本', updateBannerDesc: '點擊立即重新整理以更新至最新版本（本機帳簿資料不會受影響）。', updateRefreshBtn: '🔄 立即更新', updateLaterBtn: '稍後', checkUpdateBtn: '🔄 檢查更新', updateChecking: '正在檢查更新⋯', updateUpToDate: '目前已是最新版本。', updateOffline: '目前為離線狀態，請連線後再檢查更新。', updateLocalFile: '線上檢查更新需透過網站（HTTPS）託管並放置 version.json。', updateCheckFailed: '無法讀取此主機上的 version.json。', updateFoundToast: '發現新版本！', installPwaBtn: '📲 安裝應用程式', pwaInstalledToast: '已安裝 貓管家 CatButler！',
+        none: '無', wholeFamily: '全家共同', dueWindowSub: '項待辦 · 7日內到期', allCaughtUp: '7日內沒有未完成的待辦事項 ✨', overdueDays: '逾期', dueToday: '今日到期', dueInDays: '將於', daysShort: '日後到期', ruleExpense: '定期支出', ruleIncome: '定期收入', ruleTransfer: '定期轉帳', ruleMonthly: '每月', ruleEveryNMonthsOpt: '每 N 個月', ruleEveryNMonths: '每 {n} 個月', ruleIntervalLbl: '每隔多少個月？', ruleIntervalHint: '例如 2 = 雙月、3 = 季度、6 = 半年', ruleWeekly: '每週', ruleDaily: '每日', ruleAuto: '到期自動入帳', ruleRemind: '僅在待辦提醒', ruleAutoShort: '自動', ruleRemindShort: '提醒', rulePaused: '已暫停', ruleEnded: '已結束', ruleLastDay: '每月最後一日', ruleSourceExp: '付款戶口', ruleSourceInc: '收款戶口', ruleSourceTrn: '轉出戶口', ruleDestTrn: '轉入戶口', ruleCatExp: '支出類別', ruleCatInc: '收入類別', ruleEnabledLbl: '啟用中（取消勾選以暫停）', ruleEndDateLbl: '結束日期（可選）', ruleModeLbl: '執行方式', ruleTitleLbl: '名稱', ruleFreqLbl: '頻率', ruleDowLbl: '星期', ruleDomLbl: '每月日期（1–31）', rulePauseBtn: '暫停', ruleResumeBtn: '恢復', settleTerm: '結算', fdMaturity: '定期到期', dismiss: '略過', doIt: '執行', onboardChoiceTitle: '選擇開始方式', choiceFreshTitle: '🚀 開始全新設定', choiceFreshDesc: '按步驟設定家庭成員、類別預算及戶口。', choiceDemoTitle: '🎮 以範例資料試用', choiceDemoDesc: '立即體驗圖表、預算、旅行專案與待辦提醒，可隨時一鍵清除。', choiceRestoreTitle: '📂 從備份還原', choiceRestoreDesc: '匯入現有的 JSON 或 AES 加密備份檔案。', onboardExploreDemo: '進入試用', onboardChooseBackup: '選擇備份檔案', demoBannerTitle: '範例試用模式', demoBannerDesc: '您正在瀏覽互動範例資料，可隨時清除並設定真實帳簿。', demoBannerBtn: '✨ 清除範例並開始設定', demoLoadedToast: '已載入範例資料，歡迎試用！', demoExportBlocked: '範例試用模式：請先清除範例資料並建立真實紀錄後再匯出備份。', updateBannerTitle: '發現新版本', updateBannerDesc: '點擊立即重新整理以更新至最新版本（本機帳簿資料不會受影響）。', updateRefreshBtn: '🔄 立即更新', updateLaterBtn: '稍後', checkUpdateBtn: '🔄 檢查更新', updateChecking: '正在檢查更新⋯', updateUpToDate: '目前已是最新版本。', updateOffline: '目前為離線狀態，請連線後再檢查更新。', updateLocalFile: '線上檢查更新需透過網站（HTTPS）託管並放置 version.json。', updateCheckFailed: '無法讀取此主機上的 version.json。', updateFoundToast: '發現新版本！', installPwaBtn: '📲 安裝應用程式', pwaInstalledToast: '已安裝 貓管家 CatButler！',
         sharedOwnership: '共用（家庭）',
         sharedOwnershipHint: '篩選戶口時對所有成員可見',
         accountDetail: '戶口詳情',
@@ -4169,6 +4256,74 @@
       const d = (tx && tx.date) ? String(tx.date) : '';
       const tm = (tx && tx.time) ? String(tx.time) : '--:--';
       return `${d} ${tm}`;
+    }
+    /** True for system bookkeeping categories (reconcile / FX) — hide from living charts. */
+    function isSystemBookCategory(catOrId) {
+      const id = typeof catOrId === 'string' ? catOrId : (catOrId && catOrId.id);
+      if (!id) return false;
+      if (id === 'cat_fx_gain' || id === 'cat_fx_loss' || id === 'cat_adjust_in' || id === 'cat_adjust_out') return true;
+      const c = typeof catOrId === 'object' && catOrId ? catOrId : getCategory(id);
+      return !!(c && (c.isSystem || c.system));
+    }
+    /**
+     * Human-readable title for lists (Recent, Records, detail).
+     * Prefer meaningful statements for FX residual and reconciliation adjustments.
+     */
+    function formatTxDisplayTitle(tx) {
+      if (!tx) return '';
+      const zh = state.lang === 'zh';
+      const cat = getCategory(tx.categoryId) || {};
+      const dateStr = tx.date || '';
+
+      // FX gain/loss companion lines
+      const isFx = !!(tx.isFxResidual || cat.id === 'cat_fx_gain' || cat.id === 'cat_fx_loss'
+        || /FX gain|FX loss|匯兌收益|匯兌虧損/i.test(String(tx.note || '')));
+      if (isFx) {
+        const isGain = tx.type === 'INCOME' || cat.id === 'cat_fx_gain' || /gain|收益/i.test(String(tx.note || '') + cat.id);
+        let related = '';
+        if (tx.linkedTransferId) {
+          const tr = (state.transactions || []).find(t => t && t.id === tx.linkedTransferId);
+          if (tr) {
+            const fromA = getAccount(tr.fromAccountId);
+            const toA = getAccount(tr.toAccountId);
+            const fromN = fromA ? fromA.name : (tr.fromAccountId || '');
+            const toN = toA ? toA.name : (tr.toAccountId || '');
+            related = (fromN && toN) ? `${fromN} → ${toN}` : (tr.note || '').trim();
+          }
+        }
+        if (!related) related = zh ? '跨幣轉帳' : 'cross-currency transfer';
+        if (zh) {
+          return isGain
+            ? `匯兌收益：${related}` + (dateStr ? `（${dateStr}）` : '')
+            : `匯兌虧損：${related}` + (dateStr ? `（${dateStr}）` : '');
+        }
+        return isGain
+          ? `FX gain for ${related}` + (dateStr ? ` on ${dateStr}` : '')
+          : `FX loss for ${related}` + (dateStr ? ` on ${dateStr}` : '');
+      }
+
+      // Reconciliation adjustment
+      const isRecon = !!(tx.isReconcileAdjust || cat.id === 'cat_adjust_in' || cat.id === 'cat_adjust_out'
+        || /reconcileAdjustNote|對帳調整/i.test(String(tx.note || '')));
+      if (isRecon) {
+        const acc = getAccount(tx.accountId);
+        const accName = acc ? acc.name : (tx.accountId || (zh ? '戶口' : 'account'));
+        if (zh) return `對帳調整：${accName}` + (dateStr ? `（${dateStr}）` : '');
+        return `Reconciliation for ${accName}` + (dateStr ? ` on ${dateStr}` : '');
+      }
+
+      const note = (tx.note || '').trim();
+      // Avoid showing raw i18n keys if a category name was stored wrong
+      if (note && !/^(reconcileAdjustNote|catAdjust(In|Out)|fxGain|fxLoss)$/i.test(note)) return note;
+      const catName = cat.name || '';
+      if (catName && !/^(catAdjust|cat_fx|reconcile)/i.test(catName)) return catName;
+      return tx.type || '';
+    }
+    function formatTxDisplayIcon(tx) {
+      const cat = getCategory(tx && tx.categoryId) || {};
+      if (tx && (tx.isFxResidual || cat.id === 'cat_fx_gain' || cat.id === 'cat_fx_loss')) return cat.icon || '💹';
+      if (tx && (tx.isReconcileAdjust || cat.id === 'cat_adjust_in' || cat.id === 'cat_adjust_out')) return cat.icon || '⚖️';
+      return cat.icon || '📝';
     }
     /** Escape text for safe interpolation into HTML templates. */
     function escHtml(str) {
@@ -4758,6 +4913,7 @@
         try { (state.projects || []).forEach(p => ensureProjectCoverFields(p)); } catch (_) {}
         // One-time: seed monthly backup reminder if user never had it (deleted rules stay deleted)
         try { ensureSystemBackupRule(); } catch (_) {}
+        try { ensureFxCategories(); } catch (_) {}
       } catch (e) {
         console.warn('Load failed', e);
         seedDefaults();
@@ -5181,7 +5337,7 @@
             const row = document.createElement('div');
             row.className = 'flex justify-between py-2 border-b border-jp-border/40 text-xs cursor-pointer hover:bg-[#FAF7F2]';
             const sign = tx.type === 'INCOME' ? '+' : (tx.type === 'EXPENSE' ? '-' : '');
-            row.innerHTML = `<span>${escHtml(cat.icon || '📝')} ${escHtml(tx.note || cat.name || tx.type)} <span class="text-jp-muted">${escHtml(tx.date)}</span></span><span class="font-bold ${tx.type==='INCOME'?'text-jp-sage':''}">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</span>`;
+            row.innerHTML = `<span>${escHtml(formatTxDisplayIcon(tx))} ${escHtml(formatTxDisplayTitle(tx))} <span class="text-jp-muted">${escHtml(tx.date)}</span></span><span class="font-bold ${tx.type==='INCOME'?'text-jp-sage':''}">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</span>`;
             row.onclick = () => { hideModal('modal-project-detail'); setTimeout(() => openTx(tx.id), 200); };
             txEl.appendChild(row);
           });
@@ -5516,11 +5672,35 @@
       state.dismissedTaskKeys = [];
       state.isDemoMode = false;
       try { ensureSystemBackupRule(); } catch (_) {}
+        try { ensureFxCategories(); } catch (_) {}
       saveState();
     }
 
     /** Default monthly backup reminder (remind-only). User may pause or delete later. */
-    function ensureSystemBackupRule() {
+    
+    /** System FX gain/loss categories — used when cross-currency transfers settle off market rate. */
+    function ensureFxCategories() {
+      if (!Array.isArray(state.categories)) state.categories = [];
+      const zh = state.lang === 'zh';
+      const defs = [
+        { id: 'cat_fx_gain', type: 'INCOME', name: zh ? '匯兌收益' : 'FX Gain', icon: '💹', budget: 0, isSystem: true },
+        { id: 'cat_fx_loss', type: 'EXPENSE', name: zh ? '匯兌虧損' : 'FX Loss', icon: '💱', budget: 0, isSystem: true }
+      ];
+      defs.forEach(def => {
+        const existing = state.categories.find(c => c && c.id === def.id);
+        if (existing) {
+          existing.isSystem = true;
+          // Keep user-renamed labels if they already customised; only fill empty
+          if (!existing.name) existing.name = def.name;
+          if (!existing.icon) existing.icon = def.icon;
+          existing.type = def.type;
+        } else {
+          state.categories.push({ ...def });
+        }
+      });
+    }
+
+function ensureSystemBackupRule() {
       if (!Array.isArray(state.recurringRules)) state.recurringRules = [];
       if (state.recurringRules.some(r => r && r.id === 'rule_sys_backup')) return;
       const zh = state.lang === 'zh';
@@ -6525,13 +6705,14 @@
 
     function getRulePeriodKey(rule, dueDateStr) {
       if (rule.frequency === 'WEEKLY' || rule.frequency === 'DAILY') return dueDateStr;
+      // MONTHLY and EVERY_N_MONTHS: one execution slot per calendar month of the due date
       return dueDateStr.slice(0, 7);
     }
 
     function isRuleCycleCompleted(rule, dueDateStr) {
       const periodKey = getRulePeriodKey(rule, dueDateStr);
       if (rule.lastExecutedPeriod === periodKey) return true;
-      if (rule.frequency === 'MONTHLY') {
+      if (rule.frequency === 'MONTHLY' || rule.frequency === 'EVERY_N_MONTHS') {
         if (rule.lastExecutedPeriod && rule.lastExecutedPeriod > periodKey) return true;
         if (rule.lastExecuted && rule.lastExecuted.startsWith(periodKey)) return true;
       } else {
@@ -6581,8 +6762,27 @@
         } else {
           candidateStr = localDateStr(addDaysDate(prevDue, 14));
         }
+      } else if (rule.frequency === 'EVERY_N_MONTHS') {
+        // Every N months (N >= 2): still anchored on day-of-month / last day
+        const interval = Math.max(2, Math.min(60, parseInt(rule.intervalMonths, 10) || 3));
+        const domArg = rule.lastDayOfMonth ? 'LAST' : (rule.dayOfMonth || 1);
+        const created = rule.createdAt ? parseLocalDate(rule.createdAt) : today;
+        const startY = created.getFullYear();
+        const startM0 = created.getMonth();
+        candidateStr = null;
+        // Walk cycles from creation (cap ~5 years) and pick first incomplete due date
+        for (let k = 0; k < 60; k++) {
+          const due = clampDayInMonth(startY, startM0 + k * interval, domArg);
+          const dueStr = localDateStr(due);
+          if (rule.createdAt && dueStr < rule.createdAt) continue;
+          if (rule.endDate && dueStr > rule.endDate) break;
+          if (!isRuleCycleCompleted(rule, dueStr)) {
+            candidateStr = dueStr;
+            break;
+          }
+        }
       } else {
-        // MONTHLY
+        // MONTHLY (default)
         const domArg = rule.lastDayOfMonth ? 'LAST' : (rule.dayOfMonth || 1);
         const thisDueStr = localDateStr(clampDayInMonth(y, m0, domArg));
         const nextDueStr = localDateStr(clampDayInMonth(y, m0 + 1, domArg));
@@ -6616,15 +6816,20 @@
       if (amount <= 0 || !src) return false;
       const noteSuffix = isAuto ? ' (auto)' : '';
       const rType = rule.type || 'EXPENSE';
+      // Rule may specify its own currency (e.g. USD subscription paid from HKD account).
+      // applyTxBalance converts when tx.currency differs from the account currency.
+      const ruleCur = (rule.currency || src.currency || state.baseCurrency || 'HKD');
 
       if (rType === 'TRANSFER') {
         const dest = getAccount(rule.targetAccountId);
         if (!dest || dest.id === src.id) return false;
-        const srcRate = state.fxRates[src.currency || 'HKD'] || 1;
-        const destRate = state.fxRates[dest.currency || 'HKD'] || 1;
-        const toAmount = roundMoney((amount * srcRate) / destRate);
+        // amount is expressed in ruleCur; convert into from-account units for debit, and into dest units for credit
+        const fromCur = src.currency || 'HKD';
+        const destCur = dest.currency || 'HKD';
+        const fromAmount = (ruleCur !== fromCur) ? convertAmount(amount, ruleCur, fromCur) : amount;
+        const toAmount = convertAmount(amount, ruleCur, destCur);
         const rec = {
-          id: uid('tx'), type: 'TRANSFER', amount, toAmount, currency: src.currency || 'HKD',
+          id: uid('tx'), type: 'TRANSFER', amount: fromAmount, toAmount, currency: fromCur,
           fromAccountId: src.id, toAccountId: dest.id, date: txDate, time: localTimeStr(),
           note: (rule.title || 'Recurring') + noteSuffix, memberIds: [rule.memberId || 'common']
         };
@@ -6633,7 +6838,7 @@
       } else if (rType === 'INCOME') {
         const fallbackInc = state.categories.find(c => c.type === 'INCOME')?.id || 'cat_salary';
         const rec = {
-          id: uid('tx'), type: 'INCOME', amount, currency: src.currency || 'HKD',
+          id: uid('tx'), type: 'INCOME', amount, currency: ruleCur,
           categoryId: rule.categoryId || fallbackInc, accountId: src.id, date: txDate, time: localTimeStr(),
           note: (rule.title || 'Recurring') + noteSuffix, memberIds: [rule.memberId || 'common']
         };
@@ -6642,7 +6847,7 @@
       } else {
         const fallbackExp = state.categories.find(c => c.type === 'EXPENSE')?.id || 'cat_other';
         const rec = {
-          id: uid('tx'), type: 'EXPENSE', amount, currency: src.currency || 'HKD',
+          id: uid('tx'), type: 'EXPENSE', amount, currency: ruleCur,
           categoryId: rule.categoryId || fallbackExp, accountId: src.id, date: txDate, time: localTimeStr(),
           note: (rule.title || 'Recurring') + noteSuffix, memberIds: [rule.memberId || 'common']
         };
@@ -6789,7 +6994,13 @@
         const isSys = !!(rule.isSystemReminder || rule.id === 'rule_sys_backup');
         const icon = isSys ? '💾' : (rType === 'INCOME' ? '💵' : rType === 'TRANSFER' ? '↔️' : '💳');
         const modeTag = rule.autoRun === false ? t('ruleRemindShort') : t('ruleAutoShort');
-        const freqTag = rule.frequency === 'DAILY' ? t('ruleDaily') : (rule.frequency === 'WEEKLY' ? t('ruleWeekly') : t('ruleMonthly'));
+        const freqTag = rule.frequency === 'DAILY'
+          ? t('ruleDaily')
+          : rule.frequency === 'WEEKLY'
+            ? t('ruleWeekly')
+            : rule.frequency === 'EVERY_N_MONTHS'
+              ? t('ruleEveryNMonths').replace('{n}', String(Math.max(2, parseInt(rule.intervalMonths, 10) || 3)))
+              : t('ruleMonthly');
         const subtitle = isSys
           ? `${info.dueDate} · ${freqTag} · ${state.lang === 'zh' ? '建議匯出 JSON / 加密備份' : 'Export JSON or encrypted backup'}`
           : `${info.dueDate} · ${freqTag} · ${modeTag}`;
@@ -6804,7 +7015,7 @@
           title: rule.title,
           subtitle,
           amount: Number(rule.amount) || 0,
-          currency: src?.currency || 'HKD',
+          currency: rule.currency || src?.currency || 'HKD',
           ruleId: rule.id,
           isSystemReminder: isSys,
           hideAmount: isSys || !(Number(rule.amount) > 0)
@@ -7253,7 +7464,7 @@
         return `<div class="flex flex-col items-center gap-1.5 flex-1 min-w-[96px]">
           <div class="text-xs font-extrabold text-jp-text">${escHtml(formatMoney(val).replace('HKD ', ''))}</div>
           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge.pillCls}">${escHtml(badge.short)}</span>
-          <div class="w-full flex items-end justify-center h-28 bg-[#f3eef9] border border-jp-border/70 rounded-xl overflow-hidden px-3 pt-2">
+          <div class="w-full flex items-end justify-center h-28 bg-[#F0EAE4] border border-jp-border/70 rounded-xl overflow-hidden px-3 pt-2">
             <div class="w-12 rounded-t-lg transition-all shadow-sm" style="height:${h}%;${barStyle}"></div>
           </div>
           <div class="text-xs text-jp-muted font-semibold text-center leading-tight">${escHtml(label)}</div>
@@ -7432,7 +7643,10 @@
       if (lblExp) lblExp.className = 'text-[11px] font-bold uppercase tracking-wider text-rose-600 mb-1';
 
       const surpLabel = document.getElementById('lbl-dash-surplus');
-      if (surpLabel) surpLabel.textContent = isLoss ? ('📉 ' + t('netLoss')) : ('✨ ' + t('netSurplus'));
+      if (surpLabel) {
+        surpLabel.textContent = isLoss ? ('📉 ' + t('netLoss')) : ('✨ ' + t('netSurplus'));
+        surpLabel.className = 'text-xs font-bold uppercase tracking-wider ' + (isLoss ? 'text-rose-600' : 'text-jp-sage');
+      }
       {
         const surpEl = document.getElementById('dash-surplus');
         const surpCur = document.getElementById('dash-surplus-cur');
@@ -7443,13 +7657,19 @@
             const parts = formatMoneyParts(Math.abs(surplus), state.baseCurrency || 'HKD');
             surpEl.textContent = (isLoss ? '-' : '') + parts.amount;
           }
+          // Theme green for surplus, theme red for loss
           surpEl.className = 'text-3xl font-extrabold tracking-tight mt-0.5 ' + (isLoss ? 'text-rose-600' : 'text-jp-sage');
+        }
+        const surpCard = surpEl && surpEl.closest('.cb-card');
+        if (surpCard) {
+          surpCard.classList.toggle('border-rose-200', isLoss);
+          surpCard.classList.toggle('border-[#F5B718]/35', !isLoss);
         }
       }
       const rateEl = document.getElementById('savings-rate');
       if (rateEl) {
         rateEl.textContent = rate + '%';
-        rateEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold ' + (isLoss ? 'bg-rose-50 text-rose-600' : 'bg-[#FBF0D0] text-[#9A7817]');
+        rateEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold ' + (isLoss ? 'bg-rose-50 text-rose-600' : 'bg-[#E8F0EA] text-[#5A8A62]');
       }
       // Living / include-plans status
       try {
@@ -7489,14 +7709,14 @@
       const me = document.getElementById('mom-expense'); if (me) { me.textContent = hideAmt ? '···' : be.text; me.className = 'text-xs mt-1 ' + (hideAmt ? 'text-jp-muted' : be.cls); }
       const ms = document.getElementById('mom-surplus'); if (ms) { ms.textContent = hideAmt ? '···' : bs.text; ms.className = 'text-xs mt-1 ' + (hideAmt ? 'text-jp-muted' : bs.cls); }
 
-      // Categories (current & previous month)
+      // Categories (current & previous month) — exclude system bookkeeping (FX / reconcile)
       const byCat = {};
-      txs.filter(tx => tx.type === 'EXPENSE').forEach(tx => {
+      txs.filter(tx => tx.type === 'EXPENSE' && !isSystemBookCategory(tx.categoryId)).forEach(tx => {
         const hkd = convertToHKD(tx.amount, tx.currency || 'HKD', tx.tripId);
         byCat[tx.categoryId] = (byCat[tx.categoryId] || 0) + hkd;
       });
       const prevByCat = {};
-      prevTxs.filter(tx => tx.type === 'EXPENSE').forEach(tx => {
+      prevTxs.filter(tx => tx.type === 'EXPENSE' && !isSystemBookCategory(tx.categoryId)).forEach(tx => {
         const hkd = convertToHKD(tx.amount, tx.currency || 'HKD', tx.tripId);
         prevByCat[tx.categoryId] = (prevByCat[tx.categoryId] || 0) + hkd;
       });
@@ -7506,7 +7726,7 @@
       const budEl = document.getElementById('dash-budgets');
       budEl.innerHTML = '';
       const budgeted = state.categories
-        .filter(c => c.type === 'EXPENSE' && c.budget > 0)
+        .filter(c => c.type === 'EXPENSE' && c.budget > 0 && !isSystemBookCategory(c))
         .map(cat => {
           const spent = byCat[cat.id] || 0;
           const ratio = spent / cat.budget;
@@ -7533,7 +7753,7 @@
         const row = document.createElement('div');
         row.className = 'flex justify-between items-center py-2 border-b border-jp-border/40 cursor-pointer hover:bg-[#FAF7F2] rounded px-1';
         row.onclick = () => openTx(tx.id);
-        row.innerHTML = `<div class="text-xs font-bold min-w-0 pr-2"><div class="truncate">${escHtml(cat.icon || '📝')} ${escHtml(tx.note || cat.name || tx.type)}</div><div class="text-[10px] text-jp-muted font-medium mt-0.5">${escHtml(formatTxDateTime(tx))}</div></div><div class="text-xs font-bold flex-shrink-0">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</div>`;
+        row.innerHTML = `<div class="text-xs font-bold min-w-0 pr-2"><div class="truncate">${escHtml(formatTxDisplayIcon(tx))} ${escHtml(formatTxDisplayTitle(tx))}</div><div class="text-[10px] text-jp-muted font-medium mt-0.5">${escHtml(formatTxDateTime(tx))}</div></div><div class="text-xs font-bold flex-shrink-0">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</div>`;
         recent.appendChild(row);
       });
       if (!recent.children.length) recent.innerHTML = '<p class="text-xs text-jp-subtle">' + t('noRecent') + '</p>';
@@ -8052,7 +8272,7 @@
         const amtCls = tx.type === 'INCOME' ? 'text-jp-sage' : (tx.type === 'EXPENSE' ? 'text-rose-600' : 'text-jp-text');
         const typeLbl = tx.type === 'INCOME' ? (zhRec ? '收入' : 'INCOME') : tx.type === 'EXPENSE' ? (zhRec ? '支出' : 'EXPENSE') : (zhRec ? '轉帳' : 'TRANSFER');
         const planBadge = tx.tripId ? ' · ✈️' : (tx.projectId ? ' · 📁' : '');
-        card.innerHTML = `<div class="min-w-0 pr-2"><div class="text-sm font-bold truncate">${escHtml(cat.icon || '📝')} ${escHtml(tx.note || cat.name || typeLbl)}</div>
+        card.innerHTML = `<div class="min-w-0 pr-2"><div class="text-sm font-bold truncate">${escHtml(formatTxDisplayIcon(tx))} ${escHtml(formatTxDisplayTitle(tx) || typeLbl)}</div>
           <div class="text-[10px] text-jp-muted mt-0.5">${escHtml(tx.time || '')} · ${escHtml(typeLbl)}${planBadge}</div></div>
           <div class="text-sm font-extrabold flex-shrink-0 ${amtCls}">${sign}${escHtml(formatMoney(tx.amount, tx.currency || 'HKD'))}</div>`;
         frag.appendChild(card);
@@ -8320,27 +8540,55 @@
     function updateTxFxHint() {
       const hint = document.getElementById('tx-fx-hint');
       if (!hint) return;
+      const lblRecv = document.getElementById('lbl-tx-trn-received');
+      if (lblRecv) lblRecv.textContent = t('txReceivedAmount') || lblRecv.textContent;
+      const hintRecv = document.getElementById('lbl-tx-trn-received-hint');
+      if (hintRecv) hintRecv.textContent = t('txReceivedHint') || hintRecv.textContent;
       const from = getAccount(document.getElementById('tx-from').value);
       const to = getAccount(document.getElementById('tx-to').value);
       const amt = parseMoneyInput(document.getElementById('tx-trn-amount').value);
+      const recvWrap = document.getElementById('tx-trn-received-wrap');
+      const recvInp = document.getElementById('tx-trn-received');
+      const recvCurEl = document.getElementById('tx-trn-received-cur');
       if (txType !== 'TRANSFER' || !from || !to || from.id === to.id) {
         hint.classList.add('hidden');
+        if (recvWrap) recvWrap.classList.add('hidden');
         return;
       }
       const amtCur = document.getElementById('tx-trn-currency')?.value || from.currency || 'HKD';
       const fromCur = from.currency || 'HKD';
       const toCur = to.currency || 'HKD';
-      if (amt > 0 && (amtCur !== toCur || amtCur !== fromCur)) {
+      const crossCur = (fromCur !== toCur) || (amtCur !== fromCur) || (amtCur !== toCur);
+      if (recvWrap) {
+        recvWrap.classList.toggle('hidden', !crossCur);
+        if (recvCurEl) recvCurEl.textContent = toCur;
+        // Prefill market-rate received amount unless user has typed a custom value
+        if (crossCur && recvInp && amt > 0 && recvInp.dataset.userPicked !== '1') {
+          const marketTo = convertAmount(amt, amtCur, toCur, null);
+          recvInp.value = formatMoneyInput(marketTo);
+        }
+      }
+      if (amt > 0 && crossCur) {
         const fromImpact = convertAmount(amt, amtCur, fromCur, null);
-        const toImpact = convertAmount(amt, amtCur, toCur, null);
+        let toImpact = convertAmount(amt, amtCur, toCur, null);
+        if (recvInp && recvInp.dataset.userPicked === '1') {
+          const custom = parseMoneyInput(recvInp.value);
+          if (custom > 0) toImpact = custom;
+        }
         const parts = [];
         if (amtCur !== fromCur) parts.push(state.lang === 'zh' ? `轉出 ${formatMoney(fromImpact, fromCur)}` : `from ${formatMoney(fromImpact, fromCur)}`);
-        parts.push(state.lang === 'zh' ? `轉入 ≈ ${formatMoney(toImpact, toCur)}` : `to ≈ ${formatMoney(toImpact, toCur)}`);
+        parts.push(state.lang === 'zh' ? `轉入 ${formatMoney(toImpact, toCur)}` : `to ${formatMoney(toImpact, toCur)}`);
+        // Show FX residual vs market in base currency
+        const marketTo = convertAmount(amt, amtCur, toCur, null);
+        const residualHkd = convertToHKD(toImpact, toCur) - convertToHKD(marketTo, toCur);
+        if (Math.abs(residualHkd) >= 0.005) {
+          const base = state.baseCurrency || 'HKD';
+          const residualBase = convertAmount(Math.abs(residualHkd), 'HKD', base, null);
+          parts.push(residualHkd > 0
+            ? (state.lang === 'zh' ? `匯兌收益 ≈ ${formatMoney(residualBase, base)}` : `FX gain ≈ ${formatMoney(residualBase, base)}`)
+            : (state.lang === 'zh' ? `匯兌虧損 ≈ ${formatMoney(residualBase, base)}` : `FX loss ≈ ${formatMoney(residualBase, base)}`));
+        }
         hint.textContent = parts.join(' · ');
-        hint.classList.remove('hidden');
-      } else if (fromCur !== toCur && amt > 0) {
-        const converted = convertAmount(amt, fromCur, toCur, null);
-        hint.textContent = `≈ ${formatMoney(converted, toCur)}`;
         hint.classList.remove('hidden');
       } else if (to.kind === 'CREDIT') {
         hint.textContent = state.lang === 'zh' ? '信用卡還款：將扣減卡數欠款' : 'Card payment: will reduce card balance owed';
@@ -8348,6 +8596,52 @@
       } else {
         hint.classList.add('hidden');
       }
+    }
+
+    /** Post a companion FX gain/loss line when transfer settles off the market rate. */
+    function postFxResidualIfNeeded(transferTx, marketToAmount, actualToAmount, toCurrency, fromAccountId, date, time, memberIds) {
+      ensureFxCategories();
+      const marketHkd = convertToHKD(marketToAmount, toCurrency);
+      const actualHkd = convertToHKD(actualToAmount, toCurrency);
+      const residualHkd = roundMoney(actualHkd - marketHkd);
+      if (Math.abs(residualHkd) < 0.005) return null;
+      const base = state.baseCurrency || 'HKD';
+      const residualBase = convertAmount(Math.abs(residualHkd), 'HKD', base, null);
+      const isGain = residualHkd > 0;
+      const catId = isGain ? 'cat_fx_gain' : 'cat_fx_loss';
+      let related = '';
+      if (transferTx) {
+        const fromA = getAccount(transferTx.fromAccountId || fromAccountId);
+        const toA = getAccount(transferTx.toAccountId);
+        const fromN = fromA ? fromA.name : '';
+        const toN = toA ? toA.name : '';
+        if (fromN && toN) related = `${fromN} → ${toN}`;
+        else if (transferTx.note) related = String(transferTx.note).trim();
+      }
+      if (!related) related = state.lang === 'zh' ? '跨幣轉帳' : 'cross-currency transfer';
+      const note = state.lang === 'zh'
+        ? ((isGain ? '匯兌收益：' : '匯兌虧損：') + related + (date ? `（${date}）` : ''))
+        : ((isGain ? 'FX gain for ' : 'FX loss for ') + related + (date ? ` on ${date}` : ''));
+      // Book residual on the source account in base currency so net worth reflects realised FX
+      const src = getAccount(fromAccountId);
+      const bookCur = (src && src.currency) || base;
+      const bookAmt = convertAmount(residualBase, base, bookCur, null);
+      const fxTx = {
+        id: uid('tx'),
+        type: isGain ? 'INCOME' : 'EXPENSE',
+        amount: bookAmt,
+        currency: bookCur,
+        categoryId: catId,
+        accountId: fromAccountId,
+        date, time,
+        note,
+        memberIds: memberIds && memberIds.length ? [...memberIds] : ['common'],
+        linkedTransferId: transferTx ? transferTx.id : '',
+        isFxResidual: true
+      };
+      applyTxBalance(fxTx, 1);
+      state.transactions.push(fxTx);
+      return fxTx;
     }
 
     function openTx(id) {
@@ -8538,9 +8832,21 @@
       if (txType === 'TRANSFER') {
         document.getElementById('tx-trn-amount').value = tx?.amount != null ? formatMoneyInput(tx.amount) : '';
         document.getElementById('tx-amount').value = '';
+        const recvInp = document.getElementById('tx-trn-received');
+        if (recvInp) {
+          if (tx && tx.toAmount != null) {
+            recvInp.value = formatMoneyInput(tx.toAmount);
+            recvInp.dataset.userPicked = '1';
+          } else {
+            recvInp.value = '';
+            delete recvInp.dataset.userPicked;
+          }
+        }
       } else {
         document.getElementById('tx-amount').value = tx?.amount != null ? formatMoneyInput(tx.amount) : '';
         document.getElementById('tx-trn-amount').value = '';
+        const recvInp = document.getElementById('tx-trn-received');
+        if (recvInp) { recvInp.value = ''; delete recvInp.dataset.userPicked; }
       }
       const refreshTxAccountLists = () => {
         const order = accountOrderForType(txType);
@@ -8743,7 +9049,7 @@
           const row = document.createElement('div');
           row.className = 'flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#FAF7F2] border border-jp-border/70 text-xs cursor-pointer hover:border-jp-terracotta/40';
           row.onclick = () => { hideModal('modal-asset-detail'); openTx(tx.id); };
-          row.innerHTML = `<div class="min-w-0"><div class="font-bold truncate">${escHtml(cat.icon || '📝')} ${escHtml(tx.note || cat.name || tx.type)}</div><div class="text-[10px] text-jp-muted">${escHtml(tx.date)}${tx.time ? ' · ' + escHtml(tx.time) : ''}</div></div><div class="font-extrabold flex-shrink-0">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</div>`;
+          row.innerHTML = `<div class="min-w-0"><div class="font-bold truncate">${escHtml(formatTxDisplayIcon(tx))} ${escHtml(formatTxDisplayTitle(tx))}</div><div class="text-[10px] text-jp-muted">${escHtml(tx.date)}${tx.time ? ' · ' + escHtml(tx.time) : ''}</div></div><div class="font-extrabold flex-shrink-0">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</div>`;
           listEl.appendChild(row);
         });
       }
@@ -8804,12 +9110,16 @@
           name: t(isIn ? 'catAdjustIn' : 'catAdjustOut'),
           icon: '⚖️',
           budget: 0,
-          system: true
+          system: true,
+          isSystem: true
         };
         state.categories.push(c);
       } else {
         c.name = t(isIn ? 'catAdjustIn' : 'catAdjustOut');
         c.type = isIn ? 'INCOME' : 'EXPENSE';
+        c.system = true;
+        c.isSystem = true;
+        c.budget = 0;
       }
       return id;
     }
@@ -8917,7 +9227,9 @@
           categoryId: ensureAdjustCategory(type),
           date: asOf,
           time: (typeof localTimeStr === 'function' ? localTimeStr() : '12:00'),
-          note: t('reconcileAdjustNote') + ' · ' + asOf,
+          note: (state.lang === 'zh'
+            ? (`對帳調整：${acc.name || ''}` + (asOf ? `（${asOf}）` : ''))
+            : (`Reconciliation for ${acc.name || 'account'}` + (asOf ? ` on ${asOf}` : ''))),
           memberIds: owners.length ? owners : ['common'],
           isReconcileAdjust: true
         };
@@ -9599,7 +9911,7 @@
           const row = document.createElement('div');
           row.className = 'flex justify-between py-2 border-b border-jp-border/40 text-xs cursor-pointer hover:bg-[#FAF7F2]';
           row.onclick = () => { window.__returnToTripId = id; hideModal('modal-trip-detail'); setTimeout(() => openTx(tx.id), 200); };
-          row.innerHTML = `<span>${escHtml(cat.icon || '📝')} ${escHtml(tx.note || cat.name || tx.type)} <span class="text-jp-muted">${escHtml(tx.date)}${excl}</span></span><span class="font-bold">${escHtml(formatMoney(tx.amount, tx.currency || tr.currency))}</span>`;
+          row.innerHTML = `<span>${escHtml(formatTxDisplayIcon(tx))} ${escHtml(formatTxDisplayTitle(tx))} <span class="text-jp-muted">${escHtml(tx.date)}${excl}</span></span><span class="font-bold">${escHtml(formatMoney(tx.amount, tx.currency || tr.currency))}</span>`;
           txEl.appendChild(row);
         });
       }
@@ -10172,6 +10484,13 @@
       const freq = r ? (r.frequency || 'MONTHLY') : 'MONTHLY';
       document.getElementById('rule-freq').value = freq;
       document.getElementById('rule-amount').value = r ? formatMoneyInput(r.amount) : '';
+      const defaultCur = (r && r.currency)
+        || (r && getAccount(r.sourceAccountId)?.currency)
+        || state.baseCurrency
+        || 'HKD';
+      fillCurrencySelect(document.getElementById('rule-currency'), defaultCur);
+      const intervalInp = document.getElementById('rule-interval-months');
+      if (intervalInp) intervalInp.value = String(Math.max(2, Math.min(60, parseInt(r?.intervalMonths, 10) || 3)));
 
       // Localize rule dropdown options
       const rt = document.getElementById('rule-type');
@@ -10181,10 +10500,13 @@
         rt.options[2].textContent = t('ruleTransfer');
       }
       const rf = document.getElementById('rule-freq');
-      if (rf && rf.options.length >= 2) {
-        rf.options[0].textContent = t('ruleMonthly');
-        rf.options[1].textContent = t('ruleWeekly');
-        if (rf.options.length >= 3) rf.options[2].textContent = t('ruleDaily');
+      if (rf) {
+        [...rf.options].forEach(opt => {
+          if (opt.value === 'MONTHLY') opt.textContent = t('ruleMonthly');
+          if (opt.value === 'EVERY_N_MONTHS') opt.textContent = t('ruleEveryNMonthsOpt');
+          if (opt.value === 'WEEKLY') opt.textContent = t('ruleWeekly');
+          if (opt.value === 'DAILY') opt.textContent = t('ruleDaily');
+        });
       }
       const rm = document.getElementById('rule-mode');
       if (rm && rm.options.length >= 2) {
@@ -10194,6 +10516,10 @@
       const setLbl = (elId, key) => { const el = document.getElementById(elId); if (el) el.textContent = t(key); };
       setLbl('lbl-rule-name', 'ruleTitleLbl');
       setLbl('lbl-rule-freq', 'ruleFreqLbl');
+      setLbl('lbl-rule-interval', 'ruleIntervalLbl');
+      setLbl('lbl-rule-interval-hint', 'ruleIntervalHint');
+      setLbl('lbl-rule-amount', 'amountLabel');
+      setLbl('lbl-rule-currency', 'currencyLabel');
       setLbl('lbl-rule-dow', 'ruleDowLbl');
       setLbl('lbl-rule-dom', 'ruleDomLbl');
       setLbl('lbl-rule-last-day', 'ruleLastDay');
@@ -10249,8 +10575,11 @@
 
       const isW = freq === 'WEEKLY';
       const isD = freq === 'DAILY';
+      const isN = freq === 'EVERY_N_MONTHS';
       document.getElementById('rule-week-wrap').classList.toggle('hidden', !isW);
       document.getElementById('rule-month-wrap').classList.toggle('hidden', isW || isD);
+      const intervalWrap = document.getElementById('rule-interval-wrap');
+      if (intervalWrap) intervalWrap.classList.toggle('hidden', !isN);
       document.getElementById('btn-rule-delete').classList.toggle('hidden', !r);
       showModal('modal-rule');
     }
@@ -11187,7 +11516,13 @@
       document.querySelectorAll('.tx-type-btn').forEach(b => b.onclick = () => setTxTypeUI(b.dataset.txtype));
       const _txFrom = document.getElementById('tx-from'); if (_txFrom) _txFrom.onchange = () => { const s = document.getElementById('tx-trn-currency'); if (s) delete s.dataset.userPicked; syncTrnCurrencyFromFrom(); updateTxFxHint(); };
       const _txTo = document.getElementById('tx-to'); if (_txTo) _txTo.onchange = updateTxFxHint;
-      const _txTrnAmt = document.getElementById('tx-trn-amount'); if (_txTrnAmt) _txTrnAmt.oninput = updateTxFxHint;
+      const _txTrnAmt = document.getElementById('tx-trn-amount'); if (_txTrnAmt) _txTrnAmt.oninput = () => {
+        const r = document.getElementById('tx-trn-received');
+        if (r) delete r.dataset.userPicked; // re-sync market received when send amount changes
+        updateTxFxHint();
+      };
+      const _txTrnRecv = document.getElementById('tx-trn-received');
+      if (_txTrnRecv) _txTrnRecv.oninput = () => { _txTrnRecv.dataset.userPicked = '1'; updateTxFxHint(); };
       const _txAcc = document.getElementById('tx-account');
       if (_txAcc) _txAcc.onchange = () => { const s = document.getElementById('tx-currency'); if (s) delete s.dataset.userPicked; syncTxCurrencyFromAccount(); };
       const _txAmt = document.getElementById('tx-amount');
@@ -11221,11 +11556,18 @@
           const toCur = to.currency || 'HKD';
           // Store amount in chosen currency; compute impacts in each account currency
           const fromImpact = convertAmount(amt, amtCur, fromCur, null);
-          const toImpact = convertAmount(amt, amtCur, toCur, null);
+          const marketTo = convertAmount(amt, amtCur, toCur, null);
+          const recvInp = document.getElementById('tx-trn-received');
+          let toImpact = marketTo;
+          if (recvInp && (fromCur !== toCur || amtCur !== toCur || amtCur !== fromCur)) {
+            const custom = parseMoneyInput(recvInp.value);
+            if (custom > 0) toImpact = custom;
+          }
           rec = {
             id: id || uid('tx'), type: 'TRANSFER', amount: amt, toAmount: toImpact,
             currency: amtCur, fromAccountId: fromId, toAccountId: toId,
-            date, time, note, memberIds: [...txMembers]
+            date, time, note, memberIds: [...txMembers],
+            marketToAmount: marketTo
           };
           // applyTxBalance will also convert if currency != from.currency; keep amount as entered
         } else {
@@ -11290,12 +11632,31 @@
           };
         }
 
-        // Reverse old balance effect before applying new one
-        if (existingTx) applyTxBalance(existingTx, -1);
+        // Reverse old balance effect before applying new one (including linked FX residual lines)
+        if (existingTx) {
+          applyTxBalance(existingTx, -1);
+          const linked = state.transactions.filter(t => t && t.isFxResidual && t.linkedTransferId === existingTx.id);
+          linked.forEach(fx => applyTxBalance(fx, -1));
+          state.transactions = state.transactions.filter(t => !(t && t.isFxResidual && t.linkedTransferId === existingTx.id));
+        }
         applyTxBalance(rec, 1);
 
         if (existingIdx >= 0) state.transactions[existingIdx] = rec;
         else state.transactions.push(rec);
+
+        // Cross-currency transfer: book FX gain/loss when received amount differs from market rate
+        if (rec.type === 'TRANSFER' && rec.marketToAmount != null) {
+          postFxResidualIfNeeded(
+            rec,
+            rec.marketToAmount,
+            rec.toAmount,
+            getAccount(rec.toAccountId)?.currency || 'HKD',
+            rec.fromAccountId,
+            rec.date,
+            rec.time,
+            rec.memberIds
+          );
+        }
 
         saveState(); renderAll(); hideModal('modal-tx'); toast(t('saved'), 'success');
       };
@@ -11304,8 +11665,14 @@
         const id = document.getElementById('tx-id').value;
         confirmDialog({ title: state.lang === 'zh' ? '刪除紀錄' : 'Delete Record', message: state.lang === 'zh' ? '確定刪除此交易並還原戶口結餘？' : 'Delete this transaction and restore account balance?', onOk: () => {
           const oldTx = state.transactions.find(t => t.id === id);
-          if (oldTx) applyTxBalance(oldTx, -1);
-          state.transactions = state.transactions.filter(t => t.id !== id);
+          if (oldTx) {
+            applyTxBalance(oldTx, -1);
+            const linked = state.transactions.filter(t => t && t.isFxResidual && t.linkedTransferId === oldTx.id);
+            linked.forEach(fx => applyTxBalance(fx, -1));
+            state.transactions = state.transactions.filter(t => t.id !== id && !(t && t.isFxResidual && t.linkedTransferId === id));
+          } else {
+            state.transactions = state.transactions.filter(t => t.id !== id);
+          }
           saveState(); renderAll(); hideModal('modal-tx'); toast(t('deleted'), 'info');
         }});
       };
@@ -11639,6 +12006,11 @@
       const _el_35 = document.getElementById('btn-cat-delete');
       if (_el_35) _el_35.onclick = () => {
         const id = document.getElementById('cat-id').value;
+        const cat = (state.categories || []).find(c => c.id === id);
+        if (cat && (cat.isSystem || id === 'cat_fx_gain' || id === 'cat_fx_loss')) {
+          toast(state.lang === 'zh' ? '系統分類不可刪除' : 'System categories cannot be deleted', 'error');
+          return;
+        }
         confirmDialog({
           title: state.lang === 'zh' ? '刪除分類' : 'Delete Category',
           message: state.lang === 'zh' ? '確定移除此分類？' : 'Remove this category?',
@@ -12134,8 +12506,10 @@
             ? t('ruleDaily')
             : r.frequency === 'WEEKLY'
               ? `${t('ruleWeekly')} (${dowNames()[parseInt(r.dayOfWeek, 10) || 0]})`
-              : `${t('ruleMonthly')} (${r.lastDayOfMonth || r.dayOfMonth === 'LAST' ? t('ruleLastDay') : (r.dayOfMonth || 1)})`;
-          const accCur = getAccount(r.sourceAccountId)?.currency || 'HKD';
+              : r.frequency === 'EVERY_N_MONTHS'
+                ? `${t('ruleEveryNMonths').replace('{n}', String(Math.max(2, parseInt(r.intervalMonths, 10) || 3)))} (${r.lastDayOfMonth || r.dayOfMonth === 'LAST' ? t('ruleLastDay') : (r.dayOfMonth || 1)})`
+                : `${t('ruleMonthly')} (${r.lastDayOfMonth || r.dayOfMonth === 'LAST' ? t('ruleLastDay') : (r.dayOfMonth || 1)})`;
+          const accCur = r.currency || getAccount(r.sourceAccountId)?.currency || 'HKD';
           const statusChip = paused
             ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-stone-200 text-stone-600">${escHtml(t('rulePaused'))}</span>`
             : ended
@@ -12192,11 +12566,23 @@
       const _ruleType = document.getElementById('rule-type'); if (_ruleType) _ruleType.onchange = e => {
         syncRuleFormUI(e.target.value);
       };
+      const _ruleSource = document.getElementById('rule-source');
+      if (_ruleSource) _ruleSource.onchange = () => {
+        // Suggest account currency when user has not explicitly picked another on a new rule
+        const curSel = document.getElementById('rule-currency');
+        const idField = document.getElementById('rule-id');
+        if (!curSel || (idField && idField.value)) return; // keep existing rule currency when editing
+        const acc = getAccount(_ruleSource.value);
+        if (acc && acc.currency) fillCurrencySelect(curSel, acc.currency);
+      };
       const _ruleFreq = document.getElementById('rule-freq'); if (_ruleFreq) _ruleFreq.onchange = e => {
         const isW = e.target.value === 'WEEKLY';
         const isD = e.target.value === 'DAILY';
+        const isN = e.target.value === 'EVERY_N_MONTHS';
         document.getElementById('rule-week-wrap').classList.toggle('hidden', !isW);
         document.getElementById('rule-month-wrap').classList.toggle('hidden', isW || isD);
+        const intervalWrap = document.getElementById('rule-interval-wrap');
+        if (intervalWrap) intervalWrap.classList.toggle('hidden', !isN);
       };
       const ruleLastDayChk = document.getElementById('rule-last-day');
       if (ruleLastDayChk) {
@@ -12231,12 +12617,20 @@
         const existing = id ? (state.recurringRules || []).find(r => r.id === id) : null;
         const lastDayOfMonth = !!document.getElementById('rule-last-day')?.checked;
         const domVal = Math.min(31, Math.max(1, parseInt(document.getElementById('rule-dom').value, 10) || 1));
+        const freqVal = document.getElementById('rule-freq').value;
+        const intervalMonths = Math.max(2, Math.min(60, parseInt(document.getElementById('rule-interval-months')?.value, 10) || 3));
+        const ruleCurrency = document.getElementById('rule-currency')?.value
+          || getAccount(sourceAccountId)?.currency
+          || state.baseCurrency
+          || 'HKD';
         const rec = {
           id: id || uid('rule'),
           title: document.getElementById('rule-name').value.trim(),
           type: rType,
-          frequency: document.getElementById('rule-freq').value,
+          frequency: freqVal,
+          intervalMonths: freqVal === 'EVERY_N_MONTHS' ? intervalMonths : undefined,
           amount,
+          currency: ruleCurrency,
           sourceAccountId,
           targetAccountId: rType === 'TRANSFER' ? targetAccountId : '',
           categoryId: rType === 'TRANSFER' ? '' : document.getElementById('rule-dest-cat').value,
@@ -12557,7 +12951,11 @@
       const expLbl = document.getElementById('lbl-dash-expense');
       if (expLbl) expLbl.textContent = t('totalExpenses');
       const surLbl = document.getElementById('lbl-dash-surplus');
-      if (surLbl) surLbl.textContent = lastDashSurplus < 0 ? ('📉 ' + t('netLoss')) : ('✨ ' + t('netSurplus'));
+      if (surLbl) {
+        const isLoss = lastDashSurplus < 0;
+        surLbl.textContent = isLoss ? ('📉 ' + t('netLoss')) : ('✨ ' + t('netSurplus'));
+        surLbl.className = 'text-xs font-bold uppercase tracking-wider ' + (isLoss ? 'text-rose-600' : 'text-jp-sage');
+      }
 
       // Settings rows keep structured HTML (titles via Lset); only compact action buttons need text
       const btnMap = {
@@ -13256,6 +13654,7 @@
       if (ruleFreq) {
         [...ruleFreq.options].forEach(opt => {
           if (opt.value === 'MONTHLY') opt.textContent = t('ruleMonthly');
+          if (opt.value === 'EVERY_N_MONTHS') opt.textContent = t('ruleEveryNMonthsOpt');
           if (opt.value === 'WEEKLY') opt.textContent = t('ruleWeekly');
           if (opt.value === 'DAILY') opt.textContent = t('ruleDaily');
         });

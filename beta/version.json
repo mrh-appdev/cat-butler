@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.0.43",
-  "notes": "v6.0.43: Projects dual-mode — Spending project or Saving plan (Option A: income=contribution, expense=withdrawal). Dashboard/detail progress, wizard type picker, demo Emergency Fund.",
-  "notesZh": "v6.0.43：專案雙模式 — 支出專案或儲蓄計劃（方案A：收入=存入、支出=提取）。儀表板／詳情進度、精靈類型選擇、示範緊急備用金。"
+  "version": "CatButler-6.1.2",
+  "notes": "v6.1.2: Meaningful FX/reconciliation titles; hide system categories from Monthly Overview charts; neutral chart tracks (no purple residual line); floating cards app-wide.",
+  "notesZh": "v6.1.2：匯兌／對帳改為可讀說明；每月概覽隱藏系統類別；圖表軌道改中性色（去掉紫線殘影）；全應用浮動卡片。"
 }
