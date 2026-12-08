@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.1.6",
-  "notes": "v6.1.6: Dashboard IA — filter → metrics → attention → plans → recent → budgets → charts; plans row hides when empty; budgets top 5; monthly overview collapsible on mobile.",
-  "notesZh": "v6.1.6：主頁資訊架構 — 篩選→指標→提醒→計劃→最近→預算→圖表；無計劃時隱藏列；預算只顯示前5；手機每月概覽可摺疊。"
+  "version": "CatButler-6.1.8",
+  "notes": "v6.1.8: Assets shortcut label walletsJump ZH 錢包／儲值 → 錢包／零用金.",
+  "notesZh": "v6.1.8：資產頁捷徑「錢包／儲值」改為「錢包／零用金」。"
 }

@@ -25,7 +25,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="6.1.6">
+  <meta name="cb-build" content="6.1.8">
 
   <!-- Fast offline boot: register SW early + instant splash -->
   <script>
@@ -290,6 +290,54 @@
 
     
     .dash-rail-wrap { position: relative; }
+
+    /* Transaction photo attachments */
+    .tx-attach-tile {
+      position: relative;
+      width: 4.5rem; height: 4.5rem;
+      border-radius: 0.85rem;
+      overflow: hidden;
+      border: 1px solid #E8E1D5;
+      background: #FAF7F2;
+      flex: 0 0 auto;
+      box-shadow: 0 2px 8px rgba(46,34,64,0.05);
+    }
+    .tx-attach-tile img {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+    }
+    .tx-attach-tile .tx-attach-remove {
+      position: absolute; top: 0.2rem; right: 0.2rem;
+      width: 1.35rem; height: 1.35rem;
+      border-radius: 9999px;
+      background: rgba(46,34,64,0.72);
+      color: #fff; border: 0;
+      font-size: 0.75rem; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .tx-attach-add {
+      width: 4.5rem; height: 4.5rem;
+      border-radius: 0.85rem;
+      border: 1.5px dashed #C9BDB0;
+      background: #FFFCFA;
+      color: #6D3A9B;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 0.15rem;
+      font-size: 0.65rem; font-weight: 700;
+      flex: 0 0 auto;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .tx-attach-add:active { background: #E5D9F2; border-color: #6D3A9B; }
+    .tx-attach-add:disabled { opacity: 0.4; pointer-events: none; }
+    .tx-attach-badge {
+      display: inline-flex; align-items: center; gap: 0.2rem;
+      font-size: 0.65rem; font-weight: 700;
+      color: #6D3A9B; background: #E5D9F2;
+      padding: 0.1rem 0.4rem; border-radius: 9999px;
+    }
+
     /* When only one of Trips/Projects is visible, span full width on tablet+ */
     @media (min-width: 768px) {
       #dash-plans-row:has(#dash-trips-section.hidden) #dash-projects-section:not(.hidden),
@@ -2238,8 +2286,18 @@
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-jp-muted mb-1">Note</label>
+          <label class="block text-xs font-bold text-jp-muted mb-1" id="lbl-tx-note">Note</label>
           <input type="text" id="tx-note" class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm" placeholder="Description">
+        </div>
+        <!-- Receipt / photo attachments -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label class="block text-xs font-bold text-jp-muted" id="lbl-tx-attach">Receipt / photos</label>
+            <span id="tx-attach-count" class="text-[10px] font-semibold text-jp-subtle">0 / 3</span>
+          </div>
+          <div id="tx-attach-grid" class="flex flex-wrap gap-2.5 items-start"></div>
+          <input type="file" id="tx-attach-file" accept="image/*" multiple class="hidden" />
+          <p id="lbl-tx-attach-hint" class="text-[10px] text-jp-muted mt-1.5 leading-snug">Optional · up to 3 photos · stored on this device</p>
         </div>
         <div class="h-1"></div>
       </form>
@@ -2248,6 +2306,13 @@
         <button type="submit" form="form-tx" class="btn-modal-primary ml-auto">Save</button>
       </div>
     </div>
+  </div>
+
+  <!-- Transaction attachment lightbox -->
+  <div id="modal-tx-lightbox" class="hidden fixed inset-0 z-[200] bg-stone-900/85 backdrop-blur-md flex flex-col items-center justify-center p-4" role="dialog" aria-modal="true">
+    <button type="button" id="btn-tx-lightbox-close" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white text-xl font-bold flex items-center justify-center" aria-label="Close">&times;</button>
+    <img id="tx-lightbox-img" src="" alt="" class="max-w-full max-h-[78vh] rounded-2xl shadow-2xl object-contain bg-black/20"/>
+    <p id="tx-lightbox-caption" class="mt-3 text-xs text-white/80 font-semibold"></p>
   </div>
 
   <!-- Account Modal -->
@@ -3348,7 +3413,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-6.1.6';
+    const APP_VERSION = 'CatButler-6.1.8';
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -3561,6 +3626,8 @@
         reconcileDone: 'Reconciled',
         reconcileNeedAmount: 'Enter the statement balance',
         reconcileAdjustNote: 'Reconciliation adjustment',
+        txAttachLabel: 'Receipt / photos',
+        txAttachHint: 'Optional · up to 3 photos · stored on this device',
         reconcileLast: 'Last reconciled',
         catAdjustIn: 'Reconcile +',
         catAdjustOut: 'Reconcile −',
@@ -3852,6 +3919,8 @@
         reconcileDone: 'Reconciled',
         reconcileNeedAmount: 'Enter the statement balance',
         reconcileAdjustNote: 'Reconciliation adjustment',
+        txAttachLabel: 'Receipt / photos',
+        txAttachHint: 'Optional · up to 3 photos · stored on this device',
         reconcileLast: 'Last reconciled',
         catAdjustIn: 'Reconcile +',
         catAdjustOut: 'Reconcile −',
@@ -3953,7 +4022,7 @@
         travelTrips: '旅行專案', recurringRules: '循環規則', pinSecurity: 'PIN 與保安',
         dataBackup: '資料與備份', downloadJson: '匯出 JSON', encryptedBackup: '加密備份',
         restore: '從備份還原', resetApp: '重設應用', noPin: '未設定 PIN', pinActive: 'PIN 保護：已啟用',
-        liquidAssets: '流動資產與卡', banksJump: '銀行', walletsJump: '錢包／儲值', cardsJump: '信用卡', termsJump: '定期投資', banks: '銀行戶口', wallets: '錢包／零用金', creditCards: '信用卡',
+        liquidAssets: '流動資產與卡', banksJump: '銀行', walletsJump: '錢包／零用金', cardsJump: '信用卡', termsJump: '定期投資', banks: '銀行戶口', wallets: '錢包／零用金', creditCards: '信用卡',
         termInvestments: '定期存款', netLiquid: '淨流動資產', cardDebt: '卡數欠款',
         onboardTitle: '歡迎使用 貓管家', onboardSub: '私密家庭帳簿 — 資料只保存在本裝置。',
         onboardStart: '開始設定', onboardSkip: '略過設定', onboardNext: '下一步', onboardBack: '上一步', onboardFinish: '開始使用',
@@ -4105,6 +4174,8 @@
         reconcileDone: '已對帳',
         reconcileNeedAmount: '請輸入結單結餘',
         reconcileAdjustNote: '對帳調整',
+        txAttachLabel: '收據／照片',
+        txAttachHint: '可選 · 最多 3 張 · 僅存於本機',
         reconcileLast: '上次對帳',
         catAdjustIn: '對帳調增',
         catAdjustOut: '對帳調減',
@@ -7901,7 +7972,9 @@ function ensureSystemBackupRule() {
         const row = document.createElement('div');
         row.className = 'flex justify-between items-center py-2 border-b border-jp-border/40 cursor-pointer hover:bg-[#FAF7F2] rounded px-1';
         row.onclick = () => openTx(tx.id);
-        row.innerHTML = `<div class="text-xs font-bold min-w-0 pr-2"><div class="truncate">${escHtml(formatTxDisplayIcon(tx))} ${escHtml(formatTxDisplayTitle(tx))}</div><div class="text-[10px] text-jp-muted font-medium mt-0.5">${escHtml(formatTxDateTime(tx))}</div></div><div class="text-xs font-bold flex-shrink-0">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</div>`;
+        const imgN = normalizeTxImages(tx).length;
+        const imgBadge = imgN ? `<span class="tx-attach-badge ml-1">📷 ${imgN}</span>` : '';
+        row.innerHTML = `<div class="text-xs font-bold min-w-0 pr-2"><div class="truncate">${escHtml(formatTxDisplayIcon(tx))} ${escHtml(formatTxDisplayTitle(tx))}${imgBadge}</div><div class="text-[10px] text-jp-muted font-medium mt-0.5">${escHtml(formatTxDateTime(tx))}</div></div><div class="text-xs font-bold flex-shrink-0">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</div>`;
         recent.appendChild(row);
       });
       if (!recent.children.length) recent.innerHTML = '<p class="text-xs text-jp-subtle">' + t('noRecent') + '</p>';
@@ -8421,7 +8494,9 @@ function ensureSystemBackupRule() {
         const amtCls = tx.type === 'INCOME' ? 'text-jp-sage' : (tx.type === 'EXPENSE' ? 'text-rose-600' : 'text-jp-text');
         const typeLbl = tx.type === 'INCOME' ? (zhRec ? '收入' : 'INCOME') : tx.type === 'EXPENSE' ? (zhRec ? '支出' : 'EXPENSE') : (zhRec ? '轉帳' : 'TRANSFER');
         const planBadge = tx.tripId ? ' · ✈️' : (tx.projectId ? ' · 📁' : '');
-        card.innerHTML = `<div class="min-w-0 pr-2"><div class="text-sm font-bold truncate">${escHtml(formatTxDisplayIcon(tx))} ${escHtml(formatTxDisplayTitle(tx) || typeLbl)}</div>
+        const imgN = normalizeTxImages(tx).length;
+        const imgBadge = imgN ? ` <span class="tx-attach-badge">📷 ${imgN}</span>` : '';
+        card.innerHTML = `<div class="min-w-0 pr-2"><div class="text-sm font-bold truncate">${escHtml(formatTxDisplayIcon(tx))} ${escHtml(formatTxDisplayTitle(tx) || typeLbl)}${imgBadge}</div>
           <div class="text-[10px] text-jp-muted mt-0.5">${escHtml(tx.time || '')} · ${escHtml(typeLbl)}${planBadge}</div></div>
           <div class="text-sm font-extrabold flex-shrink-0 ${amtCls}">${sign}${escHtml(formatMoney(tx.amount, tx.currency || 'HKD'))}</div>`;
         frag.appendChild(card);
@@ -8796,6 +8871,92 @@ function ensureSystemBackupRule() {
       return fxTx;
     }
 
+    /** In-form draft of receipt photos (data URLs). Max 3, compressed. */
+    let _txAttachDraft = [];
+    const TX_ATTACH_MAX = 3;
+
+    function normalizeTxImages(tx) {
+      if (!tx) return [];
+      if (Array.isArray(tx.images)) return tx.images.filter(Boolean).slice(0, TX_ATTACH_MAX);
+      if (tx.image) return [tx.image];
+      return [];
+    }
+
+    function renderTxAttachGrid() {
+      const grid = document.getElementById('tx-attach-grid');
+      const countEl = document.getElementById('tx-attach-count');
+      if (countEl) countEl.textContent = `${_txAttachDraft.length} / ${TX_ATTACH_MAX}`;
+      if (!grid) return;
+      grid.innerHTML = '';
+      const zh = state.lang === 'zh';
+      _txAttachDraft.forEach((src, idx) => {
+        const tile = document.createElement('div');
+        tile.className = 'tx-attach-tile';
+        tile.innerHTML = `<img src="${src}" alt=""/><button type="button" class="tx-attach-remove" aria-label="${zh ? '移除' : 'Remove'}">&times;</button>`;
+        tile.querySelector('img').onclick = () => openTxLightbox(src, idx);
+        tile.querySelector('.tx-attach-remove').onclick = (e) => {
+          e.stopPropagation();
+          _txAttachDraft.splice(idx, 1);
+          renderTxAttachGrid();
+        };
+        grid.appendChild(tile);
+      });
+      if (_txAttachDraft.length < TX_ATTACH_MAX) {
+        const add = document.createElement('button');
+        add.type = 'button';
+        add.className = 'tx-attach-add';
+        add.innerHTML = `<span class="text-lg leading-none">＋</span><span>${zh ? '照片' : 'Photo'}</span>`;
+        add.onclick = () => {
+          const inp = document.getElementById('tx-attach-file');
+          if (inp) { inp.value = ''; inp.click(); }
+        };
+        grid.appendChild(add);
+      }
+    }
+
+    function openTxLightbox(src, idx) {
+      const modal = document.getElementById('modal-tx-lightbox');
+      const img = document.getElementById('tx-lightbox-img');
+      const cap = document.getElementById('tx-lightbox-caption');
+      if (!modal || !img) return;
+      img.src = src;
+      if (cap) cap.textContent = state.lang === 'zh'
+        ? `照片 ${idx + 1} / ${_txAttachDraft.length || 1}`
+        : `Photo ${idx + 1} / ${_txAttachDraft.length || 1}`;
+      modal.classList.remove('hidden');
+    }
+
+    function closeTxLightbox() {
+      const modal = document.getElementById('modal-tx-lightbox');
+      const img = document.getElementById('tx-lightbox-img');
+      if (modal) modal.classList.add('hidden');
+      if (img) img.src = '';
+    }
+
+    async function addTxAttachFiles(fileList) {
+      const files = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith('image/'));
+      if (!files.length) return;
+      const room = TX_ATTACH_MAX - _txAttachDraft.length;
+      if (room <= 0) {
+        toast(state.lang === 'zh' ? '最多 3 張照片' : 'Maximum 3 photos', 'error');
+        return;
+      }
+      const take = files.slice(0, room);
+      try {
+        for (const f of take) {
+          const data = await readImageAsDataURL(f, 1024, 0.7);
+          _txAttachDraft.push(data);
+        }
+        if (files.length > room) {
+          toast(state.lang === 'zh' ? `已加入 ${take.length} 張（上限 3）` : `Added ${take.length} (max 3)`, 'info');
+        }
+        renderTxAttachGrid();
+      } catch (e) {
+        console.error(e);
+        toast(state.lang === 'zh' ? '無法讀取圖片' : 'Could not read image', 'error');
+      }
+    }
+
     function openTx(id) {
       const tx = id ? state.transactions.find(t => t.id === id) : null;
       document.getElementById('tx-title').textContent = tx ? (state.lang==='zh'?'編輯紀錄':'Edit Record') : t('addRecord');
@@ -8803,6 +8964,8 @@ function ensureSystemBackupRule() {
       document.getElementById('tx-date').value = tx ? tx.date : localDateStr();
       document.getElementById('tx-time').value = tx ? (tx.time || localTimeStr()) : localTimeStr();
       document.getElementById('tx-note').value = tx ? (tx.note || '') : '';
+      _txAttachDraft = normalizeTxImages(tx);
+      try { renderTxAttachGrid(); } catch (e) { console.warn(e); }
       const _txDel = document.getElementById('btn-tx-delete'); if (_txDel) _txDel.classList.toggle('hidden', !tx);
       txType = tx ? tx.type : (window.__preferTxType || 'EXPENSE');
       if (window.__preferTxType) window.__preferTxType = null;
@@ -11662,6 +11825,17 @@ function ensureSystemBackupRule() {
 
       // TX form
       document.querySelectorAll('.tx-type-btn').forEach(b => b.onclick = () => setTxTypeUI(b.dataset.txtype));
+      const txAttachFile = document.getElementById('tx-attach-file');
+      if (txAttachFile) {
+        txAttachFile.onchange = () => {
+          const files = txAttachFile.files;
+          addTxAttachFiles(files).finally(() => { try { txAttachFile.value = ''; } catch (_) {} });
+        };
+      }
+      const btnLbClose = document.getElementById('btn-tx-lightbox-close');
+      if (btnLbClose) btnLbClose.onclick = closeTxLightbox;
+      const lbModal = document.getElementById('modal-tx-lightbox');
+      if (lbModal) lbModal.addEventListener('click', (e) => { if (e.target === lbModal) closeTxLightbox(); });
       const _txFrom = document.getElementById('tx-from'); if (_txFrom) _txFrom.onchange = () => { const s = document.getElementById('tx-trn-currency'); if (s) delete s.dataset.userPicked; syncTrnCurrencyFromFrom(); updateTxFxHint(); };
       const _txTo = document.getElementById('tx-to'); if (_txTo) _txTo.onchange = updateTxFxHint;
       const _txTrnAmt = document.getElementById('tx-trn-amount'); if (_txTrnAmt) _txTrnAmt.oninput = () => {
@@ -11715,7 +11889,8 @@ function ensureSystemBackupRule() {
             id: id || uid('tx'), type: 'TRANSFER', amount: amt, toAmount: toImpact,
             currency: amtCur, fromAccountId: fromId, toAccountId: toId,
             date, time, note, memberIds: [...txMembers],
-            marketToAmount: marketTo
+            marketToAmount: marketTo,
+            images: _txAttachDraft.slice(0, TX_ATTACH_MAX)
           };
           // applyTxBalance will also convert if currency != from.currency; keep amount as entered
         } else {
@@ -11776,7 +11951,8 @@ function ensureSystemBackupRule() {
           rec = {
             id: id || uid('tx'), type: txType, amount, categoryId, accountId,
             currency: txCur, date, time, note, memberIds: [...txMembers], tripId, projectId,
-            excludeFromTripSplit, tripPaidBy, tripPaidByIds, tripSplitIds
+            excludeFromTripSplit, tripPaidBy, tripPaidByIds, tripSplitIds,
+            images: _txAttachDraft.slice(0, TX_ATTACH_MAX)
           };
         }
 
