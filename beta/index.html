@@ -25,7 +25,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.0.1">
+  <meta name="cb-build" content="7.0.2">
 
   <!-- Fast offline boot: register SW early + instant splash -->
   <script>
@@ -3446,7 +3446,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.0.1';
+    const APP_VERSION = 'CatButler-7.0.2';
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -5073,7 +5073,7 @@
         : (state.lang === 'zh' ? '已合併雙方資料' : 'Merged both devices'), 'success');
       try {
         if (window.CatButlerSync && window.CatButlerSync.push) {
-          window.CatButlerSync.push(() => buildStatePayload());
+          window.CatButlerSync.push(() => buildSyncPayload());
         }
       } catch (_) {}
     }
@@ -5122,6 +5122,48 @@
       showModal('modal-sync-choice');
     }
 
+
+    /** Payload for P2P sync: full ledger but strip receipt images (too large for data channel). */
+    function buildSyncPayload() {
+      const base = buildStatePayload();
+      try {
+        base.transactions = (base.transactions || []).map(tx => {
+          if (!tx || (!tx.images && !tx.image)) return tx;
+          const copy = Object.assign({}, tx);
+          if (copy.images && copy.images.length) {
+            copy.imageCount = copy.images.length;
+            copy.images = [];
+          }
+          if (copy.image) {
+            copy.imageCount = (copy.imageCount || 0) + 1;
+            delete copy.image;
+          }
+          return copy;
+        });
+      } catch (_) {}
+      // Cap extreme size: if still huge, drop cover images on trips/projects for sync
+      try {
+        const approx = JSON.stringify(base).length;
+        if (approx > 1_500_000) {
+          base.trips = (base.trips || []).map(tr => {
+            if (!tr || !tr.coverImage) return tr;
+            const c = Object.assign({}, tr);
+            c.coverImage = '';
+            c._coverStripped = true;
+            return c;
+          });
+          base.projects = (base.projects || []).map(pr => {
+            if (!pr || !pr.coverImage) return pr;
+            const c = Object.assign({}, pr);
+            c.coverImage = '';
+            c._coverStripped = true;
+            return c;
+          });
+        }
+      } catch (_) {}
+      return base;
+    }
+
     function setupSyncUI() {
       const btnJoin = document.getElementById('btn-sync-join');
       const btnLeave = document.getElementById('btn-sync-leave');
@@ -5132,6 +5174,24 @@
         if (saved && roomInput) roomInput.value = saved;
       } catch (_) {}
 
+      async function ensureCatButlerSync(timeoutMs) {
+        if (window.CatButlerSync && window.CatButlerSync.join) return window.CatButlerSync;
+        // Wait briefly for module script
+        const start = Date.now();
+        while (Date.now() - start < (timeoutMs || 4000)) {
+          if (window.CatButlerSync && window.CatButlerSync.join) return window.CatButlerSync;
+          await new Promise(r => setTimeout(r, 150));
+        }
+        // Last resort: dynamic import
+        try {
+          await import('./sync-trystero.js');
+        } catch (e) {
+          console.warn('dynamic import sync-trystero failed', e);
+        }
+        if (window.CatButlerSync && window.CatButlerSync.join) return window.CatButlerSync;
+        return null;
+      }
+
       if (btnJoin) btnJoin.onclick = async () => {
         const code = (roomInput && roomInput.value || '').trim();
         if (code.length < 4) {
@@ -5139,19 +5199,34 @@
           return;
         }
         try { localStorage.setItem('catbutler_sync_room', code.toUpperCase()); } catch (_) {}
-        const api = window.CatButlerSync;
-        if (!api || !api.join) {
-          toast(state.lang === 'zh' ? '同步模組尚未載入（首次需網絡下載 Trystero）' : 'Sync module not loaded yet (needs network once for Trystero)', 'error');
-          return;
-        }
         try {
           btnJoin.disabled = true;
-          await api.join(code, () => buildStatePayload(), null);
-          toast(state.lang === 'zh' ? '已加入同步房間' : 'Joined sync room', 'success');
+          updateSyncStatusUI({ connected: true, peers: 0, waitingMs: 0, strategy: 'loading…' });
+          const api = await ensureCatButlerSync(5000);
+          if (!api || !api.join) {
+            toast(state.lang === 'zh'
+              ? '同步模組載入失敗。請用 HTTPS／本機伺服器開啟，並允許連線以下載 Trystero。'
+              : 'Sync module failed to load. Serve over HTTPS/localhost and allow network to load Trystero.', 'error');
+            updateSyncStatusUI({ connected: false });
+            return;
+          }
+          await api.join(code, () => buildSyncPayload(), null);
+          toast(state.lang === 'zh' ? '已加入同步房間 — 等待對端…' : 'Joined sync room — waiting for peer…', 'success');
           updateSyncStatusUI(api.getStatus && api.getStatus());
+          // Keep status ticking while waiting for peers
+          let ticks = 0;
+          const poll = setInterval(() => {
+            ticks++;
+            try {
+              const st = api.getStatus && api.getStatus();
+              updateSyncStatusUI(st);
+              if (!st || !st.connected || (st.peers > 0) || ticks > 60) clearInterval(poll);
+            } catch (_) { clearInterval(poll); }
+          }, 2000);
         } catch (e) {
           console.error(e);
           toast((state.lang === 'zh' ? '無法加入：' : 'Join failed: ') + ((e && e.message) || e), 'error');
+          updateSyncStatusUI({ connected: false });
         } finally {
           btnJoin.disabled = false;
         }
@@ -5167,7 +5242,7 @@
       if (btnPush) btnPush.onclick = () => {
         const api = window.CatButlerSync;
         if (api && api.push) {
-          const ok = api.push(() => buildStatePayload());
+          const ok = api.push(() => buildSyncPayload());
           toast(ok ? (state.lang === 'zh' ? '已推送本機資料' : 'Pushed local snapshot') : (state.lang === 'zh' ? '推送失敗' : 'Push failed'), ok ? 'success' : 'error');
         }
       };
@@ -14891,6 +14966,7 @@ function ensureSystemBackupRule() {
         try { ensureUiDefaults(); } catch (e) { console.warn('ensureUiDefaults', e); }
         try { populateFilters(); } catch (e) { console.warn('populateFilters', e); }
         try { setupEvents(); } catch (e) { console.warn('setupEvents', e); }
+        try { setupSyncUI(); } catch (e) { console.warn('setupSyncUI', e); }
         try { initMonthlyOverviewToggle(); } catch (e) { console.warn('monthlyOverview', e); }
         try { applyUILanguage(); } catch (e) { console.warn(e); }
         const sv = document.getElementById('sidebar-version-badge');

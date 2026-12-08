@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-7.0.1",
-  "notes": "v7.0.1: Local network P2P sync (Trystero, FamCare-style) — room code, merge/overwrite, Settings UI.",
-  "notesZh": "v7.0.1：區域網絡 P2P 同步（Trystero，參考 FamCare）— 房間碼、合併／覆寫、設定頁介面。"
+  "version": "CatButler-7.0.2",
+  "notes": "v7.0.2: Fix local sync — wire Settings handlers, strip large images from P2P payload, wait/load Trystero module.",
+  "notesZh": "v7.0.2：修正區域同步 — 接上設定頁按鈕、同步時剔除大圖、等待／載入 Trystero 模組。"
 }
