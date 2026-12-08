@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-6.0.43",
-  "notes": "v6.0.43: Projects dual-mode — Spending project or Saving plan (Option A: income=contribution, expense=withdrawal). Dashboard/detail progress, wizard type picker, demo Emergency Fund.",
-  "notesZh": "v6.0.43：專案雙模式 — 支出專案或儲蓄計劃（方案A：收入=存入、支出=提取）。儀表板／詳情進度、精靈類型選擇、示範緊急備用金。"
+  "version": "CatButler-6.1.8",
+  "notes": "v6.1.8: Assets shortcut label walletsJump ZH 錢包／儲值 → 錢包／零用金.",
+  "notesZh": "v6.1.8：資產頁捷徑「錢包／儲值」改為「錢包／零用金」。"
 }
