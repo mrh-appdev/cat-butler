@@ -1,5 +1,5 @@
 {
-  "version": "CatButler-7.0.2",
-  "notes": "v7.0.2: Fix local sync — wire Settings handlers, strip large images from P2P payload, wait/load Trystero module.",
-  "notesZh": "v7.0.2：修正區域同步 — 接上設定頁按鈕、同步時剔除大圖、等待／載入 Trystero 模組。"
+  "version": "CatButler-7.1.0",
+  "notes": "v7.1.0: Fix trip lockedRate FX pivot & cross-currency edit drift, improve tablet/mobile responsive UI, add backup reminders & local storage visibility.",
+  "notesZh": "v7.1.0：修正旅程鎖定匯率基準與跨幣修改餘額誤差、優化平板及手機介面、新增備份提醒與本機儲存空間顯示。"
 }

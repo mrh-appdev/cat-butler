@@ -14,9 +14,6 @@
   -->
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
-  <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#6D3A9B">
@@ -25,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.0.2">
+  <meta name="cb-build" content="7.1.0">
 
   <!-- Fast offline boot: register SW early + instant splash -->
   <script>
@@ -231,8 +228,11 @@
       overflow: hidden; line-height: 1;
     }
     #dash-member-chips .dash-mem-chip .name {
-      font-size: 0.625rem; font-weight: 700; color: #7A7082; max-width: 3.5rem;
+      font-size: 0.65rem; font-weight: 700; color: #7A7082; max-width: 5.5rem;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    @media (min-width: 640px) {
+      #dash-member-chips .dash-mem-chip .name { max-width: 7.5rem; }
     }
     #dash-member-chips .dash-mem-chip.is-on .avatar {
       border-color: #6D3A9B; box-shadow: 0 0 0 2px rgba(109,58,155,0.2);
@@ -273,9 +273,9 @@
     #dash-projects.dash-trips-rail .dash-trip-card,
     .dash-trips-rail .dash-trip-card {
       flex: 0 0 auto !important;
-      width: 8.25rem !important;
-      max-width: 42vw !important;
-      min-width: 7.5rem;
+      width: 9.5rem !important;
+      max-width: 48vw !important;
+      min-width: 8.5rem;
       scroll-snap-align: start;
       display: block;
     }
@@ -283,8 +283,8 @@
       #dash-trips.dash-trips-rail .dash-trip-card,
       #dash-projects.dash-trips-rail .dash-trip-card,
       .dash-trips-rail .dash-trip-card {
-        width: 9rem !important;
-        max-width: 9rem !important;
+        width: 13.5rem !important;
+        max-width: 14.5rem !important;
       }
     }
 
@@ -1464,7 +1464,7 @@
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17a3 3 0 006 0"/><circle cx="18" cy="6" r="2.5" fill="currentColor" stroke="none"/></svg>
             <span id="bell-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
           </button>
-          <button id="btn-header-transfer" class="hidden sm:flex items-center gap-2 bg-jp-honey hover:bg-amber-600 text-white text-xs font-bold px-3 py-2.5 rounded-xl shadow">↔ Transfer</button>
+          <button id="btn-header-transfer" class="hidden items-center gap-2 bg-jp-honey hover:bg-amber-600 text-white text-xs font-bold px-3 py-2.5 rounded-xl shadow">↔ Transfer</button>
           <button id="btn-add-tx" class="hidden sm:flex items-center gap-2 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-bold px-3 sm:px-4 py-2.5 rounded-xl shadow">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
             <span>Add Record</span>
@@ -1747,7 +1747,7 @@
             <!-- Live Filtered Summary Strip -->
             <div id="records-summary-bar" class="space-y-1.5">
               <div class="text-[10px] font-bold text-jp-muted" id="records-summary-count"></div>
-              <div class="grid grid-cols-3 gap-2">
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 <div class="cb-card p-2.5 sm:p-3 rounded-xl min-w-0">
                   <div class="text-[9px] font-bold uppercase tracking-wide text-jp-sage mb-0.5 truncate" id="lbl-rec-sum-income">Total Income</div>
                   <div id="rec-sum-income-cur" class="text-[9px] font-bold text-jp-muted leading-none">HKD</div>
@@ -1758,7 +1758,7 @@
                   <div id="rec-sum-expense-cur" class="text-[9px] font-bold text-jp-muted leading-none">HKD</div>
                   <div id="rec-sum-expense" class="text-[13px] sm:text-sm font-extrabold text-rose-600 tracking-tight leading-tight break-all mt-0.5">0.00</div>
                 </div>
-                <div class="cb-card p-2.5 sm:p-3 rounded-xl border border-[#F5B718]/30 min-w-0">
+                <div class="cb-card p-2.5 sm:p-3 rounded-xl border border-[#F5B718]/30 min-w-0 col-span-2 sm:col-span-1">
                   <div class="text-[9px] font-bold uppercase tracking-wide text-[#9A7817] mb-0.5 truncate" id="lbl-rec-sum-net">Net Surplus</div>
                   <div id="rec-sum-net-cur" class="text-[9px] font-bold text-jp-muted leading-none">HKD</div>
                   <div id="rec-sum-net" class="text-[13px] sm:text-sm font-extrabold text-jp-sage tracking-tight leading-tight break-all mt-0.5">0.00</div>
@@ -1957,12 +1957,23 @@
                     <div class="min-w-0 flex-1">
                       <div id="lbl-data" class="text-sm font-bold text-jp-text">Data & Backup</div>
                       <div id="lbl-data-sub" class="text-[11px] text-jp-muted">Export, encrypted backup, restore, reset</div>
-                      <div class="flex flex-wrap gap-2 mt-2">
-                        <button id="btn-export-json" class="px-3 py-1.5 bg-white border border-jp-border text-jp-text text-[11px] font-semibold rounded-lg">JSON</button>
-                        <button id="btn-backup" class="px-3 py-1.5 bg-white border border-jp-border text-jp-text text-[11px] font-semibold rounded-lg">Encrypted</button>
-                        <button id="btn-restore" class="px-3 py-1.5 bg-white border border-jp-border text-jp-text text-[11px] font-semibold rounded-lg">Restore</button>
-                        <button id="btn-reset" class="px-3 py-1.5 bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-semibold rounded-lg">Reset</button>
-                        <button type="button" id="btn-clear-cache" class="px-3 py-1.5 bg-white border border-jp-border text-jp-text text-[11px] font-semibold rounded-lg">Clear cache</button>
+                      <div id="settings-storage-info" class="mt-2 rounded-xl border border-jp-border bg-white/80 px-3 py-2 text-[11px] text-jp-muted space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                          <span id="lbl-last-backup-label" class="font-semibold text-jp-text">Last backup</span>
+                          <span id="settings-last-backup" class="font-bold">—</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                          <span id="lbl-storage-usage-label" class="font-semibold text-jp-text">Local storage</span>
+                          <span id="settings-storage-usage" class="font-mono text-[10px]">—</span>
+                        </div>
+                        <div id="settings-backup-reminder" class="hidden pt-1 border-t border-jp-border/60 text-[10px] font-bold text-amber-700"></div>
+                      </div>
+                      <div class="flex flex-wrap gap-2 mt-2.5">
+                        <button id="btn-export-json" class="px-3.5 py-2 bg-white border border-jp-border text-jp-text text-xs font-semibold rounded-xl">JSON</button>
+                        <button id="btn-backup" class="px-3.5 py-2 bg-white border border-jp-border text-jp-text text-xs font-semibold rounded-xl">Encrypted</button>
+                        <button id="btn-restore" class="px-3.5 py-2 bg-white border border-jp-border text-jp-text text-xs font-semibold rounded-xl">Restore</button>
+                        <button id="btn-reset" class="px-3.5 py-2 bg-rose-50 border border-rose-200 text-rose-600 text-xs font-semibold rounded-xl">Reset</button>
+                        <button type="button" id="btn-clear-cache" class="px-3.5 py-2 bg-white border border-jp-border text-jp-text text-xs font-semibold rounded-xl">Clear cache</button>
                         <input type="file" id="file-restore" accept=".json" class="hidden">
                         <p id="lbl-clear-cache-hint" class="w-full text-[10px] text-jp-muted mt-1 leading-snug">If the app looks stuck on an old version, clear cache then reload.</p>
                       </div>
@@ -3446,7 +3457,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.0.2';
+    const APP_VERSION = 'CatButler-7.1.0';
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -4602,7 +4613,10 @@
       if (cur === 'HKD') return n;
       if (tripId) {
         const tr = state.trips.find(x => x.id === tripId);
-        if (tr && tr.lockedRate && tr.currency === cur) return n * Number(tr.lockedRate);
+        if (tr && tr.lockedRate && tr.currency === cur) {
+          // lockedRate is stored as: 1 tripCurrency = lockedRate baseCurrency
+          return n * Number(tr.lockedRate) * rateToHkd(state.baseCurrency || 'HKD');
+        }
       }
       const rate = state.fxRates[cur] || 1;
       return n * rate;
@@ -4623,14 +4637,14 @@
       const fc = fromCur || state.baseCurrency || 'HKD';
       const tc = toCur || state.baseCurrency || 'HKD';
       if (fc === tc) return roundMoney(a);
-      // Prefer trip locked rate when converting from trip currency
+      // Prefer trip locked rate when converting from/to trip currency
       const hkd = convertToHKD(a, fc, tripId || null);
       if (tc === 'HKD') return roundMoney(hkd);
       if (tripId) {
         const tr = state.trips.find(x => x.id === tripId);
         if (tr && tr.lockedRate && tr.currency === tc) {
-          const lr = Number(tr.lockedRate);
-          if (lr > 0) return roundMoney(hkd / lr);
+          const lrHkd = Number(tr.lockedRate) * rateToHkd(state.baseCurrency || 'HKD');
+          if (lrHkd > 0) return roundMoney(hkd / lrHkd);
         }
       }
       const toRate = state.fxRates[tc] || 1;
@@ -4645,9 +4659,11 @@
         const to = getAccount(tx.toAccountId);
         const toAmt = Number(tx.toAmount != null ? tx.toAmount : amt) || 0;
         // amount is in from-account (or tx.currency) units; toAmount is in to-account units
-        const fromDebit = (from && tx.currency && from.currency && tx.currency !== from.currency)
+        const computedDebit = (from && tx.currency && from.currency && tx.currency !== from.currency)
           ? convertAmount(amt, tx.currency, from.currency, tx.tripId)
           : amt;
+        const fromDebit = (dir < 0 && tx.fromImpact != null) ? Number(tx.fromImpact) : computedDebit;
+        if (dir > 0) tx.fromImpact = computedDebit;
         if (from) {
           const curBal = Number(from.balance) || 0;
           from.balance = roundMoney(from.kind === 'CREDIT' ? curBal + dir * fromDebit : curBal - dir * fromDebit);
@@ -4661,7 +4677,9 @@
         if (!acc) return;
         const accCur = acc.currency || state.baseCurrency || 'HKD';
         const txCur = tx.currency || accCur;
-        const impact = (txCur !== accCur) ? convertAmount(amt, txCur, accCur, tx.tripId) : amt;
+        const computedImpact = (txCur !== accCur) ? convertAmount(amt, txCur, accCur, tx.tripId) : amt;
+        const impact = (dir < 0 && tx.accImpact != null) ? Number(tx.accImpact) : computedImpact;
+        if (dir > 0) tx.accImpact = computedImpact;
         const curBal = Number(acc.balance) || 0;
         if (tx.type === 'EXPENSE') {
           acc.balance = roundMoney(acc.kind === 'CREDIT' ? curBal + dir * impact : curBal - dir * impact);
@@ -4913,7 +4931,7 @@
           }
         };
         req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error || new Error('IDB open failed'));
+        req.onerror = () => { idbPromise = null; reject(req.error || new Error('IDB open failed')); };
       });
       return idbPromise;
     }
@@ -4971,7 +4989,8 @@
         pinHash: state.pinHash,
         lang: state.lang || 'en',
         onboarded: !!state.onboarded,
-        isDemoMode: !!state.isDemoMode
+        isDemoMode: !!state.isDemoMode,
+        lastBackupAt: state.lastBackupAt || ''
       };
     }
 
@@ -5342,7 +5361,8 @@
           pinHash: data.pinHash || '',
           lang: data.lang || 'en',
           onboarded: !!data.onboarded,
-          isDemoMode: !!data.isDemoMode
+          isDemoMode: !!data.isDemoMode,
+          lastBackupAt: data.lastBackupAt || ''
         });
         if (!state.members.length) seedDefaults();
         migrateTripsTierM();
@@ -6140,7 +6160,6 @@
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'dash-trip-card focus:outline-none focus:ring-2 focus:ring-jp-terracotta/40';
-        card.style.cssText = 'flex:0 0 auto;width:8.25rem;max-width:42vw;scroll-snap-align:start';
         const sub = (save
           ? (zh ? '儲蓄計劃' : 'Saving plan')
           : (zh ? '開放式專案' : 'Open-ended project')) + (p.startDate ? (' · ' + p.startDate) : '');
@@ -6168,8 +6187,7 @@
             <div class="sub truncate">${escHtml(sub)}</div>
             <div class="bar-track"><div class="bar-fill" style="width:${prog.barW}%;background:${prog.barColor}"></div></div>
             <div class="flex justify-between text-[10px] font-bold text-jp-muted mt-1">
-              <span>${prog.target > 0 ? (prog.pct + '% ' + pctWord) : '—'}</span>
-              <span>${prog.target > 0 ? prog.pct + '%' : ''}</span>
+              <span>${prog.target > 0 ? escHtml(pctBadge) : '—'}</span>
             </div>
             <div class="fx-row">
               <span>${save ? '🎯' : '📁'} ${escHtml(fxLabel)}</span>
@@ -6972,9 +6990,14 @@ function ensureSystemBackupRule() {
       }, { passive: true });
     })();
 
+    const _modalHideTimers = {};
     function showModal(id) {
       const m = document.getElementById(id);
       if (!m) return;
+      if (_modalHideTimers[id]) {
+        clearTimeout(_modalHideTimers[id]);
+        delete _modalHideTimers[id];
+      }
       // Reset any leftover swipe-dismiss transforms before animating open
       try {
         const panel = m.querySelector(':scope > div');
@@ -7079,7 +7102,8 @@ function ensureSystemBackupRule() {
           } catch (_) {}
         }
       };
-      setTimeout(finish, 180);
+      if (_modalHideTimers[id]) clearTimeout(_modalHideTimers[id]);
+      _modalHideTimers[id] = setTimeout(() => { delete _modalHideTimers[id]; finish(); }, 180);
     }
 
     // Mobile keyboards (esp. Android) can cover focused fields inside bottom sheets.
@@ -7190,9 +7214,62 @@ function ensureSystemBackupRule() {
       showModal('modal-confirm');
     }
 
+    function cbSha256Hex(str) {
+      const utf8 = unescape(encodeURIComponent(String(str)));
+      const bytes = new Uint8Array(utf8.length);
+      for (let i = 0; i < utf8.length; i++) bytes[i] = utf8.charCodeAt(i);
+      const K = new Uint32Array([
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ]);
+      const H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+      const bitLen = bytes.length * 8;
+      const padLen = ((bytes.length + 9 + 63) >> 6) << 6;
+      const buf = new Uint8Array(padLen);
+      buf.set(bytes);
+      buf[bytes.length] = 0x80;
+      const dv = new DataView(buf.buffer);
+      dv.setUint32(padLen - 8, Math.floor(bitLen / 4294967296), false);
+      dv.setUint32(padLen - 4, bitLen >>> 0, false);
+      const W = new Uint32Array(64);
+      const rr = (x, n) => (x >>> n) | (x << (32 - n));
+      for (let off = 0; off < padLen; off += 64) {
+        for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4, false);
+        for (let i = 16; i < 64; i++) {
+          const s0 = rr(W[i-15],7) ^ rr(W[i-15],18) ^ (W[i-15]>>>3);
+          const s1 = rr(W[i-2],17) ^ rr(W[i-2],19) ^ (W[i-2]>>>10);
+          W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;
+        }
+        let [a,b,c,d,e,f,g,h] = H;
+        for (let i = 0; i < 64; i++) {
+          const S1 = rr(e,6) ^ rr(e,11) ^ rr(e,25);
+          const ch = (e & f) ^ (~e & g);
+          const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+          const S0 = rr(a,2) ^ rr(a,13) ^ rr(a,22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const t2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e; e = (d + t1) >>> 0;
+          d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+        }
+        H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+        H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+      }
+      return Array.from(H).map(x => x.toString(16).padStart(8, '0')).join('');
+    }
+
     async function hashPin(pin) {
       // New format: v2:<saltB64>:<hashB64> using PBKDF2 (slow) + SHA-256
-      if (!window.crypto?.subtle) return 'plain:' + pin;
+      if (!window.crypto?.subtle) {
+        const saltArr = window.crypto?.getRandomValues ? crypto.getRandomValues(new Uint8Array(8)) : [Date.now() & 255, (Math.random()*255)|0, (Math.random()*255)|0, (Math.random()*255)|0];
+        const saltHex = Array.from(saltArr).map(b => b.toString(16).padStart(2, '0')).join('');
+        return 'v1:' + saltHex + ':' + cbSha256Hex(saltHex + ':' + pin);
+      }
       const salt = crypto.getRandomValues(new Uint8Array(16));
       const enc = new TextEncoder();
       const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveBits']);
@@ -7208,6 +7285,11 @@ function ensureSystemBackupRule() {
       if (!stored || !pin) return false;
       if (stored.startsWith('plain:')) {
         return stored === 'plain:' + pin;
+      }
+      if (stored.startsWith('v1:')) {
+        const parts = stored.split(':');
+        if (parts.length !== 3) return false;
+        return cbSha256Hex(parts[1] + ':' + pin) === parts[2];
       }
       if (stored.startsWith('v2:')) {
         if (!window.crypto?.subtle) return false;
@@ -8459,33 +8541,33 @@ function ensureSystemBackupRule() {
             const card = document.createElement('button');
             card.type = 'button';
             card.className = 'dash-trip-card focus:outline-none focus:ring-2 focus:ring-jp-terracotta/40';
-            card.style.flex = '0 0 auto';
-            card.style.width = '8.25rem';
-            card.style.maxWidth = '42vw';
-            card.style.scrollSnapAlign = 'start';
             const fxLocked = !!tr.locked || !!tr.currency;
+            const homeCur = state.baseCurrency || 'HKD';
             const fxLabel = tr.currency
-              ? (zh ? '已用匯率' : 'Used FX Rate')
+              ? (zh ? '匯率' : 'FX Rate')
               : (zh ? '未鎖定匯率' : 'FX not locked');
+            const fxValText = (tr.currency && tr.lockedRate)
+              ? `1 ${tr.currency} = ${tr.lockedRate} ${homeCur}`
+              : (fxLocked ? '🔒' : '🔓');
             const emoji = tr.emoji || '✈️';
             const coverEmojiHtml = hasCoverImg ? '' : `<span class="cover-emoji" aria-hidden="true">${escHtml(emoji)}</span>`;
+            const pctText = budget > 0 ? (pct + '% ' + (zh ? '已用' : 'funded')) : (zh ? '無預算' : 'No budget');
             card.innerHTML = `
               <div class="cover" style="${bgStyle}">
                 ${coverEmojiHtml}
                 <span class="cover-badge">${escHtml(emoji)} ${escHtml(tr.name || (zh ? '旅程' : 'Trip'))}</span>
-                <span class="cover-pct">${budget > 0 ? (pct + '% ' + (zh ? '已用' : 'funded')) : (zh ? '無預算' : 'No budget')}</span>
+                <span class="cover-pct">${escHtml(pctText)}</span>
               </div>
               <div class="body">
                 <div class="title truncate">${escHtml(tr.name || (zh ? '旅程' : 'Trip'))}</div>
                 <div class="sub truncate">${escHtml(sub)}</div>
                 <div class="bar-track"><div class="bar-fill" style="width:${barW}%;background:${barColor}"></div></div>
                 <div class="flex justify-between text-[10px] font-bold text-jp-muted mt-1">
-                  <span>${budget > 0 ? (pct + '% ' + (zh ? '已用' : 'funded')) : '—'}</span>
-                  <span>${budget > 0 ? pct + '%' : ''}</span>
+                  <span>${budget > 0 ? escHtml(pctText) : '—'}</span>
                 </div>
                 <div class="fx-row">
-                  <span>🔒 ${escHtml(fxLabel)}</span>
-                  <span>${fxLocked ? '🔒' : '🔓'}</span>
+                  <span>${fxLocked ? '🔒' : '🔓'} ${escHtml(fxLabel)}</span>
+                  <span class="truncate">${escHtml(fxValText)}</span>
                 </div>
               </div>`;
             bindRailCardTap(card, () => { try { openTripDetail(tr.id); } catch (err) { console.error(err); toast(state.lang === 'zh' ? '無法開啟旅程' : 'Trip open failed', 'error'); } });
@@ -13469,16 +13551,84 @@ function ensureSystemBackupRule() {
         toast(state.lang === 'zh' ? 'PIN 已儲存' : 'PIN saved', 'success');
       };
 
+      // Storage & Backup visibility
+      function renderStorageAndBackupInfo() {
+        const lastEl = document.getElementById('settings-last-backup');
+        const usageEl = document.getElementById('settings-storage-usage');
+        const remEl = document.getElementById('settings-backup-reminder');
+        const lblLast = document.getElementById('lbl-last-backup-label');
+        const lblUsage = document.getElementById('lbl-storage-usage-label');
+        const zh = state.lang === 'zh';
+        if (lblLast) lblLast.textContent = zh ? '上次備份' : 'Last backup';
+        if (lblUsage) lblUsage.textContent = zh ? '本機儲存空間' : 'Local storage';
+
+        const realTxCount = (state.transactions || []).filter(t => t && !t.isDemo).length;
+        const lastIso = state.lastBackupAt || '';
+        let daysSince = null;
+        if (lastIso) {
+          const ms = Date.parse(lastIso);
+          if (!isNaN(ms)) daysSince = Math.max(0, Math.floor((Date.now() - ms) / 86400000));
+        }
+        if (lastEl) {
+          if (!lastIso) {
+            lastEl.textContent = zh ? '尚未備份' : 'Never';
+            lastEl.className = 'font-bold ' + (!state.isDemoMode && realTxCount > 0 ? 'text-amber-700' : 'text-jp-muted');
+          } else {
+            const dStr = lastIso.slice(0, 10);
+            lastEl.textContent = daysSince === 0
+              ? (zh ? `${dStr}（今天）` : `${dStr} (today)`)
+              : (zh ? `${dStr}（${daysSince} 天前）` : `${dStr} (${daysSince}d ago)`);
+            lastEl.className = 'font-bold ' + (daysSince != null && daysSince >= 30 ? 'text-amber-700' : 'text-jp-sage');
+          }
+        }
+        if (remEl) {
+          const needsReminder = !state.isDemoMode && realTxCount > 0 && (!lastIso || (daysSince != null && daysSince >= 30));
+          if (needsReminder) {
+            remEl.classList.remove('hidden');
+            remEl.textContent = !lastIso
+              ? (zh ? '⚠️ 建議定期匯出 JSON 或加密備份，以免瀏覽器清除快取時遺失資料。' : '⚠️ Export a JSON or encrypted backup regularly so browser cleanup never loses your ledger.')
+              : (zh ? `⚠️ 距離上次備份已過 ${daysSince} 天，建議立即備份。` : `⚠️ ${daysSince} days since last backup — consider exporting a fresh copy.`);
+          } else {
+            remEl.classList.add('hidden');
+          }
+        }
+        if (usageEl) {
+          let imgCount = 0;
+          let imgBytes = 0;
+          (state.transactions || []).forEach(tx => {
+            if (tx && Array.isArray(tx.images)) {
+              tx.images.forEach(src => { if (typeof src === 'string') { imgCount++; imgBytes += Math.round(src.length * 0.75); } });
+            }
+          });
+          let ledgerBytes = 0;
+          try { ledgerBytes = new Blob([JSON.stringify(buildStatePayload())]).size; } catch (_) {}
+          const fmtBytes = (b) => b >= 1048576 ? (b / 1048576).toFixed(2) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+          const photoTxt = imgCount ? (zh ? ` · ${imgCount} 張相片 (${fmtBytes(imgBytes)})` : ` · ${imgCount} photos (${fmtBytes(imgBytes)})`) : '';
+          usageEl.textContent = `${fmtBytes(ledgerBytes)} (${(state.transactions || []).length} tx${photoTxt})`;
+          if (navigator.storage && navigator.storage.estimate) {
+            navigator.storage.estimate().then(est => {
+              if (!est || !est.quota || !usageEl) return;
+              const usedTxt = est.usage != null ? fmtBytes(est.usage) : fmtBytes(ledgerBytes);
+              usageEl.textContent = `${fmtBytes(ledgerBytes)}${photoTxt} · ${zh ? '瀏覽器配額' : 'Quota'}: ${usedTxt} / ${fmtBytes(est.quota)}`;
+            }).catch(() => {});
+          }
+        }
+      }
+      window.renderStorageAndBackupInfo = renderStorageAndBackupInfo;
+
       // Data
       const _el_49 = document.getElementById('btn-export-json');
       if (_el_49) _el_49.onclick = () => {
         if (state.isDemoMode) { toast(t('demoExportBlocked'), 'info'); return; }
         requirePin(() => {
+          state.lastBackupAt = new Date().toISOString();
+          saveState();
           const blob = new Blob([JSON.stringify({ ...state, ui: undefined, pinHash: undefined }, null, 2)], { type: 'application/json' });
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
           a.download = `CatButler_${localDateStr()}.json`;
           a.click();
+          renderStorageAndBackupInfo();
           toast(state.lang === 'zh' ? '已下載 JSON' : 'JSON downloaded', 'success');
         });
       };
@@ -13490,25 +13640,34 @@ function ensureSystemBackupRule() {
         if (!pwd || pwd.length < 4) { toast(state.lang === 'zh' ? '密碼太短' : 'Password too short', 'error'); return; }
         (async () => {
           try {
+            const nowIso = new Date().toISOString();
             const payload = {
               version: APP_VERSION,
+              baseCurrency: state.baseCurrency,
               members: state.members,
               categories: state.categories,
               accounts: state.accounts,
               fixedDeposits: state.fixedDeposits,
               trips: state.trips,
+              projects: state.projects || [],
               transactions: state.transactions,
               recurringRules: state.recurringRules,
+              dismissedTaskKeys: state.dismissedTaskKeys || [],
               fxRates: state.fxRates,
               customCurrencies: state.customCurrencies,
-              exportedAt: new Date().toISOString()
+              lang: state.lang || 'en',
+              onboarded: !!state.onboarded,
+              exportedAt: nowIso
             };
             const enc = await encryptPayload(payload, pwd);
+            state.lastBackupAt = nowIso;
+            saveState();
             const blob = new Blob([JSON.stringify(enc, null, 2)], { type: 'application/json' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = `CatButler_AES_${localDateStr()}.json`;
             a.click();
+            renderStorageAndBackupInfo();
             toast(state.lang === 'zh' ? '加密備份已下載' : 'Encrypted backup downloaded', 'success');
           } catch (err) {
             console.error(err);
@@ -13692,6 +13851,17 @@ function ensureSystemBackupRule() {
         if (span && !span.querySelector('svg')) span.textContent = label;
         b.title = label;
       });
+      // Settings Language active state + Storage/Backup info
+      const btnLangEn = document.getElementById('btn-lang-en');
+      const btnLangZh = document.getElementById('btn-lang-zh');
+      if (btnLangEn && btnLangZh) {
+        const isZh = state.lang === 'zh';
+        btnLangEn.className = 'flex-1 px-4 py-2.5 text-xs rounded-xl border transition ' +
+          (!isZh ? 'bg-[#E5D9F2]/50 border-jp-terracotta text-jp-terracotta font-bold ring-1 ring-jp-terracotta/30' : 'bg-white hover:bg-[#F0EAE4] text-jp-text font-semibold border-jp-border');
+        btnLangZh.className = 'flex-1 px-4 py-2.5 text-xs rounded-xl border transition ' +
+          (isZh ? 'bg-[#E5D9F2]/50 border-jp-terracotta text-jp-terracotta font-bold ring-1 ring-jp-terracotta/30' : 'bg-white hover:bg-[#F0EAE4] text-jp-text font-semibold border-jp-border');
+      }
+      try { if (typeof window.renderStorageAndBackupInfo === 'function') window.renderStorageAndBackupInfo(); } catch (_) {}
       // Common modal buttons
       document.querySelectorAll('[data-close]').forEach(btn => {
         if (btn.classList.contains('btn-modal-secondary') && /Cancel|取消|關閉|Close/i.test((btn.textContent || '').trim())) {
@@ -14973,6 +15143,8 @@ function ensureSystemBackupRule() {
         if (sv) sv.textContent = 'v' + String(APP_VERSION).replace(/^CatButler-/, '');
         try { autoRunRecurringRules(); } catch (e) { console.warn('autoRun', e); }
         try { renderAll(); } catch (e) { console.error('renderAll', e); }
+        try { if (typeof window.renderStorageAndBackupInfo === 'function') window.renderStorageAndBackupInfo(); } catch (_) {}
+        try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (_) {}
         try { applyUILanguage(); } catch (e) { console.warn(e); }
         setTimeout(() => { try { applyUILanguage(); } catch (_) {} }, 50);
         setTimeout(() => { try { checkForAppUpdate(false); } catch (_) {} }, 1200);
