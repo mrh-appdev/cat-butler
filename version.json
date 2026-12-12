@@ -1,5 +1,1 @@
-{
-  "version": "CatButler-6.1.8",
-  "notes": "v6.1.8: Assets shortcut label walletsJump ZH 錢包／儲值 → 錢包／零用金.",
-  "notesZh": "v6.1.8：資產頁捷徑「錢包／儲值」改為「錢包／零用金」。"
-}
+{"version":"CatButler-7.5.2","notes":"v7.5.2: Fix stuck updates — bump SW cache, hard refresh clears caches; APP_VERSION synced.","notesZh":"v7.5.2：修正更新後仍停在舊版 — 提升 SW 快取版本、強制清快取重新載入；同步 APP_VERSION。"}

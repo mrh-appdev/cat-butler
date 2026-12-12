@@ -1,10 +1,10 @@
-/* CatButler service worker — offline shell, standards-based Cache API only (no commercial SDKs) */
-const CACHE_NAME = 'catbutler-v6.1.8';
+/* CatButler service worker — offline shell, Cache API only */
+/* Bump CACHE_NAME on every release so activate drops stale shells. */
+const CACHE_NAME = 'catbutler-v7.5.2';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './version.json',
   './tailwind.min.js',
   './icons/favicon-32.png',
   './icons/favicon-64.png',
@@ -12,7 +12,9 @@ const APP_SHELL = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-512-maskable.png',
-  './images/trip-default-cover.jpg'
+  './images/trip-default-cover.jpg',
+  './images/trip-wizard-hero.jpg',
+  './sync-trystero.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -26,9 +28,8 @@ self.addEventListener('install', (event) => {
           })
         )
       )
-    )
+    ).then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
@@ -37,22 +38,30 @@ self.addEventListener('activate', (event) => {
       Promise.all(keys.map((k) => (k === CACHE_NAME ? null : caches.delete(k))))
     ).then(() => self.clients.claim()).then(() =>
       self.clients.matchAll({ type: 'window' }).then((clients) => {
-        clients.forEach((c) => c.postMessage({ type: 'CB_SW_ACTIVATED', version: CACHE_NAME }));
+        clients.forEach((c) => {
+          try { c.postMessage({ type: 'CB_SW_ACTIVATED', version: CACHE_NAME }); } catch (_) {}
+        });
       })
     )
   );
 });
 
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
+  const data = event.data || {};
+  if (data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
-  if (event.data && event.data.type === 'CLIENT_CLAIM') {
-    self.clients.claim();
+  if (data.type === 'CLIENT_CLAIM') {
+    event.waitUntil(self.clients.claim());
+  }
+  if (data.type === 'CLEAR_CACHES') {
+    event.waitUntil(
+      caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+    );
   }
 });
 
-/** Network-first for navigable HTML so updates land quickly; cache fallback when offline. */
+/** Network-first HTML so deploys land quickly; cache as offline fallback. */
 function networkFirstHtml(req, cacheKey) {
   return fetch(req, { cache: 'no-store' })
     .then(async (res) => {
@@ -76,7 +85,7 @@ function networkFirstHtml(req, cacheKey) {
     });
 }
 
-/** Stale-while-revalidate for static assets (icons, JS helper, images). */
+/** Stale-while-revalidate for static assets. */
 function staleWhileRevalidate(req) {
   return caches.open(CACHE_NAME).then(async (cache) => {
     const cached = await cache.match(req);
@@ -107,19 +116,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Bypass cache when explicit cache-buster query is present
+  // Bypass SW entirely for cache-buster queries (update reload)
   if (url.searchParams.has('_cb') || url.searchParams.has('v')) return;
 
   if (url.origin !== self.location.origin) return;
 
-  // Always try network for version metadata
+  // Never serve stale version metadata from Cache API
   if (url.pathname.endsWith('/version.json') || url.pathname.endsWith('version.json')) {
     event.respondWith(
       fetch(req, { cache: 'no-store' })
         .then((res) => res)
         .catch(async () => {
           const cached = await caches.match('./version.json');
-          return cached || new Response('{"version":"offline"}', {
+          return cached || new Response(JSON.stringify({ version: CACHE_NAME.replace('catbutler-v', 'CatButler-') }), {
             headers: { 'Content-Type': 'application/json; charset=utf-8' }
           });
         })
@@ -127,7 +136,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // HTML / navigation: network-first (fixes stale shell after deploy)
+  // Never cache the service worker script through this SW
+  if (url.pathname.endsWith('/sw.js') || url.pathname.endsWith('sw.js')) {
+    event.respondWith(fetch(req, { cache: 'no-store' }).catch(() => caches.match(req)));
+    return;
+  }
+
+  // HTML / navigation: network-first
   if (
     req.mode === 'navigate' ||
     url.pathname.endsWith('.html') ||
@@ -139,6 +154,5 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Other same-origin GETs: SWR
   event.respondWith(staleWhileRevalidate(req));
 });
