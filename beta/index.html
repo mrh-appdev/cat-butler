@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.5.2">
+  <meta name="cb-build" content="7.5.3">
   <!-- Material Symbols (Outlined) for M3 iconography — falls back gracefully offline -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"></noscript>
@@ -1161,8 +1161,25 @@
     #mobile-floating-nav .nav-link.active {
       background: rgba(109,58,155,0.16) !important;
       color: #6D3A9B !important;
-      border-radius: 1rem; /* match iPad dock: sharp rounded-2xl, not circle */
+      border-radius: 0.75rem !important;
     }
+    /* Nav items: rounded-square (M3-style), not circular pills */
+    #mobile-floating-nav .nav-link,
+    #desktop-floating-nav .nav-link,
+    #desktop-floating-nav .dock-btn {
+      border-radius: 0.75rem !important; /* 12px square with soft corners */
+    }
+    #mobile-floating-nav .nav-link.active,
+    #desktop-floating-nav .nav-link.active,
+    #desktop-floating-nav .dock-btn.nav-link.active {
+      border-radius: 0.75rem !important;
+    }
+    #btn-add-tx-mobile,
+    #btn-add-tx-desktop,
+    .dock-add {
+      border-radius: 0.85rem !important;
+    }
+
     #mobile-floating-nav .nav-link:not(.active):active,
     #mobile-floating-nav .nav-link:not(.active):hover {
       border-radius: 1rem;
@@ -1714,6 +1731,74 @@
       border-color: #6D3A9B !important;
       background: #F3EAF8 !important;
       color: #2E2240 !important;
+    }
+
+
+    .settings-jump-rail {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 0.4rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 0.15rem 0.1rem 0.35rem;
+    }
+    .settings-jump-rail::-webkit-scrollbar { display: none; }
+    .settings-jump-chip {
+      flex-shrink: 0;
+      border: 1px solid #E8E1D5;
+      background: #FFFFFF;
+      color: #5A5260;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.4rem 0.85rem;
+      border-radius: 9999px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+    .settings-jump-chip.is-on {
+      background: #6D3A9B;
+      border-color: #6D3A9B;
+      color: #FFFFFF;
+    }
+    .settings-group-block {
+      scroll-margin-top: 5.5rem;
+    }
+    .settings-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .settings-switch {
+      position: relative;
+      width: 2.75rem;
+      height: 1.6rem;
+      border-radius: 9999px;
+      background: #D6D0C8;
+      border: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+    .settings-switch.is-on {
+      background: #6D3A9B;
+    }
+    .settings-switch::after {
+      content: '';
+      position: absolute;
+      top: 0.15rem;
+      left: 0.15rem;
+      width: 1.3rem;
+      height: 1.3rem;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+      transition: transform 0.15s ease;
+    }
+    .settings-switch.is-on::after {
+      transform: translateX(1.15rem);
     }
 
     /* High-contrast solid buttons (readable on all devices) — last-wins overrides */
@@ -2812,8 +2897,19 @@
               </div>
             </div>
 
+            <div id="settings-jump-rail" class="settings-jump-rail" role="tablist" aria-label="Settings sections">
+              <button type="button" class="settings-jump-chip is-on" data-settings-jump="all" id="sj-all">All</button>
+              <button type="button" class="settings-jump-chip" data-settings-jump="family" id="sj-family">Members</button>
+              <button type="button" class="settings-jump-chip" data-settings-jump="money" id="sj-money">Money</button>
+              <button type="button" class="settings-jump-chip" data-settings-jump="activity" id="sj-activity">Plans</button>
+              <button type="button" class="settings-jump-chip" data-settings-jump="secure" id="sj-secure">Security</button>
+              <button type="button" class="settings-jump-chip" data-settings-jump="device" id="sj-device">Device</button>
+              <button type="button" class="settings-jump-chip" data-settings-jump="sync" id="sj-sync">Sync</button>
+              <button type="button" class="settings-jump-chip" data-settings-jump="version" id="sj-version">Updates</button>
+            </div>
+
             <!-- Family -->
-            <div>
+            <div id="settings-group-family" class="settings-group-block" data-settings-group="family">
               <p id="lbl-settings-group-family" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-2 px-1">Family</p>
               <div class="rounded-2xl border border-jp-border overflow-hidden divide-y divide-jp-border bg-[#FAF7F2]/50">
                 <button type="button" id="btn-manage-members" class="settings-row w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-white/80 transition">
@@ -2829,7 +2925,7 @@
             </div>
 
             <!-- Money -->
-            <div>
+            <div id="settings-group-money" class="settings-group-block" data-settings-group="money">
               <p id="lbl-settings-group-money" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-2 px-1">Money</p>
               <div class="rounded-2xl border border-jp-border overflow-hidden divide-y divide-jp-border bg-[#FAF7F2]/50">
                 <button type="button" id="btn-manage-categories" class="settings-row w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-white/80 transition">
@@ -2852,7 +2948,7 @@
             </div>
 
             <!-- Travel & Automation -->
-            <div>
+            <div id="settings-group-activity" class="settings-group-block" data-settings-group="activity">
               <p id="lbl-settings-group-activity" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-2 px-1">Travel & Automation</p>
               <div class="rounded-2xl border border-jp-border overflow-hidden divide-y divide-jp-border bg-[#FAF7F2]/50">
                 <button type="button" id="btn-manage-trips" class="settings-row w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-white/80 transition">
@@ -2887,7 +2983,7 @@
             </div>
 
             <!-- Security & Data -->
-            <div>
+            <div id="settings-group-secure" class="settings-group-block" data-settings-group="secure">
               <p id="lbl-settings-group-secure" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-2 px-1">Security & Data</p>
               <div class="rounded-2xl border border-jp-border overflow-hidden divide-y divide-jp-border bg-[#FAF7F2]/50">
                 <div id="settings-pin-section" class="px-4 py-3.5 space-y-3">
@@ -2942,7 +3038,7 @@
                   </div>
                   <span class="text-jp-subtle text-lg flex-shrink-0">›</span>
                 </button>
-                <div class="settings-row px-4 py-3.5 border-t border-jp-border/50">
+                <div id="settings-group-sync" class="settings-group-block settings-row px-4 py-3.5 border-t border-jp-border/50" data-settings-group="sync">
                   <div class="flex items-start gap-3">
                     <span class="w-9 h-9 rounded-xl bg-[#E5D9F2] flex items-center justify-center text-base flex-shrink-0">🔄</span>
                     <div class="min-w-0 flex-1 space-y-2">
@@ -2965,6 +3061,47 @@
               </div>
             </div>
 
+
+            <!-- System & Device -->
+            <div id="settings-group-device" class="settings-group-block" data-settings-group="device">
+              <p id="lbl-settings-group-device" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-2 px-1">System &amp; Device</p>
+              <div class="rounded-2xl border border-jp-border overflow-hidden divide-y divide-jp-border bg-[#FAF7F2]/50">
+                <div class="px-4 py-3.5">
+                  <div class="flex items-start gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-purple-50 flex items-center justify-center text-base flex-shrink-0">⚙️</span>
+                    <div class="min-w-0 flex-1">
+                      <div id="lbl-device-title" class="text-sm font-bold text-jp-text">System &amp; device</div>
+                      <div id="lbl-device-sub" class="text-[11px] text-jp-muted">Install, notifications &amp; local reminders</div>
+                    </div>
+                  </div>
+                  <div id="settings-install-status" class="mt-3 rounded-2xl border border-jp-border bg-[#F5F0E8] px-3.5 py-3 flex items-start gap-3">
+                    <span id="settings-install-icon" class="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-lg flex-shrink-0 shadow-sm">📲</span>
+                    <div class="min-w-0">
+                      <div id="settings-install-title" class="text-sm font-bold text-jp-text">Add to Home Screen</div>
+                      <div id="settings-install-desc" class="text-[11px] text-jp-muted mt-0.5 leading-snug">Install for offline access and a full-screen experience.</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="px-4 py-3.5 space-y-3">
+                  <div>
+                    <div id="lbl-local-notif-title" class="text-sm font-bold text-jp-text">Local notifications</div>
+                    <div id="lbl-local-notif-sub" class="text-[11px] text-jp-muted mt-0.5 leading-snug">When the app is open, show device reminders for due tasks (card bills, recurring items). This offline app does not use a background push server.</div>
+                  </div>
+                  <div class="settings-toggle-row">
+                    <div class="text-[11px] text-jp-muted">
+                      <span id="lbl-notif-perm">Permission:</span>
+                      <span id="settings-notif-perm" class="font-semibold text-jp-text">—</span>
+                    </div>
+                    <button type="button" id="btn-notif-toggle" class="settings-switch" role="switch" aria-checked="false" title="Toggle reminders"></button>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <span id="settings-notif-state" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#E8F0EA] text-[#5A8A62]">Reminders: Off</span>
+                    <button type="button" id="btn-notif-test" class="px-2.5 py-1 rounded-full text-[10px] font-bold border border-jp-border bg-white text-jp-text">Test</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- Language -->
             <div>
               <p id="settings-lang-label" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-2 px-1">Language</p>
@@ -2975,7 +3112,7 @@
             </div>
 
             <!-- Version -->
-            <div>
+            <div id="settings-group-version" class="settings-group-block" data-settings-group="version">
               <p id="lbl-version-section" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted mb-2 px-1">Version & Updates</p>
               <div class="rounded-2xl border border-jp-border bg-[#FAF7F2]/50 p-4 space-y-3">
                 <div class="flex items-start justify-between gap-3 flex-wrap">
@@ -2987,6 +3124,13 @@
                   </div>
                   <button type="button" id="btn-check-update" class="px-3.5 py-2 rounded-xl bg-jp-terracotta text-white text-[11px] font-bold shadow-sm flex-shrink-0 inline-flex items-center gap-1" style="color:#fff;-webkit-text-fill-color:#fff">Check updates</button>
                 </div>
+                <label class="flex items-start gap-2.5 mt-1 cursor-pointer select-none">
+                  <input type="checkbox" id="chk-auto-update" class="mt-0.5 rounded border-jp-border text-jp-terracotta focus:ring-jp-terracotta" />
+                  <span class="min-w-0">
+                    <span id="lbl-auto-update" class="block text-xs font-bold text-jp-text">Auto-update on startup</span>
+                    <span id="lbl-auto-update-sub" class="block text-[11px] text-jp-muted leading-snug">When a newer build is found at launch, refresh automatically (local data stays safe).</span>
+                  </span>
+                </label>
               </div>
             </div>
 
@@ -4431,7 +4575,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.5.2'
+    const APP_VERSION = 'CatButler-7.5.3'
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -4784,6 +4928,32 @@
         termInvestment: 'Term Investment',
         firstSetup: 'First-time setup', chooseLang: 'Choose your language', continue: 'Continue',
         monthlyOverview: 'Monthly overview', thisVsLast: 'This Month vs Last Month', expenseChart: 'Expense by category', expenseChartTop10: 'Expense by category (Top 10)', seeAllCategories: 'See all in Categories & Budgets →', seeAllRecords: 'See all in Records →', filterScopeLbl: 'Scope', filterTypeLbl: 'Type', filterMemberLbl: 'Member', allTag: 'All', householdTag: 'Household', tripsTag: 'Trips', allTripsTag: 'All Trips', thisMonthBtn: 'This Month', dayPeriod: 'Day', monthPeriod: 'Month', yearPeriod: 'Year', newTripBtn: '+ Add Trip', newProjectBtn: '+ Add Project', filtersLbl: 'Filters', filtersActive: 'Active', livingMode: 'Living', includePlansMode: 'Include Trips & Projects', recTapDay: 'tap a day for detail', recTapMonth: 'tap a month', netSurplus: 'Net Surplus', netLoss: 'Net Loss', recordsHintExcluded: 'Includes items excluded from the regular monthly living budget', loadingLbl: 'Loading…', pinSub: 'Optional 6-digit lock for this device', versionUpdates: 'Version & Updates', about: 'About',
+        settingsJumpAll: 'All',
+        settingsJumpFamily: 'Members',
+        settingsJumpMoney: 'Money',
+        settingsJumpActivity: 'Plans',
+        settingsJumpSecure: 'Security',
+        settingsJumpDevice: 'Device',
+        settingsJumpSync: 'Sync',
+        settingsJumpVersion: 'Updates',
+        settingsGroupDevice: 'System & device',
+        deviceTitle: 'System & device',
+        deviceSub: 'Install, notifications & local reminders',
+        installReadyTitle: 'Add to Home Screen',
+        installReadyDesc: 'Install for offline access and a full-screen experience.',
+        installDoneTitle: 'Installed on Home Screen',
+        installDoneDesc: 'You can open CatButler from the Home Screen.',
+        localNotifTitle: 'Local notifications',
+        localNotifSub: 'When the app is open, show device reminders for due tasks. This offline app does not use a background push server.',
+        notifPermLabel: 'Permission',
+        notifOn: 'Reminders: On',
+        notifOff: 'Reminders: Off',
+        notifTest: 'Test',
+        notifTestBody: 'CatButler local reminders are working.',
+        notifDueTitle: 'Due tasks',
+        autoUpdate: 'Auto-update on startup',
+        autoUpdateSub: 'When a newer build is found at launch, refresh automatically (local data stays safe).',
+
         syncTitle: 'Local network sync',
         syncSub: 'Peer-to-peer on the same Wi‑Fi. Same room code on both devices. No CatButler server.',
         syncJoin: 'Join',
@@ -5107,6 +5277,32 @@
         termInvestment: '定期投資',
         firstSetup: '首次設定', chooseLang: '選擇語言', continue: '繼續',
         monthlyOverview: '每月概覽', thisVsLast: '本月數據 · 對比上月 %', expenseChart: '支出類別圖表', expenseChartTop10: '支出類別圖表（前 10 項）', seeAllCategories: '查看全部類別與預算 →', seeAllRecords: '查看全部紀錄 →', filterScopeLbl: '範圍', filterTypeLbl: '類型', filterMemberLbl: '成員', allTag: '全部', householdTag: '家庭生活', tripsTag: '旅行', allTripsTag: '全部旅程', thisMonthBtn: '本月', dayPeriod: '日', monthPeriod: '月', yearPeriod: '年', newTripBtn: '+ 新增旅程', newProjectBtn: '+ 新增專案', filtersLbl: '篩選', filtersActive: '已啟用', livingMode: '日常生活', includePlansMode: '含旅程與專案', recTapDay: '點日子查看明細', recTapMonth: '點月份查看', netSurplus: '淨結餘', netLoss: '淨虧損', recordsHintExcluded: '含已標記「不計入生活預算」的旅程／專案', loadingLbl: '載入中…', pinSub: '本機可選 6 位數字鎖定', versionUpdates: '版本與更新', about: '關於',
+        settingsJumpAll: '全部',
+        settingsJumpFamily: '成員',
+        settingsJumpMoney: '金錢',
+        settingsJumpActivity: '計劃',
+        settingsJumpSecure: '安全',
+        settingsJumpDevice: '裝置',
+        settingsJumpSync: '同步',
+        settingsJumpVersion: '更新',
+        settingsGroupDevice: '系統與裝置',
+        deviceTitle: '系統與裝置',
+        deviceSub: '安裝、通知與本機提醒',
+        installReadyTitle: '加入主畫面',
+        installReadyDesc: '安裝後可離線使用，並以全螢幕開啟。',
+        installDoneTitle: '已安裝至主畫面',
+        installDoneDesc: '您已可從主畫面開啟 貓管家 CatButler。',
+        localNotifTitle: '本機通知',
+        localNotifSub: '在應用程式開啟時，可於待辦到期時顯示本機提醒。此離線應用不提供背景推播伺服器。',
+        notifPermLabel: '權限',
+        notifOn: '提醒：開',
+        notifOff: '提醒：關',
+        notifTest: '測試',
+        notifTestBody: '貓管家本機提醒運作正常。',
+        notifDueTitle: '待辦提醒',
+        autoUpdate: '啟動時自動更新',
+        autoUpdateSub: '啟動時若偵測到新版本，將自動重新整理（本機資料不會消失）。',
+
         syncTitle: '區域網路同步',
         syncSub: '同一 Wi‑Fi 下裝置對裝置同步。兩邊輸入相同房間代碼即可，無需 CatButler 伺服器。',
         syncJoin: '加入',
@@ -12988,6 +13184,12 @@ function ensureSystemBackupRule() {
           if (manual) {
             toast(`${t('updateFoundToast')} (${remoteVer})`, 'success');
             window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else if (typeof getAutoUpdatePref === 'function' && getAutoUpdatePref()) {
+            // Auto-update on startup: apply without extra confirm
+            try {
+              toast((state.lang === 'zh' ? '正在自動更新至 ' : 'Auto-updating to ') + remoteVer, 'info');
+              setTimeout(() => { try { refreshToLatestBuild(); } catch (e) { console.error(e); } }, 600);
+            } catch (_) {}
           }
         } else {
           latestRemoteBuild = null;
@@ -13004,6 +13206,209 @@ function ensureSystemBackupRule() {
         }
       }
     }
+
+
+    // ---- Settings section shortcuts ----
+    function setupSettingsJumpRail() {
+      const rail = document.getElementById('settings-jump-rail');
+      if (!rail || rail.__cbBound) return;
+      rail.__cbBound = true;
+      rail.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest('[data-settings-jump]') : null;
+        if (!btn) return;
+        const key = btn.getAttribute('data-settings-jump') || 'all';
+        rail.querySelectorAll('.settings-jump-chip').forEach(c => c.classList.toggle('is-on', c === btn));
+        const groups = document.querySelectorAll('#page-settings [data-settings-group]');
+        if (key === 'all') {
+          groups.forEach(g => { g.style.display = ''; });
+          try { document.getElementById('page-settings')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+          return;
+        }
+        // Show all groups but scroll to target (keeps context); filter soft-hide others on mobile if preferred
+        groups.forEach(g => {
+          const match = g.getAttribute('data-settings-group') === key;
+          g.style.display = match ? '' : 'none';
+        });
+        // Always keep version/manual? Only selected group visible when not "all"
+        const target = document.getElementById('settings-group-' + key);
+        if (target) {
+          try { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+        }
+      });
+    }
+
+    function applySettingsJumpI18n() {
+      const map = {
+        'sj-all': 'settingsJumpAll',
+        'sj-family': 'settingsJumpFamily',
+        'sj-money': 'settingsJumpMoney',
+        'sj-activity': 'settingsJumpActivity',
+        'sj-secure': 'settingsJumpSecure',
+        'sj-device': 'settingsJumpDevice',
+        'sj-sync': 'settingsJumpSync',
+        'sj-version': 'settingsJumpVersion'
+      };
+      Object.entries(map).forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = t(key);
+      });
+      const set = (id, key) => { const el = document.getElementById(id); if (el) el.textContent = t(key); };
+      set('lbl-settings-group-device', 'settingsGroupDevice');
+      set('lbl-device-title', 'deviceTitle');
+      set('lbl-device-sub', 'deviceSub');
+      set('lbl-local-notif-title', 'localNotifTitle');
+      set('lbl-local-notif-sub', 'localNotifSub');
+      set('lbl-notif-perm', 'notifPermLabel');
+      set('btn-notif-test', 'notifTest');
+      set('lbl-auto-update', 'autoUpdate');
+      set('lbl-auto-update-sub', 'autoUpdateSub');
+      try { updateInstallStatusUI(); } catch (_) {}
+      try { updateNotifUI(); } catch (_) {}
+    }
+
+    // ---- Auto-update preference ----
+    const AUTO_UPDATE_KEY = 'catbutler_auto_update';
+    function getAutoUpdatePref() {
+      try { return localStorage.getItem(AUTO_UPDATE_KEY) === '1'; } catch (_) { return false; }
+    }
+    function setAutoUpdatePref(on) {
+      try { localStorage.setItem(AUTO_UPDATE_KEY, on ? '1' : '0'); } catch (_) {}
+    }
+    function wireAutoUpdateCheckbox() {
+      const chk = document.getElementById('chk-auto-update');
+      if (!chk || chk.__cbBound) return;
+      chk.__cbBound = true;
+      chk.checked = getAutoUpdatePref();
+      chk.addEventListener('change', () => setAutoUpdatePref(!!chk.checked));
+    }
+
+    // ---- Local notifications (foreground / when app opens) ----
+    const NOTIF_KEY = 'catbutler_local_notif';
+    function getNotifPref() {
+      try { return localStorage.getItem(NOTIF_KEY) === '1'; } catch (_) { return false; }
+    }
+    function setNotifPref(on) {
+      try { localStorage.setItem(NOTIF_KEY, on ? '1' : '0'); } catch (_) {}
+    }
+    function notifPermission() {
+      if (typeof Notification === 'undefined') return 'unsupported';
+      return Notification.permission || 'default';
+    }
+    function updateNotifUI() {
+      const permEl = document.getElementById('settings-notif-perm');
+      const stateEl = document.getElementById('settings-notif-state');
+      const sw = document.getElementById('btn-notif-toggle');
+      const perm = notifPermission();
+      if (permEl) {
+        const label = perm === 'unsupported' ? (state.lang === 'zh' ? '不支援' : 'unsupported')
+          : perm === 'granted' ? 'granted'
+          : perm === 'denied' ? 'denied' : 'default';
+        permEl.textContent = label;
+      }
+      const on = getNotifPref() && perm === 'granted';
+      if (sw) {
+        sw.classList.toggle('is-on', on);
+        sw.setAttribute('aria-checked', on ? 'true' : 'false');
+      }
+      if (stateEl) {
+        stateEl.textContent = on ? t('notifOn') : t('notifOff');
+        stateEl.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold ' + (on ? 'bg-[#E8F0EA] text-[#5A8A62]' : 'bg-[#F0EAE4] text-jp-muted');
+      }
+    }
+    async function enableLocalNotifications() {
+      if (typeof Notification === 'undefined') {
+        toast(state.lang === 'zh' ? '此瀏覽器不支援通知' : 'Notifications not supported', 'error');
+        setNotifPref(false);
+        updateNotifUI();
+        return false;
+      }
+      let perm = Notification.permission;
+      if (perm === 'default') {
+        try { perm = await Notification.requestPermission(); } catch (_) { perm = 'denied'; }
+      }
+      if (perm !== 'granted') {
+        toast(state.lang === 'zh' ? '未授予通知權限' : 'Notification permission not granted', 'error');
+        setNotifPref(false);
+        updateNotifUI();
+        return false;
+      }
+      setNotifPref(true);
+      updateNotifUI();
+      return true;
+    }
+    function disableLocalNotifications() {
+      setNotifPref(false);
+      updateNotifUI();
+    }
+    function showLocalNotification(title, body, tag) {
+      if (!getNotifPref() || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+      try {
+        const n = new Notification(title, {
+          body: body || '',
+          tag: tag || 'catbutler',
+          silent: false,
+          icon: './icons/icon-192.png'
+        });
+        n.onclick = () => { try { window.focus(); n.close(); } catch (_) {} };
+      } catch (e) { console.warn('Notification failed', e); }
+    }
+    function notifyDueTasksIfEnabled() {
+      if (!getNotifPref()) return;
+      try {
+        if (typeof getDueTasks !== 'function') return;
+        const tasks = getDueTasks() || [];
+        if (!tasks.length) return;
+        const zh = state.lang === 'zh';
+        const title = t('notifDueTitle') || (zh ? '待辦提醒' : 'Due tasks');
+        const body = zh
+          ? ('有 ' + tasks.length + ' 項待辦即將到期或已到期')
+          : (tasks.length + ' task(s) due soon or overdue');
+        showLocalNotification(title, body, 'catbutler-due');
+      } catch (e) { console.warn(e); }
+    }
+    function wireNotifControls() {
+      const sw = document.getElementById('btn-notif-toggle');
+      const test = document.getElementById('btn-notif-test');
+      if (sw && !sw.__cbBound) {
+        sw.__cbBound = true;
+        sw.addEventListener('click', async () => {
+          if (getNotifPref() && notifPermission() === 'granted') disableLocalNotifications();
+          else await enableLocalNotifications();
+        });
+      }
+      if (test && !test.__cbBound) {
+        test.__cbBound = true;
+        test.addEventListener('click', async () => {
+          const ok = getNotifPref() && notifPermission() === 'granted'
+            ? true
+            : await enableLocalNotifications();
+          if (ok) showLocalNotification('CatButler', t('notifTestBody'), 'catbutler-test');
+        });
+      }
+      updateNotifUI();
+    }
+
+    function updateInstallStatusUI() {
+      const title = document.getElementById('settings-install-title');
+      const desc = document.getElementById('settings-install-desc');
+      const icon = document.getElementById('settings-install-icon');
+      let installed = false;
+      try {
+        installed = window.matchMedia('(display-mode: standalone)').matches
+          || window.navigator.standalone === true
+          || document.referrer.includes('android-app://');
+      } catch (_) {}
+      if (installed) {
+        if (title) title.textContent = t('installDoneTitle');
+        if (desc) desc.textContent = t('installDoneDesc');
+        if (icon) icon.textContent = '✅';
+      } else {
+        if (title) title.textContent = t('installReadyTitle');
+        if (desc) desc.textContent = t('installReadyDesc');
+        if (icon) icon.textContent = '📲';
+      }
+    }
+
 
     async function refreshToLatestBuild() {
       if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -13185,7 +13590,19 @@ function ensureSystemBackupRule() {
       };
       const btnCheckUpd = document.getElementById('btn-check-update');
       if (btnCheckUpd) btnCheckUpd.onclick = () => checkForAppUpdate(true);
+
+      try { setupSettingsJumpRail(); } catch (_) {}
+      try { wireAutoUpdateCheckbox(); } catch (_) {}
+      try { wireNotifControls(); } catch (_) {}
+      try { updateInstallStatusUI(); } catch (_) {}
+
       window.addEventListener('online', () => checkForAppUpdate(false));
+      setTimeout(() => { try { notifyDueTasksIfEnabled(); } catch (_) {} }, 2500);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          try { notifyDueTasksIfEnabled(); } catch (_) {}
+        }
+      });
 
       const btnOpenTutorial = document.getElementById('btn-open-tutorial');
       if (btnOpenTutorial) btnOpenTutorial.onclick = () => {
@@ -15938,6 +16355,7 @@ function ensureSystemBackupRule() {
       // Living toggle labels are handled by syncDashIncludePlansButton
       try { if (typeof syncDashIncludePlansButton === 'function') syncDashIncludePlansButton(); } catch (_) {}
       try { if (typeof updateDashPlansTabs === 'function') updateDashPlansTabs(); } catch (_) {}
+      try { if (typeof applySettingsJumpI18n === 'function') applySettingsJumpI18n(); } catch (_) {}
 
       // Local network sync + update checker labels
       try {

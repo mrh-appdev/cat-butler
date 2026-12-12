@@ -1,1 +1,1 @@
-{"version":"CatButler-7.5.2","notes":"v7.5.2: Fix stuck updates — bump SW cache, hard refresh clears caches; APP_VERSION synced.","notesZh":"v7.5.2：修正更新後仍停在舊版 — 提升 SW 快取版本、強制清快取重新載入；同步 APP_VERSION。"}
+{"version":"CatButler-7.5.3","notes":"v7.5.3: Settings section shortcuts, local notifications, auto-update on startup, rounded-square nav.","notesZh":"v7.5.3：設定分區捷徑、本機通知、啟動自動更新、導航圓角方形。"}
