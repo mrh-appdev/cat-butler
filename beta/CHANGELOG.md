@@ -4,6 +4,64 @@ All notable changes to this app are listed here (newest first).
 
 ---
 
+## 7.1.0 — 2026-12-09
+
+### Added
+- **Backup reminders & storage visibility:** Settings → Data & Backup now displays last backup date, overdue backup reminder (30+ days or never backed up), ledger/photo storage usage, browser quota, and requests persistent storage (`navigator.storage.persist()`).
+
+### Fixed
+- **Trip `lockedRate` FX pivot:** Fixed `convertToHKD` and `convertAmount` to convert trip locked rates via `state.baseCurrency` instead of assuming `HKD`.
+- **Cross-currency balance drift:** Transactions now record `accImpact` / `fromImpact` at save time so editing or deleting after FX rate changes reverses the exact original account delta.
+- **Modal timer race:** `showModal` now cancels any pending 180 ms `hideModal` timer for the same modal ID.
+- **PWA & offline:** Removed portrait orientation lock in `manifest.json` (`"any"`), aligned `theme_color` (`#6D3A9B`), deduplicated icon links, pre-cached `trip-wizard-hero.jpg` in `sw.js`, reset `idbPromise` on IndexedDB open error, added salted SHA-256 PIN fallback for non-HTTPS LAN, and included `projects`/`baseCurrency`/`lang` in encrypted backups.
+
+### Changed (UI & UX)
+- Widened Dashboard member filter chips so `"Whole Family"` displays without truncation.
+- Widened Active Trips & Projects cards on tablet/desktop, removed duplicate percentage text, and displayed the actual locked FX rate.
+- Switched mobile Records summary strip to a 2+1 grid so `"Total Expenses"` never truncates.
+- Fixed initial header `↔ Transfer` visibility and added active highlight for the selected language in Settings.
+
+---
+
+## 7.0.2 — 2026-12-08
+
+### Fixed
+- **Local network sync not working:** Settings Join/Leave/Push handlers were never wired (`setupSyncUI` not called on init).
+- Sync payload now **strips receipt photos** (and oversized covers if needed) so WebRTC data-channel transfers can complete.
+- Join waits for `sync-trystero.js` / tries dynamic import, with clearer HTTPS/network error text.
+- Status line keeps updating while waiting for a peer.
+
+### Product note
+- Family vs personal dual-ledger remains a future design; **7.x keeps the current single household ledger** and focuses on making P2P sync reliable.
+
+---
+
+## 7.0.1 — 2026-12-08
+
+### Added
+- **Local network sync** (major): peer-to-peer ledger exchange inspired by FamCare’s Trystero design.
+  - Settings → **Local network sync**: enter the same room code (4+ chars) on both devices, **Join**.
+  - Encrypted P2P via Trystero (Nostr relays, then BitTorrent trackers); **no CatButler server**.
+  - When a peer snapshot arrives: choose **Merge (keep both)** or **Overwrite this device**.
+  - **Push** sends the current ledger while connected.
+  - PIN on this device is never replaced by a peer overwrite.
+
+### Notes
+- First Join needs network once to load the Trystero library from CDN; afterwards room discovery uses public relays/trackers.
+- Merge is id-based (last-write-wins using `updatedAt` / transaction date-time). Account balances follow merged account records — prefer a quiet moment and review totals after merge.
+- Same Wi‑Fi helps; different networks can still connect via relays but may be slower.
+
+---
+
+## 6.1.9 — 2026-12-08
+
+### Changed
+- **Trip & Project detail:** transaction lists replaced with **category summaries** (icon, name, txn count, total, relative bar).
+  - Tap a category to expand the **transaction breakdown**; tap a row to open/edit that record.
+  - Section title: **By category** / **按類別**.
+
+---
+
 ## 6.1.8 — 2026-12-08
 
 ### Changed
