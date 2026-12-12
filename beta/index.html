@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.4.2">
+  <meta name="cb-build" content="7.4.3">
   <!-- Material Symbols (Outlined) for M3 iconography — falls back gracefully offline -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"></noscript>
@@ -442,6 +442,30 @@
       .dash-trip-card .cover-pct { font-size: 0.52rem; padding: 0.12rem 0.4rem; left: 0.4rem; bottom: 0.4rem; }
     }
 
+
+
+    /* M3-style bottom sheet open for trip / project detail (phone) */
+    @media (max-width: 639px) {
+      #modal-trip-detail:not(.cb-pane-mode),
+      #modal-project-detail:not(.cb-pane-mode) {
+        align-items: flex-end !important;
+        justify-content: center !important;
+        padding: 0 !important;
+      }
+      #modal-trip-detail:not(.cb-pane-mode) > #trip-detail-panel,
+      #modal-project-detail:not(.cb-pane-mode) > #project-detail-panel {
+        width: 100% !important;
+        max-width: 100% !important;
+        border-radius: 1.5rem 1.5rem 0 0 !important;
+        max-height: min(94vh, 94dvh) !important;
+        transform: translateY(100%);
+        transition: transform 0.32s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s ease !important;
+      }
+      #modal-trip-detail:not(.cb-pane-mode):not(.hidden):not(.opacity-0) > #trip-detail-panel,
+      #modal-project-detail:not(.cb-pane-mode):not(.hidden):not(.opacity-0) > #project-detail-panel {
+        transform: translateY(0) !important;
+      }
+    }
 
     /* Android Firefox: ensure trip/project detail can scroll to bottom actions */
     #modal-trip-detail > #trip-detail-panel,
@@ -1262,7 +1286,15 @@
     .hover\:bg-jp-terracottaHover:hover { background-color: #5A2F80 !important; }
     .bg-jp-sage { background-color: #6B8F71 !important; }
     .hover\:bg-jp-sageHover:hover { background-color: #5A7A60 !important; }
-    .bg-jp-honey { background-color: #C9A66B !important; }
+    .bg-jp-honey { background-color: #C9A66B !important; color: #FFFFFF !important; }
+    #btn-add-fd, button.bg-jp-honey, button.bg-jp-honey * {
+      background-color: #B8893E !important;
+      color: #FFFFFF !important;
+    }
+    #btn-add-fd:hover, button.bg-jp-honey:hover {
+      background-color: #9A7334 !important;
+      color: #FFFFFF !important;
+    }
     .text-jp-text { color: #2E2240 !important; }
     .text-jp-muted { color: #7A7082 !important; }
     .text-jp-subtle { color: #B0A59C !important; }
@@ -1504,13 +1536,18 @@
       color: #5A2F80 !important;
     }
 
-    /* Accent / tertiary filled */
-    .cb-btn-accent, button.bg-jp-honey {
-      background: var(--md-sys-color-tertiary) !important;
-      color: var(--md-sys-color-on-tertiary) !important;
-      border-radius: var(--md-sys-shape-corner-full) !important;
-      font-weight: 500 !important;
+    /* Accent / tertiary filled — always light text on solid fill */
+    .cb-btn-accent, button.bg-jp-honey, #btn-add-fd {
+      background: #B8893E !important;
+      color: #FFFFFF !important;
+      border-radius: 0.75rem !important;
+      font-weight: 700 !important;
       box-shadow: none !important;
+      border: none !important;
+    }
+    .cb-btn-accent:hover, button.bg-jp-honey:hover, #btn-add-fd:hover {
+      background: #9A7334 !important;
+      color: #FFFFFF !important;
     }
 
     /* FAB / dock add — M3 FAB shape */
@@ -1619,6 +1656,20 @@
       background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent) !important;
     }
 
+
+    /* High-contrast solid buttons (readable on all devices) */
+    .btn-modal-primary, button.bg-jp-terracotta, [class*="bg-jp-terracotta"] {
+      color: #FFFFFF !important;
+    }
+    .btn-modal-primary { background: #6D3A9B !important; }
+    button.px-3.py-1\.5.bg-jp-terracotta,
+    #btn-add-category, #btn-add-member, #btn-add-rule, #btn-fx-add {
+      background: #6D3A9B !important;
+      color: #FFFFFF !important;
+      border: none !important;
+      font-weight: 700 !important;
+    }
+
     /* M3 text-field overrides removed — inputs keep original CatButler form styling */
 
     /* Dashboard Plans segmented control — icon-only tabs */
@@ -1647,14 +1698,19 @@
       color: #6D3A9B !important;
       box-shadow: 0 1px 3px rgba(46,34,64,0.1);
     }
-    .dash-plans-tab.is-disabled,
-    .dash-plans-tab:disabled {
+    .dash-plans-tab.is-disabled {
       color: #B0A8B8 !important;
       background: transparent !important;
       box-shadow: none !important;
-      opacity: 0.45;
+      opacity: 0.4;
       cursor: not-allowed;
-      pointer-events: none;
+      /* Keep pointer-events so we can show a toast; handler no-ops the switch */
+    }
+    .dash-plans-tab {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      min-width: 2.5rem;
+      min-height: 2.5rem;
     }
     .dash-plans-tab:not(.is-disabled):not(:disabled):hover {
       color: #6D3A9B;
@@ -2529,7 +2585,7 @@
                 <h3 id="lbl-term-invest" class="text-xl font-bold text-jp-text">Term Investments</h3>
                 <p id="lbl-term-sub" class="text-xs text-jp-muted">Fixed deposits by maturity</p>
               </div>
-              <button id="btn-add-fd" class="px-4 py-2.5 bg-jp-honey hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow">+ Add Term</button>
+              <button id="btn-add-fd" class="px-4 py-2.5 bg-jp-honey text-white text-xs font-bold rounded-xl shadow" style="color:#fff">+ Add Term</button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#FAF7F2] p-4 rounded-2xl border border-jp-border">
               <div>
@@ -4182,7 +4238,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.4.2';
+    const APP_VERSION = 'CatButler-7.4.3';
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -4752,7 +4808,7 @@
         addAccountTitleShort: 'Add Account',
         memberAddAccount: '+ Account / Term',
         memberAddTerm: '+ Term',
-        addPlus: '+ Add'
+        addPlus: '+ Add', addNewRule: '+ New'
       },
       zh: {
         appName: '貓管家', familyLedger: '家庭帳簿',
@@ -5053,7 +5109,7 @@
         addAccountTitleShort: '新增戶口',
         memberAddAccount: '+ 戶口／定期',
         memberAddTerm: '+ 定期',
-        addPlus: '+ 新增'
+        addPlus: '+ 新增', addNewRule: '+ 新增'
       }
     };
     
@@ -6884,13 +6940,13 @@
       const subP = document.getElementById('lbl-active-projects-sub');
       if (!tabT || !tabP) return;
 
-      // Gray out + non-interactive when that type has no active items
+      // Gray out when empty — do NOT use HTML disabled (breaks some Android WebViews)
       tabT.classList.toggle('is-disabled', !hasTrips);
       tabP.classList.toggle('is-disabled', !hasProjects);
       tabT.setAttribute('aria-disabled', hasTrips ? 'false' : 'true');
       tabP.setAttribute('aria-disabled', hasProjects ? 'false' : 'true');
-      tabT.disabled = !hasTrips;
-      tabP.disabled = !hasProjects;
+      tabT.removeAttribute('disabled');
+      tabP.removeAttribute('disabled');
       const zh = state.lang === 'zh';
       const tripsLbl = zh ? '旅程' : 'Trips';
       const projLbl = zh ? '專案' : 'Projects';
@@ -6921,8 +6977,19 @@
       if (!state.ui) state.ui = {};
       const hasTrips = (state.trips || []).some(t => isTripActive(t));
       const hasProjects = (state.projects || []).some(isProjectActive);
-      if (tab === 'trips' && !hasTrips) return;
-      if (tab === 'projects' && !hasProjects) return;
+      if (tab === 'trips' && !hasTrips) {
+        toast(state.lang === 'zh' ? '目前沒有進行中旅程' : 'No active trips', 'info');
+        return;
+      }
+      if (tab === 'projects' && !hasProjects) {
+        toast(state.lang === 'zh' ? '目前沒有進行中專案' : 'No active projects', 'info');
+        return;
+      }
+      if (state.ui.dashPlansTab === tab) {
+        // Still refresh panels (e.g. after data change)
+        updateDashPlansTabs(hasTrips, hasProjects);
+        return;
+      }
       state.ui.dashPlansTab = tab;
       updateDashPlansTabs(hasTrips, hasProjects);
       try { saveState(); } catch (_) {}
@@ -7087,7 +7154,7 @@
       });
     }
 
-        function isTripActive(tr) {
+    function isTripActive(tr) {
       return tr && normalizeTripStatus(tr.status) === 'active';
     }
 
@@ -7934,6 +8001,13 @@ function ensureSystemBackupRule() {
         if (box) {
           box.classList.remove('scale-95');
           box.classList.add('scale-100');
+          // Bottom-sheet open on phone for trip/project detail
+          const isSheet = (id === 'modal-trip-detail' || id === 'modal-project-detail') && !m.classList.contains('cb-pane-mode')
+            && window.matchMedia && window.matchMedia('(max-width: 639px)').matches;
+          if (isSheet) {
+            box.style.transform = 'translateY(0)';
+            box.style.opacity = '1';
+          }
         }
       });
     }
@@ -14095,11 +14169,22 @@ function ensureSystemBackupRule() {
         }});
       };
 
-      // Plans segmented control (Trips | Projects)
-      const _tabTrips = document.getElementById('dash-plans-tab-trips');
-      const _tabProjects = document.getElementById('dash-plans-tab-projects');
-      if (_tabTrips) _tabTrips.onclick = () => setDashPlansTab('trips');
-      if (_tabProjects) _tabProjects.onclick = () => setDashPlansTab('projects');
+      // Plans segmented control (Trips | Projects) — touch-friendly for Android WebView
+      const bindPlansTab = (el, tab) => {
+        if (!el) return;
+        const go = (e) => {
+          try { e.preventDefault(); e.stopPropagation(); } catch (_) {}
+          setDashPlansTab(tab);
+        };
+        el.onclick = go;
+        el.ontouchend = (e) => {
+          // Avoid 300ms delay / missed clicks on some Android browsers
+          try { e.preventDefault(); } catch (_) {}
+          go(e);
+        };
+      };
+      bindPlansTab(document.getElementById('dash-plans-tab-trips'), 'trips');
+      bindPlansTab(document.getElementById('dash-plans-tab-projects'), 'projects');
 
       // Trips
       const _btnDashTrip = document.getElementById('btn-dash-new-trip');
@@ -14413,25 +14498,29 @@ function ensureSystemBackupRule() {
             const bal = Number(card.balance) || 0;
             const due = card.paymentDueDay ? String(card.paymentDueDay) : '';
             const row = document.createElement('div');
-            row.className = 'p-3 bg-[#FAF7F2] rounded-xl border border-jp-border space-y-2';
+            row.className = 'p-3 bg-[#F7F2FA] rounded-xl border border-[#E5D9F2] space-y-2.5';
             const canPay = bal > 0;
             row.innerHTML = `
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <div class="text-sm font-bold text-jp-text truncate">💳 ${escHtml(card.name)}</div>
-                  <div class="text-[11px] text-jp-muted mt-0.5">${escHtml(formatMoney(bal, card.currency || 'HKD'))} · ${escHtml(card.currency || 'HKD')}${due ? ` · ${zh ? '每月' : 'Day'} ${escHtml(due)}` : ` · <span class="text-rose-600">${zh ? '未設到期日' : 'No due day'}</span>`}</div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-sm font-bold text-jp-text truncate">💳 ${escHtml(card.name)}</span>
+                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#f8edf1] text-[#9c526a]">${zh ? '信用卡' : 'Card'}</span>
+                    ${due ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-[#F0EAE4] text-jp-muted">${zh ? '每月' : 'Day'} ${escHtml(due)}</span>` : `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-700">${zh ? '未設到期日' : 'No due day'}</span>`}
+                  </div>
+                  <div class="text-[11px] text-jp-muted mt-1">${escHtml(formatMoney(bal, card.currency || 'HKD'))} · ${escHtml(card.currency || 'HKD')}</div>
                 </div>
-                <div class="flex flex-col gap-1.5 flex-shrink-0">
-                  ${canPay ? `<button type="button" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-jp-terracotta text-white shadow-sm" data-card-pay="${escHtml(card.id)}">${zh ? '繳付卡數' : 'Pay card'}</button>` : ''}
-                  <button type="button" class="px-2.5 py-1 text-[11px] font-semibold border border-jp-border bg-white rounded-lg text-jp-text" data-card-edit-acc="${escHtml(card.id)}">${escHtml(t('edit'))}</button>
+                <div class="flex items-center gap-1.5 flex-shrink-0 flex-wrap justify-end">
+                  ${canPay ? `<button type="button" class="px-2.5 py-1.5 text-[11px] font-bold rounded-xl bg-jp-terracotta text-white shadow-sm" style="color:#fff" data-card-pay="${escHtml(card.id)}">${zh ? '繳付卡數' : 'Pay card'}</button>` : ''}
+                  <button type="button" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-xl border border-jp-border bg-white text-jp-terracotta" data-card-edit-acc="${escHtml(card.id)}">${escHtml(t('edit'))}</button>
                 </div>
               </div>
-              <div class="flex items-center gap-2 flex-wrap">
+              <div class="flex items-center gap-2 flex-wrap pt-0.5 border-t border-[#E5D9F2]/80">
                 <label class="text-[11px] font-bold text-jp-muted whitespace-nowrap">${zh ? '付款到期日' : 'Due day'}</label>
-                <input type="number" inputmode="numeric" min="1" max="31" class="w-16 px-2 py-1.5 text-sm border border-jp-border rounded-lg bg-white text-jp-text" data-card-due-input="${escHtml(card.id)}" value="${escHtml(due)}" placeholder="1–31">
-                <button type="button" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-jp-terracotta text-white" data-card-save-due="${escHtml(card.id)}">${zh ? '儲存' : 'Save'}</button>
-                <button type="button" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-lg border border-rose-200 text-rose-700 bg-rose-50" data-card-clear-due="${escHtml(card.id)}">${zh ? '清除' : 'Clear'}</button>
-                <button type="button" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-lg border border-jp-border bg-white text-jp-terracotta" data-card-make-rule="${escHtml(card.id)}">${zh ? '轉為循環轉帳' : 'Make transfer rule'}</button>
+                <input type="number" inputmode="numeric" min="1" max="31" class="w-16 px-2 py-1.5 text-sm border border-jp-border rounded-xl bg-white text-jp-text" data-card-due-input="${escHtml(card.id)}" value="${escHtml(due)}" placeholder="1–31">
+                <button type="button" class="px-2.5 py-1.5 text-[11px] font-bold rounded-xl bg-jp-terracotta text-white" style="color:#fff" data-card-save-due="${escHtml(card.id)}">${zh ? '儲存' : 'Save'}</button>
+                <button type="button" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-xl border border-rose-200 text-rose-700 bg-rose-50" data-card-clear-due="${escHtml(card.id)}">${zh ? '清除' : 'Clear'}</button>
+                <button type="button" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-xl border border-jp-border bg-white text-jp-terracotta" data-card-make-rule="${escHtml(card.id)}">${zh ? '轉為循環轉帳' : 'Make transfer rule'}</button>
               </div>`;
             cardSec.appendChild(row);
           });
@@ -14598,7 +14687,7 @@ function ensureSystemBackupRule() {
               ? (zh ? '提醒' : 'Reminder')
               : formatMoney(r.amount, accCur);
             const row = document.createElement('div');
-            row.className = 'flex justify-between items-center gap-2 p-3 bg-[#FAF7F2] rounded-xl border border-jp-border ' + (paused || ended ? 'opacity-65' : '');
+            row.className = 'flex justify-between items-center gap-2 p-3 bg-[#F7F2FA] rounded-xl border border-[#E5D9F2] ' + (paused || ended ? 'opacity-65' : '');
             row.innerHTML = `
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -15743,6 +15832,10 @@ function ensureSystemBackupRule() {
         'fdd-status-label': 'statusLabel',
         'modal-members-list-title': 'familyMembers',
         'btn-add-member': 'addPlus',
+        'btn-add-category': 'addPlus',
+        'btn-fx-add': 'addPlus',
+        'btn-add-rule': 'addNewRule',
+        'btn-add-fd': 'addTerm',
         'lbl-members-link-hint': 'familyMembers',
         'cat-title': 'category',
         'modal-categories-title': 'categoriesBudgets',

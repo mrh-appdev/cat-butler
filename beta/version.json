@@ -1,1 +1,1 @@
-{"version":"CatButler-7.4.2","notes":"v7.4.2: Dashboard plans tabs icon-only; add trip/project stay on same row.","notesZh":"v7.4.2：總覽旅程／專案分頁改為僅圖示；新增按鈕維持同一列。"}
+{"version":"CatButler-7.4.3","notes":"v7.4.3: Android plans tabs (no disabled attr, touch handlers); button contrast; M3 bottom sheet trip/project; rules UI unify; zh + Add labels.","notesZh":"v7.4.3：Android 旅程／專案分頁修復；按鈕對比；旅程／專案底部滑入；規則介面統一；中文新增標籤。"}
