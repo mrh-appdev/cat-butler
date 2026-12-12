@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.4.8">
+  <meta name="cb-build" content="7.4.9">
   <!-- Material Symbols (Outlined) for M3 iconography — falls back gracefully offline -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"></noscript>
@@ -2444,11 +2444,11 @@
                 <div class="dash-plans-seg inline-flex p-0.5 rounded-full bg-[#F0EAE4] border border-jp-border/70 flex-shrink-0" role="tablist" aria-label="Plans">
                   <button type="button" id="dash-plans-tab-trips" role="tab" aria-selected="true" class="dash-plans-tab is-on" title="Trips" aria-label="Trips">
                     <span class="dash-plans-tab-icon" aria-hidden="true">✈️</span>
-                    <span class="dash-plans-tab-text" id="lbl-active-trips-text">Trips</span>
+                    <span class="dash-plans-tab-text" id="lbl-active-trips-text">Active Trips</span>
                   </button>
                   <button type="button" id="dash-plans-tab-projects" role="tab" aria-selected="false" class="dash-plans-tab" title="Projects" aria-label="Projects">
                     <span class="dash-plans-tab-icon" aria-hidden="true">📁</span>
-                    <span class="dash-plans-tab-text" id="lbl-active-projects-text">Projects</span>
+                    <span class="dash-plans-tab-text" id="lbl-active-projects-text">Active Projects</span>
                   </button>
                 </div>
                 <div class="relative flex-shrink-0 z-20" id="dash-plans-add-wrap">
@@ -4372,7 +4372,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.4.8';
+    const APP_VERSION = 'CatButler-7.4.9';
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -4954,7 +4954,7 @@
         noExpenses: '本月尚無支出。', noBudgets: '尚未設定預算。', noRecent: '暫無最近活動。', noTrips: '沒有進行中的旅程。',
         members: '家庭成員', categoriesBudgets: '類別與預算', fxRates: '匯率（相對 1 港元）',
 
-        projects: '專案', activeProjects: '進行中的專案', addProject: '新增專案', editProject: '編輯專案', viewProject: '檢視專案',
+        projects: '專案', activeProjects: '進行中專案', addProject: '新增專案', editProject: '編輯專案', viewProject: '檢視專案',
         manageProjects: '管理專案', projectsSub: '支出預算與儲蓄計劃，追蹤目標',
         projectBasics: '1. 基本資料', projectBasicsSub: '封面、名稱與開始日期',
         projectBudgetStep: '2. 預算', projectBudgetStepSub: '這個專案預算多少？',
@@ -5416,6 +5416,14 @@
 
     // Pending card settlement task key: when user completes a transfer to the card from Due Tasks, dismiss this key.
     let pendingCardSettleKey = null;
+    let _saveStateTimer = null;
+    function scheduleSaveState(delayMs) {
+      try { if (_saveStateTimer) clearTimeout(_saveStateTimer); } catch (_) {}
+      _saveStateTimer = setTimeout(() => {
+        _saveStateTimer = null;
+        try { saveState(); } catch (e) { console.error(e); }
+      }, delayMs == null ? 120 : delayMs);
+    }
 
     let state = {
       version: APP_VERSION,
@@ -7082,8 +7090,14 @@
       tabT.removeAttribute('disabled');
       tabP.removeAttribute('disabled');
       const zh = state.lang === 'zh';
-      const tripsLbl = zh ? '旅程' : 'Trips';
-      const projLbl = zh ? '專案' : 'Projects';
+      // Before first user tab click: "Active Trips/Projects"; after: short "Trips/Projects"
+      const short = !!(state.ui && state.ui.dashPlansShortLabels);
+      const tripsLbl = short
+        ? (zh ? '旅程' : 'Trips')
+        : (t('activeTrips') || (zh ? '進行中旅程' : 'Active Trips'));
+      const projLbl = short
+        ? (t('projects') || (zh ? '專案' : 'Projects'))
+        : (t('activeProjects') || (zh ? '進行中專案' : 'Active Projects'));
       tabT.setAttribute('aria-label', tripsLbl);
       tabT.title = tripsLbl;
       tabP.setAttribute('aria-label', projLbl);
@@ -7113,8 +7127,8 @@
 
     function setDashPlansTab(tab) {
       if (!state.ui) state.ui = {};
-      const hasTrips = (state.trips || []).some(t => isTripActive(t));
-      const hasProjects = (state.projects || []).some(isProjectActive);
+      const hasTrips = (state.trips || []).some(t => typeof isTripActive === 'function' ? isTripActive(t) : (t && t.status === 'active'));
+      const hasProjects = (state.projects || []).some(p => typeof isProjectActive === 'function' ? isProjectActive(p) : (p && p.status === 'active'));
       if (tab === 'trips' && !hasTrips) {
         toast(state.lang === 'zh' ? '目前沒有進行中旅程' : 'No active trips', 'info');
         return;
@@ -7123,14 +7137,16 @@
         toast(state.lang === 'zh' ? '目前沒有進行中專案' : 'No active projects', 'info');
         return;
       }
+      // User interaction → switch to short tab labels (Trips / Projects)
+      state.ui.dashPlansShortLabels = true;
       if (state.ui.dashPlansTab === tab) {
-        // Still refresh panels (e.g. after data change)
         updateDashPlansTabs(hasTrips, hasProjects);
         return;
       }
       state.ui.dashPlansTab = tab;
       updateDashPlansTabs(hasTrips, hasProjects);
-      try { saveState(); } catch (_) {}
+      // Persist tab preference without blocking UI
+      try { if (typeof scheduleSaveState === 'function') scheduleSaveState(); else saveState(); } catch (_) { try { saveState(); } catch (__) {} }
     }
 
     /** Compact attention chips: over-budget, active trips/projects near limit */
@@ -14476,11 +14492,14 @@ function ensureSystemBackupRule() {
           if (_plansAddMenu.classList.contains('is-open')) closePlansAddMenu();
           else openPlansAddMenu();
         };
-        document.addEventListener('click', (e) => {
-          const wrap = document.getElementById('dash-plans-add-wrap');
-          if (!wrap || wrap.contains(e.target)) return;
-          closePlansAddMenu();
-        });
+        if (!window.__cbPlansFabDocBound) {
+          window.__cbPlansFabDocBound = true;
+          document.addEventListener('click', (e) => {
+            const wrap = document.getElementById('dash-plans-add-wrap');
+            if (!wrap || wrap.contains(e.target)) return;
+            closePlansAddMenu();
+          });
+        }
       }
       const _btnDashTrip = document.getElementById('btn-dash-new-trip');
       if (_btnDashTrip) _btnDashTrip.onclick = () => { closePlansAddMenu(); openTrip(null); };
@@ -15646,7 +15665,7 @@ function ensureSystemBackupRule() {
       Lset('lbl-recent', 'recent');
       Lset('lbl-category-budgets', 'categoryBudgets');
       Lset('btn-dash-manage-budgets', 'manageArrow');
-      Lset('lbl-active-projects-text', 'activeProjects');
+      /* plans tab labels via updateDashPlansTabs */
       document.querySelectorAll('.btn-period').forEach(b => {
         const p = b.dataset.period;
         if (p === 'day') b.textContent = t('dayPeriod');
@@ -15723,8 +15742,7 @@ function ensureSystemBackupRule() {
           else el.textContent = t(key);
         } else el.textContent = t(key);
       };
-      T('lbl-active-trips-text', 'activeTrips');
-      T('lbl-active-projects-text', 'activeProjects');
+      /* plans tab labels via updateDashPlansTabs */
       T('lbl-active-trips-sub', 'tripsSub');
       T('lbl-active-projects-sub', 'projectsSub');
       T('lbl-dash-trips-empty', 'noTrips');
@@ -15797,6 +15815,7 @@ function ensureSystemBackupRule() {
       if (bootSub) bootSub.textContent = t('loadingLbl') || 'Loading…';
       // Living toggle labels are handled by syncDashIncludePlansButton
       try { if (typeof syncDashIncludePlansButton === 'function') syncDashIncludePlansButton(); } catch (_) {}
+      try { if (typeof updateDashPlansTabs === 'function') updateDashPlansTabs(); } catch (_) {}
 
       // Records filter type tags
       document.querySelectorAll('.rec-type-tag').forEach(b => {
@@ -15818,10 +15837,10 @@ function ensureSystemBackupRule() {
       if (dayToday) dayToday.textContent = state.lang === 'zh' ? '今日' : 'Today';
 
 
-      Lset('lbl-active-trips-text', 'activeTrips');
+      /* plans tab labels via updateDashPlansTabs */
       Lset('lbl-projects', 'projects');
       Lset('lbl-projects-sub', 'projectsSub');
-      Lset('lbl-active-trips-text', 'activeTrips');
+      /* plans tab labels via updateDashPlansTabs */
       Lset('lbl-active-trips-sub', 'tripsSub');
       Lset('lbl-liquid-assets', 'liquidAssets');
       Lset('lbl-liquid-sub', 'liquidSub');
@@ -15876,7 +15895,7 @@ function ensureSystemBackupRule() {
       setTripLbl('trip-success-msg', 'tripReadyMsg');
       setTripLbl('lbl-trip-cover-pick', 'tripUploadCover');
       setTripLbl('lbl-trip-cover-hint', 'tripCoverHint');
-      setTripLbl('lbl-active-trips-text', 'activeTrips');
+      /* plans tab labels via updateDashPlansTabs */
       setTripLbl('lbl-trip-settle', 'tripSettlement');
       setTripLbl('lbl-trip-suggest', 'tripSuggested');
       setTripLbl('lbl-trip-txs', 'tripTxs');
