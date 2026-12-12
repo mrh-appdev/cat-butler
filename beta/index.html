@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.5.11">
+  <meta name="cb-build" content="7.5.12">
   <!-- Material Symbols (Outlined) for M3 iconography — falls back gracefully offline -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"></noscript>
@@ -2803,7 +2803,12 @@
           <div id="dash-metrics-row" class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
             <div class="cb-card p-5 rounded-2xl border border-[#F5B718]/35 shadow-sm flex flex-col col-span-2 md:col-span-1">
               <div class="flex justify-between items-start mb-1">
-                <div id="lbl-dash-surplus" class="text-xs font-bold uppercase tracking-wider text-jp-sage">Net Surplus</div>
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-6 h-6 rounded-lg bg-[#E8F0EA] text-jp-sage flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M7 8h7a3 3 0 010 6H9a3 3 0 000 6h8"/></svg>
+                  </span>
+                  <div id="lbl-dash-surplus" class="text-xs font-bold uppercase tracking-wider text-jp-sage">Net Surplus</div>
+                </div>
                 <span id="savings-rate" class="px-2 py-0.5 rounded-full bg-[#E8F0EA] text-[#5A8A62] text-[10px] font-bold">0%</span>
               </div>
               <div id="dash-surplus-cur" class="text-[11px] font-bold text-jp-muted leading-none">HKD</div>
@@ -2816,13 +2821,23 @@
               </div>
             </div>
             <div class="cb-card p-4 sm:p-5 rounded-2xl min-w-0">
-              <div id="lbl-dash-income" class="text-[11px] font-bold uppercase tracking-wider text-jp-sage mb-1">Total Income</div>
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="w-6 h-6 rounded-lg bg-[#E8F0EA] text-jp-sage flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M8 7l4-4 4 4M5 21h14"/></svg>
+                </span>
+                <div id="lbl-dash-income" class="text-[11px] font-bold uppercase tracking-wider text-jp-sage">Total Income</div>
+              </div>
               <div id="dash-income-cur" class="text-[11px] font-bold text-jp-muted leading-none">HKD</div>
               <div id="dash-income" class="text-xl sm:text-2xl font-extrabold text-jp-sage tracking-tight mt-0.5">0.00</div>
               <div id="mom-income" class="text-[11px] font-semibold text-jp-muted mt-1">--</div>
             </div>
             <div class="cb-card p-4 sm:p-5 rounded-2xl min-w-0">
-              <div id="lbl-dash-expense" class="text-[11px] font-bold uppercase tracking-wider text-rose-600 mb-1">Total Expenses</div>
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21V9M8 13l4 4 4-4M5 3h14"/></svg>
+                </span>
+                <div id="lbl-dash-expense" class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Total Expenses</div>
+              </div>
               <div id="dash-expense-cur" class="text-[11px] font-bold text-jp-muted leading-none">HKD</div>
               <div id="dash-expense" class="text-xl sm:text-2xl font-extrabold text-rose-600 tracking-tight mt-0.5">0.00</div>
               <div id="mom-expense" class="text-[11px] font-semibold text-jp-muted mt-1">--</div>
@@ -2850,6 +2865,16 @@
               <div id="dash-terms" class="text-xl sm:text-2xl font-extrabold text-amber-800 tracking-tight mt-0.5">0.00</div>
               <div id="mom-terms" class="text-[11px] font-semibold text-jp-muted mt-1">--</div>
             </button>
+          </div>
+          <!-- Dashboard quick shortcuts -->
+          <div id="dash-shortcuts-rail" class="settings-jump-rail -mt-1" role="navigation" aria-label="Dashboard shortcuts">
+            <button type="button" class="settings-jump-chip is-on" data-dash-jump="records" id="dj-records">Records</button>
+            <button type="button" class="settings-jump-chip" data-dash-jump="assets" id="dj-assets">Assets</button>
+            <button type="button" class="settings-jump-chip" data-dash-jump="trips" id="dj-trips">Trips</button>
+            <button type="button" class="settings-jump-chip" data-dash-jump="projects" id="dj-projects">Projects</button>
+            <button type="button" class="settings-jump-chip" data-dash-jump="tasks" id="dj-tasks">Tasks</button>
+            <button type="button" class="settings-jump-chip" data-dash-jump="rules" id="dj-rules">Rules</button>
+            <button type="button" class="settings-jump-chip" data-dash-jump="settings" id="dj-settings">Settings</button>
           </div>
           <p id="dash-living-note" class="text-[11px] text-jp-muted px-1 -mt-2 leading-snug"></p>
 
@@ -3118,13 +3143,23 @@
           <div class="cb-card p-5 rounded-2xl space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 id="section-liquid-assets" class="text-xl font-bold text-jp-text"><span id="lbl-liquid-assets">Liquid Assets & Cards</span></h3>
+                <h3 id="section-liquid-assets" class="text-xl font-bold text-jp-text flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c4 5 7 8.5 7 12a7 7 0 11-14 0c0-3.5 3-7 7-12z"/></svg>
+                  </span>
+                  <span id="lbl-liquid-assets">Liquid Assets & Cards</span>
+                </h3>
                 <p id="lbl-liquid-sub" class="text-xs text-jp-muted">Banks, wallets/floats, and credit cards</p>
               </div>
               <button id="btn-add-account" class="btn-modal-primary">+ Add Account / Card</button>
             </div>
             <div class="bg-[#FAF7F2] p-4 rounded-2xl border border-jp-border">
-              <span id="lbl-assets-net" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted">Net Liquid</span>
+              <div class="flex items-center gap-1.5">
+                <span class="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c4 5 7 8.5 7 12a7 7 0 11-14 0c0-3.5 3-7 7-12z"/></svg>
+                </span>
+                <span id="lbl-assets-net" class="text-[10px] font-bold uppercase tracking-wider text-sky-700">Net Liquid</span>
+              </div>
               <div id="assets-net-total" class="text-xl font-extrabold text-jp-text mt-0.5">$0</div>
             </div>
             <div id="section-banks" class="scroll-mt-16">
@@ -3146,7 +3181,12 @@
           <div id="section-terms" class="cb-card p-5 rounded-2xl space-y-4 scroll-mt-16">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 id="section-term-investments" class="text-xl font-bold text-jp-text"><span id="lbl-term-invest">Term Investments</span></h3>
+                <h3 id="section-term-investments" class="text-xl font-bold text-jp-text flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M5 10V7a2 2 0 012-2h10a2 2 0 012 2v3M5 10v7a2 2 0 002 2h10a2 2 0 002-2v-7M9 14h6"/></svg>
+                  </span>
+                  <span id="lbl-term-invest">Term Investments</span>
+                </h3>
                 <p id="lbl-term-sub" class="text-xs text-jp-muted">Fixed deposits by maturity</p>
               </div>
               <button id="btn-add-fd" class="px-4 py-2.5 bg-jp-honey text-white text-xs font-bold rounded-xl shadow" style="color:#fff">+ Add Term</button>
@@ -4427,9 +4467,9 @@
             <span id="tasks-hub-month" class="text-[13px] font-bold text-jp-text truncate">—</span>
             <svg class="w-4 h-4 text-jp-terracotta flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
           </div>
-          <button type="button" id="btn-tasks-rules" class="h-10 px-3 rounded-full bg-white border border-jp-border text-jp-terracotta flex items-center justify-center gap-1 shadow-sm flex-shrink-0" title="Rules" aria-label="Manage rules">
-            <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h14"/></svg>
-            <span id="lbl-tasks-rules-btn" class="text-[11px] font-bold hidden xs:inline sm:inline">Rules</span>
+          <button type="button" id="btn-tasks-rules" class="h-10 px-3 rounded-full bg-white border border-jp-border text-jp-terracotta flex items-center justify-center gap-1.5 shadow-sm flex-shrink-0" title="Rules" aria-label="Manage rules">
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h14"/><path stroke-linecap="round" d="M16 12h.01M18 18h.01"/></svg>
+            <span id="lbl-tasks-rules-btn" class="text-[11px] font-bold whitespace-nowrap">管理規則</span>
           </button>
         </div>
         <h3 id="tasks-title" class="text-[1.6rem] font-extrabold text-jp-text tracking-tight leading-tight px-0.5">Notification hub</h3>
@@ -4865,7 +4905,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.5.11'
+    const APP_VERSION = 'CatButler-7.5.12'
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -9805,7 +9845,7 @@ function ensureSystemBackupRule() {
       const titleEl = document.getElementById('tasks-title');
       if (titleEl) titleEl.textContent = t('notifHubTitle') || (zh ? '通知中心' : 'Notification hub');
       const rulesLbl = document.getElementById('lbl-tasks-rules-btn');
-      if (rulesLbl) rulesLbl.textContent = zh ? '管理規則' : 'Rules';
+      if (rulesLbl) rulesLbl.textContent = zh ? '管理規則' : 'Manage rules';
 
       const countEl = document.getElementById('tasks-count');
       if (countEl) {
@@ -10565,6 +10605,69 @@ function ensureSystemBackupRule() {
       return { text: (zh ? '↓ ' : '↓ ') + rounded + '%', cls: 'text-rose-600' };
     }
 
+
+    function wireDashShortcuts() {
+      const rail = document.getElementById('dash-shortcuts-rail');
+      if (!rail || rail.__cbBound) return;
+      rail.__cbBound = true;
+      const setOn = (key) => {
+        rail.querySelectorAll('[data-dash-jump]').forEach(b => {
+          b.classList.toggle('is-on', b.getAttribute('data-dash-jump') === key);
+        });
+      };
+      rail.querySelectorAll('[data-dash-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-dash-jump');
+          setOn(key);
+          try {
+            if (key === 'records') {
+              if (typeof switchPage === 'function') switchPage('records');
+            } else if (key === 'assets') {
+              if (typeof switchPage === 'function') switchPage('assets');
+            } else if (key === 'settings') {
+              if (typeof switchPage === 'function') switchPage('settings');
+            } else if (key === 'tasks') {
+              if (typeof openTasks === 'function') openTasks();
+            } else if (key === 'rules') {
+              if (typeof openRulesListModal === 'function') openRulesListModal();
+            } else if (key === 'trips') {
+              if (typeof switchPage === 'function') switchPage('dashboard');
+              setTimeout(() => {
+                const el = document.getElementById('dash-plans-row') || document.getElementById('btn-dash-add-trip');
+                if (el) try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+                const tab = document.getElementById('dash-plans-tab-trips');
+                if (tab) tab.click();
+              }, 200);
+            } else if (key === 'projects') {
+              if (typeof switchPage === 'function') switchPage('dashboard');
+              setTimeout(() => {
+                const el = document.getElementById('dash-plans-row');
+                if (el) try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+                const tab = document.getElementById('dash-plans-tab-projects');
+                if (tab) tab.click();
+              }, 200);
+            }
+          } catch (e) { console.warn('dash jump', e); }
+        });
+      });
+    }
+    function applyDashShortcutsI18n() {
+      const zh = state.lang === 'zh';
+      const map = {
+        'dj-records': zh ? '記錄' : 'Records',
+        'dj-assets': zh ? '資產' : 'Assets',
+        'dj-trips': zh ? '旅程' : 'Trips',
+        'dj-projects': zh ? '專案' : 'Projects',
+        'dj-tasks': zh ? '待辦' : 'Tasks',
+        'dj-rules': zh ? '規則' : 'Rules',
+        'dj-settings': zh ? '設定' : 'Settings'
+      };
+      Object.keys(map).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = map[id];
+      });
+    }
+
     function jumpToAssetsSection(sectionId) {
       try {
         if (typeof switchPage === 'function') switchPage('assets');
@@ -10693,6 +10796,7 @@ function ensureSystemBackupRule() {
 
     function renderDashboard() {
       if (!document.getElementById('page-dashboard')) return;
+      try { wireDashShortcuts(); applyDashShortcutsI18n(); } catch (_) {}
       const member = state.ui.dashMember || 'ALL';
       try { renderDashMemberChips(); } catch (_) {}
       try { updateDashMonthLabel(); } catch (_) {}
@@ -17124,6 +17228,7 @@ function ensureSystemBackupRule() {
       try { if (typeof syncDashIncludePlansButton === 'function') syncDashIncludePlansButton(); } catch (_) {}
       try { if (typeof updateDashPlansTabs === 'function') updateDashPlansTabs(); } catch (_) {}
       try { if (typeof applySettingsJumpI18n === 'function') applySettingsJumpI18n(); } catch (_) {}
+      try { if (typeof applyDashShortcutsI18n === 'function') applyDashShortcutsI18n(); } catch (_) {}
       try {
         const dl = document.getElementById('lbl-dash-liquid');
         if (dl) dl.textContent = t('dashLiquid') || (state.lang === 'zh' ? '流動資產' : 'Liquid assets');
