@@ -1,6 +1,6 @@
 /* CatButler service worker — offline shell, Cache API only */
 /* Bump CACHE_NAME on every release so activate drops stale shells. */
-const CACHE_NAME = 'catbutler-v7.5.3';
+const CACHE_NAME = 'catbutler-v7.5.10';
 const APP_SHELL = [
   './',
   './index.html',
@@ -61,28 +61,37 @@ self.addEventListener('message', (event) => {
   }
 });
 
-/** Network-first HTML so deploys land quickly; cache as offline fallback. */
-function networkFirstHtml(req, cacheKey) {
-  return fetch(req, { cache: 'no-store' })
-    .then(async (res) => {
+/**
+ * Cache-first HTML for fast installed startup.
+ * Background revalidate keeps the cache warm; actual version bumps are driven by
+ * the page's version.json check + hard refresh (_cb bypass).
+ */
+function cacheFirstHtml(req, cacheKey) {
+  const key = cacheKey || './index.html';
+  return caches.open(CACHE_NAME).then(async (cache) => {
+    const cached = await cache.match(key) || await cache.match(req);
+    if (cached) {
+      // Revalidate in background (do not block first paint)
+      fetch(req, { cache: 'no-store' })
+        .then((res) => {
+          if (res && res.ok) cache.put(key, res.clone()).catch(() => {});
+        })
+        .catch(() => {});
+      return cached;
+    }
+    try {
+      const res = await fetch(req, { cache: 'no-store' });
       if (res && res.ok) {
-        try {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(cacheKey || req, res.clone());
-        } catch (_) {}
-        return res;
+        try { await cache.put(key, res.clone()); } catch (_) {}
       }
-      const cached = await caches.match(cacheKey || req);
-      return cached || res;
-    })
-    .catch(async () => {
-      const cached = await caches.match(cacheKey || './index.html');
-      if (cached) return cached;
+      return res;
+    } catch (_) {
       return new Response(
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CatButler</title></head><body style="font-family:system-ui,sans-serif;padding:2rem;text-align:center;background:#FAF7F2;color:#2E2240"><h1>CatButler</h1><p>Offline — open once online to cache the app.</p></body></html>',
         { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
       );
-    });
+    }
+  });
 }
 
 /** Stale-while-revalidate for static assets. */
@@ -116,12 +125,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Bypass SW entirely for cache-buster queries (update reload)
+  // Bypass SW entirely for cache-buster queries (forced update reload)
   if (url.searchParams.has('_cb') || url.searchParams.has('v')) return;
 
   if (url.origin !== self.location.origin) return;
 
-  // Never serve stale version metadata from Cache API
+  // Always network for version metadata (tiny, drives update decisions)
   if (url.pathname.endsWith('/version.json') || url.pathname.endsWith('version.json')) {
     event.respondWith(
       fetch(req, { cache: 'no-store' })
@@ -142,7 +151,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // HTML / navigation: network-first
+  // HTML / navigation: cache-first (fast open); updates via version.json + _cb reload
   if (
     req.mode === 'navigate' ||
     url.pathname.endsWith('.html') ||
@@ -150,7 +159,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname === '/' ||
     /\/index\.html$/i.test(url.pathname)
   ) {
-    event.respondWith(networkFirstHtml(req, './index.html'));
+    event.respondWith(cacheFirstHtml(req, './index.html'));
     return;
   }
 

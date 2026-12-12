@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.5.3">
+  <meta name="cb-build" content="7.5.10">
   <!-- Material Symbols (Outlined) for M3 iconography — falls back gracefully offline -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"></noscript>
@@ -1200,7 +1200,45 @@
       background: rgba(109,58,155,0.16) !important;
       color: #6D3A9B !important;
     }
-    #desktop-floating-nav .dock-label { font-size: 9px; max-width: 3.2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Tablet/PC dock: labels must stay smaller than icons (override M3 label-large) */
+    #desktop-floating-nav .nav-link,
+    #desktop-floating-nav .dock-btn,
+    #desktop-floating-nav [data-nav] {
+      font-size: 0.625rem !important; /* 10px base; label overrides below */
+      line-height: 1.1 !important;
+      font-weight: 600 !important;
+    }
+    #desktop-floating-nav .dock-label,
+    #desktop-floating-nav .nav-label {
+      font-size: 0.625rem !important; /* 10px */
+      font-weight: 600 !important;
+      line-height: 1.05 !important;
+      letter-spacing: 0 !important;
+      max-width: 3.25rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 0.1rem;
+    }
+    #desktop-floating-nav .dock-btn svg,
+    #desktop-floating-nav .nav-link svg {
+      width: 1.35rem !important;  /* ~22px — clearly larger than label */
+      height: 1.35rem !important;
+      margin-bottom: 0.1rem !important;
+      flex-shrink: 0;
+    }
+    @media (min-width: 768px) {
+      #desktop-floating-nav .dock-label,
+      #desktop-floating-nav .nav-label {
+        font-size: 0.5625rem !important; /* 9px on tablet/PC */
+      }
+    }
+    @media (min-width: 1024px) {
+      #desktop-floating-nav .dock-label,
+      #desktop-floating-nav .nav-label {
+        font-size: 0.5rem !important; /* 8px on larger PC */
+      }
+    }
 
     /* sheet-modal-header styles defined above */
 
@@ -1801,6 +1839,155 @@
       transform: translateX(1.15rem);
     }
 
+
+    #modal-install-guide .sheet-modal-footer button {
+      min-height: 2.5rem;
+      font-weight: 700 !important;
+    }
+    #btn-install-guide-gotit {
+      background: #FFFFFF !important;
+      color: #2E2240 !important;
+      -webkit-text-fill-color: #2E2240 !important;
+      border: 1px solid #E8E1D5 !important;
+    }
+    #btn-install-guide-native {
+      background: #6D3A9B !important;
+      color: #FFFFFF !important;
+      -webkit-text-fill-color: #FFFFFF !important;
+      border: none !important;
+    }
+
+
+    /* Saving plan contribution mini calendar */
+    .project-save-cal {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.35rem;
+      text-align: center;
+    }
+    .project-save-cal .cal-dow {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: #7A7082;
+      padding: 0.15rem 0;
+    }
+    .project-save-cal .cal-day {
+      aspect-ratio: 1;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #5A5260;
+      background: #F3F0EC;
+      border: none;
+      min-height: 1.85rem;
+    }
+    .project-save-cal .cal-day.is-muted {
+      opacity: 0.35;
+      background: transparent;
+      color: #B0A8B0;
+    }
+    .project-save-cal .cal-day.has-c0 { background: #E8E1D5; color: #5A5260; }
+    .project-save-cal .cal-day.has-c1 { background: #c5d4a8; color: #2E2240; }
+    .project-save-cal .cal-day.has-c2 { background: #9B7BB8; color: #fff; }
+    .project-save-cal .cal-day.has-c3 { background: #6D3A9B; color: #fff; }
+    .project-save-cal .cal-day.has-c4 { background: #2E2240; color: #fff; }
+    .project-save-cal .cal-day.is-today {
+      box-shadow: 0 0 0 2px #E5D9F2;
+    }
+
+
+    /* Notification hub — week strip & schedule cards */
+    .tasks-week-strip {
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tasks-week-chip {
+      flex: 0 0 auto;
+      width: 2.65rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      padding: 0.35rem 0.15rem 0.45rem;
+      border-radius: 1rem;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tasks-week-chip .tw-dow {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: #9A91A0;
+      letter-spacing: 0.02em;
+    }
+    .tasks-week-chip .tw-day {
+      width: 2.15rem;
+      height: 2.15rem;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #5A5260;
+      background: #F0EAE4;
+      position: relative;
+    }
+    .tasks-week-chip .tw-dot {
+      width: 0.3rem;
+      height: 0.3rem;
+      border-radius: 9999px;
+      background: #6D3A9B;
+      margin-top: -0.05rem;
+      opacity: 0;
+    }
+    .tasks-week-chip.has-tasks .tw-dot { opacity: 1; }
+    .tasks-week-chip.is-on .tw-dow { color: #6D3A9B; }
+    .tasks-week-chip.is-on .tw-day {
+      background: #6D3A9B;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(109,58,155,0.28);
+    }
+    .tasks-week-chip.is-overdue .tw-day {
+      background: #f5d0d8;
+      color: #9f1239;
+    }
+    .tasks-week-chip.is-overdue.is-on .tw-day {
+      background: #e11d48;
+      color: #fff;
+    }
+    .tasks-week-chip.is-overdue .tw-dot { background: #e11d48; }
+    .task-hub-card {
+      border-radius: 1.15rem;
+      border: 1px solid transparent;
+      padding: 0.9rem 1rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+    }
+    .task-hub-card.tone-overdue { background: #fdf2f4; border-color: #f0c4ce; }
+    .task-hub-card.tone-today { background: #F3EAF8; border-color: #E5D9F2; }
+    .task-hub-card.tone-soon { background: #FAF7F2; border-color: #E8E1D5; }
+    .task-hub-card.tone-income { background: #eef4f0; border-color: #cfe0d3; }
+    .task-hub-icon {
+      width: 2.35rem;
+      height: 2.35rem;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .task-hub-card.tone-overdue .task-hub-icon { background: #fda4af; color: #9f1239; }
+    .task-hub-card.tone-today .task-hub-icon { background: #6D3A9B; color: #fff; }
+    .task-hub-card.tone-soon .task-hub-icon { background: #E5D9F2; color: #6D3A9B; }
+    .task-hub-card.tone-income .task-hub-icon { background: #5A8A62; color: #fff; }
+
     /* High-contrast solid buttons (readable on all devices) — last-wins overrides */
     .btn-modal-primary,
     button.bg-jp-terracotta,
@@ -2181,6 +2368,14 @@
       color: var(--md-sys-color-on-secondary-container) !important;
       background: var(--md-sys-color-secondary-container) !important;
     }
+    /* Desktop/tablet floating dock — do not use M3 label-large (too big vs icons) */
+    #desktop-floating-nav .nav-link,
+    #desktop-floating-nav [data-nav],
+    #desktop-floating-nav .dock-btn {
+      font-size: 0.625rem !important;
+      border-radius: 0.75rem !important;
+    }
+
     /* Bottom nav / dock */
     .dock, #bottom-nav, nav.fixed {
       background: color-mix(in srgb, var(--md-sys-color-surface-container) 92%, transparent) !important;
@@ -2575,28 +2770,45 @@
               <div id="dash-expense" class="text-xl sm:text-2xl font-extrabold text-rose-600 tracking-tight mt-0.5">0.00</div>
               <div id="mom-expense" class="text-[11px] font-semibold text-jp-muted mt-1">--</div>
             </div>
+            <!-- Liquid assets + term investments (jump to Assets) -->
+            <button type="button" id="btn-dash-liquid" class="cb-card p-4 sm:p-5 rounded-2xl min-w-0 text-left border border-sky-100/80 hover:border-sky-300 hover:shadow-md transition active:scale-[0.99] col-span-1">
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c4 5 7 8.5 7 12a7 7 0 11-14 0c0-3.5 3-7 7-12z"/></svg>
+                </span>
+                <div id="lbl-dash-liquid" class="text-[11px] font-bold uppercase tracking-wider text-sky-700">Liquid assets</div>
+              </div>
+              <div id="dash-liquid-cur" class="text-[11px] font-bold text-jp-muted leading-none">HKD</div>
+              <div id="dash-liquid" class="text-xl sm:text-2xl font-extrabold text-sky-700 tracking-tight mt-0.5">0.00</div>
+              <div id="mom-liquid" class="text-[11px] font-semibold text-jp-muted mt-1">--</div>
+            </button>
+            <button type="button" id="btn-dash-terms" class="cb-card p-4 sm:p-5 rounded-2xl min-w-0 text-left border border-amber-100/90 hover:border-amber-300 hover:shadow-md transition active:scale-[0.99] col-span-1">
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M5 10V7a2 2 0 012-2h10a2 2 0 012 2v3M5 10v7a2 2 0 002 2h10a2 2 0 002-2v-7M9 14h6"/></svg>
+                </span>
+                <div id="lbl-dash-terms" class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Term investments</div>
+              </div>
+              <div id="dash-terms-cur" class="text-[11px] font-bold text-jp-muted leading-none">HKD</div>
+              <div id="dash-terms" class="text-xl sm:text-2xl font-extrabold text-amber-800 tracking-tight mt-0.5">0.00</div>
+              <div id="mom-terms" class="text-[11px] font-semibold text-jp-muted mt-1">--</div>
+            </button>
           </div>
           <p id="dash-living-note" class="text-[11px] text-jp-muted px-1 -mt-2 leading-snug"></p>
 
           <!-- 3. Attention chips (over-budget, active plans, etc.) -->
           <div id="dash-attention" class="hidden flex flex-wrap gap-2 px-0.5"></div>
 
-          <!-- 4. Active Plans: segmented Trips | Projects + shared magazine rail (presentation only) -->
+          <!-- 4. Active plans: title + pills + rail + footer (presentation only) -->
           <div id="dash-plans-row" class="hidden">
-            <div class="cb-card p-4 sm:p-5 rounded-2xl space-y-3 min-w-0 flex flex-col">
-              <div class="flex items-center justify-between gap-2 flex-nowrap">
-                <div class="dash-plans-seg inline-flex p-0.5 rounded-full bg-[#F0EAE4] border border-jp-border/70 flex-shrink-0" role="tablist" aria-label="Plans">
-                  <button type="button" id="dash-plans-tab-trips" role="tab" aria-selected="true" class="dash-plans-tab is-on" title="Trips" aria-label="Trips">
-                    <span class="dash-plans-tab-icon" aria-hidden="true">✈️</span>
-                    <span class="dash-plans-tab-text" id="lbl-active-trips-text">Active Trips</span>
-                  </button>
-                  <button type="button" id="dash-plans-tab-projects" role="tab" aria-selected="false" class="dash-plans-tab" title="Projects" aria-label="Projects">
-                    <span class="dash-plans-tab-icon" aria-hidden="true">📁</span>
-                    <span class="dash-plans-tab-text" id="lbl-active-projects-text">Active Projects</span>
-                  </button>
+            <div class="cb-card p-4 sm:p-5 rounded-2xl space-y-3.5 min-w-0 flex flex-col">
+              <!-- Title row -->
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 id="lbl-dash-plans-title" class="text-base font-bold text-jp-text">Active plans</h3>
+                  <p id="lbl-dash-plans-hint" class="text-[11px] text-jp-muted mt-0.5 leading-snug">Trips &amp; projects in progress</p>
                 </div>
                 <div class="relative flex-shrink-0 z-20" id="dash-plans-add-wrap">
-                  <!-- M3 FAB speed-dial: unified action chips on white panel -->
                   <div id="dash-plans-add-menu" class="dash-plans-fab-menu" role="menu" aria-hidden="true">
                     <button type="button" id="btn-dash-new-trip" role="menuitem" class="dash-plans-fab-action" title="Trip" aria-label="Add trip">
                       <span class="dash-plans-fab-emoji" aria-hidden="true">✈️</span>
@@ -2612,9 +2824,21 @@
                   </button>
                 </div>
               </div>
-              <p id="lbl-active-trips-sub" class="text-xs text-jp-muted hidden sm:block">Swipe · cover · progress · FX</p>
-              <p id="lbl-active-projects-sub" class="text-xs text-jp-muted hidden">Swipe · cover · progress</p>
-              <!-- Trip rail panel -->
+              <!-- Segmented pills -->
+              <div class="dash-plans-seg inline-flex p-0.5 rounded-full bg-[#F0EAE4] border border-jp-border/70 self-start" role="tablist" aria-label="Plans">
+                <button type="button" id="dash-plans-tab-trips" role="tab" aria-selected="true" class="dash-plans-tab is-on" title="Trips" aria-label="Trips">
+                  <span class="dash-plans-tab-icon" aria-hidden="true">✈️</span>
+                  <span class="dash-plans-tab-text" id="lbl-active-trips-text">Trips</span>
+                </button>
+                <button type="button" id="dash-plans-tab-projects" role="tab" aria-selected="false" class="dash-plans-tab" title="Projects" aria-label="Projects">
+                  <span class="dash-plans-tab-icon" aria-hidden="true">📁</span>
+                  <span class="dash-plans-tab-text" id="lbl-active-projects-text">Projects</span>
+                </button>
+              </div>
+              <!-- Kept for i18n hooks; visibility driven in JS -->
+              <p id="lbl-active-trips-sub" class="hidden"></p>
+              <p id="lbl-active-projects-sub" class="hidden"></p>
+              <!-- Trip rail -->
               <div id="dash-trips-section" class="hidden space-y-3 min-w-0 flex flex-col">
                 <div class="dash-rail-wrap flex-1">
                   <button type="button" id="btn-trips-prev" class="dash-rail-arrow prev hidden" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M15 19l-7-7 7-7"/></svg></button>
@@ -2626,7 +2850,7 @@
                   <button type="button" id="btn-dash-new-trip-empty" class="btn-modal-primary">+ New Trip</button>
                 </div>
               </div>
-              <!-- Project rail panel -->
+              <!-- Project rail -->
               <div id="dash-projects-section" class="hidden space-y-3 min-w-0 flex flex-col">
                 <div class="dash-rail-wrap flex-1">
                   <button type="button" id="btn-projects-prev" class="dash-rail-arrow prev hidden" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M15 19l-7-7 7-7"/></svg></button>
@@ -2637,6 +2861,11 @@
                   <p class="text-xs text-jp-muted mb-3" id="lbl-dash-projects-empty">No active projects yet</p>
                   <button type="button" id="btn-dash-new-project-empty" class="btn-modal-primary">+ Project</button>
                 </div>
+              </div>
+              <!-- Footer summary -->
+              <div id="dash-plans-footer" class="flex items-center justify-between gap-2 pt-1 border-t border-jp-border/60">
+                <p id="dash-plans-counts" class="text-[11px] font-semibold text-jp-muted min-w-0 truncate">—</p>
+                <button type="button" id="btn-dash-plans-view-all" class="text-[11px] font-bold text-jp-terracotta hover:underline flex-shrink-0">View all</button>
               </div>
             </div>
           </div>
@@ -2832,7 +3061,7 @@
           <div class="cb-card p-5 rounded-2xl space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 id="lbl-liquid-assets" class="text-xl font-bold text-jp-text">Liquid Assets & Cards</h3>
+                <h3 id="section-liquid-assets" class="text-xl font-bold text-jp-text"><span id="lbl-liquid-assets">Liquid Assets & Cards</span></h3>
                 <p id="lbl-liquid-sub" class="text-xs text-jp-muted">Banks, wallets/floats, and credit cards</p>
               </div>
               <button id="btn-add-account" class="btn-modal-primary">+ Add Account / Card</button>
@@ -2860,7 +3089,7 @@
           <div id="section-terms" class="cb-card p-5 rounded-2xl space-y-4 scroll-mt-16">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 id="lbl-term-invest" class="text-xl font-bold text-jp-text">Term Investments</h3>
+                <h3 id="section-term-investments" class="text-xl font-bold text-jp-text"><span id="lbl-term-invest">Term Investments</span></h3>
                 <p id="lbl-term-sub" class="text-xs text-jp-muted">Fixed deposits by maturity</p>
               </div>
               <button id="btn-add-fd" class="px-4 py-2.5 bg-jp-honey text-white text-xs font-bold rounded-xl shadow" style="color:#fff">+ Add Term</button>
@@ -3302,8 +3531,8 @@
         </div>
       </div>
       <div class="sheet-modal-footer flex items-center gap-2">
-        <button type="button" id="btn-install-guide-native" class="btn-modal-secondary hidden">Install now</button>
-        <button type="button" data-close="modal-install-guide" class="btn-modal-primary ml-auto">Got it</button>
+        <button type="button" id="btn-install-guide-native" class="hidden px-4 py-2.5 rounded-xl bg-jp-terracotta text-white text-sm font-bold shadow-sm" style="color:#fff;-webkit-text-fill-color:#fff">Install now</button>
+        <button type="button" id="btn-install-guide-gotit" data-close="modal-install-guide" class="ml-auto px-4 py-2.5 rounded-xl border border-jp-border bg-white text-jp-text text-sm font-bold shadow-sm" style="color:#2E2240;-webkit-text-fill-color:#2E2240;background:#FFFFFF">Got it</button>
       </div>
     </div>
   </div>
@@ -4129,24 +4358,31 @@
   </div>
 
   <!-- Task Reminders -->
-  <div data-cb-modal="1" id="modal-tasks" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
-    <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform flex flex-col max-h-[min(92vh,40rem)]">
-      <div class="bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] px-4 py-3.5 border-b border-[#E5D9F2] flex justify-between items-center gap-3 flex-shrink-0">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-[#F0EAE4] border border-[#E5D9F2] flex items-center justify-center text-jp-text flex-shrink-0 shadow-sm">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17a3 3 0 006 0"/><circle cx="18" cy="6" r="2.5" fill="currentColor" stroke="none"/></svg>
+  <div data-cb-modal="1" id="modal-tasks" class="hidden fixed inset-0 bg-stone-900/50 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-opacity">
+    <div class="bg-[#FFFCFA] rounded-t-[1.75rem] sm:rounded-3xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform flex flex-col h-[min(94vh,52rem)] sm:h-[min(90vh,48rem)] sheet-modal">
+      <!-- Hub header -->
+      <div class="px-4 pt-4 pb-3 flex-shrink-0 bg-gradient-to-b from-[#F3EAF8] to-[#FFFCFA]">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <button type="button" data-close="modal-tasks" class="w-10 h-10 rounded-full bg-white border border-jp-border text-jp-muted hover:text-jp-text flex items-center justify-center shadow-sm flex-shrink-0" aria-label="Close">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+          <div class="flex items-center gap-1.5 px-3 h-10 rounded-full bg-white border border-jp-border shadow-sm min-w-0">
+            <span id="tasks-hub-month" class="text-sm font-bold text-jp-text truncate">—</span>
+            <svg class="w-4 h-4 text-jp-muted flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
           </div>
-          <div class="min-w-0">
-            <h3 id="tasks-title" class="text-base font-extrabold text-jp-terracotta truncate">Due Tasks</h3>
-            <p id="tasks-count" class="text-xs text-jp-muted leading-snug">0 pending</p>
-          </div>
+          <button type="button" id="btn-tasks-rules" class="w-10 h-10 rounded-full bg-white border border-jp-border text-jp-terracotta flex items-center justify-center shadow-sm flex-shrink-0" title="Rules" aria-label="Manage rules">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h14"/></svg>
+          </button>
         </div>
-        <button type="button" data-close="modal-tasks" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-[#E5D9F2]/80 text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0">&times;</button>
+        <h3 id="tasks-title" class="text-[1.55rem] sm:text-2xl font-extrabold text-jp-text tracking-tight leading-tight px-0.5">Notification hub</h3>
+        <p id="tasks-count" class="text-[13px] text-jp-muted mt-1 px-0.5 leading-snug">Overdue &amp; next 7 days</p>
+        <!-- Week day strip -->
+        <div id="tasks-week-strip" class="tasks-week-strip mt-4 flex gap-1.5 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="Days"></div>
       </div>
-      <div id="tasks-list" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1 min-h-0 overscroll-contain"></div>
-      <div class="p-3 sm:p-4 bg-[#FAF7F2] border-t border-jp-border flex flex-wrap gap-2 justify-between flex-shrink-0">
-        <button id="btn-tasks-rules" class="px-3 py-2 text-xs font-semibold border border-jp-border rounded-xl bg-white">Manage Rules</button>
-      </div>
+      <!-- Schedule list -->
+      <div id="tasks-list" class="px-4 pb-5 pt-2 overflow-y-auto space-y-3 flex-1 min-h-0 overscroll-contain"></div>
+      <!-- Keep id for legacy queries -->
+      <div class="hidden"><span id="tasks-hub-legacy"></span></div>
     </div>
   </div>
 
@@ -4575,7 +4811,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.5.3'
+    const APP_VERSION = 'CatButler-7.5.10'
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -4602,9 +4838,9 @@
       en: {
         appName: 'CatButler', familyLedger: 'Family Ledger',
         dashboard: 'Dashboard', records: 'Records', assets: 'Assets', settings: 'Settings',
-        home: 'Home', homeShort: 'Home', addRecord: 'Add Record', transfer: 'Transfer', dueTasks: 'Due Tasks',
+        home: 'Home', homeShort: 'Home', addRecord: 'Add Record', transfer: 'Transfer', dueTasks: 'Due Tasks', notifHubTitle: 'Notification hub', notifHubSub: 'Overdue & next 7 days',
         income: 'Income', expenses: 'Expenses', surplus: 'Surplus', netSurplus: 'Net Surplus', netLoss: 'Net Loss', savingsRate: 'Savings Rate',
-        activeTrips: 'Active Trips', memberFilter: 'Member', onboardCurrency: 'Default currency', onboardCurrencyHint: 'Used for reports, budgets and the home total. You can change FX rates later in Settings.', totalIncome: 'Total Income', totalExpenses: 'Total Expenses', categoryBudgets: 'Category Budgets', manage: 'Manage',
+        activeTrips: 'Active Trips', activePlansTitle: 'Active plans', activePlansHint: 'Trips & projects in progress', trips: 'Trips', memberFilter: 'Member', onboardCurrency: 'Default currency', onboardCurrencyHint: 'Used for reports, budgets and the home total. You can change FX rates later in Settings.', totalIncome: 'Total Income', totalExpenses: 'Total Expenses', categoryBudgets: 'Category Budgets', manage: 'Manage',
         expenseBreakdown: 'Expense Breakdown', recent: 'Recent (max 5)', viewAll: 'View All',
         noExpenses: 'No expenses this month.', noBudgets: 'No budgets set.', noRecent: 'No recent activity.', noTrips: 'No active trips.',
         members: 'Household Members', categoriesBudgets: 'Categories & Budgets', fxRates: 'Currency & FX Rates',
@@ -4636,7 +4872,7 @@
         travelTrips: 'Travel Trips', recurringRules: 'Recurring Rules', pinSecurity: 'PIN & Security',
         dataBackup: 'Data & Backup', downloadJson: 'JSON Export', encryptedBackup: 'Encrypted Backup',
         restore: 'Restore from Backup', resetApp: 'Reset App / Start Fresh', noPin: 'No PIN set', pinActive: 'PIN protection: ACTIVE',
-        liquidAssets: 'Liquid Assets & Cards', banksJump: 'Banks', walletsJump: 'Wallets & Floats', cardsJump: 'Cards', termsJump: 'Term Investments', banks: 'Banks', wallets: 'Wallets & Floats', creditCards: 'Credit Cards',
+        liquidAssets: 'Liquid Assets & Cards', dashLiquid: 'Liquid assets', dashTerms: 'Term investments', projCalTitle: 'Contribution days', projCalSub: 'Coloured days have contributions', projCalLegLow: 'Small', projCalLegMid: 'Medium', projCalLegHigh: 'Large', banksJump: 'Banks', walletsJump: 'Wallets & Floats', cardsJump: 'Cards', termsJump: 'Term Investments', banks: 'Banks', wallets: 'Wallets & Floats', creditCards: 'Credit Cards',
         termInvestments: 'Term Investments', netLiquid: 'Net Liquid', cardDebt: 'Card Debt',
         onboardTitle: 'Welcome to CatButler', onboardSub: 'Your private family ledger — data stays on this device.',
         onboardStart: 'Get started', onboardSkip: 'Skip setup', onboardNext: 'Next', onboardBack: 'Back', onboardFinish: 'Start using',
@@ -4848,7 +5084,7 @@
         dashboard: 'Dashboard', records: 'Records', assets: 'Assets', settings: 'Settings',
         home: 'Home', homeShort: 'Home', addRecord: 'Add Record', transfer: 'Transfer', dueTasks: 'Due Tasks',
         income: 'Income', expenses: 'Expenses', surplus: 'Surplus', netSurplus: 'Net Surplus', netLoss: 'Net Loss', savingsRate: 'Savings Rate',
-        activeTrips: 'Active Trips', memberFilter: 'Member', onboardCurrency: 'Default currency', onboardCurrencyHint: 'Used for reports, budgets and the home total. You can change FX rates later in Settings.', totalIncome: 'Total Income', totalExpenses: 'Total Expenses', categoryBudgets: 'Category Budgets', manage: 'Manage',
+        activeTrips: 'Active Trips', activePlansTitle: 'Active plans', activePlansHint: 'Trips & projects in progress', trips: 'Trips', memberFilter: 'Member', onboardCurrency: 'Default currency', onboardCurrencyHint: 'Used for reports, budgets and the home total. You can change FX rates later in Settings.', totalIncome: 'Total Income', totalExpenses: 'Total Expenses', categoryBudgets: 'Category Budgets', manage: 'Manage',
         expenseBreakdown: 'Expense Breakdown', recent: 'Recent (max 5)', viewAll: 'View All',
         noExpenses: 'No expenses this month.', noBudgets: 'No budgets set.', noRecent: 'No recent activity.', noTrips: 'No active trips.',
         members: 'Household Members', categoriesBudgets: 'Categories & Budgets', fxRates: 'Currency & FX Rates',
@@ -5195,9 +5431,9 @@
       zh: {
         appName: '貓管家', familyLedger: '家庭帳簿',
         dashboard: '總覽', records: '紀錄', assets: '資產', settings: '設定',
-        home: '總覽', homeShort: '總覽', addRecord: '新增紀錄', transfer: '轉帳', dueTasks: '待辦事項',
+        home: '總覽', homeShort: '總覽', addRecord: '新增紀錄', transfer: '轉帳', dueTasks: '待辦事項', notifHubTitle: '通知中心', notifHubSub: '逾期與未來 7 日',
         income: '收入', expenses: '支出', surplus: '結餘', netSurplus: '淨結餘', netLoss: '淨虧損', savingsRate: '儲蓄率',
-        activeTrips: '進行中旅程', memberFilter: '成員', onboardCurrency: '預設貨幣', onboardCurrencyHint: '用於報表、預算與首頁總額。匯率可稍後在設定中調整。', totalIncome: '總收入', totalExpenses: '總支出', categoryBudgets: '分類與預算', manage: '管理',
+        activeTrips: '進行中旅程', activePlansTitle: '進行中計劃', activePlansHint: '進行中的旅程與專案', trips: '旅程', memberFilter: '成員', onboardCurrency: '預設貨幣', onboardCurrencyHint: '用於報表、預算與首頁總額。匯率可稍後在設定中調整。', totalIncome: '總收入', totalExpenses: '總支出', categoryBudgets: '分類與預算', manage: '管理',
         expenseBreakdown: '支出分佈', recent: '最近紀錄（最多5筆）', viewAll: '查看全部',
         noExpenses: '本月尚無支出。', noBudgets: '尚未設定預算。', noRecent: '暫無最近活動。', noTrips: '沒有進行中的旅程。',
         members: '家庭成員', categoriesBudgets: '類別與預算', fxRates: '匯率（相對 1 港元）',
@@ -5229,7 +5465,7 @@
         travelTrips: '旅行專案', recurringRules: '循環規則', pinSecurity: 'PIN 與保安',
         dataBackup: '資料與備份', downloadJson: '匯出 JSON', encryptedBackup: '加密備份',
         restore: '從備份還原', resetApp: '重設應用', noPin: '未設定 PIN', pinActive: 'PIN 保護：已啟用',
-        liquidAssets: '流動資產與卡', banksJump: '銀行', walletsJump: '錢包／零用金', cardsJump: '信用卡', termsJump: '定期投資', banks: '銀行戶口', wallets: '錢包／零用金', creditCards: '信用卡',
+        liquidAssets: '流動資產與卡', dashLiquid: '流動資產', dashTerms: '定期投資', projCalTitle: '供款日曆', projCalSub: '有供款的日子會著色', projCalLegLow: '較少', projCalLegMid: '中等', projCalLegHigh: '較多', banksJump: '銀行', walletsJump: '錢包／零用金', cardsJump: '信用卡', termsJump: '定期投資', banks: '銀行戶口', wallets: '錢包／零用金', creditCards: '信用卡',
         termInvestments: '定期存款', netLiquid: '淨流動資產', cardDebt: '卡數欠款',
         onboardTitle: '歡迎使用 貓管家', onboardSub: '私密家庭帳簿 — 資料只保存在本裝置。',
         onboardStart: '開始設定', onboardSkip: '略過設定', onboardNext: '下一步', onboardBack: '上一步', onboardFinish: '開始使用',
@@ -7259,6 +7495,14 @@
       const netLbl = document.getElementById('lbl-proj-det-net');
       if (netLbl) netLbl.textContent = save ? t('projectSaved') : t('projectNet');
       window.__currentProjectId = id;
+      try {
+        wireProjectSaveCalendarNav();
+        if (save) renderProjectSaveCalendar(id, new Date());
+        else {
+          const w = document.getElementById('project-save-calendar-wrap');
+          if (w) w.classList.add('hidden');
+        }
+      } catch (e) { console.warn(e); }
       showModal('modal-project-detail');
     }
 
@@ -7383,9 +7627,13 @@
       tabT.removeAttribute('disabled');
       tabP.removeAttribute('disabled');
       const zh = state.lang === 'zh';
-      // Always use Active Trips / Active Projects (aligned EN + zh)
-      const tripsLbl = t('activeTrips') || (zh ? '進行中旅程' : 'Active Trips');
-      const projLbl = t('activeProjects') || (zh ? '進行中專案' : 'Active Projects');
+      // Section title uses long form; pills use short labels
+      const titleEl = document.getElementById('lbl-dash-plans-title');
+      const hintEl = document.getElementById('lbl-dash-plans-hint');
+      if (titleEl) titleEl.textContent = t('activePlansTitle') || (zh ? '進行中計劃' : 'Active plans');
+      if (hintEl) hintEl.textContent = t('activePlansHint') || (zh ? '進行中的旅程與專案' : 'Trips & projects in progress');
+      const tripsLbl = t('trips') || (zh ? '旅程' : 'Trips');
+      const projLbl = t('projects') || (zh ? '專案' : 'Projects');
       tabT.setAttribute('aria-label', tripsLbl);
       tabT.title = tripsLbl;
       tabP.setAttribute('aria-label', projLbl);
@@ -7396,34 +7644,54 @@
       if (pTxt) pTxt.textContent = projLbl;
 
       let tab = (state.ui && state.ui.dashPlansTab) || 'trips';
-      if (tab === 'trips' && !hasTrips && hasProjects) tab = 'projects';
-      if (tab === 'projects' && !hasProjects && hasTrips) tab = 'trips';
+      if (tab !== 'trips' && tab !== 'projects') tab = hasTrips ? 'trips' : (hasProjects ? 'projects' : 'trips');
       if (!state.ui) state.ui = {};
       state.ui.dashPlansTab = tab;
 
-      const showTrips = tab === 'trips' && hasTrips;
-      const showProjects = tab === 'projects' && hasProjects;
-      tabT.classList.toggle('is-on', showTrips);
-      tabP.classList.toggle('is-on', showProjects);
-      tabT.setAttribute('aria-selected', showTrips ? 'true' : 'false');
-      tabP.setAttribute('aria-selected', showProjects ? 'true' : 'false');
-      if (secT) secT.classList.toggle('hidden', !showTrips);
-      if (secP) secP.classList.toggle('hidden', !showProjects);
-      if (subT) subT.classList.toggle('hidden', !showTrips);
-      if (subP) subP.classList.toggle('hidden', !showProjects);
+      // Show the selected panel even when empty (empty-state CTA)
+      const wantTrips = tab === 'trips';
+      const wantProjects = tab === 'projects';
+      tabT.classList.toggle('is-on', wantTrips);
+      tabP.classList.toggle('is-on', wantProjects);
+      tabT.setAttribute('aria-selected', wantTrips ? 'true' : 'false');
+      tabP.setAttribute('aria-selected', wantProjects ? 'true' : 'false');
+      if (secT) secT.classList.toggle('hidden', !wantTrips);
+      if (secP) secP.classList.toggle('hidden', !wantProjects);
+      if (subT) subT.classList.add('hidden');
+      if (subP) subP.classList.add('hidden');
+
+      // Footer counts + view-all target
+      const nTrips = (state.trips || []).filter(x => isTripActive(x)).length;
+      const nProj = (state.projects || []).filter(isProjectActive).length;
+      const countsEl = document.getElementById('dash-plans-counts');
+      if (countsEl) {
+        countsEl.textContent = zh
+          ? `${nTrips} 個旅程 · ${nProj} 個專案`
+          : `${nTrips} trip${nTrips === 1 ? '' : 's'} · ${nProj} project${nProj === 1 ? '' : 's'}`;
+      }
+      const viewAll = document.getElementById('btn-dash-plans-view-all');
+      if (viewAll) {
+        viewAll.textContent = t('viewAll') || (zh ? '查看全部' : 'View all');
+        viewAll.onclick = () => {
+          if (wantProjects) {
+            try { if (typeof openProjectsListModal === 'function') openProjectsListModal(); } catch (_) {}
+          } else {
+            try { if (typeof openTripsListModal === 'function') openTripsListModal(); } catch (_) {}
+          }
+        };
+      }
     }
 
     function setDashPlansTab(tab) {
       if (!state.ui) state.ui = {};
       const hasTrips = (state.trips || []).some(t => typeof isTripActive === 'function' ? isTripActive(t) : (t && t.status === 'active'));
       const hasProjects = (state.projects || []).some(p => typeof isProjectActive === 'function' ? isProjectActive(p) : (p && p.status === 'active'));
-      if (tab === 'trips' && !hasTrips) {
+      // Allow switching even if empty — empty panel + CTA is clearer than a toast-only block
+      if (tab === 'trips' && !hasTrips && !hasProjects) {
         toast(state.lang === 'zh' ? '目前沒有進行中旅程' : 'No active trips', 'info');
-        return;
       }
-      if (tab === 'projects' && !hasProjects) {
+      if (tab === 'projects' && !hasProjects && !hasTrips) {
         toast(state.lang === 'zh' ? '目前沒有進行中專案' : 'No active projects', 'info');
-        return;
       }
       if (state.ui.dashPlansTab === tab) {
         updateDashPlansTabs(hasTrips, hasProjects);
@@ -8442,7 +8710,7 @@ function ensureSystemBackupRule() {
           box.classList.remove('scale-95');
           box.classList.add('scale-100');
           // Bottom-sheet open on phone for trip/project detail
-          const isSheet = (id === 'modal-trip-detail' || id === 'modal-project-detail') && !m.classList.contains('cb-pane-mode')
+          const isSheet = (id === 'modal-trip-detail' || id === 'modal-project-detail' || id === 'modal-tasks') && !m.classList.contains('cb-pane-mode')
             && window.matchMedia && window.matchMedia('(max-width: 639px)').matches;
           if (isSheet) {
             box.style.transform = 'translateY(0)';
@@ -9279,6 +9547,8 @@ function ensureSystemBackupRule() {
         fd.settlementAccountId = acc.id;
       }
       fd.settled = true;
+      fd.status = 'settled';
+      if (!fd.settledAt) fd.settledAt = localDateStr();
       if (taskKey && !(state.dismissedTaskKeys || []).includes(taskKey)) state.dismissedTaskKeys.push(taskKey);
       pendingFdSettle = null;
       hideModal('modal-fd-settle');
@@ -9286,59 +9556,195 @@ function ensureSystemBackupRule() {
       toast(t('saved'), 'success');
     }
 
-    function openTasks() {
+
+    let _tasksHubDayKey = null; // 'OVERDUE' | 'YYYY-MM-DD'
+
+    function tasksHubDayKeys() {
+      const today = parseLocalDate(localDateStr());
+      const keys = ['OVERDUE'];
+      for (let i = 0; i <= 7; i++) {
+        keys.push(localDateStr(addDaysDate(today, i)));
+      }
+      return keys;
+    }
+
+    function groupDueTasksByDay(due) {
+      const map = { OVERDUE: [] };
+      (due || []).forEach(item => {
+        if (item.diffDays < 0) {
+          map.OVERDUE.push(item);
+        } else {
+          const k = item.dueDate || localDateStr();
+          if (!map[k]) map[k] = [];
+          map[k].push(item);
+        }
+      });
+      return map;
+    }
+
+    function formatHubDayLabel(key, zh) {
+      if (key === 'OVERDUE') return zh ? '逾期' : 'Overdue';
+      const d = parseLocalDate(key);
+      if (!d) return key;
+      const today = localDateStr();
+      if (key === today) return zh ? '今天' : 'Today';
+      const tom = localDateStr(addDaysDate(parseLocalDate(today), 1));
+      if (key === tom) return zh ? '明天' : 'Tomorrow';
+      if (zh) {
+        const w = ['日','一','二','三','四','五','六'][d.getDay()];
+        return (d.getMonth() + 1) + '/' + d.getDate() + ' 週' + w;
+      }
+      return d.toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+
+    function renderTasksWeekStrip(grouped) {
+      const strip = document.getElementById('tasks-week-strip');
+      if (!strip) return;
+      const zh = state.lang === 'zh';
+      const keys = tasksHubDayKeys();
+      const today = localDateStr();
+      if (!_tasksHubDayKey || !keys.includes(_tasksHubDayKey)) {
+        _tasksHubDayKey = (grouped.OVERDUE && grouped.OVERDUE.length) ? 'OVERDUE' : today;
+      }
+      const dows = zh ? ['日','一','二','三','四','五','六'] : ['S','M','T','W','T','F','S'];
+      strip.innerHTML = '';
+      keys.forEach(key => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        const n = (grouped[key] || []).length;
+        const isOn = key === _tasksHubDayKey;
+        let cls = 'tasks-week-chip';
+        if (isOn) cls += ' is-on';
+        if (key === 'OVERDUE') cls += ' is-overdue';
+        if (n > 0) cls += ' has-tasks';
+        btn.className = cls;
+        btn.setAttribute('aria-selected', isOn ? 'true' : 'false');
+        if (key === 'OVERDUE') {
+          btn.innerHTML = `<span class="tw-dow">${zh ? '逾' : 'Due'}</span><span class="tw-day">!</span><span class="tw-dot"></span>`;
+          btn.title = zh ? '逾期' : 'Overdue';
+        } else {
+          const d = parseLocalDate(key);
+          const dow = dows[d.getDay()];
+          const dayNum = d.getDate();
+          btn.innerHTML = `<span class="tw-dow">${dow}</span><span class="tw-day">${dayNum}</span><span class="tw-dot"></span>`;
+          btn.title = formatHubDayLabel(key, zh);
+        }
+        btn.onclick = () => {
+          _tasksHubDayKey = key;
+          renderTasksWeekStrip(grouped);
+          renderTasksHubList(grouped);
+        };
+        strip.appendChild(btn);
+      });
+    }
+
+    function renderTasksHubList(grouped) {
       const list = document.getElementById('tasks-list');
-      const due = getDueTasks();
-      document.getElementById('tasks-count').textContent = `${due.length} ${t('dueWindowSub')}`;
+      if (!list) return;
+      const zh = state.lang === 'zh';
+      const key = _tasksHubDayKey || localDateStr();
+      const items = grouped[key] || [];
       list.innerHTML = '';
-      if (!due.length) {
-        list.innerHTML = `<div class="text-center py-8 text-jp-muted text-sm">${escHtml(t('allCaughtUp'))}</div>`;
-      } else {
-        due.forEach(item => {
-          const st = formatDueStatus(item.diffDays);
-          const amtColor = item.ruleType === 'INCOME' ? 'text-[#5A8A62]' : 'text-jp-terracotta';
-          const amtPrefix = item.ruleType === 'INCOME' ? '+' : item.ruleType === 'EXPENSE' ? '-' : '';
-          const actionText = item.kind === 'FD'
-            ? t('settleTerm')
-            : item.kind === 'LOW_BALANCE'
-              ? (state.lang === 'zh' ? '轉帳充值' : 'Transfer')
-              : item.kind === 'CREDIT'
-                ? (state.lang === 'zh' ? '繳付卡數' : 'Pay card')
-                : (item.isSystemReminder ? (state.lang === 'zh' ? '去備份' : 'Back up') : t('doIt'));
-          // Distinct card surfaces: overdue (rose), due today (amber), upcoming (default)
-          let cardCls = 'bg-[#FAF7F2] border-jp-border';
-          if (item.diffDays < 0) cardCls = 'bg-[#fdf2f4] border-[#e8c4ce]';
-          else if (item.diffDays === 0) cardCls = 'bg-[#fff8eb] border-amber-200';
-          const amtHtml = item.hideAmount
-            ? ''
-            : `<div class="text-xs font-bold ${amtColor} mt-0.5">${amtPrefix}${escHtml(formatMoney(item.amount, item.currency))}</div>`;
-          const row = document.createElement('div');
-          row.className = `p-3.5 sm:p-4 rounded-xl border ${cardCls}`;
-          row.innerHTML = `
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-sm font-bold text-jp-text">${escHtml(item.badge || '📌')} ${escHtml(item.title)}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${st.cls}">${escHtml(st.text)}</span>
-                </div>
-                <div class="text-[11px] text-jp-muted mt-0.5 leading-snug break-words">${escHtml(item.subtitle || item.dueDate)}</div>
-                ${amtHtml}
-              </div>
-              <div class="flex flex-col sm:flex-row gap-1.5 flex-shrink-0 items-stretch sm:items-center">
-                <button type="button" class="px-2.5 py-1.5 text-xs text-jp-muted hover:bg-white/70 rounded-lg border border-transparent hover:border-jp-border whitespace-nowrap" data-dismiss="${escHtml(item.key)}">${escHtml(t('dismiss'))}</button>
-                <button type="button" class="px-3 py-1.5 bg-jp-terracotta text-white text-xs font-bold rounded-xl whitespace-nowrap shadow-sm" data-exec="${escHtml(item.key)}">${escHtml(actionText)}</button>
-              </div>
-            </div>`;
-          list.appendChild(row);
-        });
-        list.querySelectorAll('[data-dismiss]').forEach(b => b.onclick = () => {
+
+      const head = document.createElement('div');
+      head.className = 'flex items-end justify-between gap-2 px-0.5 mb-1';
+      head.innerHTML = `<div class="text-sm font-extrabold text-jp-text">${escHtml(formatHubDayLabel(key, zh))}</div>
+        <div class="text-[11px] font-semibold text-jp-muted">${items.length ? (items.length + (zh ? ' 項' : ' item(s)')) : (zh ? '沒有待辦' : 'Nothing due')}</div>`;
+      list.appendChild(head);
+
+      if (!items.length) {
+        const empty = document.createElement('div');
+        empty.className = 'text-center py-12 text-jp-muted text-sm';
+        empty.textContent = key === 'OVERDUE'
+          ? (zh ? '沒有逾期項目 ✨' : 'No overdue items ✨')
+          : (zh ? '這天沒有待辦 ✨' : 'All clear for this day ✨');
+        list.appendChild(empty);
+        return;
+      }
+
+      items.forEach(item => {
+        const st = formatDueStatus(item.diffDays);
+        const isIncome = item.ruleType === 'INCOME';
+        let tone = 'tone-soon';
+        if (item.diffDays < 0) tone = 'tone-overdue';
+        else if (item.diffDays === 0) tone = isIncome ? 'tone-income' : 'tone-today';
+        else if (isIncome) tone = 'tone-income';
+        const amtColor = isIncome ? 'text-[#5A8A62]' : 'text-jp-terracotta';
+        const amtPrefix = isIncome ? '+' : (item.ruleType === 'EXPENSE' ? '-' : '');
+        const actionText = item.kind === 'FD'
+          ? t('settleTerm')
+          : item.kind === 'LOW_BALANCE'
+            ? (zh ? '轉帳充值' : 'Transfer')
+            : item.kind === 'CREDIT'
+              ? (zh ? '繳付卡數' : 'Pay card')
+              : (item.isSystemReminder ? (zh ? '去備份' : 'Back up') : t('doIt'));
+        const icon = item.badge || (item.kind === 'CREDIT' ? '💳' : item.kind === 'FD' ? '🏦' : isIncome ? '💰' : '📌');
+        const amtHtml = item.hideAmount
+          ? ''
+          : `<div class="text-xs font-bold ${amtColor} mt-0.5">${amtPrefix}${escHtml(formatMoney(item.amount, item.currency))}</div>`;
+        const row = document.createElement('div');
+        row.className = `task-hub-card ${tone}`;
+        row.innerHTML = `
+          <div class="task-hub-icon" aria-hidden="true">${escHtml(icon)}</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-sm font-bold text-jp-text">${escHtml(item.title)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${st.cls}">${escHtml(st.text)}</span>
+            </div>
+            <div class="text-[11px] text-jp-muted mt-0.5 leading-snug break-words">${escHtml(item.subtitle || item.dueDate)}</div>
+            ${amtHtml}
+            <div class="flex flex-wrap gap-1.5 mt-2.5">
+              <button type="button" class="px-2.5 py-1.5 text-[11px] font-semibold text-jp-muted bg-white/70 rounded-lg border border-jp-border/80" data-dismiss="${escHtml(item.key)}">${escHtml(t('dismiss'))}</button>
+              <button type="button" class="px-3 py-1.5 bg-jp-terracotta text-white text-[11px] font-bold rounded-xl shadow-sm" data-exec="${escHtml(item.key)}" style="color:#fff;-webkit-text-fill-color:#fff">${escHtml(actionText)}</button>
+            </div>
+          </div>`;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll('[data-dismiss]').forEach(b => {
+        b.onclick = () => {
           state.dismissedTaskKeys.push(b.dataset.dismiss);
           saveState(); updateBell(); openTasks();
-        });
-        list.querySelectorAll('[data-exec]').forEach(b => b.onclick = () => executeTask(b.dataset.exec));
+        };
+      });
+      list.querySelectorAll('[data-exec]').forEach(b => {
+        b.onclick = () => executeTask(b.dataset.exec);
+      });
+    }
+
+    function openTasks() {
+      let due = [];
+      try { due = getDueTasks() || []; } catch (e) { console.error('getDueTasks', e); due = []; }
+      const zh = state.lang === 'zh';
+      const titleEl = document.getElementById('tasks-title');
+      if (titleEl) titleEl.textContent = t('notifHubTitle') || (zh ? '通知中心' : 'Notification hub');
+      const countEl = document.getElementById('tasks-count');
+      if (countEl) {
+        const over = due.filter(x => x.diffDays < 0).length;
+        countEl.textContent = zh
+          ? `${due.length} 項 · 逾期 ${over} · 未來 7 日`
+          : `${due.length} pending · ${over} overdue · next 7 days`;
+      }
+      const monthEl = document.getElementById('tasks-hub-month');
+      if (monthEl) {
+        const now = new Date();
+        monthEl.textContent = zh
+          ? (now.getFullYear() + '年' + (now.getMonth() + 1) + '月')
+          : now.toLocaleString('en', { month: 'long', year: 'numeric' });
+      }
+      try {
+        const grouped = groupDueTasksByDay(due);
+        renderTasksWeekStrip(grouped);
+        renderTasksHubList(grouped);
+      } catch (e) {
+        console.error('tasks hub render', e);
+        const list = document.getElementById('tasks-list');
+        if (list) list.innerHTML = '<div class="text-center py-8 text-jp-muted text-sm">' + (zh ? '無法載入待辦' : 'Could not load tasks') + '</div>';
       }
       showModal('modal-tasks');
     }
+
 
     function openCardRemindersManager() {
       // Unified: card bill reminders live inside Recurring Rules modal
@@ -9982,6 +10388,221 @@ function ensureSystemBackupRule() {
       if (el) el.textContent = formatMonthLabel(state.ui.filterMonth || localMonthStr());
     }
 
+
+    function computeLiquidAndTermsTotals() {
+      const baseCur = state.baseCurrency || 'HKD';
+      let banks = 0, wallets = 0, debt = 0;
+      (state.accounts || []).forEach(acc => {
+        const bal = Number(acc.balance) || 0;
+        const hkd = convertCurrency(bal, acc.currency || baseCur, baseCur);
+        if (acc.kind === 'WALLET') wallets += hkd;
+        else if (acc.kind === 'CREDIT') debt += hkd;
+        else banks += hkd;
+      });
+      const liquid = banks + wallets - debt;
+      let terms = 0;
+      (state.fixedDeposits || []).forEach(fd => {
+        if (fd && (fd.settled === true || fd.status === 'settled')) return;
+        const prin = Number(fd.principal) || 0;
+        terms += convertCurrency(prin, fd.currency || baseCur, baseCur);
+      });
+      return { liquid, terms, baseCur };
+    }
+
+    /** Net flow on liquid accounts during YYYY-MM (base currency). Positive = assets up. */
+    function liquidNetFlowInMonth(monthKey) {
+      if (!monthKey) return 0;
+      const baseCur = state.baseCurrency || 'HKD';
+      const accMap = {};
+      (state.accounts || []).forEach(a => { accMap[a.id] = a; });
+      let net = 0;
+      (state.transactions || []).forEach(tx => {
+        const d = String(tx.date || '').slice(0, 7);
+        if (d !== monthKey) return;
+        const type = tx.type;
+        const amt = convertCurrency(Number(tx.amount) || 0, tx.currency || baseCur, baseCur);
+        if (type === 'INCOME' && tx.accountId && accMap[tx.accountId] && accMap[tx.accountId].kind !== 'CREDIT') {
+          net += amt;
+        } else if (type === 'EXPENSE' && tx.accountId && accMap[tx.accountId]) {
+          const a = accMap[tx.accountId];
+          if (a.kind === 'CREDIT') net += amt; // paying with card increases debt → liquid net down when settled later; treat spend on card as not reducing liquid cash
+          else net -= amt;
+        } else if (type === 'TRANSFER') {
+          const from = accMap[tx.accountId];
+          const to = accMap[tx.toAccountId];
+          if (from && from.kind !== 'CREDIT') net -= amt;
+          if (to && to.kind !== 'CREDIT') {
+            const recv = tx.receivedAmount != null ? convertCurrency(Number(tx.receivedAmount) || 0, tx.toCurrency || tx.currency || baseCur, baseCur) : amt;
+            net += recv;
+          }
+          // Card payments: transfer to CREDIT reduces debt → liquid down (from bank) and debt down; net liquid = cash out only already counted
+        }
+      });
+      return net;
+    }
+
+    function termsNetFlowInMonth(monthKey) {
+      if (!monthKey) return 0;
+      const baseCur = state.baseCurrency || 'HKD';
+      let net = 0;
+      (state.fixedDeposits || []).forEach(fd => {
+        if (!fd) return;
+        const start = String(fd.startDate || fd.createdAt || '').slice(0, 7);
+        if (start === monthKey) {
+          net += convertCurrency(Number(fd.principal) || 0, fd.currency || baseCur, baseCur);
+        }
+        const due = String(fd.dueDate || '').slice(0, 7);
+        if ((fd.settled === true || fd.status === 'settled' || due === monthKey) && String(fd.settledAt || fd.dueDate || '').slice(0, 7) === monthKey) {
+          net -= convertCurrency(Number(fd.principal) || 0, fd.currency || baseCur, baseCur);
+        }
+      });
+      return net;
+    }
+
+    function momAssetBadge(curTotal, monthFlow) {
+      const prev = curTotal - monthFlow;
+      const zh = state.lang === 'zh';
+      if (!(Math.abs(prev) > 0.009) && !(Math.abs(monthFlow) > 0.009)) {
+        return { text: zh ? '持平' : 'Flat', cls: 'text-jp-muted' };
+      }
+      if (!(Math.abs(prev) > 0.009)) {
+        const up = monthFlow >= 0;
+        return { text: up ? (zh ? '新增' : 'New') : (zh ? '減少' : 'Down'), cls: up ? 'text-jp-sage' : 'text-rose-600' };
+      }
+      const pct = (monthFlow / Math.abs(prev)) * 100;
+      const abs = Math.abs(pct);
+      const rounded = abs >= 10 ? Math.round(abs) : Math.round(abs * 10) / 10;
+      if (Math.abs(pct) < 0.05) return { text: zh ? '持平 · 0%' : 'Flat · 0%', cls: 'text-jp-muted' };
+      if (pct > 0) return { text: (zh ? '↑ ' : '↑ ') + rounded + '%', cls: 'text-jp-sage' };
+      return { text: (zh ? '↓ ' : '↓ ') + rounded + '%', cls: 'text-rose-600' };
+    }
+
+    function jumpToAssetsSection(sectionId) {
+      try {
+        if (typeof switchPage === 'function') switchPage('assets');
+        else {
+          const btn = document.querySelector('[data-nav="assets"]');
+          if (btn) btn.click();
+        }
+      } catch (_) {
+        try {
+          const btn = document.querySelector('[data-nav="assets"]');
+          if (btn) btn.click();
+        } catch (__) {}
+      }
+      setTimeout(() => {
+        const el = document.getElementById(sectionId);
+        if (el) {
+          try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+        }
+      }, 280);
+    }
+
+    let _projCalMonth = null; // Date at 1st of month
+    let _projCalProjectId = null;
+
+    function projectContributionByDay(projectId, year, monthIndex) {
+      // monthIndex 0-11; returns Map dayNumber -> total base amount (INCOME only)
+      const map = new Map();
+      const baseCur = state.baseCurrency || 'HKD';
+      const prefix = year + '-' + String(monthIndex + 1).padStart(2, '0');
+      (state.transactions || []).forEach(tx => {
+        if (tx.projectId !== projectId) return;
+        if (tx.type !== 'INCOME') return;
+        const ds = String(tx.date || '');
+        if (!ds.startsWith(prefix)) return;
+        const day = parseInt(ds.slice(8, 10), 10);
+        if (!(day >= 1 && day <= 31)) return;
+        const amt = convertCurrency(Number(tx.amount) || 0, tx.currency || baseCur, baseCur);
+        map.set(day, (map.get(day) || 0) + amt);
+      });
+      return map;
+    }
+
+    function renderProjectSaveCalendar(projectId, anchorDate) {
+      const wrap = document.getElementById('project-save-calendar-wrap');
+      const box = document.getElementById('project-save-calendar');
+      const monthBtn = document.getElementById('btn-proj-cal-month');
+      if (!wrap || !box) return;
+      const p = getProject(projectId);
+      if (!p || !isProjectSaveMode(p)) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      _projCalProjectId = projectId;
+      const d = anchorDate instanceof Date ? new Date(anchorDate.getFullYear(), anchorDate.getMonth(), 1) : new Date();
+      d.setDate(1);
+      _projCalMonth = d;
+      const y = d.getFullYear();
+      const m = d.getMonth();
+      const zh = state.lang === 'zh';
+      if (monthBtn) {
+        monthBtn.textContent = zh
+          ? (y + '年' + (m + 1) + '月')
+          : d.toLocaleString('en', { month: 'short', year: 'numeric' });
+      }
+      const byDay = projectContributionByDay(projectId, y, m);
+      const amounts = [...byDay.values()];
+      const maxAmt = amounts.length ? Math.max(...amounts) : 0;
+      const firstDow = new Date(y, m, 1).getDay(); // 0 Sun
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const today = new Date();
+      const isThisMonth = today.getFullYear() === y && today.getMonth() === m;
+      const dows = zh ? ['日','一','二','三','四','五','六'] : ['S','M','T','W','T','F','S'];
+      let html = dows.map(x => '<div class="cal-dow">' + x + '</div>').join('');
+      for (let i = 0; i < firstDow; i++) html += '<div class="cal-day is-muted"></div>';
+      for (let day = 1; day <= daysInMonth; day++) {
+        const amt = byDay.get(day) || 0;
+        let cls = 'cal-day';
+        if (amt > 0 && maxAmt > 0) {
+          const ratio = amt / maxAmt;
+          let tier = 1;
+          if (ratio > 0.75) tier = 4;
+          else if (ratio > 0.5) tier = 3;
+          else if (ratio > 0.25) tier = 2;
+          else tier = 1;
+          cls += ' has-c' + tier;
+        } else if (amt > 0) {
+          cls += ' has-c1';
+        } else {
+          cls += ' has-c0';
+        }
+        if (isThisMonth && day === today.getDate()) cls += ' is-today';
+        const title = amt > 0 ? formatMoney(amt) : '';
+        html += '<div class="' + cls + '" title="' + escHtml(title) + '">' + day + '</div>';
+      }
+      box.innerHTML = html;
+      const setL = (id, key, fb) => { const el = document.getElementById(id); if (el) el.textContent = t(key) || fb; };
+      setL('lbl-proj-cal-title', 'projCalTitle', zh ? '供款日曆' : 'Contribution days');
+      setL('lbl-proj-cal-sub', 'projCalSub', zh ? '有供款的日子會著色' : 'Coloured days have contributions');
+      setL('lbl-proj-cal-leg-low', 'projCalLegLow', zh ? '較少' : 'Small');
+      setL('lbl-proj-cal-leg-mid', 'projCalLegMid', zh ? '中等' : 'Medium');
+      setL('lbl-proj-cal-leg-high', 'projCalLegHigh', zh ? '較多' : 'Large');
+    }
+
+    function wireProjectSaveCalendarNav() {
+      const prev = document.getElementById('btn-proj-cal-prev');
+      const next = document.getElementById('btn-proj-cal-next');
+      if (prev && !prev.__cbBound) {
+        prev.__cbBound = true;
+        prev.onclick = () => {
+          if (!_projCalMonth || !_projCalProjectId) return;
+          const d = new Date(_projCalMonth.getFullYear(), _projCalMonth.getMonth() - 1, 1);
+          renderProjectSaveCalendar(_projCalProjectId, d);
+        };
+      }
+      if (next && !next.__cbBound) {
+        next.__cbBound = true;
+        next.onclick = () => {
+          if (!_projCalMonth || !_projCalProjectId) return;
+          const d = new Date(_projCalMonth.getFullYear(), _projCalMonth.getMonth() + 1, 1);
+          renderProjectSaveCalendar(_projCalProjectId, d);
+        };
+      }
+    }
+
+
     function renderDashboard() {
       if (!document.getElementById('page-dashboard')) return;
       const member = state.ui.dashMember || 'ALL';
@@ -10021,6 +10642,26 @@ function ensureSystemBackupRule() {
       if (lblInc) lblInc.className = 'text-[11px] font-bold uppercase tracking-wider text-jp-sage mb-1';
       const lblExp = document.getElementById('lbl-dash-expense');
       if (lblExp) lblExp.className = 'text-[11px] font-bold uppercase tracking-wider text-rose-600 mb-1';
+
+      // Liquid assets + term investments
+      try {
+        const totals = computeLiquidAndTermsTotals();
+        const monthKey = state.ui.filterMonth || localMonthStr();
+        const liqFlow = liquidNetFlowInMonth(monthKey);
+        const termFlow = termsNetFlowInMonth(monthKey);
+        setDashAmt('dash-liquid', 'dash-liquid-cur', totals.liquid, 'text-xl sm:text-2xl font-extrabold tracking-tight text-sky-700 mt-0.5', hideAmt);
+        setDashAmt('dash-terms', 'dash-terms-cur', totals.terms, 'text-xl sm:text-2xl font-extrabold tracking-tight text-amber-800 mt-0.5', hideAmt);
+        const lblLiq = document.getElementById('lbl-dash-liquid');
+        if (lblLiq) lblLiq.textContent = t('dashLiquid') || (state.lang === 'zh' ? '流動資產' : 'Liquid assets');
+        const lblTerm = document.getElementById('lbl-dash-terms');
+        if (lblTerm) lblTerm.textContent = t('dashTerms') || (state.lang === 'zh' ? '定期投資' : 'Term investments');
+        const momL = momAssetBadge(totals.liquid, liqFlow);
+        const momT = momAssetBadge(totals.terms, termFlow);
+        const momLEl = document.getElementById('mom-liquid');
+        if (momLEl) { momLEl.textContent = momL.text + (state.lang === 'zh' ? ' · 較上月' : ' vs last'); momLEl.className = 'text-[11px] font-semibold mt-1 ' + momL.cls; }
+        const momTEl = document.getElementById('mom-terms');
+        if (momTEl) { momTEl.textContent = momT.text + (state.lang === 'zh' ? ' · 較上月' : ' vs last'); momTEl.className = 'text-[11px] font-semibold mt-1 ' + momT.cls; }
+      } catch (e) { console.warn('dash liquid/terms', e); }
 
       const surpLabel = document.getElementById('lbl-dash-surplus');
       if (surpLabel) {
@@ -13136,6 +13777,34 @@ function ensureSystemBackupRule() {
       }
     }
 
+
+    const CB_LAST_FORCED_UPDATE = 'catbutler_last_forced_update';
+    function noteForcedUpdate(ver) {
+      try { sessionStorage.setItem(CB_LAST_FORCED_UPDATE, String(ver || '')); } catch (_) {}
+    }
+    function wasJustForced(ver) {
+      try { return sessionStorage.getItem(CB_LAST_FORCED_UPDATE) === String(ver || ''); } catch (_) { return false; }
+    }
+
+
+    /** Lightweight version probe for cache-first shells. Does not block UI. */
+    function scheduleVersionProbe() {
+      try {
+        if (window.location.protocol === 'file:') return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+        // Defer slightly so first paint / IDB load win the main thread
+        setTimeout(() => {
+          try {
+            const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timer = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 2500);
+            checkForAppUpdate(false).finally(() => clearTimeout(timer));
+          } catch (_) {
+            try { checkForAppUpdate(false); } catch (__) {}
+          }
+        }, 900);
+      } catch (_) {}
+    }
+
     async function checkForAppUpdate(manual = false) {
       if (window.location.protocol === 'file:') {
         if (manual) toast(t('updateLocalFile'), 'info');
@@ -13185,10 +13854,15 @@ function ensureSystemBackupRule() {
             toast(`${t('updateFoundToast')} (${remoteVer})`, 'success');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           } else if (typeof getAutoUpdatePref === 'function' && getAutoUpdatePref()) {
-            // Auto-update on startup: apply without extra confirm
+            // Balanced strategy: shell is cache-first; only hard-refresh when version.json is newer
             try {
-              toast((state.lang === 'zh' ? '正在自動更新至 ' : 'Auto-updating to ') + remoteVer, 'info');
-              setTimeout(() => { try { refreshToLatestBuild(); } catch (e) { console.error(e); } }, 600);
+              if (typeof wasJustForced === 'function' && wasJustForced(remoteVer)) {
+                // Already reloaded for this version in this session — show banner only
+              } else {
+                if (typeof noteForcedUpdate === 'function') noteForcedUpdate(remoteVer);
+                toast((state.lang === 'zh' ? '正在自動更新至 ' : 'Auto-updating to ') + remoteVer, 'info');
+                setTimeout(() => { try { refreshToLatestBuild(); } catch (e) { console.error(e); } }, 500);
+              }
             } catch (_) {}
           }
         } else {
@@ -13590,6 +14264,12 @@ function ensureSystemBackupRule() {
       };
       const btnCheckUpd = document.getElementById('btn-check-update');
       if (btnCheckUpd) btnCheckUpd.onclick = () => checkForAppUpdate(true);
+      const btnDashLiq = document.getElementById('btn-dash-liquid');
+      if (btnDashLiq) btnDashLiq.onclick = () => jumpToAssetsSection('section-liquid-assets');
+      const btnDashTerms = document.getElementById('btn-dash-terms');
+      if (btnDashTerms) btnDashTerms.onclick = () => jumpToAssetsSection('section-term-investments');
+      try { wireProjectSaveCalendarNav(); } catch (_) {}
+
 
       try { setupSettingsJumpRail(); } catch (_) {}
       try { wireAutoUpdateCheckbox(); } catch (_) {}
@@ -16356,6 +17036,20 @@ function ensureSystemBackupRule() {
       try { if (typeof syncDashIncludePlansButton === 'function') syncDashIncludePlansButton(); } catch (_) {}
       try { if (typeof updateDashPlansTabs === 'function') updateDashPlansTabs(); } catch (_) {}
       try { if (typeof applySettingsJumpI18n === 'function') applySettingsJumpI18n(); } catch (_) {}
+      try {
+        const dl = document.getElementById('lbl-dash-liquid');
+        if (dl) dl.textContent = t('dashLiquid') || (state.lang === 'zh' ? '流動資產' : 'Liquid assets');
+        const dt = document.getElementById('lbl-dash-terms');
+        if (dt) dt.textContent = t('dashTerms') || (state.lang === 'zh' ? '定期投資' : 'Term investments');
+      } catch (_) {}
+
+      try {
+        const g = document.getElementById('btn-install-guide-gotit');
+        if (g) g.textContent = t('gotIt') || (state.lang === 'zh' ? '知道了' : 'Got it');
+        const n = document.getElementById('btn-install-guide-native');
+        if (n) n.textContent = t('installNow') || (state.lang === 'zh' ? '立即安裝' : 'Install now');
+      } catch (_) {}
+
 
       // Local network sync + update checker labels
       try {
@@ -16442,7 +17136,7 @@ function ensureSystemBackupRule() {
       Lset('lbl-manual', 'userManual');
       Lset('lbl-wizard', 'setupWizard');
       Lset('copyright-text', 'copyright');
-      Lset('tasks-title', 'dueTasks');
+      Lset('tasks-title', 'notifHubTitle');
 
       // Guides / what's new
       const setHTMLList = (id, keys) => {
@@ -17425,7 +18119,7 @@ function ensureSystemBackupRule() {
         try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (_) {}
         try { applyUILanguage(); } catch (e) { console.warn(e); }
         setTimeout(() => { try { applyUILanguage(); } catch (_) {} }, 50);
-        setTimeout(() => { try { checkForAppUpdate(false); } catch (_) {} }, 1200);
+        try { scheduleVersionProbe(); } catch (_) { setTimeout(() => { try { checkForAppUpdate(false); } catch (__) {} }, 1200); }
         if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
           navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
             try { reg.update(); } catch (_) {}
@@ -17686,6 +18380,31 @@ function ensureSystemBackupRule() {
             </div>
             <div class="h-2 bg-[#F0EAE4] rounded-full overflow-hidden">
               <div id="project-detail-bar" class="h-full rounded-full bg-[#6D3A9B] transition-all" style="width:0%"></div>
+            </div>
+          </div>
+          <!-- Saving-plan contribution mini calendar -->
+          <div id="project-save-calendar-wrap" class="hidden rounded-2xl border border-jp-border bg-white p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-8 h-8 rounded-full bg-[#F0EAE4] text-jp-terracotta flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path stroke-linecap="round" d="M8 3v4M16 3v4M3 10h18"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <div id="lbl-proj-cal-title" class="text-xs font-bold text-jp-text">Contribution days</div>
+                  <div id="lbl-proj-cal-sub" class="text-[10px] text-jp-muted truncate">Days you added to this plan</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 flex-shrink-0">
+                <button type="button" id="btn-proj-cal-prev" class="w-8 h-8 rounded-full bg-[#FAF7F2] border border-jp-border text-jp-muted hover:text-jp-text flex items-center justify-center" aria-label="Previous month">‹</button>
+                <button type="button" id="btn-proj-cal-month" class="px-2.5 h-8 rounded-full bg-[#FAF7F2] border border-jp-border text-[11px] font-bold text-jp-text min-w-[5.5rem]">—</button>
+                <button type="button" id="btn-proj-cal-next" class="w-8 h-8 rounded-full bg-[#FAF7F2] border border-jp-border text-jp-muted hover:text-jp-text flex items-center justify-center" aria-label="Next month">›</button>
+              </div>
+            </div>
+            <div id="project-save-calendar" class="project-save-cal"></div>
+            <div class="flex flex-wrap gap-2 text-[10px] text-jp-muted">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#c5d4a8]"></span><span id="lbl-proj-cal-leg-low">Small</span></span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#6D3A9B]"></span><span id="lbl-proj-cal-leg-mid">Medium</span></span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#2E2240]"></span><span id="lbl-proj-cal-leg-high">Large</span></span>
             </div>
           </div>
           <button type="button" id="btn-project-detail-add-tx" class="w-full py-3 rounded-2xl bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-sm font-bold shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2">
