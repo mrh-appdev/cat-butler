@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.4.4">
+  <meta name="cb-build" content="7.4.5">
   <!-- Material Symbols (Outlined) for M3 iconography — falls back gracefully offline -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"></noscript>
@@ -1740,6 +1740,23 @@
     .dash-plans-tab.is-on:not(.is-disabled):hover {
       background: #FFFFFF !important;
     }
+    #btn-dash-plans-add {
+      background: #FFFFFF !important;
+      color: #6D3A9B !important;
+      -webkit-text-fill-color: #6D3A9B !important;
+      border: 1px solid #E8E1D5 !important;
+      box-shadow: 0 1px 3px rgba(46,34,64,0.06);
+    }
+    #btn-dash-plans-add:hover {
+      background: #F5F0FA !important;
+    }
+    #dash-plans-add-menu {
+      animation: cbPlansMenuIn 0.16s ease-out;
+    }
+    @keyframes cbPlansMenuIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     /* ========== M3 Chips (exclude dashboard member avatar chips) ========== */
     .member-chip, .filter-chip,
@@ -2350,9 +2367,20 @@
                     <span class="dash-plans-tab-icon" aria-hidden="true">📁</span>
                   </button>
                 </div>
-                <div class="flex items-center gap-1.5 flex-shrink-0">
-                  <button type="button" id="btn-dash-new-trip" class="btn-modal-secondary text-xs inline-flex items-center gap-1 px-2.5 py-1.5" title="New trip" aria-label="New trip"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14"/></svg><span data-i18n-plans="newTrip">Trip</span></button>
-                  <button type="button" id="btn-dash-new-project" class="btn-modal-secondary text-xs inline-flex items-center gap-1 px-2.5 py-1.5" title="New project" aria-label="New project"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14"/></svg><span data-i18n-plans="newProject">Project</span></button>
+                <div class="relative flex-shrink-0" id="dash-plans-add-wrap">
+                  <button type="button" id="btn-dash-plans-add" class="btn-modal-secondary w-9 h-9 p-0 inline-flex items-center justify-center rounded-full" title="Add" aria-label="Add" aria-haspopup="menu" aria-expanded="false">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 5v14m-7-7h14"/></svg>
+                  </button>
+                  <div id="dash-plans-add-menu" class="hidden absolute right-0 top-full mt-1.5 z-30 min-w-[10.5rem] rounded-2xl border border-jp-border bg-white shadow-lg p-1.5" role="menu">
+                    <button type="button" id="btn-dash-new-trip" role="menuitem" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-jp-text hover:bg-[#F5F0FA] active:scale-[0.99] transition text-left">
+                      <span class="text-base leading-none" aria-hidden="true">✈️</span>
+                      <span data-i18n-plans="newTrip">Trip</span>
+                    </button>
+                    <button type="button" id="btn-dash-new-project" role="menuitem" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-jp-text hover:bg-[#F5F0FA] active:scale-[0.99] transition text-left">
+                      <span class="text-base leading-none" aria-hidden="true">📁</span>
+                      <span data-i18n-plans="newProject">Project</span>
+                    </button>
+                  </div>
                 </div>
               </div>
               <p id="lbl-active-trips-sub" class="text-xs text-jp-muted hidden sm:block">Swipe · cover · progress · FX</p>
@@ -4259,7 +4287,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.4.4';
+    const APP_VERSION = 'CatButler-7.4.5';
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -14330,9 +14358,30 @@ function ensureSystemBackupRule() {
       bindPlansTab(document.getElementById('dash-plans-tab-trips'), 'trips');
       bindPlansTab(document.getElementById('dash-plans-tab-projects'), 'projects');
 
-      // Trips
+      // Plans “+” menu → Trip / Project
+      const _plansAddBtn = document.getElementById('btn-dash-plans-add');
+      const _plansAddMenu = document.getElementById('dash-plans-add-menu');
+      const closePlansAddMenu = () => {
+        if (_plansAddMenu) _plansAddMenu.classList.add('hidden');
+        if (_plansAddBtn) _plansAddBtn.setAttribute('aria-expanded', 'false');
+      };
+      if (_plansAddBtn && _plansAddMenu) {
+        _plansAddBtn.onclick = (e) => {
+          try { e.preventDefault(); e.stopPropagation(); } catch (_) {}
+          const open = _plansAddMenu.classList.contains('hidden');
+          if (open) {
+            _plansAddMenu.classList.remove('hidden');
+            _plansAddBtn.setAttribute('aria-expanded', 'true');
+          } else closePlansAddMenu();
+        };
+        document.addEventListener('click', (e) => {
+          const wrap = document.getElementById('dash-plans-add-wrap');
+          if (!wrap || wrap.contains(e.target)) return;
+          closePlansAddMenu();
+        });
+      }
       const _btnDashTrip = document.getElementById('btn-dash-new-trip');
-      if (_btnDashTrip) _btnDashTrip.onclick = () => openTrip(null);
+      if (_btnDashTrip) _btnDashTrip.onclick = () => { closePlansAddMenu(); openTrip(null); };
       const _btnDashTripEmpty = document.getElementById('btn-dash-new-trip-empty');
       if (_btnDashTripEmpty) _btnDashTripEmpty.onclick = () => openTrip(null);
       const _btnDashProjEmpty = document.getElementById('btn-dash-new-project-empty');
@@ -14405,6 +14454,7 @@ function ensureSystemBackupRule() {
       if (_btnManageProj) _btnManageProj.onclick = () => openProjectsListModal();
       const _btnDashProj = document.getElementById('btn-dash-new-project');
       if (_btnDashProj) _btnDashProj.onclick = () => {
+        try { document.getElementById('dash-plans-add-menu')?.classList.add('hidden'); } catch (_) {}
         if (_btnDashProj.dataset.busy === '1') return;
         _btnDashProj.dataset.busy = '1';
         try { openProject(null); } finally { setTimeout(() => { _btnDashProj.dataset.busy = ''; }, 400); }
