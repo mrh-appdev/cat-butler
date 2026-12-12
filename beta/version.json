@@ -1,1 +1,1 @@
-{"version":"CatButler-7.5.0","notes":"v7.5.0: Plans tabs always Active Trips/Projects; full zh for local sync; update buttons white on purple.","notesZh":"v7.5.0：計劃分頁統一「進行中旅程／專案」；區域同步完整中文；更新按鈕白字紫底。"}
+{"version":"CatButler-7.5.1","notes":"v7.5.1: Fix onboarding currency chip selection (crash on non-HKD); harden lang/currency UI on mobile.","notesZh":"v7.5.1：修正引導設定貨幣點選無反應（非港元會中斷）；強化手機語言／貨幣選取。"}

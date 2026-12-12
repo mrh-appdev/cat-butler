@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.5.0">
+  <meta name="cb-build" content="7.5.1">
   <!-- Material Symbols (Outlined) for M3 iconography — falls back gracefully offline -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"></noscript>
@@ -1678,6 +1678,23 @@
       color: #FFFFFF !important;
       -webkit-text-fill-color: #FFFFFF !important;
       border: none !important;
+    }
+
+
+    .onboard-cur-chip {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      min-height: 2.75rem;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease, transform 0.1s ease;
+    }
+    .onboard-cur-chip:active {
+      transform: scale(0.98);
+    }
+    .onboard-cur-chip.is-selected {
+      border-color: #6D3A9B !important;
+      background: #F3EAF8 !important;
+      color: #2E2240 !important;
     }
 
     /* High-contrast solid buttons (readable on all devices) — last-wins overrides */
@@ -13369,16 +13386,20 @@ function ensureSystemBackupRule() {
       const _el_0 = document.getElementById('onboard-lang-en');
       if (_el_0) _el_0.onclick = () => {
         state.lang = 'en';
-        applyUILanguage();
-        syncOnboardChoiceUI();
-        saveState();
+        try { updateOnboardLangButtons(); } catch (_) {}
+        try { applyUILanguage(); } catch (e) { console.error(e); }
+        try { syncOnboardChoiceUI(); } catch (_) {}
+        try { renderOnboardCurrencyChips(); } catch (_) {}
+        try { saveState(); } catch (_) {}
       };
       const _el_1 = document.getElementById('onboard-lang-zh');
       if (_el_1) _el_1.onclick = () => {
         state.lang = 'zh';
-        applyUILanguage();
-        syncOnboardChoiceUI();
-        saveState();
+        try { updateOnboardLangButtons(); } catch (_) {}
+        try { applyUILanguage(); } catch (e) { console.error(e); }
+        try { syncOnboardChoiceUI(); } catch (_) {}
+        try { renderOnboardCurrencyChips(); } catch (_) {}
+        try { saveState(); } catch (_) {}
       };
       const _el_2 = document.getElementById('btn-onboard-back');
       if (_el_2) _el_2.onclick = () => { try { setOnboardStep(Math.max(0, onboardStep - 1)); } catch (e) { console.error(e); } };
@@ -16030,6 +16051,7 @@ function ensureSystemBackupRule() {
       const och = document.getElementById('lbl-onboard-currency-hint');
       if (och) och.textContent = t('onboardCurrencyHint');
       try { renderOnboardCurrencyChips(); } catch (_) {}
+      try { updateOnboardLangButtons(); } catch (_) {}
       Lset('lbl-step-members', 'stepMembers');
       Lset('lbl-step-budgets', 'stepBudgets');
       Lset('lbl-step-accounts', 'stepAccounts');
@@ -16426,7 +16448,7 @@ function ensureSystemBackupRule() {
       const box = document.getElementById('onboard-currency-chips');
       const hid = document.getElementById('onboard-currency');
       if (!box) return;
-      const cur = (hid && hid.value) || state.baseCurrency || 'HKD';
+      const cur = String((hid && hid.value) || state.baseCurrency || 'HKD').toUpperCase();
       const labels = {
         HKD: state.lang === 'zh' ? '港元 HKD' : 'HKD',
         USD: state.lang === 'zh' ? '美元 USD' : 'USD',
@@ -16435,28 +16457,67 @@ function ensureSystemBackupRule() {
         EUR: state.lang === 'zh' ? '歐元 EUR' : 'EUR',
         AUD: state.lang === 'zh' ? '澳元 AUD' : 'AUD'
       };
+      const selCls = 'onboard-cur-chip is-selected py-2.5 px-1 rounded-xl border-2 border-jp-terracotta bg-purple-50 text-jp-text text-xs font-bold';
+      const idleCls = 'onboard-cur-chip py-2.5 px-1 rounded-xl border border-jp-border bg-[#FAF7F2] text-jp-text text-xs font-bold';
       box.innerHTML = '';
-      (PREDEFINED_CURRENCIES || ['HKD','USD','CNY','JPY','EUR','AUD']).forEach(code => {
+      (PREDEFINED_CURRENCIES || ['HKD', 'USD', 'CNY', 'JPY', 'EUR', 'AUD']).forEach(code => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.dataset.currency = code;
-        const on = code === cur;
-        btn.className = on
-          ? 'py-2.5 px-1 rounded-xl border-2 border-jp-terracotta bg-purple-50 text-jp-text text-xs font-bold'
-          : 'py-2.5 px-1 rounded-xl border border-jp-border bg-[#FAF7F2] text-jp-text text-xs font-bold hover:border-jp-terracotta/50';
+        btn.setAttribute('aria-pressed', code === cur ? 'true' : 'false');
+        btn.className = code === cur ? selCls : idleCls;
         btn.textContent = labels[code] || code;
-        btn.onclick = () => {
-          if (hid) hid.value = code;
-          state.baseCurrency = code;
-          // Ensure FX table has this code as 1 if it is base-like HKD
-          if (!state.fxRates) state.fxRates = {};
-          if (code === 'HKD') state.fxRates.HKD = 1;
-          else if (state.isNil(fxRates[code])) state.fxRates[code] = state.fxRates[code] || 1;
-          renderOnboardCurrencyChips();
-          try { saveState(); } catch (_) {}
-        };
         box.appendChild(btn);
       });
+      // Single delegated handler (reliable on iOS/Android WebViews)
+      if (!box.__cbCurBound) {
+        box.__cbCurBound = true;
+        const pick = (code) => {
+          if (!code) return;
+          code = String(code).toUpperCase();
+          if (hid) hid.value = code;
+          state.baseCurrency = code;
+          if (!state.fxRates || typeof state.fxRates !== 'object') state.fxRates = {};
+          const defaults = { HKD: 1, USD: 7.82, CNY: 1.08, JPY: 0.052, EUR: 8.45, AUD: 5.10 };
+          if (!(Number(state.fxRates[code]) > 0)) state.fxRates[code] = defaults[code] || 1;
+          if (code === 'HKD') state.fxRates.HKD = 1;
+          // Paint selection immediately (also works if full re-render fails)
+          box.querySelectorAll('[data-currency]').forEach(b => {
+            const on = b.dataset.currency === code;
+            b.className = on ? selCls : idleCls;
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+          try { saveState(); } catch (_) {}
+        };
+        box.addEventListener('click', (e) => {
+          const btn = e.target && e.target.closest ? e.target.closest('[data-currency]') : null;
+          if (!btn || !box.contains(btn)) return;
+          try { e.preventDefault(); } catch (_) {}
+          pick(btn.dataset.currency);
+        });
+        box.addEventListener('touchend', (e) => {
+          const btn = e.target && e.target.closest ? e.target.closest('[data-currency]') : null;
+          if (!btn || !box.contains(btn)) return;
+          try { e.preventDefault(); } catch (_) {}
+          pick(btn.dataset.currency);
+        }, { passive: false });
+      }
+    }
+
+    function updateOnboardLangButtons() {
+      const en = document.getElementById('onboard-lang-en');
+      const zh = document.getElementById('onboard-lang-zh');
+      const isZh = state.lang === 'zh';
+      const on = 'py-2.5 rounded-xl border-2 border-jp-terracotta bg-purple-50 text-jp-text text-sm font-bold';
+      const off = 'py-2.5 rounded-xl border border-jp-border bg-[#FAF7F2] text-jp-text text-sm font-bold';
+      if (en) {
+        en.className = isZh ? off : on;
+        en.setAttribute('aria-pressed', isZh ? 'false' : 'true');
+      }
+      if (zh) {
+        zh.className = isZh ? on : off;
+        zh.setAttribute('aria-pressed', isZh ? 'true' : 'false');
+      }
     }
     function applyOnboardCurrencyChoice() {
       const hid = document.getElementById('onboard-currency');
@@ -16716,6 +16777,7 @@ function ensureSystemBackupRule() {
         const hid = document.getElementById('onboard-currency');
         if (hid) hid.value = state.baseCurrency || 'HKD';
         renderOnboardCurrencyChips();
+        updateOnboardLangButtons();
       } catch (_) {}
 
       const cards = {
