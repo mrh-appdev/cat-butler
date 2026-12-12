@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.4.3">
+  <meta name="cb-build" content="7.4.4">
   <!-- Material Symbols (Outlined) for M3 iconography — falls back gracefully offline -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"></noscript>
@@ -1657,17 +1657,38 @@
     }
 
 
-    /* High-contrast solid buttons (readable on all devices) */
-    .btn-modal-primary, button.bg-jp-terracotta, [class*="bg-jp-terracotta"] {
+    /* High-contrast solid buttons (readable on all devices) — last-wins overrides */
+    .btn-modal-primary,
+    button.bg-jp-terracotta,
+    [class*="bg-jp-terracotta"],
+    button.bg-jp-honey,
+    #btn-add-fd,
+    #btn-add-category, #btn-add-member, #btn-add-rule, #btn-fx-add,
+    [data-card-pay], [data-card-save-due], [data-save-due],
+    .dock-add, #btn-add-tx-mobile, #btn-add-tx-desktop {
+      background-color: #6D3A9B !important;
       color: #FFFFFF !important;
-    }
-    .btn-modal-primary { background: #6D3A9B !important; }
-    button.px-3.py-1\.5.bg-jp-terracotta,
-    #btn-add-category, #btn-add-member, #btn-add-rule, #btn-fx-add {
-      background: #6D3A9B !important;
-      color: #FFFFFF !important;
-      border: none !important;
+      -webkit-text-fill-color: #FFFFFF !important;
+      border-color: transparent !important;
       font-weight: 700 !important;
+    }
+    button.bg-jp-honey, #btn-add-fd {
+      background-color: #B8893E !important;
+      color: #FFFFFF !important;
+      -webkit-text-fill-color: #FFFFFF !important;
+    }
+    .btn-modal-secondary,
+    button.btn-modal-secondary {
+      background-color: #F0EAE4 !important;
+      color: #2E2240 !important;
+      -webkit-text-fill-color: #2E2240 !important;
+      border: 1px solid #E8E1D5 !important;
+      font-weight: 600 !important;
+    }
+    /* Outlined white chips stay dark purple text */
+    button.border.border-jp-border.bg-white {
+      color: #5A2F80 !important;
+      -webkit-text-fill-color: #5A2F80 !important;
     }
 
     /* M3 text-field overrides removed — inputs keep original CatButler form styling */
@@ -4238,7 +4259,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.4.3';
+    const APP_VERSION = 'CatButler-7.4.4';
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -8979,6 +9000,129 @@ function ensureSystemBackupRule() {
           };
         });
       }
+      showModal('modal-card-reminders');
+    }
+
+    /**
+     * Single-card bill reminder manager (opened from Rules list → Edit).
+     * Edit due day, pay outstanding, convert to transfer rule, or open full account form.
+     */
+    function openCardBillManager(cardId) {
+      const card = getAccount(cardId);
+      if (!card || card.kind !== 'CREDIT') {
+        toast(state.lang === 'zh' ? '找不到信用卡' : 'Credit card not found', 'error');
+        return;
+      }
+      const list = document.getElementById('card-reminders-list');
+      if (!list) return;
+      const zh = state.lang === 'zh';
+      const titleEl = document.getElementById('modal-card-reminders-title');
+      if (titleEl) titleEl.textContent = zh ? '卡數提醒設定' : 'Card bill reminder';
+      const sub = titleEl && titleEl.nextElementSibling;
+      if (sub && sub.tagName === 'P') {
+        sub.textContent = zh
+          ? '設定每月付款到期日；到期前後會在待辦顯示未清卡數。亦可直接繳付或轉為循環轉帳規則。'
+          : 'Set the monthly due day so outstanding balances appear in Due Tasks. You can also pay now or create a transfer rule.';
+      }
+      const bal = Number(card.balance) || 0;
+      const due = card.paymentDueDay ? String(card.paymentDueDay) : '';
+      const canPay = bal > 0;
+      list.innerHTML = `
+        <div class="p-3.5 rounded-xl border border-[#E5D9F2] bg-[#F7F2FA] space-y-3">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-jp-text truncate">💳 ${escHtml(card.name)}</div>
+            <div class="text-[11px] text-jp-muted mt-0.5">${escHtml(formatMoney(bal, card.currency || 'HKD'))} · ${escHtml(card.currency || 'HKD')}</div>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <label class="text-[11px] font-bold text-jp-muted whitespace-nowrap" for="card-mgr-due">${zh ? '付款到期日（每月）' : 'Payment due day (monthly)'}</label>
+            <input id="card-mgr-due" type="number" inputmode="numeric" min="1" max="31" class="w-20 px-2.5 py-2 text-sm border border-jp-border rounded-xl bg-white text-jp-text" value="${escHtml(due)}" placeholder="1–31">
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="card-mgr-save" class="px-3 py-2 text-xs font-bold rounded-xl bg-jp-terracotta text-white shadow-sm">${zh ? '儲存到期日' : 'Save due day'}</button>
+            <button type="button" id="card-mgr-clear" class="px-3 py-2 text-xs font-semibold rounded-xl border border-rose-200 text-rose-700 bg-rose-50">${zh ? '清除提醒' : 'Clear reminder'}</button>
+          </div>
+          <div class="border-t border-[#E5D9F2] pt-3 flex flex-wrap gap-2">
+            ${canPay ? `<button type="button" id="card-mgr-pay" class="px-3 py-2 text-xs font-bold rounded-xl bg-jp-terracotta text-white shadow-sm">${zh ? '繳付卡數' : 'Pay card'}</button>` : ''}
+            <button type="button" id="card-mgr-make-rule" class="px-3 py-2 text-xs font-semibold rounded-xl border border-jp-border bg-white text-jp-terracotta">${zh ? '轉為循環轉帳' : 'Make transfer rule'}</button>
+            <button type="button" id="card-mgr-edit-acc" class="px-3 py-2 text-xs font-semibold rounded-xl border border-jp-border bg-white text-jp-text">${zh ? '編輯戶口' : 'Edit account'}</button>
+          </div>
+        </div>`;
+      const saveBtn = document.getElementById('card-mgr-save');
+      if (saveBtn) saveBtn.onclick = () => {
+        const raw = parseInt(document.getElementById('card-mgr-due')?.value, 10);
+        if (isNaN(raw) || raw < 1 || raw > 31) {
+          toast(zh ? '請輸入 1–31 的日期' : 'Enter a day between 1 and 31', 'error');
+          return;
+        }
+        card.paymentDueDay = String(raw);
+        saveState();
+        try { updateBell(); } catch (_) {}
+        toast(zh ? '已更新付款到期日' : 'Payment due day updated', 'success');
+        openCardBillManager(cardId);
+      };
+      const clearBtn = document.getElementById('card-mgr-clear');
+      if (clearBtn) clearBtn.onclick = () => {
+        card.paymentDueDay = '';
+        const prefix = `cc_${cardId}_`;
+        state.dismissedTaskKeys = (state.dismissedTaskKeys || []).filter(k => !String(k).startsWith(prefix));
+        saveState();
+        try { updateBell(); } catch (_) {}
+        toast(zh ? '已清除卡數提醒' : 'Card reminder cleared', 'success');
+        openCardBillManager(cardId);
+      };
+      const payBtn = document.getElementById('card-mgr-pay');
+      if (payBtn) payBtn.onclick = () => {
+        const todayStr = localDateStr();
+        const dueDay = parseInt(card.paymentDueDay, 10);
+        let periodKey = todayStr.slice(0, 7).replace('-', '_');
+        if (!isNaN(dueDay) && dueDay >= 1 && dueDay <= 31) {
+          const today = parseLocalDate(todayStr);
+          const y = today.getFullYear();
+          const m0 = today.getMonth();
+          const curDue = localDateStr(clampDayInMonth(y, m0, dueDay));
+          const nextDue = localDateStr(clampDayInMonth(y, m0 + 1, dueDay));
+          const diffCur = daysBetween(todayStr, curDue);
+          const diffNext = daysBetween(todayStr, nextDue);
+          const useNext = diffNext >= 0 && diffNext <= 7 && diffCur < -15;
+          periodKey = (useNext ? nextDue : curDue).slice(0, 7).replace('-', '_');
+        }
+        openCardPaymentTransfer(cardId, `cc_${cardId}_${periodKey}`);
+      };
+      const makeRuleBtn = document.getElementById('card-mgr-make-rule');
+      if (makeRuleBtn) makeRuleBtn.onclick = () => {
+        const dueN = parseInt(card.paymentDueDay, 10);
+        const day = (!isNaN(dueN) && dueN >= 1 && dueN <= 31) ? dueN : 28;
+        hideModal('modal-card-reminders');
+        setTimeout(() => {
+          openRule(null, () => openCardBillManager(cardId));
+          setTimeout(() => {
+            try {
+              const typeEl = document.getElementById('rule-type');
+              if (typeEl) { typeEl.value = 'TRANSFER'; syncRuleFormUI('TRANSFER'); }
+              const titleEl = document.getElementById('rule-title');
+              if (titleEl) titleEl.value = zh ? `繳付 ${card.name}` : `Pay ${card.name}`;
+              const freqEl = document.getElementById('rule-freq');
+              if (freqEl) freqEl.value = 'MONTHLY';
+              const domEl = document.getElementById('rule-dom');
+              if (domEl) domEl.value = String(day);
+              const toEl = document.getElementById('rule-target') || document.getElementById('rule-to');
+              if (toEl) { try { toEl.value = card.id; } catch (_) {} }
+              const autoEl = document.getElementById('rule-auto');
+              if (autoEl) autoEl.checked = false;
+            } catch (err) { console.error(err); }
+          }, 240);
+        }, 220);
+      };
+      const editAccBtn = document.getElementById('card-mgr-edit-acc');
+      if (editAccBtn) editAccBtn.onclick = () => {
+        hideModal('modal-card-reminders');
+        setTimeout(() => openAccount(cardId), 220);
+      };
+      try {
+        modalReturnMap['modal-card-reminders'] = () => {
+          try { if (typeof openRulesListModal === 'function') openRulesListModal(); } catch (_) {}
+        };
+      } catch (_) {}
       showModal('modal-card-reminders');
     }
 
@@ -14498,58 +14642,58 @@ function ensureSystemBackupRule() {
             const bal = Number(card.balance) || 0;
             const due = card.paymentDueDay ? String(card.paymentDueDay) : '';
             const row = document.createElement('div');
-            row.className = 'p-3 bg-[#F7F2FA] rounded-xl border border-[#E5D9F2] space-y-2.5';
-            const canPay = bal > 0;
+            // Same layout language as regular recurring-rule rows
+            row.className = 'flex justify-between items-center gap-2 p-3 bg-[#F7F2FA] rounded-xl border border-[#E5D9F2]';
             row.innerHTML = `
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-sm font-bold text-jp-text truncate">💳 ${escHtml(card.name)}</span>
-                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#f8edf1] text-[#9c526a]">${zh ? '信用卡' : 'Card'}</span>
-                    ${due ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-[#F0EAE4] text-jp-muted">${zh ? '每月' : 'Day'} ${escHtml(due)}</span>` : `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-700">${zh ? '未設到期日' : 'No due day'}</span>`}
-                  </div>
-                  <div class="text-[11px] text-jp-muted mt-1">${escHtml(formatMoney(bal, card.currency || 'HKD'))} · ${escHtml(card.currency || 'HKD')}</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-sm font-bold text-jp-text truncate">💳 ${escHtml(card.name)}</span>
+                  <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#f8edf1] text-[#9c526a]">${zh ? '信用卡' : 'Card'}</span>
+                  ${due
+                    ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-[#F0EAE4] text-jp-muted">${zh ? '每月' : 'Day'} ${escHtml(due)}</span>`
+                    : `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-700">${zh ? '未設到期日' : 'No due day'}</span>`}
                 </div>
-                <div class="flex items-center gap-1.5 flex-shrink-0 flex-wrap justify-end">
-                  ${canPay ? `<button type="button" class="px-2.5 py-1.5 text-[11px] font-bold rounded-xl bg-jp-terracotta text-white shadow-sm" style="color:#fff" data-card-pay="${escHtml(card.id)}">${zh ? '繳付卡數' : 'Pay card'}</button>` : ''}
-                  <button type="button" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-xl border border-jp-border bg-white text-jp-terracotta" data-card-edit-acc="${escHtml(card.id)}">${escHtml(t('edit'))}</button>
-                </div>
+                <div class="text-[11px] text-jp-muted mt-0.5">${escHtml(formatMoney(bal, card.currency || 'HKD'))} · ${escHtml(card.currency || 'HKD')}${due ? ` · ${zh ? '帳單提醒' : 'Bill reminder'}` : ''}</div>
               </div>
-              <div class="flex items-center gap-2 flex-wrap pt-0.5 border-t border-[#E5D9F2]/80">
-                <label class="text-[11px] font-bold text-jp-muted whitespace-nowrap">${zh ? '付款到期日' : 'Due day'}</label>
-                <input type="number" inputmode="numeric" min="1" max="31" class="w-16 px-2 py-1.5 text-sm border border-jp-border rounded-xl bg-white text-jp-text" data-card-due-input="${escHtml(card.id)}" value="${escHtml(due)}" placeholder="1–31">
-                <button type="button" class="px-2.5 py-1.5 text-[11px] font-bold rounded-xl bg-jp-terracotta text-white" style="color:#fff" data-card-save-due="${escHtml(card.id)}">${zh ? '儲存' : 'Save'}</button>
-                <button type="button" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-xl border border-rose-200 text-rose-700 bg-rose-50" data-card-clear-due="${escHtml(card.id)}">${zh ? '清除' : 'Clear'}</button>
-                <button type="button" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-xl border border-jp-border bg-white text-jp-terracotta" data-card-make-rule="${escHtml(card.id)}">${zh ? '轉為循環轉帳' : 'Make transfer rule'}</button>
+              <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button type="button" class="px-3 py-1 text-xs font-semibold border border-jp-border bg-white rounded-lg text-jp-terracotta" data-card-edit="${escHtml(card.id)}">${escHtml(t('edit'))}</button>
+                <button type="button" class="px-2.5 py-1 text-[11px] font-semibold border border-rose-200 bg-rose-50 rounded-lg text-rose-700" data-card-delete="${escHtml(card.id)}">${escHtml(t('delete') || (zh ? '刪除' : 'Delete'))}</button>
               </div>`;
             cardSec.appendChild(row);
           });
         }
         list.appendChild(cardSec);
 
-        // Wire card bill controls
-        list.querySelectorAll('[data-card-pay]').forEach(b => {
+        // Wire card bill controls — Edit opens manager; Delete clears due-day reminder
+        list.querySelectorAll('[data-card-edit]').forEach(b => {
           b.onclick = () => {
-            const id = b.dataset.cardPay;
-            // Build current-period task key so saving the transfer can dismiss the due task
-            const todayStr = localDateStr();
-            const dueDay = parseInt(getAccount(id)?.paymentDueDay, 10);
-            let periodKey = todayStr.slice(0, 7).replace('-', '_');
-            if (!isNaN(dueDay) && dueDay >= 1 && dueDay <= 31) {
-              const today = parseLocalDate(todayStr);
-              const y = today.getFullYear();
-              const m0 = today.getMonth();
-              const curDue = localDateStr(clampDayInMonth(y, m0, dueDay));
-              const nextDue = localDateStr(clampDayInMonth(y, m0 + 1, dueDay));
-              const diffCur = daysBetween(todayStr, curDue);
-              const diffNext = daysBetween(todayStr, nextDue);
-              const useNext = diffNext >= 0 && diffNext <= 7 && diffCur < -15;
-              periodKey = (useNext ? nextDue : curDue).slice(0, 7).replace('-', '_');
-            }
-            const taskKey = `cc_${id}_${periodKey}`;
-            openCardPaymentTransfer(id, taskKey);
+            hideModal('modal-rules-list');
+            setTimeout(() => openCardBillManager(b.dataset.cardEdit), 220);
           };
         });
+        list.querySelectorAll('[data-card-delete]').forEach(b => {
+          b.onclick = () => {
+            const id = b.dataset.cardDelete;
+            const acc = getAccount(id);
+            if (!acc) return;
+            confirmDialog({
+              title: zh ? '清除卡數提醒' : 'Clear card reminder',
+              message: zh
+                ? `確定清除「${acc.name}」的付款到期日？將不再出現卡數待辦（戶口本身不會刪除）。`
+                : `Clear the payment due day for “${acc.name}”? Card bill tasks will stop (the account is kept).`,
+              onOk: () => {
+                acc.paymentDueDay = '';
+                const prefix = `cc_${id}_`;
+                state.dismissedTaskKeys = (state.dismissedTaskKeys || []).filter(k => !String(k).startsWith(prefix));
+                saveState();
+                try { updateBell(); } catch (_) {}
+                renderRulesListModal();
+                toast(zh ? '已清除卡數提醒' : 'Card reminder cleared', 'success');
+              }
+            });
+          };
+        });
+        // Keep legacy attribute hooks inert if any leftover
         list.querySelectorAll('[data-card-edit-acc]').forEach(b => {
           b.onclick = () => {
             hideModal('modal-rules-list');
