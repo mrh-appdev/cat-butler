@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.4.9">
+  <meta name="cb-build" content="7.5.0">
   <!-- Material Symbols (Outlined) for M3 iconography — falls back gracefully offline -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"></noscript>
@@ -1657,6 +1657,29 @@
     }
 
 
+
+    /* Update / success solid buttons: always white label */
+    #btn-update-refresh,
+    #btn-check-update,
+    button.bg-jp-sage {
+      color: #FFFFFF !important;
+      -webkit-text-fill-color: #FFFFFF !important;
+      font-weight: 700 !important;
+    }
+    #btn-update-refresh, #btn-check-update {
+      background: #6D3A9B !important;
+      border: none !important;
+    }
+    #btn-update-refresh:hover, #btn-check-update:hover {
+      background: #5A2F80 !important;
+    }
+    #btn-sync-push {
+      background: #6D3A9B !important;
+      color: #FFFFFF !important;
+      -webkit-text-fill-color: #FFFFFF !important;
+      border: none !important;
+    }
+
     /* High-contrast solid buttons (readable on all devices) — last-wins overrides */
     .btn-modal-primary,
     button.bg-jp-terracotta,
@@ -2350,13 +2373,13 @@
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-9 h-9 rounded-xl bg-white/90 border border-jp-border flex items-center justify-center text-lg flex-shrink-0 shadow-sm">🆕</div>
             <div class="min-w-0">
-              <div id="lbl-update-banner-title" class="text-xs font-extrabold text-jp-sage">New Version Available</div>
+              <div id="lbl-update-banner-title" class="text-xs font-extrabold text-jp-terracotta">New Version Available</div>
               <div id="lbl-update-banner-desc" class="text-[11px] text-jp-muted leading-snug">A newer build is ready. Refresh to update (your local data stays safe).</div>
             </div>
           </div>
           <div class="flex items-center gap-2 flex-shrink-0 self-end sm:self-auto">
-            <button type="button" id="btn-update-dismiss" class="px-2.5 py-2 rounded-xl border border-jp-border bg-white/80 hover:bg-white text-jp-muted text-xs font-semibold">Later</button>
-            <button type="button" id="btn-update-refresh" class="px-3.5 py-2 bg-jp-sage hover:bg-jp-sageHover text-white text-xs font-bold rounded-xl shadow transition-all">🔄 Refresh Now</button>
+            <button type="button" id="btn-update-dismiss" class="px-2.5 py-2 rounded-xl border border-jp-border bg-white hover:bg-[#F5F0FA] text-jp-text text-xs font-semibold">Later</button>
+            <button type="button" id="btn-update-refresh" class="px-3.5 py-2 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-bold rounded-xl shadow transition-all" style="color:#fff;-webkit-text-fill-color:#fff">🔄 Refresh Now</button>
           </div>
         </div>
 
@@ -2926,7 +2949,7 @@
                     <p id="lbl-update-status" class="text-[11px] text-jp-muted mt-0.5">—</p>
                     <p class="text-[10px] text-jp-subtle mt-1">Designed by Mr H · Non-commercial / educational use</p>
                   </div>
-                  <button type="button" id="btn-check-update" class="btn-modal-secondary flex-shrink-0">🔄 Check</button>
+                  <button type="button" id="btn-check-update" class="px-3.5 py-2 rounded-xl bg-jp-terracotta text-white text-[11px] font-bold shadow-sm flex-shrink-0 inline-flex items-center gap-1" style="color:#fff;-webkit-text-fill-color:#fff">Check updates</button>
                 </div>
               </div>
             </div>
@@ -4372,7 +4395,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.4.9';
+    const APP_VERSION = 'CatButler-7.5.0'
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -4724,7 +4747,26 @@
         addAccountTitle: 'Add Account', editAccountTitle: 'Edit Account',
         termInvestment: 'Term Investment',
         firstSetup: 'First-time setup', chooseLang: 'Choose your language', continue: 'Continue',
-        monthlyOverview: 'Monthly overview', thisVsLast: 'This Month vs Last Month', expenseChart: 'Expense by category', expenseChartTop10: 'Expense by category (Top 10)', seeAllCategories: 'See all in Categories & Budgets →', seeAllRecords: 'See all in Records →', filterScopeLbl: 'Scope', filterTypeLbl: 'Type', filterMemberLbl: 'Member', allTag: 'All', householdTag: 'Household', tripsTag: 'Trips', allTripsTag: 'All Trips', thisMonthBtn: 'This Month', dayPeriod: 'Day', monthPeriod: 'Month', yearPeriod: 'Year', newTripBtn: '+ Add Trip', newProjectBtn: '+ Add Project', filtersLbl: 'Filters', filtersActive: 'Active', livingMode: 'Living', includePlansMode: 'Include Trips & Projects', recTapDay: 'tap a day for detail', recTapMonth: 'tap a month', netSurplus: 'Net Surplus', netLoss: 'Net Loss', recordsHintExcluded: 'Includes items excluded from the regular monthly living budget', loadingLbl: 'Loading…', pinSub: 'Optional 6-digit lock for this device', versionUpdates: 'Version & Updates', about: 'About', clearCacheBtn: 'Clear cache & reload', clearCacheHint: 'If the app looks stuck on an old version, clear cache then reload.', clearCacheDone: 'Cache cleared — reloading…', clearCacheFail: 'Could not clear cache. Try browser site settings.', payer: 'Who Paid (Payer)', equalSplit: 'Equal Split', lockedRate: 'Locked Rate', fxGain: 'FX Gain', fxLoss: 'FX Loss', txReceivedAmount: 'Amount received (to account)', txReceivedHint: 'Leave blank to use the market rate. A different amount posts FX gain or loss.', destination: 'Destination', excludeLivingBudget: 'Exclude from Regular Monthly Living Budget', settleTermDeposit: 'Settle Term Deposit', installApp: 'Install App', addToHome: 'Add to Home Screen', userManual: 'User Manual', quickGuide: 'Quick Guide', setupWizard: 'Setup Wizard', allMembers: 'All Members', sharedHousehold: 'Shared (Household)', householdCommon: 'Household Common', linkedAccounts: 'Linked Accounts', unlink: 'Unlink', fromAccount: 'From Account', toAccount: 'To Account', note: 'Note', dateTime: 'Date & Time', budgetChartTitle: 'Budget Usage vs Budget', usedLabel: 'Used', budgetLabel: 'Budget', totalBudgetLabel: 'Total',
+        monthlyOverview: 'Monthly overview', thisVsLast: 'This Month vs Last Month', expenseChart: 'Expense by category', expenseChartTop10: 'Expense by category (Top 10)', seeAllCategories: 'See all in Categories & Budgets →', seeAllRecords: 'See all in Records →', filterScopeLbl: 'Scope', filterTypeLbl: 'Type', filterMemberLbl: 'Member', allTag: 'All', householdTag: 'Household', tripsTag: 'Trips', allTripsTag: 'All Trips', thisMonthBtn: 'This Month', dayPeriod: 'Day', monthPeriod: 'Month', yearPeriod: 'Year', newTripBtn: '+ Add Trip', newProjectBtn: '+ Add Project', filtersLbl: 'Filters', filtersActive: 'Active', livingMode: 'Living', includePlansMode: 'Include Trips & Projects', recTapDay: 'tap a day for detail', recTapMonth: 'tap a month', netSurplus: 'Net Surplus', netLoss: 'Net Loss', recordsHintExcluded: 'Includes items excluded from the regular monthly living budget', loadingLbl: 'Loading…', pinSub: 'Optional 6-digit lock for this device', versionUpdates: 'Version & Updates', about: 'About',
+        syncTitle: 'Local network sync',
+        syncSub: 'Peer-to-peer on the same Wi‑Fi. Same room code on both devices. No CatButler server.',
+        syncJoin: 'Join',
+        syncLeave: 'Leave',
+        syncPush: 'Push',
+        syncNotConnected: 'Not connected',
+        syncJoined: 'Joined · peers {n}',
+        syncWaiting: ' · waiting {s}s',
+        syncChoiceTitle: 'Data from peer',
+        syncChoiceMsg: 'Another device sent a ledger snapshot. How should this device apply it?',
+        syncMerge: 'Merge (keep both)',
+        syncOverwrite: 'Overwrite this device',
+        syncCancel: 'Cancel',
+        syncRoomPlaceholder: 'Room code',
+        checkUpdate: 'Check for updates',
+        updateLater: 'Later',
+        updateRefreshNow: 'Refresh now',
+        updateBannerTitle: 'New version available',
+        updateBannerDesc: 'A newer build is ready. Refresh to update (your local data stays safe).', clearCacheBtn: 'Clear cache & reload', clearCacheHint: 'If the app looks stuck on an old version, clear cache then reload.', clearCacheDone: 'Cache cleared — reloading…', clearCacheFail: 'Could not clear cache. Try browser site settings.', payer: 'Who Paid (Payer)', equalSplit: 'Equal Split', lockedRate: 'Locked Rate', fxGain: 'FX Gain', fxLoss: 'FX Loss', txReceivedAmount: 'Amount received (to account)', txReceivedHint: 'Leave blank to use the market rate. A different amount posts FX gain or loss.', destination: 'Destination', excludeLivingBudget: 'Exclude from Regular Monthly Living Budget', settleTermDeposit: 'Settle Term Deposit', installApp: 'Install App', addToHome: 'Add to Home Screen', userManual: 'User Manual', quickGuide: 'Quick Guide', setupWizard: 'Setup Wizard', allMembers: 'All Members', sharedHousehold: 'Shared (Household)', householdCommon: 'Household Common', linkedAccounts: 'Linked Accounts', unlink: 'Unlink', fromAccount: 'From Account', toAccount: 'To Account', note: 'Note', dateTime: 'Date & Time', budgetChartTitle: 'Budget Usage vs Budget', usedLabel: 'Used', budgetLabel: 'Budget', totalBudgetLabel: 'Total',
         year: 'Year', month: 'Month', allMembers: 'All Members', allTypes: 'All Types', allRecords: 'All Records',
         householdOnly: 'Household Only', tripsOnly: 'Trips Only',
         addAccount: 'Add Account / Card', addTerm: 'Add Term', manageMembers: 'Manage Members',
@@ -5028,7 +5070,26 @@
         addAccountTitle: '新增戶口', editAccountTitle: '編輯戶口',
         termInvestment: '定期投資',
         firstSetup: '首次設定', chooseLang: '選擇語言', continue: '繼續',
-        monthlyOverview: '每月概覽', thisVsLast: '本月數據 · 對比上月 %', expenseChart: '支出類別圖表', expenseChartTop10: '支出類別圖表（前 10 項）', seeAllCategories: '查看全部類別與預算 →', seeAllRecords: '查看全部紀錄 →', filterScopeLbl: '範圍', filterTypeLbl: '類型', filterMemberLbl: '成員', allTag: '全部', householdTag: '家庭生活', tripsTag: '旅行', allTripsTag: '全部旅程', thisMonthBtn: '本月', dayPeriod: '日', monthPeriod: '月', yearPeriod: '年', newTripBtn: '+ 新增旅程', newProjectBtn: '+ 新增專案', filtersLbl: '篩選', filtersActive: '已啟用', livingMode: '日常生活', includePlansMode: '含旅程與專案', recTapDay: '點日子查看明細', recTapMonth: '點月份查看', netSurplus: '淨結餘', netLoss: '淨虧損', recordsHintExcluded: '含已標記「不計入生活預算」的旅程／專案', loadingLbl: '載入中…', pinSub: '本機可選 6 位數字鎖定', versionUpdates: '版本與更新', about: '關於', clearCacheBtn: '清除快取並重新載入', clearCacheHint: '若介面仍是舊版本，請清除快取後重新載入。', clearCacheDone: '已清除快取 — 正在重新載入…', clearCacheFail: '無法清除快取，請到瀏覽器網站設定清除資料。', payer: '付款人', equalSplit: '平均分攤', lockedRate: '鎖定匯率', fxGain: '匯兌收益', fxLoss: '匯兌虧損', txReceivedAmount: '實收金額（轉入戶口）', txReceivedHint: '留空則按市價匯率。輸入不同金額會產生匯兌收益或虧損。', destination: '目的地', excludeLivingBudget: '不計入日常每月生活預算', settleTermDeposit: '結算定期', installApp: '安裝應用程式', addToHome: '加入主畫面', userManual: '使用說明', quickGuide: '快速教學', setupWizard: '設定精靈', allMembers: '全部成員', sharedHousehold: '共用（家庭）', householdCommon: '全家共同', linkedAccounts: '連結戶口', unlink: '解除連結', fromAccount: '轉出戶口', toAccount: '轉入戶口', note: '備註', dateTime: '日期與時間', budgetChartTitle: '預算使用情況對比', usedLabel: '已使用', budgetLabel: '預算', totalBudgetLabel: '合計',
+        monthlyOverview: '每月概覽', thisVsLast: '本月數據 · 對比上月 %', expenseChart: '支出類別圖表', expenseChartTop10: '支出類別圖表（前 10 項）', seeAllCategories: '查看全部類別與預算 →', seeAllRecords: '查看全部紀錄 →', filterScopeLbl: '範圍', filterTypeLbl: '類型', filterMemberLbl: '成員', allTag: '全部', householdTag: '家庭生活', tripsTag: '旅行', allTripsTag: '全部旅程', thisMonthBtn: '本月', dayPeriod: '日', monthPeriod: '月', yearPeriod: '年', newTripBtn: '+ 新增旅程', newProjectBtn: '+ 新增專案', filtersLbl: '篩選', filtersActive: '已啟用', livingMode: '日常生活', includePlansMode: '含旅程與專案', recTapDay: '點日子查看明細', recTapMonth: '點月份查看', netSurplus: '淨結餘', netLoss: '淨虧損', recordsHintExcluded: '含已標記「不計入生活預算」的旅程／專案', loadingLbl: '載入中…', pinSub: '本機可選 6 位數字鎖定', versionUpdates: '版本與更新', about: '關於',
+        syncTitle: '區域網路同步',
+        syncSub: '同一 Wi‑Fi 下裝置對裝置同步。兩邊輸入相同房間代碼即可，無需 CatButler 伺服器。',
+        syncJoin: '加入',
+        syncLeave: '離開',
+        syncPush: '推送',
+        syncNotConnected: '未連線',
+        syncJoined: '已加入房間 · 對端 {n}',
+        syncWaiting: ' · 等待中 {s} 秒',
+        syncChoiceTitle: '收到對端資料',
+        syncChoiceMsg: '對方送來帳本快照。請選擇如何套用到本機。',
+        syncMerge: '合併（保留雙方）',
+        syncOverwrite: '覆寫本機資料',
+        syncCancel: '取消',
+        syncRoomPlaceholder: '房間代碼',
+        checkUpdate: '檢查更新',
+        updateLater: '稍後',
+        updateRefreshNow: '立即重新整理',
+        updateBannerTitle: '有新版本可用',
+        updateBannerDesc: '已有較新的版本。重新整理即可更新（本機資料不會消失）。', clearCacheBtn: '清除快取並重新載入', clearCacheHint: '若介面仍是舊版本，請清除快取後重新載入。', clearCacheDone: '已清除快取 — 正在重新載入…', clearCacheFail: '無法清除快取，請到瀏覽器網站設定清除資料。', payer: '付款人', equalSplit: '平均分攤', lockedRate: '鎖定匯率', fxGain: '匯兌收益', fxLoss: '匯兌虧損', txReceivedAmount: '實收金額（轉入戶口）', txReceivedHint: '留空則按市價匯率。輸入不同金額會產生匯兌收益或虧損。', destination: '目的地', excludeLivingBudget: '不計入日常每月生活預算', settleTermDeposit: '結算定期', installApp: '安裝應用程式', addToHome: '加入主畫面', userManual: '使用說明', quickGuide: '快速教學', setupWizard: '設定精靈', allMembers: '全部成員', sharedHousehold: '共用（家庭）', householdCommon: '全家共同', linkedAccounts: '連結戶口', unlink: '解除連結', fromAccount: '轉出戶口', toAccount: '轉入戶口', note: '備註', dateTime: '日期與時間', budgetChartTitle: '預算使用情況對比', usedLabel: '已使用', budgetLabel: '預算', totalBudgetLabel: '合計',
         year: '年', month: '月', allMembers: '全部成員', allTypes: '全部類型', allRecords: '全部紀錄',
         householdOnly: '僅家庭生活', tripsOnly: '僅旅行',
         addAccount: '新增戶口／卡', addTerm: '新增定期', manageMembers: '管理成員',
@@ -6031,7 +6092,7 @@
       const zh = state.lang === 'zh';
       if (!el) return;
       if (!st || !st.connected) {
-        el.textContent = zh ? '未連線' : 'Not connected';
+        el.textContent = t('syncNotConnected') || (zh ? '未連線' : 'Not connected');
         el.className = 'text-[11px] text-jp-muted font-medium';
         if (btnJoin) btnJoin.classList.remove('hidden');
         if (btnLeave) btnLeave.classList.add('hidden');
@@ -6040,8 +6101,8 @@
       }
       const peers = st.peers || 0;
       const wait = st.waitingMs ? Math.round(st.waitingMs / 1000) : 0;
-      let msg = zh ? ('已加入房間 · 對端 ' + peers) : ('Joined · peers ' + peers);
-      if (peers === 0) msg += zh ? (' · 等待中 ' + wait + 's') : (' · waiting ' + wait + 's');
+      let msg = (t('syncJoined') || (zh ? '已加入房間 · 對端 {n}' : 'Joined · peers {n}')).replace('{n}', String(peers));
+      if (peers === 0) msg += (t('syncWaiting') || (zh ? ' · 等待中 {s} 秒' : ' · waiting {s}s')).replace('{s}', String(wait));
       if (st.strategy) msg += ' · ' + st.strategy;
       if (st.error) msg += zh ? (' · 錯誤：' + st.error) : (' · error: ' + st.error);
       el.textContent = msg;
@@ -7090,14 +7151,9 @@
       tabT.removeAttribute('disabled');
       tabP.removeAttribute('disabled');
       const zh = state.lang === 'zh';
-      // Before first user tab click: "Active Trips/Projects"; after: short "Trips/Projects"
-      const short = !!(state.ui && state.ui.dashPlansShortLabels);
-      const tripsLbl = short
-        ? (zh ? '旅程' : 'Trips')
-        : (t('activeTrips') || (zh ? '進行中旅程' : 'Active Trips'));
-      const projLbl = short
-        ? (t('projects') || (zh ? '專案' : 'Projects'))
-        : (t('activeProjects') || (zh ? '進行中專案' : 'Active Projects'));
+      // Always use Active Trips / Active Projects (aligned EN + zh)
+      const tripsLbl = t('activeTrips') || (zh ? '進行中旅程' : 'Active Trips');
+      const projLbl = t('activeProjects') || (zh ? '進行中專案' : 'Active Projects');
       tabT.setAttribute('aria-label', tripsLbl);
       tabT.title = tripsLbl;
       tabP.setAttribute('aria-label', projLbl);
@@ -7137,8 +7193,6 @@
         toast(state.lang === 'zh' ? '目前沒有進行中專案' : 'No active projects', 'info');
         return;
       }
-      // User interaction → switch to short tab labels (Trips / Projects)
-      state.ui.dashPlansShortLabels = true;
       if (state.ui.dashPlansTab === tab) {
         updateDashPlansTabs(hasTrips, hasProjects);
         return;
@@ -15816,6 +15870,34 @@ function ensureSystemBackupRule() {
       // Living toggle labels are handled by syncDashIncludePlansButton
       try { if (typeof syncDashIncludePlansButton === 'function') syncDashIncludePlansButton(); } catch (_) {}
       try { if (typeof updateDashPlansTabs === 'function') updateDashPlansTabs(); } catch (_) {}
+
+      // Local network sync + update checker labels
+      try {
+        const setTxtId = (id, key, fallback) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const v = t(key) || fallback || '';
+          if (el.tagName === 'INPUT') el.placeholder = v;
+          else el.textContent = v;
+        };
+        setTxtId('lbl-sync', 'syncTitle', 'Local network sync');
+        setTxtId('lbl-sync-sub', 'syncSub');
+        setTxtId('btn-sync-join', 'syncJoin', 'Join');
+        setTxtId('btn-sync-leave', 'syncLeave', 'Leave');
+        setTxtId('btn-sync-push', 'syncPush', 'Push');
+        setTxtId('sync-room-code', 'syncRoomPlaceholder', 'Room code');
+        setTxtId('btn-sync-merge', 'syncMerge');
+        setTxtId('btn-sync-overwrite', 'syncOverwrite');
+        setTxtId('btn-sync-cancel', 'syncCancel');
+        setTxtId('sync-choice-title', 'syncChoiceTitle');
+        setTxtId('btn-check-update', 'checkUpdateBtn', 'Check for updates');
+        setTxtId('btn-update-dismiss', 'updateLaterBtn', 'Later');
+        setTxtId('btn-update-refresh', 'updateRefreshBtn', 'Refresh now');
+        setTxtId('lbl-update-banner-title', 'updateBannerTitle');
+        setTxtId('lbl-update-banner-desc', 'updateBannerDesc');
+        try { if (typeof updateSyncStatusUI === 'function') updateSyncStatusUI(window.CatButlerSync && window.CatButlerSync.getStatus ? window.CatButlerSync.getStatus() : null); } catch (_) {}
+      } catch (_) {}
+
 
       // Records filter type tags
       document.querySelectorAll('.rec-type-tag').forEach(b => {
