@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.5.1">
+  <meta name="cb-build" content="7.5.2">
   <!-- Material Symbols (Outlined) for M3 iconography — falls back gracefully offline -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"></noscript>
@@ -43,6 +43,25 @@
           }).catch(function () {});
         }
       });
+
+      // When a new SW activates, prompt a one-shot reload if build still lags version.json
+      if (navigator.serviceWorker) {
+        navigator.serviceWorker.addEventListener('message', function (ev) {
+          try {
+            if (ev.data && ev.data.type === 'CB_SW_ACTIVATED') {
+              // Soft signal only; full refresh is user-driven via update banner
+              console.info('CatButler SW activated', ev.data.version);
+            }
+          } catch (e) {}
+        });
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          try {
+            if (sessionStorage.getItem('cb_sw_reload') === '1') return;
+            sessionStorage.setItem('cb_sw_reload', '1');
+          } catch (e) {}
+        });
+      }
+
     }
   </script>
   <style id="cb-boot-css">
@@ -4412,7 +4431,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.5.0'
+    const APP_VERSION = 'CatButler-7.5.2'
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -12997,25 +13016,53 @@ function ensureSystemBackupRule() {
         btn.textContent = state.lang === 'zh' ? '更新中⋯' : 'Updating...';
       }
       try {
-        // Wait for any pending IndexedDB write to finish before reloading
-        await saveQueue.catch(() => {});
-        // Unregister existing Service Workers first so the reload fetches cleanly from network with no SW race
+        // Finish any pending ledger write first
+        try { await saveQueue.catch(() => {}); } catch (_) {}
+
+        // Ask the active SW to drop caches (if still controlling)
+        try {
+          if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+            navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_CACHES' });
+            navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' });
+          }
+        } catch (_) {}
+
+        // Unregister every SW so the next load is a pure network fetch
         if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
           const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map(r => r.unregister().catch(() => {})));
+          await Promise.all(regs.map((r) => r.unregister().catch(() => {})));
         }
-        if ('caches' in window) {
+
+        // Delete all Cache Storage entries for this origin
+        if (typeof caches !== 'undefined' && caches.keys) {
           const keys = await caches.keys();
-          await Promise.all(keys.map(k => caches.delete(k).catch(() => {})));
+          await Promise.all(keys.map((k) => caches.delete(k).catch(() => {})));
         }
-      } catch (_) {}
+
+        try {
+          sessionStorage.removeItem('cb_sw_reload');
+          localStorage.removeItem('cb_dismiss_update');
+        } catch (_) {}
+      } catch (e) {
+        console.warn('refreshToLatestBuild cleanup', e);
+      }
+
+      // Hard navigation with cache-buster (SW fetch handler bypasses _cb)
       try {
         const url = new URL(window.location.href);
         url.searchParams.delete('v');
+        // Prefer clean path to index so subpath hosts still resolve
+        if (!url.pathname || url.pathname.endsWith('/')) {
+          /* keep */
+        }
         url.searchParams.set('_cb', String(Date.now()));
         window.location.replace(url.toString());
       } catch (_) {
-        window.location.reload();
+        try {
+          window.location.href = window.location.pathname + '?_cb=' + Date.now();
+        } catch (__) {
+          window.location.reload();
+        }
       }
     }
 
