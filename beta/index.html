@@ -22,7 +22,10 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.1.0">
+  <meta name="cb-build" content="7.3.0">
+  <!-- Material Symbols (Outlined) for M3 iconography — falls back gracefully offline -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"></noscript>
 
   <!-- Fast offline boot: register SW early + instant splash -->
   <script>
@@ -1311,6 +1314,620 @@
     [id^="modal-"] > div.bg-jp-card,
     [id^="modal-"] > div {
       background-color: #FFFCFA !important;
+    }
+
+    /* ================================================================
+       MATERIAL 3 DESIGN SYSTEM — CatButler adaptation
+       Brand primary #6D3A9B mapped to M3 primary role.
+       Surfaces, shape, elevation, motion, and component styles
+       follow Material Design 3 guidelines while preserving app DNA.
+       ================================================================ */
+    :root {
+      /* —— Color roles (light) —— */
+      --md-sys-color-primary: #6D3A9B;
+      --md-sys-color-on-primary: #FFFFFF;
+      --md-sys-color-primary-container: #EEDCFF;
+      --md-sys-color-on-primary-container: #2A0053;
+      --md-sys-color-secondary: #655A6F;
+      --md-sys-color-on-secondary: #FFFFFF;
+      --md-sys-color-secondary-container: #ECDDF7;
+      --md-sys-color-on-secondary-container: #201829;
+      --md-sys-color-tertiary: #9A6700;
+      --md-sys-color-on-tertiary: #FFFFFF;
+      --md-sys-color-tertiary-container: #FFDF9A;
+      --md-sys-color-on-tertiary-container: #321C00;
+      --md-sys-color-error: #BA1A1A;
+      --md-sys-color-on-error: #FFFFFF;
+      --md-sys-color-error-container: #FFDAD6;
+      --md-sys-color-on-error-container: #410002;
+      --md-sys-color-surface: #FFFCFA;
+      --md-sys-color-on-surface: #1C1B1F;
+      --md-sys-color-surface-variant: #E7E0EC;
+      --md-sys-color-on-surface-variant: #49454F;
+      --md-sys-color-outline: #7A757F;
+      --md-sys-color-outline-variant: #CAC4D0;
+      --md-sys-color-inverse-surface: #313033;
+      --md-sys-color-inverse-on-surface: #F4EFF4;
+      --md-sys-color-inverse-primary: #D6BBFF;
+      --md-sys-color-surface-dim: #DED8E1;
+      --md-sys-color-surface-bright: #FFFCFA;
+      --md-sys-color-surface-container-lowest: #FFFFFF;
+      --md-sys-color-surface-container-low: #F8F2F7;
+      --md-sys-color-surface-container: #F2ECF1;
+      --md-sys-color-surface-container-high: #ECE6EB;
+      --md-sys-color-surface-container-highest: #E6E0E5;
+      --md-sys-color-scrim: #000000;
+      --md-sys-color-shadow: #000000;
+
+      /* Brand-aligned canvas (warm cream kept as app background) */
+      --md-sys-color-canvas: #F3EFE8;
+      --md-sys-color-canvas-card: #FFFCFA;
+
+      /* —— Shape scale (M3) —— */
+      --md-sys-shape-corner-none: 0;
+      --md-sys-shape-corner-extra-small: 4px;
+      --md-sys-shape-corner-small: 8px;
+      --md-sys-shape-corner-medium: 12px;
+      --md-sys-shape-corner-large: 16px;
+      --md-sys-shape-corner-extra-large: 28px;
+      --md-sys-shape-corner-full: 9999px;
+
+      /* —— Elevation (tonal + shadow, light) —— */
+      --md-sys-elevation-0: none;
+      --md-sys-elevation-1: 0 1px 2px rgba(0,0,0,0.05), 0 1px 3px 1px rgba(0,0,0,0.03);
+      --md-sys-elevation-2: 0 1px 2px rgba(0,0,0,0.06), 0 2px 6px 2px rgba(0,0,0,0.04);
+      --md-sys-elevation-3: 0 4px 8px 3px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.06);
+      --md-sys-elevation-4: 0 6px 10px 4px rgba(0,0,0,0.05), 0 2px 4px rgba(0,0,0,0.06);
+      --md-sys-elevation-5: 0 8px 12px 6px rgba(0,0,0,0.06), 0 4px 6px rgba(0,0,0,0.07);
+
+      /* —— Motion —— */
+      --md-sys-motion-duration-short1: 50ms;
+      --md-sys-motion-duration-short2: 100ms;
+      --md-sys-motion-duration-short3: 150ms;
+      --md-sys-motion-duration-short4: 200ms;
+      --md-sys-motion-duration-medium1: 250ms;
+      --md-sys-motion-duration-medium2: 300ms;
+      --md-sys-motion-duration-medium3: 350ms;
+      --md-sys-motion-duration-medium4: 400ms;
+      --md-sys-motion-duration-long1: 450ms;
+      --md-sys-motion-duration-long2: 500ms;
+      --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+      --md-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+      --md-sys-motion-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
+      --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+      --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+      --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+
+      /* —— Typography scale (approx M3) —— */
+      --md-sys-typescale-display-large-size: 3.5625rem;
+      --md-sys-typescale-headline-small-size: 1.5rem;
+      --md-sys-typescale-title-large-size: 1.375rem;
+      --md-sys-typescale-title-medium-size: 1rem;
+      --md-sys-typescale-title-small-size: 0.875rem;
+      --md-sys-typescale-body-large-size: 1rem;
+      --md-sys-typescale-body-medium-size: 0.875rem;
+      --md-sys-typescale-body-small-size: 0.75rem;
+      --md-sys-typescale-label-large-size: 0.875rem;
+      --md-sys-typescale-label-medium-size: 0.75rem;
+      --md-sys-typescale-label-small-size: 0.6875rem;
+    }
+
+    /* Material Symbols base */
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined', sans-serif;
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-smoothing: antialiased;
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+      user-select: none;
+    }
+    .material-symbols-outlined.filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+    /* —— Global motion preference —— */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ========== M3 Buttons ========== */
+    /* Filled (primary) */
+    .cb-btn-primary, .btn-primary, .btn-modal-primary, .btn-add-fab, .dock-add,
+    button.bg-jp-terracotta, .bg-jp-terracotta.rounded-xl, .bg-jp-terracotta.rounded-2xl {
+      background: var(--md-sys-color-primary) !important;
+      color: var(--md-sys-color-on-primary) !important;
+      border: none !important;
+      border-radius: var(--md-sys-shape-corner-full) !important;
+      font-weight: 500 !important;
+      letter-spacing: 0.01em;
+      box-shadow: var(--md-sys-elevation-0) !important;
+      position: relative;
+      overflow: hidden;
+      transition:
+        background var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
+        box-shadow var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),
+        transform var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
+    }
+    .cb-btn-primary:hover, .btn-primary:hover, .btn-modal-primary:hover, .dock-add:hover,
+    button.bg-jp-terracotta:hover {
+      box-shadow: var(--md-sys-elevation-1) !important;
+      background: color-mix(in srgb, var(--md-sys-color-primary) 92%, #000) !important;
+    }
+    .cb-btn-primary:active, .btn-primary:active, .btn-modal-primary:active, .dock-add:active,
+    button.bg-jp-terracotta:active {
+      transform: scale(0.98);
+      box-shadow: var(--md-sys-elevation-0) !important;
+    }
+    .cb-btn-primary:focus-visible, .btn-primary:focus-visible, .btn-modal-primary:focus-visible {
+      outline: 2px solid var(--md-sys-color-primary);
+      outline-offset: 2px;
+    }
+
+    /* Tonal / secondary filled */
+    .cb-btn-secondary, .btn-secondary, .btn-modal-secondary {
+      background: var(--md-sys-color-secondary-container) !important;
+      color: var(--md-sys-color-on-secondary-container) !important;
+      border: none !important;
+      border-radius: var(--md-sys-shape-corner-full) !important;
+      font-weight: 500 !important;
+      box-shadow: none !important;
+      transition: background var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+    }
+    .cb-btn-secondary:hover, .btn-secondary:hover, .btn-modal-secondary:hover {
+      background: color-mix(in srgb, var(--md-sys-color-secondary-container) 92%, #000) !important;
+    }
+
+    /* Outlined */
+    .cb-btn-outline, button.border.border-jp-border.bg-white,
+    #btn-tasks-rules, #btn-tasks-card-reminders {
+      background: transparent !important;
+      color: var(--md-sys-color-primary) !important;
+      border: 1px solid var(--md-sys-color-outline) !important;
+      border-radius: var(--md-sys-shape-corner-full) !important;
+      font-weight: 500 !important;
+      box-shadow: none !important;
+    }
+    .cb-btn-outline:hover, #btn-tasks-rules:hover, #btn-tasks-card-reminders:hover {
+      background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent) !important;
+    }
+
+    /* Accent / tertiary filled */
+    .cb-btn-accent, button.bg-jp-honey {
+      background: var(--md-sys-color-tertiary) !important;
+      color: var(--md-sys-color-on-tertiary) !important;
+      border-radius: var(--md-sys-shape-corner-full) !important;
+      font-weight: 500 !important;
+      box-shadow: none !important;
+    }
+
+    /* FAB / dock add — M3 FAB shape */
+    .dock-add, .btn-add-fab {
+      border-radius: var(--md-sys-shape-corner-large) !important;
+      width: 3.5rem !important;
+      height: 3.5rem !important;
+      box-shadow: var(--md-sys-elevation-3) !important;
+    }
+    .dock-add:hover, .btn-add-fab:hover {
+      box-shadow: var(--md-sys-elevation-4) !important;
+    }
+
+    /* ========== M3 Cards ========== */
+    .cb-card, .card-quiet, #page-records > .bg-jp-card,
+    #page-assets .cb-card, #page-settings .cb-card,
+    .dash-trip-card {
+      background: var(--md-sys-color-surface-container-lowest) !important;
+      border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 60%, transparent) !important;
+      border-radius: var(--md-sys-shape-corner-large) !important;
+      box-shadow: var(--md-sys-elevation-1) !important;
+      transition:
+        box-shadow var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+        transform var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+    }
+    .cb-card:hover, .dash-trip-card:hover {
+      box-shadow: var(--md-sys-elevation-2) !important;
+    }
+    #dash-metrics-row > .cb-card {
+      box-shadow: var(--md-sys-elevation-2) !important;
+      border-radius: var(--md-sys-shape-corner-large) !important;
+    }
+    #dash-metrics-row > .cb-card:first-child {
+      box-shadow: var(--md-sys-elevation-3) !important;
+      border: 1px solid color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent) !important;
+    }
+
+    /* Elevated / filled card variants */
+    .m3-card-elevated {
+      background: var(--md-sys-color-surface-container-low) !important;
+      border: none !important;
+      box-shadow: var(--md-sys-elevation-1) !important;
+      border-radius: var(--md-sys-shape-corner-medium) !important;
+    }
+    .m3-card-filled {
+      background: var(--md-sys-color-surface-container-highest) !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: var(--md-sys-shape-corner-medium) !important;
+    }
+    .m3-card-outlined {
+      background: var(--md-sys-color-surface) !important;
+      border: 1px solid var(--md-sys-color-outline-variant) !important;
+      box-shadow: none !important;
+      border-radius: var(--md-sys-shape-corner-medium) !important;
+    }
+
+    /* ========== M3 Dialogs & Sheets ========== */
+    [id^="modal-"] {
+      --m3-scrim: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
+    }
+    [id^="modal-"].fixed {
+      background: var(--m3-scrim) !important;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      transition: opacity var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized);
+    }
+    [id^="modal-"] > div {
+      background: var(--md-sys-color-surface-container-high) !important;
+      border: none !important;
+      border-radius: var(--md-sys-shape-corner-extra-large) !important;
+      box-shadow: var(--md-sys-elevation-3) !important;
+      transition:
+        transform var(--md-sys-motion-duration-medium4) var(--md-sys-motion-easing-emphasized-decelerate),
+        opacity var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard);
+    }
+    /* Bottom-sheet style for mobile-first modals */
+    @media (max-width: 639px) {
+      [id^="modal-"].flex.items-end > div,
+      #modal-tx > div {
+        border-radius: var(--md-sys-shape-corner-extra-large) var(--md-sys-shape-corner-extra-large) 0 0 !important;
+        max-height: min(92vh, 100%);
+      }
+    }
+    /* Dialog header */
+    [id^="modal-"] > div > div:first-child {
+      border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 50%, transparent);
+    }
+    [id^="modal-"] h3,
+    [id^="modal-"] .text-jp-terracotta.font-extrabold {
+      color: var(--md-sys-color-on-surface) !important;
+      font-weight: 600 !important;
+      letter-spacing: 0;
+    }
+    /* Close / icon buttons in dialogs */
+    [id^="modal-"] [data-close],
+    [id^="modal-"] button.w-8.h-8.rounded-xl {
+      border-radius: var(--md-sys-shape-corner-full) !important;
+      background: transparent !important;
+      border: none !important;
+      color: var(--md-sys-color-on-surface-variant) !important;
+      transition: background var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
+    }
+    [id^="modal-"] [data-close]:hover,
+    [id^="modal-"] button.w-8.h-8.rounded-xl:hover {
+      background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent) !important;
+    }
+
+    /* ========== M3 Text fields & scroll fields ========== */
+    input[type="text"], input[type="number"], input[type="password"], input[type="date"],
+    input[type="time"], input[type="search"], input[type="email"], input[type="tel"],
+    input[type="url"], textarea, select,
+    .m3-text-field {
+      background: var(--md-sys-color-surface-container-highest) !important;
+      color: var(--md-sys-color-on-surface) !important;
+      border: 1px solid transparent !important;
+      border-bottom: 1px solid var(--md-sys-color-on-surface-variant) !important;
+      border-radius: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0 !important;
+      padding: 0.75rem 1rem !important;
+      font-size: var(--md-sys-typescale-body-large-size);
+      transition:
+        background var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard),
+        border-color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard),
+        box-shadow var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
+      box-shadow: none !important;
+    }
+    /* Outlined variant preference for form density */
+    input.rounded-xl, select.rounded-xl, textarea.rounded-xl,
+    input.border, select.border, textarea.border {
+      background: transparent !important;
+      border: 1px solid var(--md-sys-color-outline) !important;
+      border-radius: var(--md-sys-shape-corner-extra-small) !important;
+      border-bottom: 1px solid var(--md-sys-color-outline) !important;
+    }
+    input:focus, select:focus, textarea:focus,
+    input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: none !important;
+      border-color: var(--md-sys-color-primary) !important;
+      box-shadow: 0 0 0 1px var(--md-sys-color-primary) !important;
+      background: color-mix(in srgb, var(--md-sys-color-primary) 4%, var(--md-sys-color-surface)) !important;
+    }
+    input::placeholder, textarea::placeholder {
+      color: var(--md-sys-color-on-surface-variant) !important;
+      opacity: 0.85;
+    }
+    label, .text-xs.font-bold.text-jp-muted {
+      color: var(--md-sys-color-on-surface-variant) !important;
+      font-size: var(--md-sys-typescale-label-medium-size);
+      font-weight: 500 !important;
+      letter-spacing: 0.04em;
+    }
+
+    /* ========== M3 Chips ========== */
+    .member-chip, .filter-chip, [class*="chip"],
+    button.px-3.py-1\.5.rounded-xl.text-\[11px\].font-bold.border,
+    .assets-jump-btn, #dash-member-filter button, #rec-member-filter button {
+      border-radius: var(--md-sys-shape-corner-small) !important;
+      font-weight: 500 !important;
+      font-size: var(--md-sys-typescale-label-large-size) !important;
+      letter-spacing: 0.01em;
+      border: 1px solid var(--md-sys-color-outline) !important;
+      background: var(--md-sys-color-surface) !important;
+      color: var(--md-sys-color-on-surface-variant) !important;
+      transition:
+        background var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard),
+        border-color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard),
+        color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
+      box-shadow: none !important;
+    }
+    .member-chip.active, .filter-chip.active, .assets-jump-btn.active,
+    button.px-3.py-1\.5.rounded-xl.border.bg-jp-terracotta,
+    #dash-member-filter button.active, #rec-member-filter button.active {
+      background: var(--md-sys-color-secondary-container) !important;
+      color: var(--md-sys-color-on-secondary-container) !important;
+      border-color: transparent !important;
+    }
+    .member-chip:hover, .filter-chip:hover, .assets-jump-btn:hover {
+      background: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent) !important;
+    }
+
+    /* ========== M3 Lists ========== */
+    .settings-row, #rules-list > div, #tasks-list > div, #card-reminders-list > div,
+    .list-item, [data-list-row] {
+      border-radius: var(--md-sys-shape-corner-none) !important;
+      background: transparent !important;
+      transition: background var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
+    }
+    .settings-row:hover, #rules-list > div:hover, #tasks-list > div:hover {
+      background: color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent) !important;
+    }
+    .settings-row:active, #rules-list > div:active {
+      background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent) !important;
+    }
+    /* Task / rule cards keep soft surface */
+    #tasks-list > div, #rules-list > div, #card-reminders-list > div {
+      border-radius: var(--md-sys-shape-corner-medium) !important;
+      background: var(--md-sys-color-surface-container-low) !important;
+      border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 50%, transparent) !important;
+      margin-bottom: 0.5rem;
+    }
+
+    /* ========== M3 Badges ========== */
+    .cover-badge, .cover-pct, span.rounded-full.text-\[10px\].font-bold,
+    .badge, [class*="badge"] {
+      border-radius: var(--md-sys-shape-corner-full) !important;
+      font-weight: 500 !important;
+      font-size: var(--md-sys-typescale-label-small-size) !important;
+      letter-spacing: 0.04em;
+      padding: 0.15rem 0.5rem !important;
+    }
+    /* Notification / count badge on bell */
+    #btn-bell .badge, #bell-badge, [data-bell-count] {
+      background: var(--md-sys-color-error) !important;
+      color: var(--md-sys-color-on-error) !important;
+      min-width: 1.1rem;
+      height: 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--md-sys-shape-corner-full) !important;
+      font-size: 0.65rem !important;
+      font-weight: 600 !important;
+    }
+
+    /* ========== M3 Menus (context / dropdown feel) ========== */
+    .m3-menu, [role="menu"], .dropdown-menu {
+      background: var(--md-sys-color-surface-container) !important;
+      border: none !important;
+      border-radius: var(--md-sys-shape-corner-extra-small) !important;
+      box-shadow: var(--md-sys-elevation-2) !important;
+      padding: 0.5rem 0 !important;
+      min-width: 8rem;
+    }
+    .m3-menu button, .m3-menu a, [role="menuitem"] {
+      border-radius: 0 !important;
+      padding: 0.75rem 1rem !important;
+      font-size: var(--md-sys-typescale-body-large-size);
+      color: var(--md-sys-color-on-surface) !important;
+      background: transparent !important;
+      width: 100%;
+      text-align: left;
+    }
+    .m3-menu button:hover, [role="menuitem"]:hover {
+      background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent) !important;
+    }
+
+    /* ========== M3 Tooltips ========== */
+    [title]:hover::after, .m3-tooltip {
+      /* Native title remains; enhanced tooltips use class */
+    }
+    .m3-tooltip {
+      position: absolute;
+      z-index: 200;
+      background: var(--md-sys-color-inverse-surface) !important;
+      color: var(--md-sys-color-inverse-on-surface) !important;
+      border-radius: var(--md-sys-shape-corner-extra-small) !important;
+      padding: 0.35rem 0.65rem !important;
+      font-size: var(--md-sys-typescale-body-small-size) !important;
+      font-weight: 500;
+      box-shadow: var(--md-sys-elevation-2);
+      pointer-events: none;
+      max-width: 16rem;
+      line-height: 1.3;
+    }
+
+    /* ========== M3 Tabs & Switchers ========== */
+    .nav-link, [data-nav], .tab-item {
+      border-radius: var(--md-sys-shape-corner-full) !important;
+      font-weight: 500 !important;
+      font-size: var(--md-sys-typescale-label-large-size) !important;
+      letter-spacing: 0.01em;
+      color: var(--md-sys-color-on-surface-variant) !important;
+      transition:
+        background var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard),
+        color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
+      position: relative;
+    }
+    .nav-link.active, [data-nav].active, .tab-item.active {
+      color: var(--md-sys-color-on-secondary-container) !important;
+      background: var(--md-sys-color-secondary-container) !important;
+    }
+    /* Bottom nav / dock */
+    .dock, #bottom-nav, nav.fixed {
+      background: color-mix(in srgb, var(--md-sys-color-surface-container) 92%, transparent) !important;
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 40%, transparent) !important;
+      box-shadow: none !important;
+    }
+
+    /* Switches (approximate M3 via checkbox/radio styling) */
+    input[type="checkbox"], input[type="radio"] {
+      accent-color: var(--md-sys-color-primary);
+      width: 1.15rem;
+      height: 1.15rem;
+    }
+    input[type="checkbox"]:checked, input[type="radio"]:checked {
+      accent-color: var(--md-sys-color-primary);
+    }
+
+    /* ========== M3 Toolbars / App bars ========== */
+    header, .cb-chrome, #app-header, .app-toolbar {
+      background: color-mix(in srgb, var(--md-sys-color-surface) 88%, transparent) !important;
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 35%, transparent) !important;
+      box-shadow: none !important;
+    }
+    .cb-chrome {
+      border-radius: 0 !important;
+    }
+
+    /* ========== M3 Labels ========== */
+    .m3-label, label.block, .text-xs.font-bold {
+      font-size: var(--md-sys-typescale-label-medium-size) !important;
+      font-weight: 500 !important;
+      letter-spacing: 0.05em;
+      color: var(--md-sys-color-on-surface-variant) !important;
+      text-transform: none;
+    }
+
+    /* ========== M3 Carousel (trip / project rails) ========== */
+    .dash-trips-rail, #dash-trips, #dash-projects {
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      gap: 0.75rem;
+      padding-bottom: 0.25rem;
+    }
+    .dash-trips-rail .dash-trip-card,
+    #dash-trips .dash-trip-card,
+    #dash-projects .dash-trip-card {
+      scroll-snap-align: start;
+      border-radius: var(--md-sys-shape-corner-large) !important;
+      overflow: hidden;
+      box-shadow: var(--md-sys-elevation-1) !important;
+    }
+    .dash-trip-card .cover {
+      border-radius: var(--md-sys-shape-corner-large) var(--md-sys-shape-corner-large) 0 0 !important;
+    }
+
+    /* ========== M3 Date & time pickers (native enhanced) ========== */
+    input[type="date"], input[type="time"] {
+      border-radius: var(--md-sys-shape-corner-extra-small) !important;
+      border: 1px solid var(--md-sys-color-outline) !important;
+      background: var(--md-sys-color-surface) !important;
+      color-scheme: light;
+      min-height: 2.75rem;
+    }
+    input[type="date"]:focus, input[type="time"]:focus {
+      border-color: var(--md-sys-color-primary) !important;
+      box-shadow: 0 0 0 1px var(--md-sys-color-primary) !important;
+    }
+
+    /* ========== M3 Motion on interactive surfaces ========== */
+    .cb-card, .dash-trip-card, button, .nav-link, .member-chip, .assets-jump-btn {
+      transition-timing-function: var(--md-sys-motion-easing-standard);
+    }
+    button:active, .dock-add:active, .nav-link:active {
+      transition-duration: var(--md-sys-motion-duration-short1);
+    }
+
+    /* ========== State layers (hover / press / focus) ========== */
+    .m3-state-layer {
+      position: relative;
+      overflow: hidden;
+    }
+    .m3-state-layer::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: currentColor;
+      opacity: 0;
+      transition: opacity var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
+      pointer-events: none;
+      border-radius: inherit;
+    }
+    .m3-state-layer:hover::after { opacity: 0.08; }
+    .m3-state-layer:active::after { opacity: 0.12; }
+    .m3-state-layer:focus-visible::after { opacity: 0.12; }
+
+    /* ========== Spacing rhythm (M3 4dp grid feel) ========== */
+    .cb-card { padding: clamp(0.75rem, 2vw, 1.25rem); }
+    #page-dashboard.space-y-5 > * + * { margin-top: 1rem !important; }
+    #tasks-list, #rules-list, #card-reminders-list { gap: 0.5rem; }
+
+    /* ========== Surface canvas ========== */
+    .cb-canvas, html.bg-cb-bg, body.bg-cb-bg, #app-scroll {
+      background: var(--md-sys-color-canvas) !important;
+    }
+    .bg-jp-card, .bg-cb-card {
+      background: var(--md-sys-color-canvas-card) !important;
+    }
+
+    /* Primary text / muted mapped to on-surface roles */
+    .text-jp-text, .text-cb-text { color: var(--md-sys-color-on-surface) !important; }
+    .text-jp-muted, .text-cb-muted { color: var(--md-sys-color-on-surface-variant) !important; }
+    .text-jp-terracotta, .text-cb-primary { color: var(--md-sys-color-primary) !important; }
+    .border-jp-border, .border-cb-border {
+      border-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 80%, transparent) !important;
+    }
+
+    /* Soft success / danger containers */
+    .bg-rose-50, .bg-\[\#fdf2f4\] {
+      background: var(--md-sys-color-error-container) !important;
+      color: var(--md-sys-color-on-error-container) !important;
+    }
+    .text-rose-600, .text-rose-700 { color: var(--md-sys-color-error) !important; }
+    .bg-amber-100, .bg-\[\#fff8eb\] {
+      background: var(--md-sys-color-tertiary-container) !important;
+      color: var(--md-sys-color-on-tertiary-container) !important;
+    }
+
+    /* Ensure primary filled buttons stay high contrast */
+    button.bg-jp-terracotta, .bg-jp-terracotta {
+      background: var(--md-sys-color-primary) !important;
+      color: var(--md-sys-color-on-primary) !important;
+    }
+    .hover\:bg-jp-terracottaHover:hover {
+      background: color-mix(in srgb, var(--md-sys-color-primary) 88%, #000) !important;
     }
   </style>
 </head>
@@ -3046,8 +3663,9 @@
         <button type="button" data-close="modal-tasks" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-[#E5D9F2]/80 text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0">&times;</button>
       </div>
       <div id="tasks-list" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1 min-h-0 overscroll-contain"></div>
-      <div class="p-3 sm:p-4 bg-[#FAF7F2] border-t border-jp-border flex justify-between flex-shrink-0">
+      <div class="p-3 sm:p-4 bg-[#FAF7F2] border-t border-jp-border flex flex-wrap gap-2 justify-between flex-shrink-0">
         <button id="btn-tasks-rules" class="px-3 py-2 text-xs font-semibold border border-jp-border rounded-xl bg-white">Manage Rules</button>
+        <button id="btn-tasks-card-reminders" class="px-3 py-2 text-xs font-semibold border border-jp-border rounded-xl bg-white">💳 Card Reminders</button>
       </div>
     </div>
   </div>
@@ -3066,6 +3684,26 @@
         </div>
       </div>
       <div id="rules-list" class="p-5 max-h-[65vh] overflow-y-auto space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- Card Payment Reminders manager (edit / clear paymentDueDay on CREDIT accounts) -->
+  <div data-cb-modal="1" id="modal-card-reminders" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+    <div class="bg-jp-card rounded-2xl shadow-2xl w-full max-w-lg border border-jp-border overflow-hidden transform scale-95 transition-transform flex flex-col max-h-[min(92vh,40rem)]">
+      <div class="bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] px-4 py-3.5 border-b border-[#E5D9F2] flex justify-between items-center gap-3 flex-shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/90 border border-[#E5D9F2] flex items-center justify-center text-base flex-shrink-0 shadow-sm">💳</div>
+          <div class="min-w-0">
+            <h3 id="modal-card-reminders-title" class="text-base font-extrabold text-jp-terracotta truncate">Card Payment Reminders</h3>
+            <p class="text-[11px] text-jp-muted leading-snug">Set or clear the monthly due day (1–31) for each credit card. Tasks appear when the balance is outstanding and the due day is within 7 days.</p>
+          </div>
+        </div>
+        <button type="button" data-close="modal-card-reminders" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-[#E5D9F2]/80 text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0">&times;</button>
+      </div>
+      <div id="card-reminders-list" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1 min-h-0 overscroll-contain"></div>
+      <div class="p-3 sm:p-4 bg-[#FAF7F2] border-t border-jp-border flex justify-end flex-shrink-0">
+        <button type="button" data-close="modal-card-reminders" class="px-4 py-2 text-xs font-bold rounded-xl bg-jp-terracotta text-white shadow-sm">Done</button>
+      </div>
     </div>
   </div>
 
@@ -3457,7 +4095,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.1.0';
+    const APP_VERSION = 'CatButler-7.3.0';
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -4498,6 +5136,9 @@
       const prefix = neg ? '-' : '';
       return decPart !== null ? `${prefix}${formattedInt}.${decPart}` : `${prefix}${formattedInt}`;
     }
+
+    // Pending card settlement task key: when user completes a transfer to the card from Due Tasks, dismiss this key.
+    let pendingCardSettleKey = null;
 
     let state = {
       version: APP_VERSION,
@@ -7082,6 +7723,10 @@ function ensureSystemBackupRule() {
         }
         // Soft sync: lock only while a data-cb-modal overlay is open
         syncPageScrollLock();
+        // Clear pending card-settle key if user closes the transfer form without saving
+        if (id === 'modal-tx') {
+          pendingCardSettleKey = null;
+        }
         // Restore trip detail after editing/adding a transaction from a trip
         if (id === 'modal-tx' && window.__returnToTripId) {
           const tid = window.__returnToTripId;
@@ -7896,7 +8541,9 @@ function ensureSystemBackupRule() {
             ? t('settleTerm')
             : item.kind === 'LOW_BALANCE'
               ? (state.lang === 'zh' ? '轉帳充值' : 'Transfer')
-              : (item.isSystemReminder ? (state.lang === 'zh' ? '去備份' : 'Back up') : t('doIt'));
+              : item.kind === 'CREDIT'
+                ? (state.lang === 'zh' ? '繳付卡數' : 'Pay card')
+                : (item.isSystemReminder ? (state.lang === 'zh' ? '去備份' : 'Back up') : t('doIt'));
           // Distinct card surfaces: overdue (rose), due today (amber), upcoming (default)
           let cardCls = 'bg-[#FAF7F2] border-jp-border';
           if (item.diffDays < 0) cardCls = 'bg-[#fdf2f4] border-[#e8c4ce]';
@@ -7930,6 +8577,81 @@ function ensureSystemBackupRule() {
         list.querySelectorAll('[data-exec]').forEach(b => b.onclick = () => executeTask(b.dataset.exec));
       }
       showModal('modal-tasks');
+    }
+
+    function openCardRemindersManager() {
+      const list = document.getElementById('card-reminders-list');
+      if (!list) return;
+      const cards = (state.accounts || []).filter(a => a.kind === 'CREDIT');
+      const zh = state.lang === 'zh';
+      const titleEl = document.getElementById('modal-card-reminders-title');
+      if (titleEl) titleEl.textContent = zh ? '信用卡付款提醒' : 'Card Payment Reminders';
+      if (!cards.length) {
+        list.innerHTML = `<p class="text-sm text-jp-muted text-center py-8">${zh ? '尚未新增信用卡。請先在資產頁新增信用卡帳戶，並設定付款到期日。' : 'No credit cards yet. Add a Credit Card account under Assets and set its payment due day.'}</p>`;
+      } else {
+        list.innerHTML = '';
+        cards.forEach(card => {
+          const bal = Number(card.balance) || 0;
+          const due = card.paymentDueDay ? String(card.paymentDueDay) : '';
+          const row = document.createElement('div');
+          row.className = 'p-3.5 rounded-xl border border-jp-border bg-[#FAF7F2] space-y-2.5';
+          row.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-jp-text truncate">💳 ${escHtml(card.name)}</div>
+                <div class="text-[11px] text-jp-muted mt-0.5">${escHtml(formatMoney(bal, card.currency || 'HKD'))} · ${escHtml(card.currency || 'HKD')}</div>
+              </div>
+              <button type="button" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-jp-border bg-white text-jp-terracotta" data-edit-acc="${escHtml(card.id)}">${zh ? '編輯帳戶' : 'Edit account'}</button>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <label class="text-[11px] font-bold text-jp-muted whitespace-nowrap">${zh ? '付款到期日' : 'Due day (1–31)'}</label>
+              <input type="number" inputmode="numeric" min="1" max="31" class="w-16 px-2 py-1.5 text-sm border border-jp-border rounded-lg bg-white" data-due-input="${escHtml(card.id)}" value="${escHtml(due)}" placeholder="—">
+              <button type="button" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-jp-terracotta text-white" data-save-due="${escHtml(card.id)}">${zh ? '儲存' : 'Save'}</button>
+              <button type="button" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-lg border border-rose-200 text-rose-700 bg-rose-50" data-clear-due="${escHtml(card.id)}">${zh ? '清除提醒' : 'Clear reminder'}</button>
+            </div>`;
+          list.appendChild(row);
+        });
+        list.querySelectorAll('[data-edit-acc]').forEach(b => {
+          b.onclick = () => {
+            hideModal('modal-card-reminders');
+            setTimeout(() => openAccount(b.dataset.editAcc), 220);
+          };
+        });
+        list.querySelectorAll('[data-save-due]').forEach(b => {
+          b.onclick = () => {
+            const id = b.dataset.saveDue;
+            const acc = getAccount(id);
+            if (!acc) return;
+            const input = list.querySelector(`[data-due-input="${id}"]`);
+            const raw = input ? parseInt(input.value, 10) : NaN;
+            if (isNaN(raw) || raw < 1 || raw > 31) {
+              toast(zh ? '請輸入 1–31 的日期' : 'Enter a day between 1 and 31', 'error');
+              return;
+            }
+            acc.paymentDueDay = String(raw);
+            saveState();
+            toast(zh ? '已更新付款到期日' : 'Payment due day updated', 'success');
+            openCardRemindersManager();
+            try { updateBell(); } catch (_) {}
+          };
+        });
+        list.querySelectorAll('[data-clear-due]').forEach(b => {
+          b.onclick = () => {
+            const id = b.dataset.clearDue;
+            const acc = getAccount(id);
+            if (!acc) return;
+            acc.paymentDueDay = '';
+            // Also drop any current-period dismissed keys for this card so a re-enable is clean
+            const prefix = `cc_${id}_`;
+            state.dismissedTaskKeys = (state.dismissedTaskKeys || []).filter(k => !String(k).startsWith(prefix));
+            saveState();
+            toast(zh ? '已清除卡數提醒' : 'Card reminder cleared', 'success');
+            openCardRemindersManager();
+            try { updateBell(); } catch (_) {}
+          };
+        });
+      }
+      showModal('modal-card-reminders');
     }
 
     function executeTask(key) {
@@ -7978,36 +8700,62 @@ function ensureSystemBackupRule() {
         return;
       }
       if (task.kind === 'CREDIT') {
+        // Open transfer form pre-filled so user can adjust the actual payment amount
+        // (card payments often vary by method / partial pay / points / etc.)
         const card = getAccount(task.targetId);
         if (!card) return;
         const cardCur = card.currency || 'HKD';
-        const src = state.accounts.find(a => a.kind !== 'CREDIT' && (a.currency || 'HKD') === cardCur) || state.accounts.find(a => a.kind !== 'CREDIT');
+        const owners = getAccountMemberIds(card);
+        let src = state.accounts.find(a => a.kind === 'BANK' && getAccountMemberIds(a).some(m => owners.includes(m)) && (a.currency || 'HKD') === cardCur);
+        if (!src) src = state.accounts.find(a => a.kind === 'BANK' && (a.currency || 'HKD') === cardCur);
+        if (!src) src = state.accounts.find(a => a.kind !== 'CREDIT' && (a.currency || 'HKD') === cardCur);
+        if (!src) src = state.accounts.find(a => a.kind === 'BANK');
+        if (!src) src = state.accounts.find(a => a.kind !== 'CREDIT');
         if (!src) { toast(state.lang === 'zh' ? '沒有可用的付款戶口（卡數）' : 'No source account to pay card', 'error'); return; }
-        const srcCur = src.currency || 'HKD';
-        const cardBalance = Number(card.balance) || 0;
-        const cardRate = state.fxRates[cardCur] || 1;
-        const srcRate = state.fxRates[srcCur] || 1;
-        const fromAmt = srcCur === cardCur ? cardBalance : roundMoney((cardBalance * cardRate) / srcRate);
-        const fxNote = srcCur !== cardCur ? ` (${formatMoney(fromAmt, srcCur)})` : '';
-        confirmDialog({
-          title: state.lang === 'zh' ? '繳付信用卡帳單' : 'Settle Credit Card',
-          message: state.lang === 'zh'
-            ? `從 ${src.name} 繳付 ${formatMoney(cardBalance, cardCur)}${fxNote}？`
-            : `Pay ${formatMoney(cardBalance, cardCur)}${fxNote} from ${src.name}?`,
-          okText: state.lang === 'zh' ? '立即繳付' : 'Pay Now',
-          onOk: () => {
-            const rec = {
-              id: uid('tx'), type: 'TRANSFER', amount: fromAmt, toAmount: cardBalance, currency: srcCur,
-              fromAccountId: src.id, toAccountId: card.id, date: localDateStr(), time: localTimeStr(),
-              note: `Card settlement (${card.name})`, memberIds: getAccountMemberIds(card).length ? getAccountMemberIds(card) : ['common']
-            };
-            applyTxBalance(rec, 1);
-            state.transactions.push(rec);
-            state.dismissedTaskKeys.push(key);
-            saveState(); renderAll(); updateBell(); hideModal('modal-tasks');
-            toast(state.lang === 'zh' ? '已繳付卡數' : 'Card settled', 'success');
-          }
-        });
+        pendingCardSettleKey = key;
+        hideModal('modal-tasks');
+        openTx(null);
+        setTimeout(() => {
+          try {
+            setTxTypeUI('TRANSFER');
+            const fromSel = document.getElementById('tx-from');
+            const toSel = document.getElementById('tx-to');
+            if (fromSel) {
+              fillGroupedAccountsSelect(fromSel, src.id, null, accountOrderForType('TRANSFER'), owners.length ? owners : null);
+              fromSel.value = src.id;
+            }
+            if (toSel) {
+              fillGroupedAccountsSelect(toSel, card.id, null, accountOrderForType('TRANSFER'), owners.length ? owners : null);
+              toSel.value = card.id;
+            }
+            const cardBalance = Number(card.balance) || 0;
+            const srcCur = src.currency || 'HKD';
+            // Prefer pre-filling the amount in the source (send) currency; user can change it.
+            let suggest = cardBalance;
+            if (srcCur !== cardCur) {
+              const cardRate = state.fxRates[cardCur] || 1;
+              const srcRate = state.fxRates[srcCur] || 1;
+              suggest = roundMoney((cardBalance * cardRate) / srcRate);
+            }
+            const amtEl = document.getElementById('tx-trn-amount');
+            if (amtEl && suggest > 0) amtEl.value = formatMoneyInput(suggest);
+            // Also prefill the received side with the card's outstanding (user may adjust either side)
+            const recvEl = document.getElementById('tx-trn-received');
+            if (recvEl && cardBalance > 0) {
+              recvEl.value = formatMoneyInput(cardBalance);
+              recvEl.dataset.userPicked = '1';
+            }
+            const noteEl = document.getElementById('tx-note');
+            if (noteEl) noteEl.value = state.lang === 'zh' ? `繳付卡數 ${card.name}` : `Card settlement (${card.name})`;
+            const trnCur = document.getElementById('tx-trn-currency');
+            if (trnCur) {
+              delete trnCur.dataset.userPicked;
+              fillCurrencySelect(trnCur, srcCur);
+            }
+            updateTxFxHint();
+          } catch (err) { console.error(err); }
+        }, 220);
+        return;
       } else if (task.kind === 'RULE') {
         const rule = state.recurringRules.find(r => r.id === task.ruleId);
         if (!rule) return;
@@ -12502,7 +13250,20 @@ function ensureSystemBackupRule() {
           );
         }
 
+        // If this transfer settles a card bill that was opened from Due Tasks, dismiss that task key
+        if (pendingCardSettleKey && rec.type === 'TRANSFER' && rec.toAccountId) {
+          const toAcc = getAccount(rec.toAccountId);
+          if (toAcc && toAcc.kind === 'CREDIT') {
+            if (!(state.dismissedTaskKeys || []).includes(pendingCardSettleKey)) {
+              state.dismissedTaskKeys = state.dismissedTaskKeys || [];
+              state.dismissedTaskKeys.push(pendingCardSettleKey);
+            }
+            pendingCardSettleKey = null;
+          }
+        }
+
         saveState(); renderAll(); hideModal('modal-tx'); toast(t('saved'), 'success');
+        try { updateBell(); } catch (_) {}
       };
       const _btnTxDel = document.getElementById('btn-tx-delete');
       if (_btnTxDel) _btnTxDel.onclick = () => {
@@ -13401,6 +14162,11 @@ function ensureSystemBackupRule() {
       if (_el_46) _el_46.onclick = () => {
         hideModal('modal-tasks');
         setTimeout(() => openRulesListModal(), 220);
+      };
+      const _el_46b = document.getElementById('btn-tasks-card-reminders');
+      if (_el_46b) _el_46b.onclick = () => {
+        hideModal('modal-tasks');
+        setTimeout(() => openCardRemindersManager(), 220);
       };
       const _el_47 = document.getElementById('btn-add-rule');
       if (_el_47) _el_47.onclick = () => {

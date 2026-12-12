@@ -1,5 +1,1 @@
-{
-  "version": "CatButler-7.1.0",
-  "notes": "v7.1.0: Fix trip lockedRate FX pivot & cross-currency edit drift, improve tablet/mobile responsive UI, add backup reminders & local storage visibility.",
-  "notesZh": "v7.1.0：修正旅程鎖定匯率基準與跨幣修改餘額誤差、優化平板及手機介面、新增備份提醒與本機儲存空間顯示。"
-}
+{"version":"CatButler-7.3.0","notes":"v7.3.0: Full Material 3 design system — color roles, shape scale, elevation, motion, buttons, cards, dialogs/sheets, text fields, chips, lists, badges, menus, tooltips, tabs, toolbars, carousels, date/time fields. Brand purple mapped to M3 primary.","notesZh":"v7.3.0：全面引入 Material 3 設計系統——色彩角色、形狀比例、海拔、動效、按鈕、卡片、對話框／頁面、文字欄、芯片、列表、徽章、選單、工具提示、分頁、工具列、輪播、日期時間欄。品牌紫對應 M3 primary。"}

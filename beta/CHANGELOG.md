@@ -4,6 +4,46 @@ All notable changes to this app are listed here (newest first).
 
 ---
 
+## 7.3.0 — 2026-12-12
+
+### Added — Material 3 design system
+- **Full M3 token layer** on `:root`: color roles (primary / secondary / tertiary / error / surface containers / outline), shape scale (4–28px + full), elevation levels 0–5, motion durations & easing curves, typography scale.
+- **Material Symbols Outlined** font linked (graceful offline fallback).
+- **M3 Buttons:** filled (primary), tonal, outlined, tertiary/accent, FAB — full-pill shape, state-layer hover/press, focus rings.
+- **M3 Cards:** elevated surface, outline treatment, hover elevation step-up; metrics cards use level-2/3 elevation.
+- **M3 Dialogs & sheets:** scrim + blur, extra-large corner radius, bottom-sheet radius on mobile, header divider, icon-button close affordance.
+- **M3 Text fields:** outlined / filled behaviour, primary focus ring, label medium style, date & time native fields styled to M3 outline.
+- **M3 Chips:** assist/filter style (rounded 8px), selected = secondary-container, hover state layer.
+- **M3 Lists:** state-layer hover/press on settings rows, task/rule/card-reminder rows use surface-container-low + medium radius.
+- **M3 Badges:** full-pill labels; error-coloured notification badges.
+- **M3 Menus:** surface-container, elevation-2, item hover state.
+- **M3 Tooltips:** inverse-surface style class `.m3-tooltip`.
+- **M3 Tabs / nav:** secondary-container active pill; dock uses surface-container + blur.
+- **M3 Toolbars / app bars:** surface + blur, outline-variant hairline.
+- **M3 Carousel:** trip/project rails keep snap scrolling; cards use large radius + elevation-1.
+- **M3 Motion:** standard / emphasized curves applied to cards, buttons, chips, nav; respects `prefers-reduced-motion`.
+- Brand purple `#6D3A9B` mapped to `--md-sys-color-primary`; warm cream canvas retained as surface identity.
+
+### Notes
+- Existing HTML class names continue to work; M3 is applied primarily via CSS role overrides so behaviour and i18n stay intact.
+- Online Material Symbols load when network is available; offline the previous emoji/SVG icons remain.
+
+---
+
+## 7.2.0 — 2026-12-12
+
+### Added
+- **Card Payment Reminders manager:** From Due Tasks → “Card Reminders”, list every CREDIT account, set or clear the monthly payment due day (1–31), or jump to full account edit. Clearing also removes current-period dismissed keys for that card.
+- **Editable card settlement flow:** Tapping Settle / Pay on a credit-card due task now opens the Transfer form with From (liquid account), To (card), amount and note pre-filled. Users can change the amount (partial payments, different methods, points, etc.) before saving. Completing the transfer automatically dismisses that period’s task key.
+
+### Changed
+- Credit-card bill settlement no longer posts a transfer immediately via a confirm dialog; it always goes through the normal Transfer form so the paid amount is user-controlled.
+
+### Notes on Material 3
+- Full Google Material 3 adoption (buttons, sheets, lists, menus, icons, motion, shape/spacing, cards, carousel, chips, badges, dialogs, date/time pickers, text fields, switches, tabs, toolbars, tooltips) is a multi-phase visual redesign. This release focuses on the card-payment workflow and keeps the existing CatButler Japanese-pastel visual language. M3 token foundations and component migration are planned for subsequent 7.x builds so the brand palette can map cleanly onto M3 primary/secondary/tertiary roles without a big-bang rewrite.
+
+---
+
 ## 7.1.0 — 2026-12-09
 
 ### Added
