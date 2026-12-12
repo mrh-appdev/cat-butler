@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.4.0">
+  <meta name="cb-build" content="7.4.2">
   <!-- Material Symbols (Outlined) for M3 iconography — falls back gracefully offline -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"></noscript>
@@ -1474,32 +1474,34 @@
       outline-offset: 2px;
     }
 
-    /* Tonal / secondary filled */
+    /* Tonal / secondary filled — high-contrast text on soft fill */
     .cb-btn-secondary, .btn-secondary, .btn-modal-secondary {
-      background: var(--md-sys-color-secondary-container) !important;
-      color: var(--md-sys-color-on-secondary-container) !important;
-      border: none !important;
-      border-radius: var(--md-sys-shape-corner-full) !important;
-      font-weight: 500 !important;
+      background: #F0EAE4 !important;
+      color: #2E2240 !important;
+      border: 1px solid #E8E1D5 !important;
+      border-radius: 0.75rem !important;
+      font-weight: 600 !important;
       box-shadow: none !important;
-      transition: background var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+      transition: background 0.15s ease, color 0.15s ease;
     }
     .cb-btn-secondary:hover, .btn-secondary:hover, .btn-modal-secondary:hover {
-      background: color-mix(in srgb, var(--md-sys-color-secondary-container) 92%, #000) !important;
+      background: #E5D9F2 !important;
+      color: #6D3A9B !important;
     }
 
     /* Outlined */
     .cb-btn-outline, button.border.border-jp-border.bg-white,
     #btn-tasks-rules, #btn-tasks-card-reminders {
-      background: transparent !important;
-      color: var(--md-sys-color-primary) !important;
-      border: 1px solid var(--md-sys-color-outline) !important;
-      border-radius: var(--md-sys-shape-corner-full) !important;
-      font-weight: 500 !important;
+      background: #FFFFFF !important;
+      color: #6D3A9B !important;
+      border: 1px solid #E8E1D5 !important;
+      border-radius: 0.75rem !important;
+      font-weight: 600 !important;
       box-shadow: none !important;
     }
     .cb-btn-outline:hover, #btn-tasks-rules:hover, #btn-tasks-card-reminders:hover {
-      background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent) !important;
+      background: #F5F0FA !important;
+      color: #5A2F80 !important;
     }
 
     /* Accent / tertiary filled */
@@ -1619,29 +1621,47 @@
 
     /* M3 text-field overrides removed — inputs keep original CatButler form styling */
 
-    /* Dashboard Plans segmented control (Trips | Projects) */
+    /* Dashboard Plans segmented control — icon-only tabs */
     .dash-plans-tab {
       color: #7A7082;
       background: transparent;
       border: none;
       cursor: pointer;
+      width: 2.25rem;
+      height: 2.25rem;
+      padding: 0;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+    .dash-plans-tab-icon {
+      font-size: 1rem;
+      line-height: 1;
+      pointer-events: none;
     }
     .dash-plans-tab.is-on {
       background: #FFFFFF !important;
       color: #6D3A9B !important;
-      box-shadow: 0 1px 3px rgba(46,34,64,0.08);
+      box-shadow: 0 1px 3px rgba(46,34,64,0.1);
     }
     .dash-plans-tab.is-disabled,
     .dash-plans-tab:disabled {
       color: #B0A8B8 !important;
       background: transparent !important;
       box-shadow: none !important;
-      opacity: 0.55;
+      opacity: 0.45;
       cursor: not-allowed;
       pointer-events: none;
     }
     .dash-plans-tab:not(.is-disabled):not(:disabled):hover {
       color: #6D3A9B;
+      background: rgba(255,255,255,0.65);
+    }
+    .dash-plans-tab.is-on:not(.is-disabled):hover {
+      background: #FFFFFF !important;
     }
 
     /* ========== M3 Chips (exclude dashboard member avatar chips) ========== */
@@ -2103,23 +2123,23 @@
     <!-- Tablet / Desktop compact floating dock: Add · Records · Assets · Settings -->
     <aside id="desktop-floating-nav" class="hidden md:flex flex-col items-center gap-2 fixed z-40 p-2 rounded-[1.75rem]" style="left: 0.85rem;">
       <button type="button" id="btn-add-tx-desktop" class="dock-add w-12 h-12 rounded-2xl bg-jp-terracotta hover:bg-jp-terracottaHover text-white flex items-center justify-center shadow-md active:scale-95 transition" title="Add Record" aria-label="Add Record">
-        <span class="material-symbols-outlined" style="font-size:1.5rem" aria-hidden="true">add</span>
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 5v14m-7-7h14"/></svg>
       </button>
       <nav class="flex flex-col items-center gap-1 p-1.5 rounded-[1.35rem] bg-white/75 border border-white/70 shadow-lg backdrop-blur-xl">
         <button type="button" data-nav="dashboard" class="nav-link dock-btn active flex flex-col items-center justify-center w-12 h-12 rounded-2xl text-[9px] font-semibold text-jp-muted transition-all" title="Dashboard">
-          <span class="material-symbols-outlined mb-0.5" style="font-size:1.25rem" aria-hidden="true">home</span>
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l9-8 9 8"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10v9a1 1 0 001 1h3v-5h6v5h3a1 1 0 001-1v-9"/></svg>
           <span class="dock-label leading-none">Home</span>
         </button>
         <button type="button" data-nav="records" class="nav-link dock-btn flex flex-col items-center justify-center w-12 h-12 rounded-2xl text-[9px] font-semibold text-jp-muted transition-all" title="Records">
-          <span class="material-symbols-outlined mb-0.5" style="font-size:1.25rem" aria-hidden="true">receipt_long</span>
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5h11M9 12h11M9 19h11"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5h.01M5 12h.01M5 19h.01"/><rect x="3" y="3" width="18" height="18" rx="3" stroke-width="2"/></svg>
           <span class="dock-label leading-none">Records</span>
         </button>
         <button type="button" data-nav="assets" class="nav-link dock-btn flex flex-col items-center justify-center w-12 h-12 rounded-2xl text-[9px] font-semibold text-jp-muted transition-all" title="Assets">
-          <span class="material-symbols-outlined mb-0.5" style="font-size:1.25rem" aria-hidden="true">account_balance_wallet</span>
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18v8a2 2 0 01-2 2H5a2 2 0 01-2-2v-8z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10l2-5h14l2 5"/><circle cx="16" cy="14" r="1.5" fill="currentColor"/></svg>
           <span class="dock-label leading-none">Assets</span>
         </button>
         <button type="button" data-nav="settings" class="nav-link dock-btn flex flex-col items-center justify-center w-12 h-12 rounded-2xl text-[9px] font-semibold text-jp-muted transition-all" title="Settings">
-          <span class="material-symbols-outlined mb-0.5" style="font-size:1.25rem" aria-hidden="true">settings</span>
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9c.3.6.9 1 1.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
           <span class="dock-label leading-none">Settings</span>
         </button>
       </nav>
@@ -2203,7 +2223,7 @@
             <div id="dash-member-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0 flex-1 py-0.5"></div>
             <select id="dash-member-filter" class="hidden" aria-hidden="true" tabindex="-1"></select>
             <div class="flex items-center gap-1.5 flex-shrink-0 ml-auto">
-              <button type="button" id="btn-dash-privacy" class="w-9 h-9 rounded-full bg-[#F0EAE4] hover:bg-[#E8E1D5] text-jp-terracotta flex items-center justify-center transition active:scale-95" title="Show/hide amounts" aria-label="Show/hide amounts" data-icon="eye"><span class="material-symbols-outlined" style="font-size:1.25rem;color:#6D3A9B" aria-hidden="true">visibility</span></button>
+              <button type="button" id="btn-dash-privacy" class="w-9 h-9 rounded-full bg-[#F0EAE4] hover:bg-[#E8E1D5] text-jp-terracotta flex items-center justify-center transition active:scale-95" title="Show/hide amounts" aria-label="Show/hide amounts" data-icon="eye"><svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="#6D3A9B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2" fill="#E5D9F2" stroke="#6D3A9B"/></svg></button>
             </div>
           </div>
 
@@ -2244,20 +2264,18 @@
           <!-- 4. Active Plans: segmented Trips | Projects + shared magazine rail (presentation only) -->
           <div id="dash-plans-row" class="hidden">
             <div class="cb-card p-4 sm:p-5 rounded-2xl space-y-3 min-w-0 flex flex-col">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="dash-plans-seg inline-flex p-0.5 rounded-full bg-[#F0EAE4] border border-jp-border/70" role="tablist" aria-label="Plans">
-                  <button type="button" id="dash-plans-tab-trips" role="tab" aria-selected="true" class="dash-plans-tab is-on px-3.5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1">
-                    <span class="material-symbols-outlined" style="font-size:1rem" aria-hidden="true">flight</span>
-                    <span id="lbl-active-trips-text">Trips</span>
+              <div class="flex items-center justify-between gap-2 flex-nowrap">
+                <div class="dash-plans-seg inline-flex p-0.5 rounded-full bg-[#F0EAE4] border border-jp-border/70 flex-shrink-0" role="tablist" aria-label="Plans">
+                  <button type="button" id="dash-plans-tab-trips" role="tab" aria-selected="true" class="dash-plans-tab is-on" title="Trips" aria-label="Trips">
+                    <span class="dash-plans-tab-icon" aria-hidden="true">✈️</span>
                   </button>
-                  <button type="button" id="dash-plans-tab-projects" role="tab" aria-selected="false" class="dash-plans-tab px-3.5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1">
-                    <span class="material-symbols-outlined" style="font-size:1rem" aria-hidden="true">folder</span>
-                    <span id="lbl-active-projects-text">Projects</span>
+                  <button type="button" id="dash-plans-tab-projects" role="tab" aria-selected="false" class="dash-plans-tab" title="Projects" aria-label="Projects">
+                    <span class="dash-plans-tab-icon" aria-hidden="true">📁</span>
                   </button>
                 </div>
-                <div class="flex items-center gap-2 flex-shrink-0">
-                  <button type="button" id="btn-dash-new-trip" class="btn-modal-secondary text-xs">+ Trip</button>
-                  <button type="button" id="btn-dash-new-project" class="btn-modal-secondary text-xs">+ Project</button>
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                  <button type="button" id="btn-dash-new-trip" class="btn-modal-secondary text-xs inline-flex items-center gap-1 px-2.5 py-1.5" title="New trip" aria-label="New trip"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14"/></svg><span data-i18n-plans="newTrip">Trip</span></button>
+                  <button type="button" id="btn-dash-new-project" class="btn-modal-secondary text-xs inline-flex items-center gap-1 px-2.5 py-1.5" title="New project" aria-label="New project"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14"/></svg><span data-i18n-plans="newProject">Project</span></button>
                 </div>
               </div>
               <p id="lbl-active-trips-sub" class="text-xs text-jp-muted hidden sm:block">Swipe · cover · progress · FX</p>
@@ -2265,8 +2283,8 @@
               <!-- Trip rail panel -->
               <div id="dash-trips-section" class="hidden space-y-3 min-w-0 flex flex-col">
                 <div class="dash-rail-wrap flex-1">
-                  <button type="button" id="btn-trips-prev" class="dash-rail-arrow prev hidden" aria-label="Previous"><span class="material-symbols-outlined" style="font-size:1.25rem">chevron_left</span></button>
-                  <button type="button" id="btn-trips-next" class="dash-rail-arrow next hidden" aria-label="Next"><span class="material-symbols-outlined" style="font-size:1.25rem">chevron_right</span></button>
+                  <button type="button" id="btn-trips-prev" class="dash-rail-arrow prev hidden" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M15 19l-7-7 7-7"/></svg></button>
+                  <button type="button" id="btn-trips-next" class="dash-rail-arrow next hidden" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M9 5l7 7-7 7"/></svg></button>
                   <div id="dash-trips" class="dash-trips-rail" role="list"></div>
                 </div>
                 <div id="dash-trips-empty" class="hidden border border-dashed border-jp-border rounded-2xl p-5 text-center bg-[#FAF7F2]/60">
@@ -2277,8 +2295,8 @@
               <!-- Project rail panel -->
               <div id="dash-projects-section" class="hidden space-y-3 min-w-0 flex flex-col">
                 <div class="dash-rail-wrap flex-1">
-                  <button type="button" id="btn-projects-prev" class="dash-rail-arrow prev hidden" aria-label="Previous"><span class="material-symbols-outlined" style="font-size:1.25rem">chevron_left</span></button>
-                  <button type="button" id="btn-projects-next" class="dash-rail-arrow next hidden" aria-label="Next"><span class="material-symbols-outlined" style="font-size:1.25rem">chevron_right</span></button>
+                  <button type="button" id="btn-projects-prev" class="dash-rail-arrow prev hidden" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M15 19l-7-7 7-7"/></svg></button>
+                  <button type="button" id="btn-projects-next" class="dash-rail-arrow next hidden" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M9 5l7 7-7 7"/></svg></button>
                   <div id="dash-projects" class="dash-trips-rail" role="list"></div>
                 </div>
                 <div id="dash-projects-empty" class="hidden border border-dashed border-jp-border rounded-2xl p-5 text-center bg-[#FAF7F2]/60">
@@ -2468,12 +2486,12 @@
           <!-- Sticky category shortcuts (saves scroll on long asset lists) -->
           <div id="assets-jump-bar" class="sticky top-0 z-20 -mx-1 px-1 py-2 bg-cb-bg/95 backdrop-blur-sm border-b border-jp-border/60">
             <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" data-assets-jump="section-banks" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition"><span class="material-symbols-outlined align-middle" style="font-size:1rem">account_balance</span> <span data-i18n-jump="banksJump">Banks</span></button>
-              <button type="button" data-assets-jump="section-wallets" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition"><span class="material-symbols-outlined align-middle" style="font-size:1rem">account_balance_wallet</span> <span data-i18n-jump="walletsJump">Wallets &amp; Floats</span></button>
-              <button type="button" data-assets-jump="section-cards" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition"><span class="material-symbols-outlined align-middle" style="font-size:1rem">credit_card</span> <span data-i18n-jump="cardsJump">Cards</span></button>
-              <button type="button" data-assets-jump="section-terms" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition"><span class="material-symbols-outlined align-middle" style="font-size:1rem">event</span> <span data-i18n-jump="termsJump">Term Investments</span></button>
+              <button type="button" data-assets-jump="section-banks" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">🏦 <span data-i18n-jump="banksJump">Banks</span></button>
+              <button type="button" data-assets-jump="section-wallets" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">👛 <span data-i18n-jump="walletsJump">Wallets &amp; Floats</span></button>
+              <button type="button" data-assets-jump="section-cards" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">💳 <span data-i18n-jump="cardsJump">Cards</span></button>
+              <button type="button" data-assets-jump="section-terms" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">📅 <span data-i18n-jump="termsJump">Term Investments</span></button>
               <button type="button" id="btn-assets-privacy" class="ml-auto w-9 h-9 rounded-full bg-[#F0EAE4] hover:bg-[#E8E1D5] text-jp-terracotta flex items-center justify-center transition active:scale-95 flex-shrink-0" title="Show/hide amounts" aria-label="Show/hide amounts" data-icon="eye">
-                <span class="material-symbols-outlined" style="font-size:1.25rem;color:#6D3A9B" aria-hidden="true">visibility</span>
+                <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="#6D3A9B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2" fill="#E5D9F2" stroke="#6D3A9B"/></svg>
               </button>
             </div>
           </div>
@@ -2793,23 +2811,23 @@
     <!-- Mobile Floating Nav — iOS glass style -->
     <nav id="mobile-floating-nav" class="md:hidden fixed z-50 pointer-events-auto left-2 right-2 flex items-center justify-around gap-0.5 px-1.5 py-1.5 rounded-[1.75rem]" style="bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));">
       <button type="button" id="btn-add-tx-mobile" class="flex flex-col items-center justify-center w-11 h-11 rounded-2xl bg-jp-terracotta text-white shadow-md active:scale-95 transition-transform flex-shrink-0" aria-label="Add Record">
-        <span class="material-symbols-outlined" style="font-size:1.35rem" aria-hidden="true">add</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 5v14m-7-7h14"/></svg>
       </button>
       <button type="button" data-nav="dashboard" class="nav-link active flex flex-col items-center gap-0.5 px-1.5 py-1.5 rounded-2xl text-[10px] font-semibold min-w-[2.75rem] transition-all">
-        <span class="material-symbols-outlined" style="font-size:1.25rem" aria-hidden="true">home</span>
-        Home
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l9-8 9 8"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10v9a1 1 0 001 1h3v-5h6v5h3a1 1 0 001-1v-9"/></svg>
+        <span class="nav-label">Home</span>
       </button>
       <button type="button" data-nav="records" class="nav-link flex flex-col items-center gap-0.5 px-1.5 py-1.5 rounded-2xl text-[10px] font-semibold min-w-[2.75rem] transition-all">
-        <span class="material-symbols-outlined" style="font-size:1.25rem" aria-hidden="true">receipt_long</span>
-        Records
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5h11M9 12h11M9 19h11"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5h.01M5 12h.01M5 19h.01"/><rect x="3" y="3" width="18" height="18" rx="3" stroke-width="2"/></svg>
+        <span class="nav-label">Records</span>
       </button>
       <button type="button" data-nav="assets" class="nav-link flex flex-col items-center gap-0.5 px-1.5 py-1.5 rounded-2xl text-[10px] font-semibold min-w-[2.75rem] transition-all">
-        <span class="material-symbols-outlined" style="font-size:1.25rem" aria-hidden="true">account_balance_wallet</span>
-        Assets
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18v8a2 2 0 01-2 2H5a2 2 0 01-2-2v-8z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10l2-5h14l2 5"/><circle cx="16" cy="14" r="1.5" fill="currentColor"/></svg>
+        <span class="nav-label">Assets</span>
       </button>
       <button type="button" data-nav="settings" class="nav-link flex flex-col items-center gap-0.5 px-1.5 py-1.5 rounded-2xl text-[10px] font-semibold min-w-[2.75rem] transition-all">
-        <span class="material-symbols-outlined" style="font-size:1.25rem" aria-hidden="true">settings</span>
-        Settings
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9c.3.6.9 1 1.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+        <span class="nav-label">Settings</span>
       </button>
     </nav>
   </div>
@@ -4164,7 +4182,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.4.0';
+    const APP_VERSION = 'CatButler-7.4.2';
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -4739,7 +4757,7 @@
       zh: {
         appName: '貓管家', familyLedger: '家庭帳簿',
         dashboard: '總覽', records: '紀錄', assets: '資產', settings: '設定',
-        home: '總覽／主頁', homeShort: '主頁', addRecord: '新增紀錄', transfer: '轉帳', dueTasks: '待辦事項',
+        home: '總覽', homeShort: '總覽', addRecord: '新增紀錄', transfer: '轉帳', dueTasks: '待辦事項',
         income: '收入', expenses: '支出', surplus: '結餘', netSurplus: '淨結餘', netLoss: '淨虧損', savingsRate: '儲蓄率',
         activeTrips: '進行中旅程', memberFilter: '成員', onboardCurrency: '預設貨幣', onboardCurrencyHint: '用於報表、預算與首頁總額。匯率可稍後在設定中調整。', totalIncome: '總收入', totalExpenses: '總支出', categoryBudgets: '分類與預算', manage: '管理',
         expenseBreakdown: '支出分佈', recent: '最近紀錄（最多5筆）', viewAll: '查看全部',
@@ -6873,6 +6891,13 @@
       tabP.setAttribute('aria-disabled', hasProjects ? 'false' : 'true');
       tabT.disabled = !hasTrips;
       tabP.disabled = !hasProjects;
+      const zh = state.lang === 'zh';
+      const tripsLbl = zh ? '旅程' : 'Trips';
+      const projLbl = zh ? '專案' : 'Projects';
+      tabT.setAttribute('aria-label', tripsLbl);
+      tabT.title = tripsLbl;
+      tabP.setAttribute('aria-label', projLbl);
+      tabP.title = projLbl;
 
       let tab = (state.ui && state.ui.dashPlansTab) || 'trips';
       if (tab === 'trips' && !hasTrips && hasProjects) tab = 'projects';
@@ -8883,6 +8908,65 @@ function ensureSystemBackupRule() {
       showModal('modal-card-reminders');
     }
 
+    /** Open Transfer form pre-filled to pay a credit card (optional task key to dismiss on save). */
+    function openCardPaymentTransfer(cardId, taskKey) {
+      const card = getAccount(cardId);
+      if (!card || card.kind !== 'CREDIT') {
+        toast(state.lang === 'zh' ? '找不到信用卡' : 'Credit card not found', 'error');
+        return;
+      }
+      const cardCur = card.currency || 'HKD';
+      const owners = getAccountMemberIds(card);
+      let src = state.accounts.find(a => a.kind === 'BANK' && getAccountMemberIds(a).some(m => owners.includes(m)) && (a.currency || 'HKD') === cardCur);
+      if (!src) src = state.accounts.find(a => a.kind === 'BANK' && (a.currency || 'HKD') === cardCur);
+      if (!src) src = state.accounts.find(a => a.kind !== 'CREDIT' && (a.currency || 'HKD') === cardCur);
+      if (!src) src = state.accounts.find(a => a.kind === 'BANK');
+      if (!src) src = state.accounts.find(a => a.kind !== 'CREDIT');
+      if (!src) { toast(state.lang === 'zh' ? '沒有可用的付款戶口（卡數）' : 'No source account to pay card', 'error'); return; }
+      pendingCardSettleKey = taskKey || null;
+      try { hideModal('modal-tasks'); } catch (_) {}
+      try { hideModal('modal-rules-list'); } catch (_) {}
+      openTx(null);
+      setTimeout(() => {
+        try {
+          setTxTypeUI('TRANSFER');
+          const fromSel = document.getElementById('tx-from');
+          const toSel = document.getElementById('tx-to');
+          if (fromSel) {
+            fillGroupedAccountsSelect(fromSel, src.id, null, accountOrderForType('TRANSFER'), owners.length ? owners : null);
+            fromSel.value = src.id;
+          }
+          if (toSel) {
+            fillGroupedAccountsSelect(toSel, card.id, null, accountOrderForType('TRANSFER'), owners.length ? owners : null);
+            toSel.value = card.id;
+          }
+          const cardBalance = Number(card.balance) || 0;
+          const srcCur = src.currency || 'HKD';
+          let suggest = cardBalance;
+          if (srcCur !== cardCur) {
+            const cardRate = state.fxRates[cardCur] || 1;
+            const srcRate = state.fxRates[srcCur] || 1;
+            suggest = roundMoney((cardBalance * cardRate) / srcRate);
+          }
+          const amtEl = document.getElementById('tx-trn-amount');
+          if (amtEl && suggest > 0) amtEl.value = formatMoneyInput(suggest);
+          const recvEl = document.getElementById('tx-trn-received');
+          if (recvEl && cardBalance > 0) {
+            recvEl.value = formatMoneyInput(cardBalance);
+            recvEl.dataset.userPicked = '1';
+          }
+          const noteEl = document.getElementById('tx-note');
+          if (noteEl) noteEl.value = state.lang === 'zh' ? `繳付卡數 ${card.name}` : `Card settlement (${card.name})`;
+          const trnCur = document.getElementById('tx-trn-currency');
+          if (trnCur) {
+            delete trnCur.dataset.userPicked;
+            fillCurrencySelect(trnCur, srcCur);
+          }
+          updateTxFxHint();
+        } catch (err) { console.error(err); }
+      }, 220);
+    }
+
     function executeTask(key) {
       const task = getDueTasks().find(x => x.key === key);
       if (!task) return;
@@ -8929,61 +9013,7 @@ function ensureSystemBackupRule() {
         return;
       }
       if (task.kind === 'CREDIT') {
-        // Open transfer form pre-filled so user can adjust the actual payment amount
-        // (card payments often vary by method / partial pay / points / etc.)
-        const card = getAccount(task.targetId);
-        if (!card) return;
-        const cardCur = card.currency || 'HKD';
-        const owners = getAccountMemberIds(card);
-        let src = state.accounts.find(a => a.kind === 'BANK' && getAccountMemberIds(a).some(m => owners.includes(m)) && (a.currency || 'HKD') === cardCur);
-        if (!src) src = state.accounts.find(a => a.kind === 'BANK' && (a.currency || 'HKD') === cardCur);
-        if (!src) src = state.accounts.find(a => a.kind !== 'CREDIT' && (a.currency || 'HKD') === cardCur);
-        if (!src) src = state.accounts.find(a => a.kind === 'BANK');
-        if (!src) src = state.accounts.find(a => a.kind !== 'CREDIT');
-        if (!src) { toast(state.lang === 'zh' ? '沒有可用的付款戶口（卡數）' : 'No source account to pay card', 'error'); return; }
-        pendingCardSettleKey = key;
-        hideModal('modal-tasks');
-        openTx(null);
-        setTimeout(() => {
-          try {
-            setTxTypeUI('TRANSFER');
-            const fromSel = document.getElementById('tx-from');
-            const toSel = document.getElementById('tx-to');
-            if (fromSel) {
-              fillGroupedAccountsSelect(fromSel, src.id, null, accountOrderForType('TRANSFER'), owners.length ? owners : null);
-              fromSel.value = src.id;
-            }
-            if (toSel) {
-              fillGroupedAccountsSelect(toSel, card.id, null, accountOrderForType('TRANSFER'), owners.length ? owners : null);
-              toSel.value = card.id;
-            }
-            const cardBalance = Number(card.balance) || 0;
-            const srcCur = src.currency || 'HKD';
-            // Prefer pre-filling the amount in the source (send) currency; user can change it.
-            let suggest = cardBalance;
-            if (srcCur !== cardCur) {
-              const cardRate = state.fxRates[cardCur] || 1;
-              const srcRate = state.fxRates[srcCur] || 1;
-              suggest = roundMoney((cardBalance * cardRate) / srcRate);
-            }
-            const amtEl = document.getElementById('tx-trn-amount');
-            if (amtEl && suggest > 0) amtEl.value = formatMoneyInput(suggest);
-            // Also prefill the received side with the card's outstanding (user may adjust either side)
-            const recvEl = document.getElementById('tx-trn-received');
-            if (recvEl && cardBalance > 0) {
-              recvEl.value = formatMoneyInput(cardBalance);
-              recvEl.dataset.userPicked = '1';
-            }
-            const noteEl = document.getElementById('tx-note');
-            if (noteEl) noteEl.value = state.lang === 'zh' ? `繳付卡數 ${card.name}` : `Card settlement (${card.name})`;
-            const trnCur = document.getElementById('tx-trn-currency');
-            if (trnCur) {
-              delete trnCur.dataset.userPicked;
-              fillCurrencySelect(trnCur, srcCur);
-            }
-            updateTxFxHint();
-          } catch (err) { console.error(err); }
-        }, 220);
+        openCardPaymentTransfer(task.targetId, key);
         return;
       } else if (task.kind === 'RULE') {
         const rule = state.recurringRules.find(r => r.id === task.ruleId);
@@ -9257,9 +9287,9 @@ function ensureSystemBackupRule() {
       return '***,***.**';
     }
     function privacyEyeSvg(hide) {
-      const name = hide ? 'visibility_off' : 'visibility';
-      const color = hide ? '#8A7F78' : '#6D3A9B';
-      return `<span class="material-symbols-outlined" style="font-size:1.25rem;color:${color}" aria-hidden="true">${name}</span>`;
+      return hide
+        ? `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#8A7F78" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M9.88 9.88A3.2 3.2 0 0012 15.2c.7 0 1.35-.22 1.88-.6"/><path d="M6.1 6.3C4.2 7.7 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.9 0 3.6-.5 5-1.3"/><path d="M14.2 5.6A9 9 0 0112 5.5C6 5.5 2.5 12 2.5 12"/><path d="M17.5 9.5C19.4 10.8 21.5 12 21.5 12s-1.3 2.4-3.5 4.2"/></svg>`
+        : `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#6D3A9B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2" fill="#E5D9F2" stroke="#6D3A9B"/></svg>`;
     }
     function syncDashPrivacyButton() {
       const hide = isDashPrivacyOn();
@@ -9288,7 +9318,7 @@ function ensureSystemBackupRule() {
       if (!box) return;
       const cur = (state.ui && state.ui.dashMember) || 'ALL';
       box.innerHTML = '';
-      const allIcon = `<span class="material-symbols-outlined" style="font-size:1.15rem;color:#6D3A9B" aria-hidden="true">groups</span>`;
+      const allIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="3.2" fill="#E5D9F2" stroke="#6D3A9B" stroke-width="1.6"/><circle cx="15.5" cy="9.5" r="2.6" fill="#FAF7F2" stroke="#8B6B8F" stroke-width="1.5"/><path d="M3.5 18.5c.6-2.6 2.8-4 5.5-4s4.9 1.4 5.5 4" stroke="#6D3A9B" stroke-width="1.6" stroke-linecap="round"/><path d="M14 15.2c1.7-.3 3.5.4 4.3 2.3" stroke="#8B6B8F" stroke-width="1.5" stroke-linecap="round"/></svg>`;
       const items = [{ id: 'ALL', name: state.lang === 'zh' ? '全部' : 'All', avatarHtml: allIcon }, ...(state.members || [])];
       items.forEach(m => {
         const id = m.id;
@@ -9357,8 +9387,7 @@ function ensureSystemBackupRule() {
 
       const surpLabel = document.getElementById('lbl-dash-surplus');
       if (surpLabel) {
-        const icon = isLoss ? 'trending_down' : 'trending_up';
-        surpLabel.innerHTML = `<span class="material-symbols-outlined align-middle mr-0.5" style="font-size:1rem" aria-hidden="true">${icon}</span>${escHtml(isLoss ? t('netLoss') : t('netSurplus'))}`;
+        surpLabel.textContent = (isLoss ? '📉 ' : '✨ ') + (isLoss ? t('netLoss') : t('netSurplus'));
         surpLabel.className = 'text-xs font-bold uppercase tracking-wider ' + (isLoss ? 'text-rose-600' : 'text-jp-sage');
       }
       {
@@ -14385,17 +14414,21 @@ function ensureSystemBackupRule() {
             const due = card.paymentDueDay ? String(card.paymentDueDay) : '';
             const row = document.createElement('div');
             row.className = 'p-3 bg-[#FAF7F2] rounded-xl border border-jp-border space-y-2';
+            const canPay = bal > 0;
             row.innerHTML = `
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <div class="text-sm font-bold text-jp-text truncate"><span class="material-symbols-outlined text-base align-middle mr-0.5" style="font-size:1.1rem">credit_card</span> ${escHtml(card.name)}</div>
+                  <div class="text-sm font-bold text-jp-text truncate">💳 ${escHtml(card.name)}</div>
                   <div class="text-[11px] text-jp-muted mt-0.5">${escHtml(formatMoney(bal, card.currency || 'HKD'))} · ${escHtml(card.currency || 'HKD')}${due ? ` · ${zh ? '每月' : 'Day'} ${escHtml(due)}` : ` · <span class="text-rose-600">${zh ? '未設到期日' : 'No due day'}</span>`}</div>
                 </div>
-                <button type="button" class="px-2.5 py-1 text-[11px] font-semibold border border-jp-border bg-white rounded-lg" data-card-edit-acc="${escHtml(card.id)}">${escHtml(t('edit'))}</button>
+                <div class="flex flex-col gap-1.5 flex-shrink-0">
+                  ${canPay ? `<button type="button" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-jp-terracotta text-white shadow-sm" data-card-pay="${escHtml(card.id)}">${zh ? '繳付卡數' : 'Pay card'}</button>` : ''}
+                  <button type="button" class="px-2.5 py-1 text-[11px] font-semibold border border-jp-border bg-white rounded-lg text-jp-text" data-card-edit-acc="${escHtml(card.id)}">${escHtml(t('edit'))}</button>
+                </div>
               </div>
               <div class="flex items-center gap-2 flex-wrap">
                 <label class="text-[11px] font-bold text-jp-muted whitespace-nowrap">${zh ? '付款到期日' : 'Due day'}</label>
-                <input type="number" inputmode="numeric" min="1" max="31" class="w-16 px-2 py-1.5 text-sm border border-jp-border rounded-lg bg-white" data-card-due-input="${escHtml(card.id)}" value="${escHtml(due)}" placeholder="1–31">
+                <input type="number" inputmode="numeric" min="1" max="31" class="w-16 px-2 py-1.5 text-sm border border-jp-border rounded-lg bg-white text-jp-text" data-card-due-input="${escHtml(card.id)}" value="${escHtml(due)}" placeholder="1–31">
                 <button type="button" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-jp-terracotta text-white" data-card-save-due="${escHtml(card.id)}">${zh ? '儲存' : 'Save'}</button>
                 <button type="button" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-lg border border-rose-200 text-rose-700 bg-rose-50" data-card-clear-due="${escHtml(card.id)}">${zh ? '清除' : 'Clear'}</button>
                 <button type="button" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-lg border border-jp-border bg-white text-jp-terracotta" data-card-make-rule="${escHtml(card.id)}">${zh ? '轉為循環轉帳' : 'Make transfer rule'}</button>
@@ -14406,6 +14439,28 @@ function ensureSystemBackupRule() {
         list.appendChild(cardSec);
 
         // Wire card bill controls
+        list.querySelectorAll('[data-card-pay]').forEach(b => {
+          b.onclick = () => {
+            const id = b.dataset.cardPay;
+            // Build current-period task key so saving the transfer can dismiss the due task
+            const todayStr = localDateStr();
+            const dueDay = parseInt(getAccount(id)?.paymentDueDay, 10);
+            let periodKey = todayStr.slice(0, 7).replace('-', '_');
+            if (!isNaN(dueDay) && dueDay >= 1 && dueDay <= 31) {
+              const today = parseLocalDate(todayStr);
+              const y = today.getFullYear();
+              const m0 = today.getMonth();
+              const curDue = localDateStr(clampDayInMonth(y, m0, dueDay));
+              const nextDue = localDateStr(clampDayInMonth(y, m0 + 1, dueDay));
+              const diffCur = daysBetween(todayStr, curDue);
+              const diffNext = daysBetween(todayStr, nextDue);
+              const useNext = diffNext >= 0 && diffNext <= 7 && diffCur < -15;
+              periodKey = (useNext ? nextDue : curDue).slice(0, 7).replace('-', '_');
+            }
+            const taskKey = `cc_${id}_${periodKey}`;
+            openCardPaymentTransfer(id, taskKey);
+          };
+        });
         list.querySelectorAll('[data-card-edit-acc]').forEach(b => {
           b.onclick = () => {
             hideModal('modal-rules-list');
@@ -14506,12 +14561,12 @@ function ensureSystemBackupRule() {
             const rType = r.type || 'EXPENSE';
             const isSys = !!(r.isSystemReminder || r.id === 'rule_sys_backup');
             const icon = isSys
-              ? '<span class="material-symbols-outlined text-base align-middle" style="font-size:1.05rem">backup</span>'
+              ? '💾'
               : rType === 'INCOME'
-                ? '<span class="material-symbols-outlined text-base align-middle" style="font-size:1.05rem">payments</span>'
+                ? '💵'
                 : rType === 'TRANSFER'
-                  ? '<span class="material-symbols-outlined text-base align-middle" style="font-size:1.05rem">swap_horiz</span>'
-                  : '<span class="material-symbols-outlined text-base align-middle" style="font-size:1.05rem">receipt_long</span>';
+                  ? '↔️'
+                  : '💳';
             const typeBadge = isSys
               ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#E5D9F2] text-jp-terracotta">${escHtml(zh ? '系統提醒' : 'System')}</span>`
               : rType === 'INCOME'
@@ -15012,23 +15067,23 @@ function ensureSystemBackupRule() {
       })[currentPage] || t('appName');
 
 
-      // Desktop floating dock labels
+      // Desktop floating dock labels — never overwrite SVG icons
       document.querySelectorAll('#desktop-floating-nav .nav-link[data-nav]').forEach(b => {
         const key = b.dataset.nav;
-        const label = key === 'dashboard' ? (t('homeShort') || t('home')) : t(key);
+        const label = t(key === 'dashboard' ? 'dashboard' : key);
         const span = b.querySelector('.dock-label');
         if (span) span.textContent = label;
         b.title = label;
       });
       const addDesk = document.getElementById('btn-add-tx-desktop');
       if (addDesk) { addDesk.title = t('addRecord'); addDesk.setAttribute('aria-label', t('addRecord')); }
-      // Mobile bottom nav: prefer .dock-label or last text
-      document.querySelectorAll('nav.fixed [data-nav], #mobile-bottom-nav [data-nav], .md\\:hidden [data-nav]').forEach(b => {
+      // Mobile bottom nav — only update .nav-label / .dock-label (never icon spans)
+      document.querySelectorAll('#mobile-floating-nav .nav-link[data-nav]').forEach(b => {
         const key = b.dataset.nav;
         if (!key) return;
-        const label = key === 'dashboard' ? t('home') : t(key);
-        const span = b.querySelector('.dock-label, .nav-label, span:last-of-type');
-        if (span && !span.querySelector('svg')) span.textContent = label;
+        const label = t(key === 'dashboard' ? 'dashboard' : key);
+        const span = b.querySelector('.nav-label, .dock-label');
+        if (span) span.textContent = label;
         b.title = label;
       });
       // Settings Language active state + Storage/Backup info
@@ -15065,8 +15120,7 @@ function ensureSystemBackupRule() {
       const surLbl = document.getElementById('lbl-dash-surplus');
       if (surLbl) {
         const isLoss = lastDashSurplus < 0;
-        const icon = isLoss ? 'trending_down' : 'trending_up';
-        surLbl.innerHTML = `<span class="material-symbols-outlined align-middle mr-0.5" style="font-size:1rem" aria-hidden="true">${icon}</span>${escHtml(isLoss ? t('netLoss') : t('netSurplus'))}`;
+        surLbl.textContent = (isLoss ? '📉 ' : '✨ ') + (isLoss ? t('netLoss') : t('netSurplus'));
         surLbl.className = 'text-xs font-bold uppercase tracking-wider ' + (isLoss ? 'text-rose-600' : 'text-jp-sage');
       }
 
@@ -15081,7 +15135,6 @@ function ensureSystemBackupRule() {
         'btn-reset': 'resetApp',
         'btn-add-account': 'addAccount',
         'btn-add-fd': 'addTerm',
-        'btn-dash-new-trip': 'newTrip',
         'btn-view-all-tx': 'viewAll',
         'btn-unlock-app': 'unlock',
         'btn-lock-restore': 'restoreBackup',
@@ -15217,9 +15270,33 @@ function ensureSystemBackupRule() {
         const el = document.getElementById(id);
         if (el) el.textContent = t(key) || fallback || '';
       };
-      setUiTxt('btn-dash-new-trip', 'newTripBtn', '+ New Trip');
+            {
+        const el = document.getElementById('btn-dash-new-trip');
+        if (el) {
+          const lab = state.lang === 'zh' ? '旅程' : (t('newTripBtn') || 'Trip');
+          // Prefer short label for compact header row
+          const short = state.lang === 'zh' ? '旅程' : 'Trip';
+          const span = el.querySelector('[data-i18n-plans]');
+          if (span) span.textContent = short;
+          else el.textContent = short;
+          el.title = lab;
+          el.setAttribute('aria-label', lab);
+        }
+      }
       setUiTxt('btn-dash-new-trip-empty', 'newTripBtn', '+ New Trip');
-      setUiTxt('btn-dash-new-project', 'newProjectBtn', '+ Project');
+            {
+        const el = document.getElementById('btn-dash-new-project');
+        if (el) {
+          const lab = state.lang === 'zh' ? '專案' : (t('newProjectBtn') || 'Project');
+          // Prefer short label for compact header row
+          const short = state.lang === 'zh' ? '專案' : 'Project';
+          const span = el.querySelector('[data-i18n-plans]');
+          if (span) span.textContent = short;
+          else el.textContent = short;
+          el.title = lab;
+          el.setAttribute('aria-label', lab);
+        }
+      }
       setUiTxt('lbl-filters-toggle', 'filtersLbl', 'Filters');
       setUiTxt('filters-active-badge', 'filtersActive', 'Active');
       setUiTxt('lbl-rec-sum-income', 'totalIncome', 'Total Income');
@@ -15314,17 +15391,17 @@ function ensureSystemBackupRule() {
 
       // Buttons — only plain text controls. Never wipe .settings-row shells
       // (those hold icon + title + subtitle + chevron; labels are set via T() above).
+      // Keep icon+label structure on dash new-trip/project; only plain text buttons here
       const btnPairs = [
-        ['btn-dash-new-trip', 'newTripBtn'],
         ['btn-dash-new-trip-empty', 'newTripBtn'],
-        ['btn-dash-new-project', 'newProjectBtn'],
+        ['btn-dash-new-project-empty', 'newProjectBtn'],
         ['btn-add-account', 'addAccount'],
         ['btn-add-fd', 'addTerm'],
       ];
       btnPairs.forEach(([id, key]) => {
         const el = document.getElementById(id);
         if (!el) return;
-        if (el.classList.contains('settings-row') || el.querySelector('.text-sm, [id^="lbl-"]')) return;
+        if (el.classList.contains('settings-row') || el.querySelector('.text-sm, [id^="lbl-"], [data-i18n-plans], svg')) return;
         el.textContent = t(key);
       });
 
