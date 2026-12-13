@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.5.14">
+  <meta name="cb-build" content="7.5.16">
   <!-- Material Symbols (Outlined) for M3 iconography — falls back gracefully offline -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"></noscript>
@@ -2887,7 +2887,7 @@
               </div>
               <div id="dash-terms-cur" class="text-[11px] font-bold text-jp-muted leading-none">HKD</div>
               <div id="dash-terms" class="text-xl sm:text-2xl font-extrabold text-amber-800 tracking-tight mt-0.5">0.00</div>
-              <div id="mom-terms" class="text-[11px] font-semibold text-jp-muted mt-1">--</div>
+              <div id="dash-terms-next" class="text-[11px] font-semibold text-jp-muted mt-1 leading-snug truncate hidden" title=""></div>
             </button>
           </div>
           <!-- Dashboard quick shortcuts -->
@@ -4930,7 +4930,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.5.14'
+    const APP_VERSION = 'CatButler-7.5.16'
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -10915,7 +10915,6 @@ function ensureSystemBackupRule() {
         const totals = computeLiquidAndTermsTotals();
         const monthKey = state.ui.filterMonth || localMonthStr();
         const liqFlow = liquidNetFlowInMonth(monthKey);
-        const termFlow = termsNetFlowInMonth(monthKey);
         setDashAmt('dash-liquid', 'dash-liquid-cur', totals.liquid, 'text-xl sm:text-2xl font-extrabold tracking-tight text-sky-700 mt-0.5', hideAmt);
         setDashAmt('dash-terms', 'dash-terms-cur', totals.terms, 'text-xl sm:text-2xl font-extrabold tracking-tight text-amber-800 mt-0.5', hideAmt);
         const lblLiq = document.getElementById('lbl-dash-liquid');
@@ -10923,11 +10922,43 @@ function ensureSystemBackupRule() {
         const lblTerm = document.getElementById('lbl-dash-terms');
         if (lblTerm) lblTerm.textContent = t('dashTerms') || (state.lang === 'zh' ? '定期投資' : 'Term investments');
         const momL = momAssetBadge(totals.liquid, liqFlow);
-        const momT = momAssetBadge(totals.terms, termFlow);
         const momLEl = document.getElementById('mom-liquid');
         if (momLEl) { momLEl.textContent = momL.text + (state.lang === 'zh' ? ' · 較上月' : ' vs last'); momLEl.className = 'text-[11px] font-semibold mt-1 ' + momL.cls; }
-        const momTEl = document.getElementById('mom-terms');
-        if (momTEl) { momTEl.textContent = momT.text + (state.lang === 'zh' ? ' · 較上月' : ' vs last'); momTEl.className = 'text-[11px] font-semibold mt-1 ' + momT.cls; }
+        // Term card: next maturity only (no MoM % — term totals vary by placement/settlement, not meaningful month-over-month)
+        const nextEl = document.getElementById('dash-terms-next');
+        if (nextEl) {
+          const zh = state.lang === 'zh';
+          const todayStr = localDateStr();
+          let soonest = null;
+          (state.fixedDeposits || []).forEach(fd => {
+            if (!fd || fd.settled === true || fd.status === 'settled' || !fd.dueDate) return;
+            if (!soonest || String(fd.dueDate) < String(soonest.dueDate)) soonest = fd;
+          });
+          if (!soonest) {
+            nextEl.classList.add('hidden');
+            nextEl.textContent = '';
+            nextEl.removeAttribute('title');
+          } else {
+            const diff = daysBetween(todayStr, soonest.dueDate);
+            let rel;
+            if (diff < 0) rel = zh ? `逾期 ${Math.abs(diff)} 日` : `Overdue ${Math.abs(diff)}d`;
+            else if (diff === 0) rel = zh ? '今日到期' : 'Due today';
+            else rel = zh ? `${diff} 日後` : `in ${diff}d`;
+            const bank = (soonest.bank || '').trim();
+            const label = zh ? '下次到期' : 'Next';
+            const line = bank
+              ? `${label} · ${soonest.dueDate} · ${rel} · ${bank}`
+              : `${label} · ${soonest.dueDate} · ${rel}`;
+            nextEl.textContent = line;
+            nextEl.title = line;
+            nextEl.classList.remove('hidden');
+            let tone = 'text-jp-muted';
+            if (diff < 0) tone = 'text-rose-600';
+            else if (diff <= 7) tone = 'text-amber-800';
+            else tone = 'text-jp-muted';
+            nextEl.className = 'text-[11px] font-semibold mt-1 leading-snug truncate ' + tone;
+          }
+        }
       } catch (e) { console.warn('dash liquid/terms', e); }
 
       const surpLabel = document.getElementById('lbl-dash-surplus');
