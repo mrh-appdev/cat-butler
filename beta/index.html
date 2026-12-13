@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.5.19">
+  <meta name="cb-build" content="7.5.21">
   <!-- Material Symbols (Outlined) for M3 iconography — falls back gracefully offline -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"></noscript>
@@ -2676,6 +2676,7 @@
         <p id="pin-desc" class="text-xs text-jp-muted mb-4">Enter your 6-digit PIN</p>
         <input type="password" inputmode="numeric" pattern="[0-9]*" id="pin-input" maxlength="6" class="w-40 text-center text-xl font-mono tracking-[0.4em] px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl mb-4 focus:outline-none focus:ring-2 focus:ring-jp-terracotta" placeholder="••••••">
         <div class="flex gap-3">
+          <button id="btn-pin-cancel" class="btn-modal-secondary w-full">Cancel</button>
           <button id="btn-pin-ok" class="btn-modal-primary w-full">Verify</button>
         </div>
       </div>
@@ -2749,6 +2750,7 @@
             <img src="./icons/icon-192.png" alt="CatButler" class="w-full h-full object-cover"/>
           </button>
           <h2 id="header-title" class="text-xl font-bold text-jp-text truncate">Dashboard</h2>
+          <div id="header-page-icon" class="w-8 h-8 flex-shrink-0 rounded-lg overflow-hidden hidden sm:block" aria-hidden="true"></div>
         </div>
         <div class="flex items-center gap-2 sm:gap-3">
           <button id="btn-bell" class="relative p-2.5 rounded-xl bg-[#F0EAE4] hover:bg-[#E8E1D5] text-jp-text" title="Due tasks">
@@ -2819,6 +2821,11 @@
             <div id="dash-member-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0 flex-1 py-0.5"></div>
             <select id="dash-member-filter" class="hidden" aria-hidden="true" tabindex="-1"></select>
             <div class="flex items-center gap-1.5 flex-shrink-0 ml-auto">
+              <div id="dash-month-wrap" class="relative">
+                <button type="button" id="btn-dash-month" class="h-9 px-2.5 rounded-full bg-[#F0EAE4] hover:bg-[#E8E1D5] text-jp-terracotta flex items-center gap-1 text-[11px] font-bold transition active:scale-95" title="Change month">
+                  <span>📅</span><span id="dash-month-label">Nov 2026</span>
+                </button>
+              </div>
               <button type="button" id="btn-dash-privacy" class="w-9 h-9 rounded-full bg-[#F0EAE4] hover:bg-[#E8E1D5] text-jp-terracotta flex items-center justify-center transition active:scale-95" title="Show/hide amounts" aria-label="Show/hide amounts" data-icon="eye"><svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="#6D3A9B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2" fill="#E5D9F2" stroke="#6D3A9B"/></svg></button>
             </div>
           </div>
@@ -4448,6 +4455,7 @@
         </div>
         <!-- CREATE footer: onboarding style -->
         <div id="trip-wiz-footer-create" class="p-4 border-t border-jp-border flex items-center gap-2 bg-[#FAF7F2] flex-shrink-0">
+          <button type="button" id="btn-trip-wiz-cancel-create" class="btn-modal-secondary hidden">Cancel</button>
           <button type="button" id="btn-trip-wiz-back" class="btn-modal-secondary hidden">Back</button>
           <button type="button" id="btn-trip-wiz-next" class="btn-modal-primary ml-auto">Next</button>
           <button type="button" id="btn-trip-wiz-done" class="btn-modal-primary mx-auto hidden">Close</button>
@@ -4502,7 +4510,7 @@
             <span id="lbl-tasks-rules-btn" class="text-[11px] font-bold whitespace-nowrap text-jp-terracotta">管理規則</span>
           </button>
         </div>
-        <h3 id="tasks-title" class="text-[1.6rem] font-extrabold text-jp-text tracking-tight leading-tight px-0.5">Notification hub</h3>
+        <h3 id="tasks-title" class="text-[1.6rem] font-extrabold text-jp-text tracking-tight leading-tight px-0.5">Due Tasks</h3>
         <p id="tasks-count" class="text-[13px] text-jp-muted mt-0.5 px-0.5 leading-snug">Overdue &amp; next 7 days</p>
         <div id="tasks-week-strip" class="tasks-week-strip mt-4 flex gap-1 overflow-x-auto no-scrollbar pb-0.5" role="tablist" aria-label="Days"></div>
       </div>
@@ -4935,7 +4943,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.5.19'
+    const APP_VERSION = 'CatButler-7.5.21'
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -4960,312 +4968,181 @@
     // =========================================================
     const I18N = {
       en: {
-        appName: 'CatButler', familyLedger: 'Family Ledger',
-        dashboard: 'Dashboard', records: 'Records', assets: 'Assets', settings: 'Settings',
-        home: 'Home', homeShort: 'Home', addRecord: 'Add Record', transfer: 'Transfer', dueTasks: 'Due Tasks', notifHubTitle: 'Notification hub', notifHubSub: 'Overdue & next 7 days',
-        income: 'Income', expenses: 'Expenses', surplus: 'Surplus', netSurplus: 'Net Surplus', netLoss: 'Net Loss', savingsRate: 'Savings Rate',
-        activeTrips: 'Active Trips', activePlansTitle: 'Active plans', activePlansHint: 'Trips & projects in progress', trips: 'Trips', memberFilter: 'Member', onboardCurrency: 'Default currency', onboardCurrencyHint: 'Used for reports, budgets and the home total. You can change FX rates later in Settings.', totalIncome: 'Total Income', totalExpenses: 'Total Expenses', categoryBudgets: 'Category Budgets', manage: 'Manage',
-        expenseBreakdown: 'Expense Breakdown', recent: 'Recent (max 5)', viewAll: 'View All',
-        noExpenses: 'No expenses this month.', noBudgets: 'No budgets set.', noRecent: 'No recent activity.', noTrips: 'No active trips.',
-        members: 'Household Members', categoriesBudgets: 'Categories & Budgets', fxRates: 'Currency & FX Rates',
-
-        projects: 'Projects', activeProjects: 'Active Projects', addProject: 'Add Project', editProject: 'Edit Project', viewProject: 'View Project',
-        manageProjects: 'Manage Projects', projectsSub: 'Spending budgets & saving plans for goals',
-        projectBasics: '1. Basic information', projectBasicsSub: 'Cover, name and start date',
-        projectBudgetStep: '2. Budget', projectBudgetStepSub: 'How much for this project?',
-        projectTargetStep: '2. Target amount', projectTargetStepSub: 'How much do you want to save?',
-        projectPeopleStep: '3. Participants', projectPeopleStepSub: 'Household members only',
-        projectReadyTitle: 'Project is ready', projectReadyMsg: 'You can open it and start tagging expenses or income.',
-        projectReadyTitleSave: 'Saving plan is ready', projectReadyMsgSave: 'Tag income to this plan as contributions. Expenses count as withdrawals.',
-        projectName: 'Project name *', projectNameSave: 'Plan name *', projectStart: 'Start date',
+        appName: 'CatButler',
+        familyLedger: 'Family Ledger',
+        dashboard: 'Dashboard',
+        records: 'Records',
+        assets: 'Assets',
+        settings: 'Settings',
+        home: 'Home',
+        homeShort: 'Home',
+        addRecord: 'Add Record',
+        transfer: 'Transfer',
+        dueTasks: 'Due Tasks',
+        income: 'Income',
+        expenses: 'Expenses',
+        surplus: 'Surplus',
+        netSurplus: 'Net Surplus',
+        netLoss: 'Net Loss',
+        savingsRate: 'Savings Rate',
+        activeTrips: 'Active Trips',
+        activePlansTitle: 'Active plans',
+        activePlansHint: 'Trips & projects in progress',
+        trips: 'Trips',
+        memberFilter: 'Member',
+        onboardCurrency: 'Default currency',
+        onboardCurrencyHint: 'Used for reports, budgets and the home total. You can change FX rates later in Settings.',
+        totalIncome: 'Total Income',
+        totalExpenses: 'Total Expenses',
+        categoryBudgets: 'Category Budgets',
+        manage: 'Manage',
+        expenseBreakdown: 'Expense Breakdown',
+        recent: 'Recent (max 5)',
+        viewAll: 'View All',
+        noExpenses: 'No expenses this month.',
+        noBudgets: 'No budgets set.',
+        noRecent: 'No recent activity.',
+        noTrips: 'No active trips.',
+        members: 'Household Members',
+        categoriesBudgets: 'Categories & Budgets',
+        fxRates: 'Currency & FX Rates',
+        projects: 'Projects',
+        activeProjects: 'Active Projects',
+        addProject: 'Add Project',
+        editProject: 'Edit Project',
+        viewProject: 'View Project',
+        manageProjects: 'Manage Projects',
+        projectsSub: 'Spending budgets & saving plans for goals',
+        projectBasics: '1. Basic information',
+        projectBasicsSub: 'Cover, name and start date',
+        projectBudgetStep: '2. Budget',
+        projectBudgetStepSub: 'How much for this project?',
+        projectTargetStep: '2. Target amount',
+        projectTargetStepSub: 'How much do you want to save?',
+        projectPeopleStep: '3. Participants',
+        projectPeopleStepSub: 'Household members only',
+        projectReadyTitle: 'Project is ready',
+        projectReadyMsg: 'You can open it and start tagging expenses or income.',
+        projectReadyTitleSave: 'Saving plan is ready',
+        projectReadyMsgSave: 'Tag income to this plan as contributions. Expenses count as withdrawals.',
+        projectName: 'Project name *',
+        projectNameSave: 'Plan name *',
+        projectStart: 'Start date',
         projectOpenEnded: 'Open-ended — runs until you mark it complete',
         projectOpenEndedSave: 'Open-ended — save until you reach the target or mark complete',
-        projectBudget: 'Budget', projectTarget: 'Target amount', projectExclude: 'Exclude from Regular Monthly Living Budget',
-        projectCreate: 'Create project', projectComplete: 'Complete Project', projectRestore: 'Restore to Active',
-        projectSpent: 'Spent', projectIncome: 'Income', projectNet: 'Net', projectNoTx: 'No transactions on this project yet.',
+        projectBudget: 'Budget',
+        projectTarget: 'Target amount',
+        projectExclude: 'Exclude from Regular Monthly Living Budget',
+        projectCreate: 'Create project',
+        projectComplete: 'Complete Project',
+        projectRestore: 'Restore to Active',
+        projectSpent: 'Spent',
+        projectIncome: 'Income',
+        projectNet: 'Net',
+        projectNoTx: 'No transactions on this project yet.',
         projectNoTxSave: 'No contributions yet — tag income to this plan to start saving.',
-        projectWithdrawals: 'Withdrawals', projectContributions: 'Contributions', projectSaved: 'Saved',
-        projectStillToSave: 'Still to save', projectBudgetLeft: 'Budget left',
-        projectProgressSpend: 'Budget usage', projectProgressSave: 'Progress toward target',
-        projectModeSpend: 'Spending', projectModeSave: 'Saving plan',
-        projectMode: 'Plan type', projectModeSpendTitle: '📁 Spending project', projectModeSpendSub: 'Track a budget you spend against',
-        projectModeSaveTitle: '🎯 Saving plan', projectModeSaveSub: 'Accumulate toward a target amount',
-        projectActive: 'Active', projectCompleted: 'Completed', planLabel: 'Plan', planNone: 'None',
-        noProjects: 'No active projects.', addExpenseToProject: 'Add expense', addContributionToProject: 'Add contribution',
-
-        travelTrips: 'Travel Trips', recurringRules: 'Recurring Rules', pinSecurity: 'PIN & Security',
-        dataBackup: 'Data & Backup', downloadJson: 'JSON Export', encryptedBackup: 'Encrypted Backup',
-        restore: 'Restore from Backup', resetApp: 'Reset App / Start Fresh', noPin: 'No PIN set', pinActive: 'PIN protection: ACTIVE',
-        liquidAssets: 'Liquid Assets & Cards', dashLiquid: 'Liquid assets', dashTerms: 'Term investments', projCalTitle: 'Contribution days', projCalSub: 'Coloured days have contributions', projCalLegLow: 'Small', projCalLegMid: 'Medium', projCalLegHigh: 'Large', banksJump: 'Banks', walletsJump: 'Wallets & Floats', cardsJump: 'Cards', termsJump: 'Term Investments', banks: 'Banks', wallets: 'Wallets & Floats', creditCards: 'Credit Cards',
-        termInvestments: 'Term Investments', netLiquid: 'Net Liquid', cardDebt: 'Card Debt',
-        onboardTitle: 'Welcome to CatButler', onboardSub: 'Your private family ledger — data stays on this device.',
-        onboardStart: 'Get started', onboardSkip: 'Skip setup', onboardNext: 'Next', onboardBack: 'Back', onboardFinish: 'Start using',
-        lang: 'Language', english: 'English', chinese: 'Traditional Chinese',
-        saved: 'Saved', deleted: 'Deleted', incorrectPin: 'Incorrect PIN', pinRequired: 'PIN Required', verify: 'Verify', proceed: 'Proceed', welcomeBack: 'Welcome back',
-        tripDetail: 'Trip Report', costSplit: 'Cost split by member', totalSpend: 'Total spend', budgetLeft: 'Budget left',
-        momVs: 'vs last month', emptyRecords: 'No transactions match filters.', emptyBanks: 'No bank accounts yet.',
-        emptyWallets: 'No wallets yet.', emptyCards: 'No credit cards yet.', emptyTerms: 'No terms in this tab.',
-        budgetClick: 'Click to manage in Settings', manageArrow: 'Manage →',
-        liquidSub: 'Banks, wallets/floats, and credit cards', termSub: 'Fixed deposits by maturity',
-        hhSub: 'Profiles, roles, colours', catSub: 'Monthly limits and icons',
-        fxSubFull: 'Multi-currency conversion', travelSubFull: 'Sandboxes with locked rates',
-        rulesSubFull: 'Recurring expenses, incomes & transfers', dataSubFull: 'JSON export, AES backup, restore, reset',
-        tripsSub: 'Overseas sandboxes with locked FX', view: 'View',
-        banksLabel: 'Banks', walletsLabel: 'Wallets & Floats', cardsLabel: 'Credit Cards',
-        principalLabel: 'Principal', totalPrincipal: 'Total Principal', interestLabel: 'Est. Interest', estReturns: 'Est. Returns', expectedReturn: 'Expected Return',
-        guideStart: 'Getting Started', guideRecords: 'Records & filters', guideAssets: 'Assets & terms',
-        guideTrips: 'Trips & FX', guideBackup: 'Backup, PIN & reset', guideLimits: 'Limitations',
+        projectWithdrawals: 'Withdrawals',
+        projectContributions: 'Contributions',
+        projectSaved: 'Saved',
+        projectStillToSave: 'Still to save',
+        projectBudgetLeft: 'Budget left',
+        projectProgressSpend: 'Budget usage',
+        projectProgressSave: 'Progress toward target',
+        projectModeSpend: 'Spending',
+        projectModeSave: 'Saving plan',
+        projectMode: 'Plan type',
+        projectModeSpendTitle: '📁 Spending project',
+        projectModeSpendSub: 'Track a budget you spend against',
+        projectModeSaveTitle: '🎯 Saving plan',
+        projectModeSaveSub: 'Accumulate toward a target amount',
+        projectActive: 'Active',
+        projectCompleted: 'Completed',
+        planLabel: 'Plan',
+        planNone: 'None',
+        noProjects: 'No active projects.',
+        addExpenseToProject: 'Add expense',
+        addContributionToProject: 'Add contribution',
+        travelTrips: 'Travel Trips',
+        recurringRules: 'Recurring Rules',
+        pinSecurity: 'PIN & Security',
+        dataBackup: 'Data & Backup',
+        downloadJson: 'JSON Export',
+        encryptedBackup: 'Encrypted Backup',
+        restore: 'Restore from Backup',
+        resetApp: 'Reset App / Start Fresh',
+        noPin: 'No PIN set',
+        pinActive: 'PIN protection: ACTIVE',
+        liquidAssets: 'Liquid Assets & Cards',
+        banksJump: 'Banks',
+        walletsJump: 'Wallets & Floats',
+        cardsJump: 'Cards',
+        termsJump: 'Term Investments',
+        banks: 'Banks',
+        wallets: 'Wallets & Floats',
+        creditCards: 'Credit Cards',
+        termInvestments: 'Term Investments',
+        netLiquid: 'Net Liquid',
+        cardDebt: 'Card Debt',
+        onboardTitle: 'Welcome to CatButler',
+        onboardSub: 'Your private family ledger — data stays on this device.',
+        onboardStart: 'Get started',
+        onboardSkip: 'Skip setup',
+        onboardNext: 'Next',
+        onboardBack: 'Back',
+        onboardFinish: 'Start using',
+        lang: 'Language',
+        english: 'English',
+        chinese: 'Traditional Chinese',
+        saved: 'Saved',
+        deleted: 'Deleted',
+        incorrectPin: 'Incorrect PIN',
+        pinRequired: 'PIN Required',
+        verify: 'Verify',
+        proceed: 'Proceed',
+        welcomeBack: 'Welcome back',
+        tripDetail: 'Trip Report',
+        costSplit: 'Cost split by member',
+        totalSpend: 'Total spend',
+        budgetLeft: 'Budget left',
+        momVs: 'vs last month',
+        emptyRecords: 'No transactions match filters.',
+        emptyBanks: 'No bank accounts yet.',
+        emptyWallets: 'No wallets yet.',
+        emptyCards: 'No credit cards yet.',
+        emptyTerms: 'No terms in this tab.',
+        budgetClick: 'Click to manage in Settings',
+        manageArrow: 'Manage →',
+        liquidSub: 'Banks, wallets/floats, and credit cards',
+        termSub: 'Fixed deposits by maturity',
+        hhSub: 'Profiles, roles, colours',
+        catSub: 'Monthly limits and icons',
+        fxSubFull: 'Multi-currency conversion',
+        travelSubFull: 'Sandboxes with locked rates',
+        rulesSubFull: 'Recurring expenses, incomes & transfers',
+        dataSubFull: 'JSON export, AES backup, restore, reset',
+        tripsSub: 'Overseas sandboxes with locked FX',
+        view: 'View',
+        banksLabel: 'Banks',
+        walletsLabel: 'Wallets & Floats',
+        cardsLabel: 'Credit Cards',
+        principalLabel: 'Principal',
+        totalPrincipal: 'Total Principal',
+        interestLabel: 'Est. Interest',
+        estReturns: 'Est. Returns',
+        expectedReturn: 'Expected Return',
+        guideStart: 'Getting Started',
+        guideRecords: 'Records & filters',
+        guideAssets: 'Assets & terms',
+        guideTrips: 'Trips & FX',
+        guideBackup: 'Backup, PIN & reset',
+        guideLimits: 'Limitations',
         guideStartBody: '1) Setup wizard — choose language\n2) Add members\n3) Optional budgets\n4) Add banks/wallets/cards\n5) Add Record daily',
         guideRecordsBody: 'Year or Month view. Filters collapsible (closed by default). Paginated (20/page), grouped by date. Filter by member, trip, or type.',
         guideAssetsBody: 'Banks, wallets, cards under Assets — tap a card for detail (inline edit + recent 10 txns). Term deposits use Expected return (amount). Transfers update balances.',
         guideTripsBody: 'Add Trip wizard: cover, budget, people. Tag records to a trip (default None). View Trip shows magazine cover, spend vs budget and settlement. Dashboard shows active trip cards.',
         guideBackupBody: 'JSON export anytime. AES on HTTPS/localhost. Lost PIN: Restore or Reset. Reset = full local wipe.',
         guideLimitsBody: 'Fully offline · Local storage only · No bank feed · AES needs secure context',
-        whatsNewTitle: "What's new in 6.1",
-        whatsNew1: 'Projects — open-ended budgets, cover art, progress bars, Complete / Restore',
-        whatsNew2: 'Dashboard Active Projects rail · trip & project magazine cards',
-        whatsNew3: 'Desktop / tablet context pane — open details beside the main page',
-        whatsNew4: 'Base currency everywhere on Assets (net liquid, banks, wallets, cards, terms)',
-        whatsNew5: 'Smoother sheets & scroll · HK Chinese polish · safer reset & demo onboarding',
-        limitsTitle: 'Limitations',
-        limit1: 'Data stays in this browser only (IndexedDB) · works fully offline',
-        limit2: 'AES encrypted backup needs HTTPS or localhost (Web Crypto)',
-        limit3: 'No cloud sync — export/backup is your safety net',
-        limit4: 'Manual balances — no bank feed / auto-import',
-        copyright: '© 2026 CatButler · Local family ledger · All rights reserved',
-        setupWizard: 'Setup wizard', setupWizardSub: 'Re-run guided setup anytime', openWizard: 'Open setup wizard',
-        typeLabel: 'Type', nameLabel: 'Name', balanceLabel: 'Balance', currencyLabel: 'Currency',
-        ownersLabel: 'Owners', noteLabel: 'Note', dateLabel: 'Date', timeLabel: 'Time',
-        categoryLabel: 'Category', amountLabel: 'Amount',
-        liquidBank: 'Liquid Bank / Savings', prepaidWallet: 'Prepaid Wallet / Float', creditCard: 'Credit Card',
-        accountTab: 'Account', termTab: 'Term',
-        cancel: 'Cancel', save: 'Save', delete: 'Delete', close: 'Close',
-        addAccountTitle: 'Add Account', editAccountTitle: 'Edit Account',
-        termInvestment: 'Term Investment',
-        firstSetup: 'First-time setup', chooseLang: 'Choose your language', continue: 'Continue',
-        monthlyOverview: 'Monthly overview', thisVsLast: 'This Month vs Last Month', expenseChart: 'Expense by category', expenseChartTop10: 'Expense by category (Top 10)', seeAllCategories: 'See all in Categories & Budgets →', seeAllRecords: 'See all in Records →', filterScopeLbl: 'Scope', filterTypeLbl: 'Type', filterMemberLbl: 'Member', allTag: 'All', householdTag: 'Household', tripsTag: 'Trips', allTripsTag: 'All Trips', thisMonthBtn: 'This Month', dayPeriod: 'Day', monthPeriod: 'Month', yearPeriod: 'Year', newTripBtn: '+ Add Trip', newProjectBtn: '+ Add Project', filtersLbl: 'Filters', filtersActive: 'Active', livingMode: 'Living', includePlansMode: 'Include Trips & Projects', recTapDay: 'tap a day for detail', recTapMonth: 'tap a month', netSurplus: 'Net Surplus', netLoss: 'Net Loss', recordsHintExcluded: 'Includes items excluded from the regular monthly living budget', loadingLbl: 'Loading…', payer: 'Who Paid (Payer)', equalSplit: 'Equal Split', lockedRate: 'Locked Rate', fxGain: 'FX Gain', fxLoss: 'FX Loss', txReceivedAmount: 'Amount received (to account)', txReceivedHint: 'Leave blank to use the market rate. A different amount posts FX gain or loss.', destination: 'Destination', excludeLivingBudget: 'Exclude from Regular Monthly Living Budget', settleTermDeposit: 'Settle Term Deposit', installApp: 'Install App', addToHome: 'Add to Home Screen', userManual: 'User Manual', quickGuide: 'Quick Guide', setupWizard: 'Setup Wizard', allMembers: 'All Members', sharedHousehold: 'Shared (Household)', householdCommon: 'Household Common', linkedAccounts: 'Linked Accounts', unlink: 'Unlink', fromAccount: 'From Account', toAccount: 'To Account', note: 'Note', dateTime: 'Date & Time', budgetChartTitle: 'Budget Usage vs Budget', usedLabel: 'Used', budgetLabel: 'Budget', totalBudgetLabel: 'Total',
-        year: 'Year', month: 'Month', allMembers: 'All Members', allTypes: 'All Types', allRecords: 'All Records',
-        householdOnly: 'Household Only', tripsOnly: 'Trips Only',
-        addAccount: 'Add Account / Card', addTerm: 'Add Term', manageMembers: 'Manage Members',
-        manageCategories: 'Manage Categories', manageFx: 'Manage FX', manageTrips: 'Manage Trips', manageRules: 'Manage Rules',
-        setupPin: 'Setup PIN', changePin: 'Change PIN', removePin: 'Remove PIN',
-        userManual: 'User Manual', gettingStarted: 'Getting started', limitations: 'Limitations',
-        whatsNew: 'What\'s new', appLocked: 'App Locked', enterPin: 'Enter your 6-digit PIN', unlock: 'Unlock',
-        forgotPin: 'Forgot PIN?', restoreBackup: 'Restore from backup', resetFresh: 'Reset all data / start fresh',
-        profiles: 'Profiles', member: 'Member', baseHkd: 'Base: HKD · Month view with MoM',
-        newTrip: '+ New Trip', subtotal: 'Subtotal', active: 'Active', completed: 'Completed',
-        principal: 'Principal', estInterest: 'Est. Interest', settingsTitle: 'Settings & Controls',
-        settingsSub: 'Family, money, travel, security',
-        householdMembers: 'Household Members', householdSub: 'Profiles, roles, colours',
-        catBudgetSub: 'Monthly limits and icons', fxSub: 'Multi-currency conversion',
-        travelSub: 'Sandboxes with locked rates', rulesSub: 'Recurring expenses, incomes & transfers',
-        dataSub: 'JSON export, AES backup, restore, reset',
-        cancel: 'Cancel', save: 'Save', delete: 'Delete', close: 'Close', edit: 'Edit',
-        expense: 'Expense', incomeType: 'Income', transferType: 'Transfer',
-        amount: 'Amount', category: 'Category', account: 'Account', date: 'Date', time: 'Time', note: 'Note', otherNoBudget: 'Other Expense Categories (No Budget)', incomeCategories: 'Income Categories',
-        from: 'From', to: 'To', type: 'Type', name: 'Name', currency: 'Currency',
-        bankAccount: 'Liquid Bank / Savings', prepaidWallet: 'Prepaid Wallet / Float', creditCard: 'Credit Card',
-        paymentDueDay: 'Payment Due Day (1–31)', lowBalanceAlert: 'Low balance alert (optional)', lowBalanceHint: 'When balance falls to or below this amount, a recharge task appears in Due Tasks.', transferTopUp: 'Transfer', relationship: 'Relationship', avatar: 'Avatar', colour: 'Colour', notes: 'Notes',
-        noData: 'No data yet.', pageOf: 'Page', recordsCount: 'records',
-        autoRan: 'Auto-ran recurring rule(s)', lastInc: 'Last inc', thisInc: 'This inc', lastExp: 'Last exp', thisExp: 'This exp',
-        skipBudgets: 'Skip budgets for now', addEditMember: '+ Add / edit member', addAccountDash: '+ Add account / card',
-        stepMembers: '1. Household members', stepBudgets: '2. Category budgets (optional)', stepAccounts: '3. Banks / wallets / cards',
-        stepReady: 'You\'re ready', stepReadySub: 'Use Add Record for daily entries. Open the User Manual anytime from Settings.',
-
-        needAccountToast: 'Add at least one bank, wallet or card to continue.',
-
-        addTrip: 'Add trip', editTrip: 'Edit trip', viewTrip: 'View trip',
-        tripBasics: '1. Basic information', tripBasicsSub: 'Cover, name, destination and emoji',
-        tripBudgetStep: '2. Currency & budget', tripBudgetStepSub: 'Rates and how much to spend',
-        tripPeopleStep: '3. People on this trip', tripPeopleStepSub: 'Household members and friends',
-        tripReadyTitle: 'Trip is ready', tripReadyMsg: 'You can open the trip and start tagging expenses.',
-        tripCover: 'Cover image', tripUploadCover: '+ Upload cover', tripCoverHint: 'Optional · auto-cropped',
-        tripName: 'Trip name *', tripDestination: 'Destination', tripEmoji: 'Emoji',
-        tripStart: 'Start', tripEnd: 'End', tripLockedRate: 'Locked Rate (vs HKD)',
-        tripBudgetHkd: 'Budget (HKD)', tripExcludeBudget: 'Exclude from regular monthly living budget',
-        tripLockEditing: 'Lock editing', tripHousehold: 'Household participants',
-        tripFriends: 'Friends on this trip (not in household)',
-        tripFriendsHint: 'Guests appear in settlement only — no wallet / net worth.',
-        tripAddGuest: '+ Add', tripGuestName: 'Guest name', tripCreate: 'Create trip',
-        tripViewTrip: 'View trip', tripWizClose: 'Close', tripSpent: 'Spent', tripLeft: 'Left',
-        tripTotalSpend: 'Total spend', tripBudgetLeft: 'Budget left', tripBudgetUsage: 'Budget usage',
-        tripSettlement: 'Settlement', tripSuggested: 'Suggested payments', tripTxs: 'By category', projectByCategory: 'By category',
-        tripAddExpense: 'Add expense to this trip', tripSettleNote: 'Settlement is a share report only — it does not move wallet balances.', tripNoSettle: 'No expenses in settlement yet.', tripNothingSettle: 'Nothing to settle (or no data yet)', tripNoTx: 'No transactions on this trip.',
-        tripActive: 'Active', tripArchived: 'Archived', tripLocked: 'Locked',
-        dragReposition: 'Drag to reposition', removeCover: 'Remove',
-        installGuideTitle: 'Install CatButler to Home Screen',
-        installGuideSub: 'Install for offline launch and an app icon on your Home Screen / bookmarks.',
-        installIosTitle: 'iPhone / iPad (Safari)',
-        installAndroidTitle: 'Android (Chrome, etc.)',
-        installIos1: 'Tap the Share button at the bottom (or top)',
-        installIos2: 'Scroll and choose Add to Home Screen',
-        installIos3: 'Confirm the name, then tap Add',
-        installAnd1: 'Tap the browser menu (⋮) at the top right',
-        installAnd2: 'Choose Install app or Add to Home screen',
-        installAnd3: 'Follow the on-screen prompts',
-        installNote: 'Tip: Open over HTTPS or localhost. A pure file:// page usually cannot be installed.',
-        installNow: 'Install now', gotIt: 'Got it',
-        installMobileHint: 'Follow the steps above for your phone. On supported browsers, Install now may open the system prompt.',
-
-        tutorialTitle: 'Quick guide',
-        tutorialSkip: 'Skip',
-        tutorialBack: 'Back',
-        tutorialNext: 'Next',
-        tutorialFinish: 'Start using',
-        tutorialProgress: '{n} / {total}',
-        tut1Title: 'Your family ledger',
-        tut1Body: 'CatButler keeps everything on this device. Use the bottom bar (or sidebar) to switch between Home, Records, Assets and Settings.',
-        tut2Title: 'Add your first income',
-        tut2Body: 'Tap the centre + button (or Add Record). Choose Income, enter amount, pick a category and the account that received the money, then Save.',
-        tut3Title: 'Log an expense',
-        tut3Body: 'Open Add Record → Expense. Pick the category, the paying account (wallet or card works too), and optional note. Amounts update balances automatically.',
-        tut4Title: 'Transfer between accounts',
-        tut4Body: 'Use Transfer when money moves from one account to another (e.g. bank → wallet). No income or expense is created — only balances change.',
-        tut5Title: 'Review Records',
-        tut5Body: 'On Records, filter by month, type or member. The summary bar shows income, expenses and surplus for the current filters. Tap a row to edit.',
-        tut6Title: 'Trips, tasks & backup',
-        tut6Body: 'Create trips from Dashboard or Settings, tag spends to a trip, and open View Trip for settlement. The bell lists due tasks; export JSON or AES backup from Settings — data stays on this device.',
-
-        membersHint: 'Add the people you track spending for. You can edit later in Settings.',
-        budgetsHint: 'Set monthly limits. Skip if you prefer to do this later.',
-        accountsHint: 'Add at least one account so you can log transactions.',
-        none: 'None', wholeFamily: 'Whole Family', dueWindowSub: 'pending · due within 7 days', allCaughtUp: 'No pending tasks due within 7 days ✨', overdueDays: 'Overdue', dueToday: 'Due today', dueInDays: 'Due in', daysShort: 'd', ruleExpense: 'Recurring Expense', ruleIncome: 'Recurring Income', ruleTransfer: 'Recurring Transfer', ruleMonthly: 'Monthly', ruleEveryNMonthsOpt: 'Every N months', ruleEveryNMonths: 'Every {n} months', ruleIntervalLbl: 'Every how many months?', ruleIntervalHint: 'e.g. 2 = bi-monthly, 3 = quarterly, 6 = half-yearly', ruleWeekly: 'Weekly', ruleDaily: 'Daily', ruleAuto: 'Auto-post on due', ruleRemind: 'Remind in Due Tasks', ruleAutoShort: 'Auto', ruleRemindShort: 'Remind', rulePaused: 'Paused', ruleEnded: 'Ended', ruleLastDay: 'Last day of month', ruleSourceExp: 'Pay from Account', ruleSourceInc: 'Receiving Account', ruleSourceTrn: 'From Account', ruleDestTrn: 'To Account', ruleCatExp: 'Expense Category', ruleCatInc: 'Income Category', ruleEnabledLbl: 'Active (uncheck to pause)', ruleEndDateLbl: 'End Date (optional)', ruleModeLbl: 'Execution', ruleTitleLbl: 'Title', ruleFreqLbl: 'Frequency', ruleDowLbl: 'Day of Week', ruleDomLbl: 'Day of Month (1–31)', rulePauseBtn: 'Pause', ruleResumeBtn: 'Resume', settleTerm: 'Settle', fdMaturity: 'Term Maturity', dismiss: 'Dismiss', doIt: 'Do it', onboardChoiceTitle: 'Choose how you\'d like to begin', choiceFreshTitle: '🚀 Start Fresh Setup', choiceFreshDesc: 'Configure your members, budgets, and accounts step-by-step.', choiceDemoTitle: '🎮 Try with Sample Data', choiceDemoDesc: 'Explore populated charts, budgets, trips, and due tasks. Reset anytime.', choiceRestoreTitle: '📂 Restore from Backup', choiceRestoreDesc: 'Import an existing JSON or AES encrypted backup file.', onboardExploreDemo: 'Explore Demo', onboardChooseBackup: 'Choose Backup File', demoBannerTitle: 'Demo Mode · Sample Data', demoBannerDesc: 'You are exploring sample data. Clear it anytime to start your real ledger.', demoBannerBtn: '✨ Clear & Run Setup Wizard', demoLoadedToast: 'Sample data loaded — feel free to explore!', demoExportBlocked: 'Demo Mode: clear sample data and add real records before creating backups.', updateBannerTitle: 'New Version Available', updateBannerDesc: 'Refresh to load the latest build. Your local data stays safe.', updateRefreshBtn: '🔄 Refresh Now', updateLaterBtn: 'Later', checkUpdateBtn: '🔄 Check for Updates', updateChecking: 'Checking for updates...', updateUpToDate: 'You are on the latest build.', updateOffline: 'You are offline. Connect to the internet to check for updates.', updateLocalFile: 'Online update check requires web hosting (HTTPS) with version.json.', updateCheckFailed: 'Could not reach version.json on this host.', updateFoundToast: 'New build available!', installPwaBtn: '📲 Install App', pwaInstalledToast: 'CatButler installed!',
-        sharedOwnership: 'Shared (Household)',
-        sharedOwnershipHint: 'Visible to all members when filtering accounts',
-        accountDetail: 'Account Detail',
-        reconcile: 'Reconcile',
-        reconcileTitle: 'Reconciliation',
-        reconcileSub: 'Compare book balance to your bank or card statement, then align them.',
-        reconcileBook: 'Book balance',
-        reconcileStatement: 'Statement balance',
-        reconcileAsOf: 'As of date',
-        reconcileDiff: 'Difference',
-        reconcileCreateTx: 'Post an adjustment transaction so the change is visible in Records',
-        reconcileHint: 'If unchecked, only the book balance is updated to match the statement.',
-        reconcileApply: 'Apply',
-        reconcileClose: 'Close',
-        reconcileMatched: 'Already matches the statement',
-        reconcileDone: 'Reconciled',
-        reconcileNeedAmount: 'Enter the statement balance',
-        reconcileAdjustNote: 'Reconciliation adjustment',
-        txAttachLabel: 'Receipt / photos',
-        txAttachHint: 'Optional · up to 3 photos · stored on this device',
-        reconcileLast: 'Last reconciled',
-        catAdjustIn: 'Reconcile +',
-        catAdjustOut: 'Reconcile −',
-        tapForDetails: 'Tap for details',
-        dueDay: 'Due',
-        linkedAccounts: 'Linked accounts',
-        linkedTerms: 'Linked term deposits',
-        noLinkedAccounts: 'No linked accounts',
-        noLinkedTerms: 'No linked term deposits',
-        unlink: 'Unlink',
-        unlinked: 'Unlinked',
-        addAccountShort: 'Account',
-        addTermShort: 'Term',
-        membersLinkHint: 'Tap a member to edit profile and linked accounts.',
-        add: 'Add',
-        unknownMember: 'Unknown',
-        relSelf: 'Self / Head',
-        relSpouse: 'Spouse / Partner',
-        relChild: 'Child',
-        relParent: 'Parent',
-        relHousehold: 'Household Common',
-        accountsShort: 'Accounts',
-        termsShort: 'Terms',
-        andMore: '+{n} more',
-        lblName: 'Name',
-        lblRelationship: 'Relationship',
-        lblNotes: 'Notes',
-        lblAmount: 'Amount',
-        lblCategory: 'Category',
-        lblAccount: 'Account',
-        lblMembers: 'On this record',
-        settingsGroupFamily: 'Family',
-        settingsGroupMoney: 'Money',
-        settingsGroupActivity: 'Travel & Automation',
-        settingsGroupSecure: 'Security & Data',
-        lblDate: 'Date',
-        lblTime: 'Time',
-        lblNote: 'Note',
-        lblFrom: 'From',
-        lblTo: 'To',
-        lblType: 'Type',
-        lblBalance: 'Balance',
-        lblCurrency: 'Currency',
-        lblOwners: 'Owners',
-        lblPayer: 'Payer',
-        lblTripOptional: 'Trip (optional)',
-        tripAdvanced: 'Settlement options',
-        backupJsonShort: 'JSON',
-        backupEncShort: 'Encrypted',
-        customEmoji: 'Custom emoji',
-        editMember: 'Edit Member',
-        addMember: 'Add Member'
-      },
-      en: {
-        appName: 'CatButler', familyLedger: 'Family Ledger',
-        dashboard: 'Dashboard', records: 'Records', assets: 'Assets', settings: 'Settings',
-        home: 'Home', homeShort: 'Home', addRecord: 'Add Record', transfer: 'Transfer', dueTasks: 'Due Tasks',
-        income: 'Income', expenses: 'Expenses', surplus: 'Surplus', netSurplus: 'Net Surplus', netLoss: 'Net Loss', savingsRate: 'Savings Rate',
-        activeTrips: 'Active Trips', activePlansTitle: 'Active plans', activePlansHint: 'Trips & projects in progress', trips: 'Trips', memberFilter: 'Member', onboardCurrency: 'Default currency', onboardCurrencyHint: 'Used for reports, budgets and the home total. You can change FX rates later in Settings.', totalIncome: 'Total Income', totalExpenses: 'Total Expenses', categoryBudgets: 'Category Budgets', manage: 'Manage',
-        expenseBreakdown: 'Expense Breakdown', recent: 'Recent (max 5)', viewAll: 'View All',
-        noExpenses: 'No expenses this month.', noBudgets: 'No budgets set.', noRecent: 'No recent activity.', noTrips: 'No active trips.',
-        members: 'Household Members', categoriesBudgets: 'Categories & Budgets', fxRates: 'Currency & FX Rates',
-
-        projects: 'Projects', activeProjects: 'Active Projects', addProject: 'Add Project', editProject: 'Edit Project', viewProject: 'View Project',
-        manageProjects: 'Manage Projects', projectsSub: 'Spending budgets & saving plans for goals',
-        projectBasics: '1. Basic information', projectBasicsSub: 'Cover, name and start date',
-        projectBudgetStep: '2. Budget', projectBudgetStepSub: 'How much for this project?',
-        projectTargetStep: '2. Target amount', projectTargetStepSub: 'How much do you want to save?',
-        projectPeopleStep: '3. Participants', projectPeopleStepSub: 'Household members only',
-        projectReadyTitle: 'Project is ready', projectReadyMsg: 'You can open it and start tagging expenses or income.',
-        projectReadyTitleSave: 'Saving plan is ready', projectReadyMsgSave: 'Tag income to this plan as contributions. Expenses count as withdrawals.',
-        projectName: 'Project name *', projectNameSave: 'Plan name *', projectStart: 'Start date',
-        projectOpenEnded: 'Open-ended — runs until you mark it complete',
-        projectOpenEndedSave: 'Open-ended — save until you reach the target or mark complete',
-        projectBudget: 'Budget', projectTarget: 'Target amount', projectExclude: 'Exclude from Regular Monthly Living Budget',
-        projectCreate: 'Create project', projectComplete: 'Complete Project', projectRestore: 'Restore to Active',
-        projectSpent: 'Spent', projectIncome: 'Income', projectNet: 'Net', projectNoTx: 'No transactions on this project yet.',
-        projectNoTxSave: 'No contributions yet — tag income to this plan to start saving.',
-        projectWithdrawals: 'Withdrawals', projectContributions: 'Contributions', projectSaved: 'Saved',
-        projectStillToSave: 'Still to save', projectBudgetLeft: 'Budget left',
-        projectProgressSpend: 'Budget usage', projectProgressSave: 'Progress toward target',
-        projectModeSpend: 'Spending', projectModeSave: 'Saving plan',
-        projectMode: 'Plan type', projectModeSpendTitle: '📁 Spending project', projectModeSpendSub: 'Track a budget you spend against',
-        projectModeSaveTitle: '🎯 Saving plan', projectModeSaveSub: 'Accumulate toward a target amount',
-        projectActive: 'Active', projectCompleted: 'Completed', planLabel: 'Plan', planNone: 'None',
-        noProjects: 'No active projects.', addExpenseToProject: 'Add expense', addContributionToProject: 'Add contribution',
-
-        travelTrips: 'Travel Trips', recurringRules: 'Recurring Rules', pinSecurity: 'PIN & Security',
-        dataBackup: 'Data & Backup', downloadJson: 'JSON Export', encryptedBackup: 'Encrypted Backup',
-        restore: 'Restore from Backup', resetApp: 'Reset App / Start Fresh', noPin: 'No PIN set', pinActive: 'PIN protection: ACTIVE',
-        liquidAssets: 'Liquid Assets & Cards', banksJump: 'Banks', walletsJump: 'Wallets & Floats', cardsJump: 'Cards', termsJump: 'Term Investments', banks: 'Banks', wallets: 'Wallets & Floats', creditCards: 'Credit Cards',
-        termInvestments: 'Term Investments', netLiquid: 'Net Liquid', cardDebt: 'Card Debt',
-        onboardTitle: 'Welcome to CatButler', onboardSub: 'Your private family ledger — data stays on this device.',
-        onboardStart: 'Get started', onboardSkip: 'Skip setup', onboardNext: 'Next', onboardBack: 'Back', onboardFinish: 'Start using',
-        lang: 'Language', english: 'English', chinese: 'Traditional Chinese',
-        saved: 'Saved', deleted: 'Deleted', incorrectPin: 'Incorrect PIN', pinRequired: 'PIN Required', verify: 'Verify', proceed: 'Proceed', welcomeBack: 'Welcome back',
-        tripDetail: 'Trip Report', costSplit: 'Cost split by member', totalSpend: 'Total spend', budgetLeft: 'Budget left',
-        momVs: 'vs last month', emptyRecords: 'No transactions match filters.', emptyBanks: 'No bank accounts yet.',
-        emptyWallets: 'No wallets yet.', emptyCards: 'No credit cards yet.', emptyTerms: 'No terms in this tab.',
-        budgetClick: 'Click to manage in Settings', manageArrow: 'Manage →',
-        liquidSub: 'Banks, wallets/floats, and credit cards', termSub: 'Fixed deposits by maturity',
-        hhSub: 'Profiles, roles, colours', catSub: 'Monthly limits and icons',
-        fxSubFull: 'Multi-currency conversion', travelSubFull: 'Sandboxes with locked rates',
-        rulesSubFull: 'Recurring expenses, incomes & transfers', dataSubFull: 'JSON export, AES backup, restore, reset',
-        tripsSub: 'Overseas sandboxes with locked FX', view: 'View',
-        banksLabel: 'Banks', walletsLabel: 'Wallets & Floats', cardsLabel: 'Credit Cards',
-        principalLabel: 'Principal', totalPrincipal: 'Total Principal', interestLabel: 'Est. Interest', estReturns: 'Est. Returns', expectedReturn: 'Expected Return',
-        guideStart: 'Getting Started', guideRecords: 'Records & filters', guideAssets: 'Assets & terms',
-        guideTrips: 'Trips & FX', guideBackup: 'Backup, PIN & reset', guideLimits: 'Limitations',
-        guideStartBody: '1) Setup wizard — choose language\n2) Add members\n3) Optional budgets\n4) Add banks/wallets/cards\n5) Add Record daily',
-        guideRecordsBody: 'Year or Month view. Filters collapsible (closed by default). Paginated (20/page), grouped by date. Filter by member, trip, or type.',
-        guideAssetsBody: 'Banks, wallets, cards under Assets — tap a card for detail (inline edit + recent 10 txns). Term deposits use Expected return (amount). Transfers update balances.',
-        guideTripsBody: 'Add Trip wizard: cover, budget, people. Tag records to a trip (default None). View Trip shows magazine cover, spend vs budget and settlement. Dashboard shows active trip cards.',
-        guideBackupBody: 'JSON export anytime. AES on HTTPS/localhost. Lost PIN: Restore or Reset. Reset = full local wipe.',
-        guideLimitsBody: 'Fully offline · Local storage only · No bank feed · AES needs secure context',
-        whatsNewTitle: "What's new",
+        whatsNewTitle: 'What\'s new',
         whatsNew1: 'v5.3.33 · Trip setup wizard, magazine covers & dashboard trip cards',
         whatsNew2: 'Multi-owner accounts · avatar member tags · privacy totals on Dashboard',
         whatsNew3: 'In-app calculator on Add Record · standardised modal buttons',
@@ -5277,17 +5154,64 @@
         limit3: 'No cloud sync — export/backup is your safety net',
         limit4: 'Manual balances — no bank feed / auto-import',
         copyright: '© 2026 CatButler · Local family ledger · All rights reserved',
-        setupWizard: 'Setup wizard', setupWizardSub: 'Re-run guided setup anytime', openWizard: 'Open setup wizard',
-        typeLabel: 'Type', nameLabel: 'Name', balanceLabel: 'Balance', currencyLabel: 'Currency',
-        ownersLabel: 'Owners', noteLabel: 'Note', dateLabel: 'Date', timeLabel: 'Time',
-        categoryLabel: 'Category', amountLabel: 'Amount',
-        liquidBank: 'Liquid Bank / Savings', prepaidWallet: 'Prepaid Wallet / Float', creditCard: 'Credit Card',
-        accountTab: 'Account', termTab: 'Term',
-        cancel: 'Cancel', save: 'Save', delete: 'Delete', close: 'Close',
-        addAccountTitle: 'Add Account', editAccountTitle: 'Edit Account',
+        setupWizard: 'Setup Wizard',
+        setupWizardSub: 'Re-run guided setup anytime',
+        openWizard: 'Open setup wizard',
+        typeLabel: 'Type',
+        nameLabel: 'Name',
+        balanceLabel: 'Balance',
+        currencyLabel: 'Currency',
+        ownersLabel: 'Owners',
+        noteLabel: 'Note',
+        dateLabel: 'Date',
+        timeLabel: 'Time',
+        categoryLabel: 'Category',
+        amountLabel: 'Amount',
+        liquidBank: 'Liquid Bank / Savings',
+        prepaidWallet: 'Prepaid Wallet / Float',
+        creditCard: 'Credit Card',
+        accountTab: 'Account',
+        termTab: 'Term',
+        cancel: 'Cancel',
+        save: 'Save',
+        delete: 'Delete',
+        close: 'Close',
+        addAccountTitle: 'Add Account',
+        editAccountTitle: 'Edit Account',
         termInvestment: 'Term Investment',
-        firstSetup: 'First-time setup', chooseLang: 'Choose your language', continue: 'Continue',
-        monthlyOverview: 'Monthly overview', thisVsLast: 'This Month vs Last Month', expenseChart: 'Expense by category', expenseChartTop10: 'Expense by category (Top 10)', seeAllCategories: 'See all in Categories & Budgets →', seeAllRecords: 'See all in Records →', filterScopeLbl: 'Scope', filterTypeLbl: 'Type', filterMemberLbl: 'Member', allTag: 'All', householdTag: 'Household', tripsTag: 'Trips', allTripsTag: 'All Trips', thisMonthBtn: 'This Month', dayPeriod: 'Day', monthPeriod: 'Month', yearPeriod: 'Year', newTripBtn: '+ Add Trip', newProjectBtn: '+ Add Project', filtersLbl: 'Filters', filtersActive: 'Active', livingMode: 'Living', includePlansMode: 'Include Trips & Projects', recTapDay: 'tap a day for detail', recTapMonth: 'tap a month', netSurplus: 'Net Surplus', netLoss: 'Net Loss', recordsHintExcluded: 'Includes items excluded from the regular monthly living budget', loadingLbl: 'Loading…', pinSub: 'Optional 6-digit lock for this device', versionUpdates: 'Version & Updates', about: 'About',
+        firstSetup: 'First-time setup',
+        chooseLang: 'Choose your language',
+        continue: 'Continue',
+        monthlyOverview: 'Monthly overview',
+        thisVsLast: 'This Month vs Last Month',
+        expenseChart: 'Expense by category',
+        expenseChartTop10: 'Expense by category (Top 10)',
+        seeAllCategories: 'See all in Categories & Budgets →',
+        seeAllRecords: 'See all in Records →',
+        filterScopeLbl: 'Scope',
+        filterTypeLbl: 'Type',
+        filterMemberLbl: 'Member',
+        allTag: 'All',
+        householdTag: 'Household',
+        tripsTag: 'Trips',
+        allTripsTag: 'All Trips',
+        thisMonthBtn: 'This Month',
+        dayPeriod: 'Day',
+        monthPeriod: 'Month',
+        yearPeriod: 'Year',
+        newTripBtn: '+ Add Trip',
+        newProjectBtn: '+ Add Project',
+        filtersLbl: 'Filters',
+        filtersActive: 'Active',
+        livingMode: 'Living',
+        includePlansMode: 'Include Trips & Projects',
+        recTapDay: 'tap a day for detail',
+        recTapMonth: 'tap a month',
+        recordsHintExcluded: 'Includes items excluded from the regular monthly living budget',
+        loadingLbl: 'Loading…',
+        pinSub: 'Optional 6-digit lock for this device',
+        versionUpdates: 'Version & Updates',
+        about: 'About',
         settingsJumpAll: 'All',
         settingsJumpFamily: 'Members',
         settingsJumpMoney: 'Money',
@@ -5313,7 +5237,6 @@
         notifDueTitle: 'Due tasks',
         autoUpdate: 'Auto-update on startup',
         autoUpdateSub: 'When a newer build is found at launch, refresh automatically (local data stays safe).',
-
         syncTitle: 'Local network sync',
         syncSub: 'Peer-to-peer on the same Wi‑Fi. Same room code on both devices. No CatButler server.',
         syncJoin: 'Join',
@@ -5331,57 +5254,174 @@
         checkUpdate: 'Check for updates',
         updateLater: 'Later',
         updateRefreshNow: 'Refresh now',
-        updateBannerTitle: 'New version available',
-        updateBannerDesc: 'A newer build is ready. Refresh to update (your local data stays safe).', clearCacheBtn: 'Clear cache & reload', clearCacheHint: 'If the app looks stuck on an old version, clear cache then reload.', clearCacheDone: 'Cache cleared — reloading…', clearCacheFail: 'Could not clear cache. Try browser site settings.', payer: 'Who Paid (Payer)', equalSplit: 'Equal Split', lockedRate: 'Locked Rate', fxGain: 'FX Gain', fxLoss: 'FX Loss', txReceivedAmount: 'Amount received (to account)', txReceivedHint: 'Leave blank to use the market rate. A different amount posts FX gain or loss.', destination: 'Destination', excludeLivingBudget: 'Exclude from Regular Monthly Living Budget', settleTermDeposit: 'Settle Term Deposit', installApp: 'Install App', addToHome: 'Add to Home Screen', userManual: 'User Manual', quickGuide: 'Quick Guide', setupWizard: 'Setup Wizard', allMembers: 'All Members', sharedHousehold: 'Shared (Household)', householdCommon: 'Household Common', linkedAccounts: 'Linked Accounts', unlink: 'Unlink', fromAccount: 'From Account', toAccount: 'To Account', note: 'Note', dateTime: 'Date & Time', budgetChartTitle: 'Budget Usage vs Budget', usedLabel: 'Used', budgetLabel: 'Budget', totalBudgetLabel: 'Total',
-        year: 'Year', month: 'Month', allMembers: 'All Members', allTypes: 'All Types', allRecords: 'All Records',
-        householdOnly: 'Household Only', tripsOnly: 'Trips Only',
-        addAccount: 'Add Account / Card', addTerm: 'Add Term', manageMembers: 'Manage Members',
-        manageCategories: 'Manage Categories', manageFx: 'Manage FX', manageTrips: 'Manage Trips', manageRules: 'Manage Rules',
-        setupPin: 'Setup PIN', changePin: 'Change PIN', removePin: 'Remove PIN',
-        userManual: 'User Manual', gettingStarted: 'Getting started', limitations: 'Limitations',
-        whatsNew: 'What\'s new', appLocked: 'App Locked', enterPin: 'Enter your 6-digit PIN', unlock: 'Unlock',
-        forgotPin: 'Forgot PIN?', restoreBackup: 'Restore from backup', resetFresh: 'Reset all data / start fresh',
-        profiles: 'Profiles', member: 'Member', baseHkd: 'Base: HKD · Month view with MoM',
-        newTrip: '+ New Trip', subtotal: 'Subtotal', active: 'Active', completed: 'Completed',
-        principal: 'Principal', estInterest: 'Est. Interest', settingsTitle: 'Settings & Controls',
+        updateBannerTitle: 'New Version Available',
+        updateBannerDesc: 'Refresh to load the latest build. Your local data stays safe.',
+        clearCacheBtn: 'Clear cache & reload',
+        clearCacheHint: 'If the app looks stuck on an old version, clear cache then reload.',
+        clearCacheDone: 'Cache cleared — reloading…',
+        clearCacheFail: 'Could not clear cache. Try browser site settings.',
+        payer: 'Who Paid (Payer)',
+        equalSplit: 'Equal Split',
+        lockedRate: 'Locked Rate',
+        fxGain: 'FX Gain',
+        fxLoss: 'FX Loss',
+        txReceivedAmount: 'Amount received (to account)',
+        txReceivedHint: 'Leave blank to use the market rate. A different amount posts FX gain or loss.',
+        destination: 'Destination',
+        excludeLivingBudget: 'Exclude from Regular Monthly Living Budget',
+        settleTermDeposit: 'Settle Term Deposit',
+        installApp: 'Install App',
+        addToHome: 'Add to Home Screen',
+        userManual: 'User Manual',
+        quickGuide: 'Quick Guide',
+        allMembers: 'All Members',
+        sharedHousehold: 'Shared (Household)',
+        householdCommon: 'Household Common',
+        linkedAccounts: 'Linked accounts',
+        unlink: 'Unlink',
+        fromAccount: 'From Account',
+        toAccount: 'To Account',
+        note: 'Note',
+        dateTime: 'Date & Time',
+        budgetChartTitle: 'Budget Usage vs Budget',
+        usedLabel: 'Used',
+        budgetLabel: 'Budget',
+        totalBudgetLabel: 'Total',
+        year: 'Year',
+        month: 'Month',
+        allTypes: 'All Types',
+        allRecords: 'All Records',
+        householdOnly: 'Household Only',
+        tripsOnly: 'Trips Only',
+        addAccount: 'Add Account / Card',
+        addTerm: 'Add Term',
+        manageMembers: 'Manage Members',
+        manageCategories: 'Manage Categories',
+        manageFx: 'Manage FX',
+        manageTrips: 'Manage Trips',
+        manageRules: 'Manage Rules',
+        setupPin: 'Setup PIN',
+        changePin: 'Change PIN',
+        removePin: 'Remove PIN',
+        gettingStarted: 'Getting started',
+        limitations: 'Limitations',
+        whatsNew: 'What\'s new',
+        appLocked: 'App Locked',
+        enterPin: 'Enter your 6-digit PIN',
+        unlock: 'Unlock',
+        forgotPin: 'Forgot PIN?',
+        restoreBackup: 'Restore from backup',
+        resetFresh: 'Reset all data / start fresh',
+        profiles: 'Profiles',
+        member: 'Member',
+        baseHkd: 'Base: HKD · Month view with MoM',
+        newTrip: '+ New Trip',
+        subtotal: 'Subtotal',
+        active: 'Active',
+        completed: 'Completed',
+        principal: 'Principal',
+        estInterest: 'Est. Interest',
+        settingsTitle: 'Settings & Controls',
         settingsSub: 'Family, money, travel, security',
-        householdMembers: 'Household Members', householdSub: 'Profiles, roles, colours',
-        catBudgetSub: 'Monthly limits and icons', fxSub: 'Multi-currency conversion',
-        travelSub: 'Sandboxes with locked rates', rulesSub: 'Recurring expenses, incomes & transfers',
+        householdMembers: 'Household Members',
+        householdSub: 'Profiles, roles, colours',
+        catBudgetSub: 'Monthly limits and icons',
+        fxSub: 'Multi-currency conversion',
+        travelSub: 'Sandboxes with locked rates',
+        rulesSub: 'Recurring expenses, incomes & transfers',
         dataSub: 'JSON export, AES backup, restore, reset',
-        cancel: 'Cancel', save: 'Save', delete: 'Delete', close: 'Close', edit: 'Edit',
-        expense: 'Expense', incomeType: 'Income', transferType: 'Transfer',
-        amount: 'Amount', category: 'Category', account: 'Account', date: 'Date', time: 'Time', note: 'Note', otherNoBudget: 'Other Expense Categories (No Budget)', incomeCategories: 'Income Categories',
-        from: 'From', to: 'To', type: 'Type', name: 'Name', currency: 'Currency',
-        bankAccount: 'Liquid Bank / Savings', prepaidWallet: 'Prepaid Wallet / Float', creditCard: 'Credit Card',
-        paymentDueDay: 'Payment Due Day (1–31)', lowBalanceAlert: 'Low balance alert (optional)', lowBalanceHint: 'When balance falls to or below this amount, a recharge task appears in Due Tasks.', transferTopUp: 'Transfer', relationship: 'Relationship', avatar: 'Avatar', colour: 'Colour', notes: 'Notes',
-        noData: 'No data yet.', pageOf: 'Page', recordsCount: 'records',
-        autoRan: 'Auto-ran recurring rule(s)', lastInc: 'Last inc', thisInc: 'This inc', lastExp: 'Last exp', thisExp: 'This exp',
-        skipBudgets: 'Skip budgets for now', addEditMember: '+ Add / edit member', addAccountDash: '+ Add account / card',
-        stepMembers: '1. Household members', stepBudgets: '2. Category budgets (optional)', stepAccounts: '3. Banks / wallets / cards',
-        stepReady: 'You\'re ready', stepReadySub: 'Use Add Record for daily entries. Open the User Manual anytime from Settings.',
-
+        edit: 'Edit',
+        expense: 'Expense',
+        incomeType: 'Income',
+        transferType: 'Transfer',
+        amount: 'Amount',
+        category: 'Category',
+        account: 'Account',
+        date: 'Date',
+        time: 'Time',
+        otherNoBudget: 'Other Expense Categories (No Budget)',
+        incomeCategories: 'Income Categories',
+        from: 'From',
+        to: 'To',
+        type: 'Type',
+        name: 'Name',
+        currency: 'Currency',
+        bankAccount: 'Liquid Bank / Savings',
+        paymentDueDay: 'Payment Due Day (1–31)',
+        lowBalanceAlert: 'Low balance alert (optional)',
+        lowBalanceHint: 'When balance falls to or below this amount, a recharge task appears in Due Tasks.',
+        transferTopUp: 'Transfer',
+        relationship: 'Relationship',
+        avatar: 'Avatar',
+        colour: 'Colour',
+        notes: 'Notes',
+        noData: 'No data yet.',
+        pageOf: 'Page',
+        recordsCount: 'records',
+        autoRan: 'Auto-ran recurring rule(s)',
+        lastInc: 'Last inc',
+        thisInc: 'This inc',
+        lastExp: 'Last exp',
+        thisExp: 'This exp',
+        skipBudgets: 'Skip budgets for now',
+        addEditMember: '+ Add / edit member',
+        addAccountDash: '+ Add account / card',
+        stepMembers: '1. Household members',
+        stepBudgets: '2. Category budgets (optional)',
+        stepAccounts: '3. Banks / wallets / cards',
+        stepReady: 'You\'re ready',
+        stepReadySub: 'Use Add Record for daily entries. Open the User Manual anytime from Settings.',
         needAccountToast: 'Add at least one bank, wallet or card to continue.',
-
-        addTrip: 'Add trip', editTrip: 'Edit trip', viewTrip: 'View trip',
-        tripBasics: '1. Basic information', tripBasicsSub: 'Cover, name, destination and emoji',
-        tripBudgetStep: '2. Currency & budget', tripBudgetStepSub: 'Rates and how much to spend',
-        tripPeopleStep: '3. People on this trip', tripPeopleStepSub: 'Household members and friends',
-        tripReadyTitle: 'Trip is ready', tripReadyMsg: 'You can open the trip and start tagging expenses.',
-        tripCover: 'Cover image', tripUploadCover: '+ Upload cover', tripCoverHint: 'Optional · auto-cropped',
-        tripName: 'Trip name *', tripDestination: 'Destination', tripEmoji: 'Emoji',
-        tripStart: 'Start', tripEnd: 'End', tripLockedRate: 'Locked Rate (vs HKD)',
-        tripBudgetHkd: 'Budget (HKD)', tripExcludeBudget: 'Exclude from regular monthly living budget',
-        tripLockEditing: 'Lock editing', tripHousehold: 'Household participants',
+        addTrip: 'Add trip',
+        editTrip: 'Edit trip',
+        viewTrip: 'View trip',
+        tripBasics: '1. Basic information',
+        tripBasicsSub: 'Cover, name, destination and emoji',
+        tripBudgetStep: '2. Currency & budget',
+        tripBudgetStepSub: 'Rates and how much to spend',
+        tripPeopleStep: '3. People on this trip',
+        tripPeopleStepSub: 'Household members and friends',
+        tripReadyTitle: 'Trip is ready',
+        tripReadyMsg: 'You can open the trip and start tagging expenses.',
+        tripCover: 'Cover image',
+        tripUploadCover: '+ Upload cover',
+        tripCoverHint: 'Optional · auto-cropped',
+        tripName: 'Trip name *',
+        tripDestination: 'Destination',
+        tripEmoji: 'Emoji',
+        tripStart: 'Start',
+        tripEnd: 'End',
+        tripLockedRate: 'Locked Rate (vs HKD)',
+        tripBudgetHkd: 'Budget (HKD)',
+        tripExcludeBudget: 'Exclude from regular monthly living budget',
+        tripLockEditing: 'Lock editing',
+        tripHousehold: 'Household participants',
         tripFriends: 'Friends on this trip (not in household)',
         tripFriendsHint: 'Guests appear in settlement only — no wallet / net worth.',
-        tripAddGuest: '+ Add', tripGuestName: 'Guest name', tripCreate: 'Create trip',
-        tripViewTrip: 'View trip', tripWizClose: 'Close', tripSpent: 'Spent', tripLeft: 'Left',
-        tripTotalSpend: 'Total spend', tripBudgetLeft: 'Budget left', tripBudgetUsage: 'Budget usage',
-        tripSettlement: 'Settlement', tripSuggested: 'Suggested payments', tripTxs: 'By category', projectByCategory: 'By category',
-        tripAddExpense: 'Add expense to this trip', tripSettleNote: 'Settlement is a share report only — it does not move wallet balances.', tripNoSettle: 'No expenses in settlement yet.', tripNothingSettle: 'Nothing to settle (or no data yet)', tripNoTx: 'No transactions on this trip.',
-        tripActive: 'Active', tripArchived: 'Archived', tripLocked: 'Locked',
-        dragReposition: 'Drag to reposition', removeCover: 'Remove',
+        tripAddGuest: '+ Add',
+        tripGuestName: 'Guest name',
+        tripCreate: 'Create trip',
+        tripViewTrip: 'View trip',
+        tripWizClose: 'Close',
+        tripSpent: 'Spent',
+        tripLeft: 'Left',
+        tripTotalSpend: 'Total spend',
+        tripBudgetLeft: 'Budget left',
+        tripBudgetUsage: 'Budget usage',
+        tripSettlement: 'Settlement',
+        tripSuggested: 'Suggested payments',
+        tripTxs: 'By category',
+        projectByCategory: 'By category',
+        tripAddExpense: 'Add expense to this trip',
+        tripSettleNote: 'Settlement is a share report only — it does not move wallet balances.',
+        tripNoSettle: 'No expenses in settlement yet.',
+        tripNothingSettle: 'Nothing to settle (or no data yet)',
+        tripNoTx: 'No transactions on this trip.',
+        tripActive: 'Active',
+        tripArchived: 'Archived',
+        tripLocked: 'Locked',
+        dragReposition: 'Drag to reposition',
+        removeCover: 'Remove',
         installGuideTitle: 'Install CatButler to Home Screen',
         installGuideSub: 'Install for offline launch and an app icon on your Home Screen / bookmarks.',
         installIosTitle: 'iPhone / iPad (Safari)',
@@ -5393,9 +5433,9 @@
         installAnd2: 'Choose Install app or Add to Home screen',
         installAnd3: 'Follow the on-screen prompts',
         installNote: 'Tip: Open over HTTPS or localhost. A pure file:// page usually cannot be installed.',
-        installNow: 'Install now', gotIt: 'Got it',
+        installNow: 'Install now',
+        gotIt: 'Got it',
         installMobileHint: 'Follow the steps above for your phone. On supported browsers, Install now may open the system prompt.',
-
         tutorialTitle: 'Quick guide',
         tutorialSkip: 'Skip',
         tutorialBack: 'Back',
@@ -5414,21 +5454,86 @@
         tut5Body: 'On Records, filter by month, type or member. The summary bar shows income, expenses and surplus for the current filters. Tap a row to edit.',
         tut6Title: 'Trips, tasks & backup',
         tut6Body: 'Create trips from Dashboard or Settings, tag spends to a trip, and open View Trip for settlement. The bell lists due tasks; export JSON or AES backup from Settings — data stays on this device.',
-
         membersHint: 'Add the people you track spending for. You can edit later in Settings.',
         budgetsHint: 'Set monthly limits. Skip if you prefer to do this later.',
         accountsHint: 'Add at least one account so you can log transactions.',
-        none: 'None', wholeFamily: 'Whole Family', dueWindowSub: 'pending · due within 7 days', allCaughtUp: 'No pending tasks due within 7 days ✨', overdueDays: 'Overdue', dueToday: 'Due today', dueInDays: 'Due in', daysShort: 'd', ruleExpense: 'Recurring Expense', ruleIncome: 'Recurring Income', ruleTransfer: 'Recurring Transfer', ruleMonthly: 'Monthly', ruleEveryNMonthsOpt: 'Every N months', ruleEveryNMonths: 'Every {n} months', ruleIntervalLbl: 'Every how many months?', ruleIntervalHint: 'e.g. 2 = bi-monthly, 3 = quarterly, 6 = half-yearly', ruleWeekly: 'Weekly', ruleDaily: 'Daily', ruleAuto: 'Auto-post on due', ruleRemind: 'Remind in Due Tasks', ruleAutoShort: 'Auto', ruleRemindShort: 'Remind', rulePaused: 'Paused', ruleEnded: 'Ended', ruleLastDay: 'Last day of month', ruleSourceExp: 'Pay from Account', ruleSourceInc: 'Receiving Account', ruleSourceTrn: 'From Account', ruleDestTrn: 'To Account', ruleCatExp: 'Expense Category', ruleCatInc: 'Income Category', ruleEnabledLbl: 'Active (uncheck to pause)', ruleEndDateLbl: 'End Date (optional)', ruleModeLbl: 'Execution', ruleTitleLbl: 'Title', ruleFreqLbl: 'Frequency', ruleDowLbl: 'Day of Week', ruleDomLbl: 'Day of Month (1–31)', rulePauseBtn: 'Pause', ruleResumeBtn: 'Resume', settleTerm: 'Settle', fdMaturity: 'Term Maturity', dismiss: 'Dismiss', doIt: 'Do it', onboardChoiceTitle: 'Choose how you\'d like to begin', choiceFreshTitle: '🚀 Start Fresh Setup', choiceFreshDesc: 'Configure your members, budgets, and accounts step-by-step.', choiceDemoTitle: '🎮 Try with Sample Data', choiceDemoDesc: 'Explore populated charts, budgets, trips, and due tasks. Reset anytime.', choiceRestoreTitle: '📂 Restore from Backup', choiceRestoreDesc: 'Import an existing JSON or AES encrypted backup file.', onboardExploreDemo: 'Explore Demo', onboardChooseBackup: 'Choose Backup File', demoBannerTitle: 'Demo Mode · Sample Data', demoBannerDesc: 'You are exploring sample data. Clear it anytime to start your real ledger.', demoBannerBtn: '✨ Clear & Run Setup Wizard', demoLoadedToast: 'Sample data loaded — feel free to explore!', demoExportBlocked: 'Demo Mode: clear sample data and add real records before creating backups.', updateBannerTitle: 'New Version Available', updateBannerDesc: 'Refresh to load the latest build. Your local data stays safe.', updateRefreshBtn: '🔄 Refresh Now', updateLaterBtn: 'Later', checkUpdateBtn: '🔄 Check for Updates', updateChecking: 'Checking for updates...', updateUpToDate: 'You are on the latest build.', updateOffline: 'You are offline. Connect to the internet to check for updates.', updateLocalFile: 'Online update check requires web hosting (HTTPS) with version.json.', updateCheckFailed: 'Could not reach version.json on this host.', updateFoundToast: 'New build available!', installPwaBtn: '📲 Install App', pwaInstalledToast: 'CatButler installed!',
+        none: 'None',
+        wholeFamily: 'Whole Family',
+        dueWindowSub: 'pending · due within 7 days',
+        allCaughtUp: 'No pending tasks due within 7 days ✨',
+        overdueDays: 'Overdue',
+        dueToday: 'Due today',
+        dueInDays: 'Due in',
+        daysShort: 'd',
+        ruleExpense: 'Recurring Expense',
+        ruleIncome: 'Recurring Income',
+        ruleTransfer: 'Recurring Transfer',
+        ruleMonthly: 'Monthly',
+        ruleEveryNMonthsOpt: 'Every N months',
+        ruleEveryNMonths: 'Every {n} months',
+        ruleIntervalLbl: 'Every how many months?',
+        ruleIntervalHint: 'e.g. 2 = bi-monthly, 3 = quarterly, 6 = half-yearly',
+        ruleWeekly: 'Weekly',
+        ruleDaily: 'Daily',
+        ruleAuto: 'Auto-post on due',
+        ruleRemind: 'Remind in Due Tasks',
+        ruleAutoShort: 'Auto',
+        ruleRemindShort: 'Remind',
+        rulePaused: 'Paused',
+        ruleEnded: 'Ended',
+        ruleLastDay: 'Last day of month',
+        ruleSourceExp: 'Pay from Account',
+        ruleSourceInc: 'Receiving Account',
+        ruleSourceTrn: 'From Account',
+        ruleDestTrn: 'To Account',
+        ruleCatExp: 'Expense Category',
+        ruleCatInc: 'Income Category',
+        ruleEnabledLbl: 'Active (uncheck to pause)',
+        ruleEndDateLbl: 'End Date (optional)',
+        ruleModeLbl: 'Execution',
+        ruleTitleLbl: 'Title',
+        ruleFreqLbl: 'Frequency',
+        ruleDowLbl: 'Day of Week',
+        ruleDomLbl: 'Day of Month (1–31)',
+        rulePauseBtn: 'Pause',
+        ruleResumeBtn: 'Resume',
+        settleTerm: 'Settle',
+        fdMaturity: 'Term Maturity',
+        dismiss: 'Dismiss',
+        doIt: 'Do it',
+        onboardChoiceTitle: 'Choose how you\'d like to begin',
+        choiceFreshTitle: '🚀 Start Fresh Setup',
+        choiceFreshDesc: 'Configure your members, budgets, and accounts step-by-step.',
+        choiceDemoTitle: '🎮 Try with Sample Data',
+        choiceDemoDesc: 'Explore populated charts, budgets, trips, and due tasks. Reset anytime.',
+        choiceRestoreTitle: '📂 Restore from Backup',
+        choiceRestoreDesc: 'Import an existing JSON or AES encrypted backup file.',
+        onboardExploreDemo: 'Explore Demo',
+        onboardChooseBackup: 'Choose Backup File',
+        demoBannerTitle: 'Demo Mode · Sample Data',
+        demoBannerDesc: 'You are exploring sample data. Clear it anytime to start your real ledger.',
+        demoBannerBtn: '✨ Clear & Run Setup Wizard',
+        demoLoadedToast: 'Sample data loaded — feel free to explore!',
+        demoExportBlocked: 'Demo Mode: clear sample data and add real records before creating backups.',
+        updateRefreshBtn: '🔄 Refresh Now',
+        updateLaterBtn: 'Later',
+        checkUpdateBtn: '🔄 Check for Updates',
+        updateChecking: 'Checking for updates...',
+        updateUpToDate: 'You are on the latest build.',
+        updateOffline: 'You are offline. Connect to the internet to check for updates.',
+        updateLocalFile: 'Online update check requires web hosting (HTTPS) with version.json.',
+        updateCheckFailed: 'Could not reach version.json on this host.',
+        updateFoundToast: 'New build available!',
+        installPwaBtn: '📲 Install App',
+        pwaInstalledToast: 'CatButler installed!',
         sharedOwnership: 'Shared (Household)',
         sharedOwnershipHint: 'Visible to all members when filtering accounts',
         accountDetail: 'Account Detail',
         tapForDetails: 'Tap for details',
         dueDay: 'Due',
-        linkedAccounts: 'Linked accounts',
         linkedTerms: 'Linked term deposits',
         noLinkedAccounts: 'No linked accounts',
         noLinkedTerms: 'No linked term deposits',
-        unlink: 'Unlink',
         unlinked: 'Unlinked',
         addAccountShort: 'Account',
         addTermShort: 'Term',
@@ -5493,17 +5598,18 @@
         catAdjustOut: 'Reconcile −',
         coverBackground: 'Cover background',
         coverBackgroundHint: 'Used when no photo is set — emoji sits on this colour',
-
-        // --- additional UI labels (HK localisation completeness) ---
-        calculator: 'Calculator', useResult: 'Use result',
-        settleTermDeposit: 'Settle Term Deposit',
+        calculator: 'Calculator',
+        useResult: 'Use result',
         settleTermExplain: 'Principal returns to the account (not income). Interest is posted as income.',
         creditLiquidAccount: 'Credit to liquid account',
         returnPrincipalInterest: 'Return principal + post interest',
         returnPrincipalDesc: 'Add principal to account balance; interest as income only.',
-        markOnly: 'Mark only', markOnlyDesc: 'No balance change.',
-        prevBtn: '← Prev', nextBtn: 'Next →',
-        versionLabel: 'Version:', buildLabel: 'Build',
+        markOnly: 'Mark only',
+        markOnlyDesc: 'No balance change.',
+        prevBtn: '← Prev',
+        nextBtn: 'Next →',
+        versionLabel: 'Version:',
+        buildLabel: 'Build',
         manualSub: 'Collapsible guide & quick tutorial',
         openQuickTutorial: 'Open Quick Tutorial',
         copyrightNotes: 'Copyright & licence notes',
@@ -5516,7 +5622,6 @@
         equalCustomPeople: 'Equal · custom people',
         splitHintEqual: 'Equal shares among selected people. Ratio splits are not supported yet.',
         assetDetail: 'Asset Detail',
-        ownersLabel: 'Owners',
         ownersHint: 'Affects who sees this account going forward. Past records stay as they are.',
         balanceLabelShort: 'Balance',
         accountNameLabel: 'Account name',
@@ -5550,64 +5655,196 @@
         addAccountTitleShort: 'Add Account',
         memberAddAccount: '+ Account / Term',
         memberAddTerm: '+ Term',
-        addPlus: '+ Add', addNewRule: '+ New'
+        addPlus: '+ Add',
+        addNewRule: '+ New',
+        notifHubTitle: 'Due Tasks',
+        notifHubSub: 'Overdue & next 7 days',
+        dashLiquid: 'Liquid assets',
+        dashTerms: 'Term investments',
+        projCalTitle: 'Contribution days',
+        projCalSub: 'Coloured days have contributions',
+        projCalLegLow: 'Small',
+        projCalLegMid: 'Medium',
+        projCalLegHigh: 'Large'
       },
       zh: {
-        appName: '貓管家', familyLedger: '家庭帳簿',
-        dashboard: '總覽', records: '紀錄', assets: '資產', settings: '設定',
-        home: '總覽', homeShort: '總覽', addRecord: '新增紀錄', transfer: '轉帳', dueTasks: '待辦事項', notifHubTitle: '通知中心', notifHubSub: '逾期與未來 7 日',
-        income: '收入', expenses: '支出', surplus: '結餘', netSurplus: '淨結餘', netLoss: '淨虧損', savingsRate: '儲蓄率',
-        activeTrips: '進行中旅程', activePlansTitle: '進行中計劃', activePlansHint: '進行中的旅程與專案', trips: '旅程', memberFilter: '成員', onboardCurrency: '預設貨幣', onboardCurrencyHint: '用於報表、預算與首頁總額。匯率可稍後在設定中調整。', totalIncome: '總收入', totalExpenses: '總支出', categoryBudgets: '分類與預算', manage: '管理',
-        expenseBreakdown: '支出分佈', recent: '最近紀錄（最多5筆）', viewAll: '查看全部',
-        noExpenses: '本月尚無支出。', noBudgets: '尚未設定預算。', noRecent: '暫無最近活動。', noTrips: '沒有進行中的旅程。',
-        members: '家庭成員', categoriesBudgets: '類別與預算', fxRates: '匯率（相對 1 港元）',
-
-        projects: '專案', activeProjects: '進行中專案', addProject: '新增專案', editProject: '編輯專案', viewProject: '檢視專案',
-        manageProjects: '管理專案', projectsSub: '支出預算與儲蓄計劃，追蹤目標',
-        projectBasics: '1. 基本資料', projectBasicsSub: '封面、名稱與開始日期',
-        projectBudgetStep: '2. 預算', projectBudgetStepSub: '這個專案預算多少？',
-        projectTargetStep: '2. 目標金額', projectTargetStepSub: '你想儲蓄多少？',
-        projectPeopleStep: '3. 參與成員', projectPeopleStepSub: '僅限家庭成員',
-        projectReadyTitle: '專案已就緒', projectReadyMsg: '可以開啟專案並標記支出或收入。',
-        projectReadyTitleSave: '儲蓄計劃已就緒', projectReadyMsgSave: '將收入標記到此計劃作為存入；支出則計為提取。',
-        projectName: '專案名稱 *', projectNameSave: '計劃名稱 *', projectStart: '開始日期',
+        appName: '貓管家',
+        familyLedger: '家庭帳簿',
+        dashboard: '總覽',
+        records: '紀錄',
+        assets: '資產',
+        settings: '設定',
+        home: '總覽',
+        homeShort: '總覽',
+        addRecord: '新增紀錄',
+        transfer: '轉帳',
+        dueTasks: '待辦事項',
+        notifHubTitle: '待辦事項',
+        notifHubSub: '逾期與未來 7 日',
+        income: '收入',
+        expenses: '支出',
+        surplus: '結餘',
+        netSurplus: '淨結餘',
+        netLoss: '淨虧損',
+        savingsRate: '儲蓄率',
+        activeTrips: '進行中旅程',
+        activePlansTitle: '進行中計劃',
+        activePlansHint: '進行中的旅程與專案',
+        trips: '旅程',
+        memberFilter: '成員',
+        onboardCurrency: '預設貨幣',
+        onboardCurrencyHint: '用於報表、預算與首頁總額。匯率可稍後在設定中調整。',
+        totalIncome: '總收入',
+        totalExpenses: '總支出',
+        categoryBudgets: '分類與預算',
+        manage: '管理',
+        expenseBreakdown: '支出分佈',
+        recent: '最近紀錄（最多5筆）',
+        viewAll: '查看全部',
+        noExpenses: '本月尚無支出。',
+        noBudgets: '尚未設定預算。',
+        noRecent: '暫無最近活動。',
+        noTrips: '沒有進行中的旅程。',
+        members: '家庭成員',
+        categoriesBudgets: '類別與預算',
+        fxRates: '匯率（相對 1 港元）',
+        projects: '專案',
+        activeProjects: '進行中專案',
+        addProject: '新增專案',
+        editProject: '編輯專案',
+        viewProject: '檢視專案',
+        manageProjects: '管理專案',
+        projectsSub: '支出預算與儲蓄計劃，追蹤目標',
+        projectBasics: '1. 基本資料',
+        projectBasicsSub: '封面、名稱與開始日期',
+        projectBudgetStep: '2. 預算',
+        projectBudgetStepSub: '這個專案預算多少？',
+        projectTargetStep: '2. 目標金額',
+        projectTargetStepSub: '你想儲蓄多少？',
+        projectPeopleStep: '3. 參與成員',
+        projectPeopleStepSub: '僅限家庭成員',
+        projectReadyTitle: '專案已就緒',
+        projectReadyMsg: '可以開啟專案並標記支出或收入。',
+        projectReadyTitleSave: '儲蓄計劃已就緒',
+        projectReadyMsgSave: '將收入標記到此計劃作為存入；支出則計為提取。',
+        projectName: '專案名稱 *',
+        projectNameSave: '計劃名稱 *',
+        projectStart: '開始日期',
         projectOpenEnded: '無結束日（開放式）— 直至你標記完成',
         projectOpenEndedSave: '開放式 — 儲至達標或你標記完成',
-        projectBudget: '預算', projectTarget: '目標金額', projectExclude: '不計入日常每月生活預算',
-        projectCreate: '建立專案', projectComplete: '完成專案', projectRestore: '恢復為進行中',
-        projectSpent: '已用', projectIncome: '收入', projectNet: '淨額', projectNoTx: '此專案尚無交易。',
+        projectBudget: '預算',
+        projectTarget: '目標金額',
+        projectExclude: '不計入日常每月生活預算',
+        projectCreate: '建立專案',
+        projectComplete: '完成專案',
+        projectRestore: '恢復為進行中',
+        projectSpent: '已用',
+        projectIncome: '收入',
+        projectNet: '淨額',
+        projectNoTx: '此專案尚無交易。',
         projectNoTxSave: '尚無存入 — 將收入標記到此計劃開始儲蓄。',
-        projectWithdrawals: '提取', projectContributions: '存入', projectSaved: '已儲',
-        projectStillToSave: '尚欠目標', projectBudgetLeft: '剩餘預算',
-        projectProgressSpend: '預算使用', projectProgressSave: '目標進度',
-        projectModeSpend: '支出專案', projectModeSave: '儲蓄計劃',
-        projectMode: '計劃類型', projectModeSpendTitle: '📁 支出專案', projectModeSpendSub: '追蹤你可動用的預算',
-        projectModeSaveTitle: '🎯 儲蓄計劃', projectModeSaveSub: '累積至目標金額',
-        projectActive: '進行中', projectCompleted: '已完成', planLabel: '計劃', planNone: '無',
-        noProjects: '沒有進行中的專案。', addExpenseToProject: '新增支出', addContributionToProject: '新增存入',
-
-        travelTrips: '旅行專案', recurringRules: '循環規則', pinSecurity: 'PIN 與保安',
-        dataBackup: '資料與備份', downloadJson: '匯出 JSON', encryptedBackup: '加密備份',
-        restore: '從備份還原', resetApp: '重設應用', noPin: '未設定 PIN', pinActive: 'PIN 保護：已啟用',
-        liquidAssets: '流動資產與卡', dashLiquid: '流動資產', dashTerms: '定期投資', projCalTitle: '供款日曆', projCalSub: '有供款的日子會著色', projCalLegLow: '較少', projCalLegMid: '中等', projCalLegHigh: '較多', banksJump: '銀行', walletsJump: '錢包／零用金', cardsJump: '信用卡', termsJump: '定期投資', banks: '銀行戶口', wallets: '錢包／零用金', creditCards: '信用卡',
-        termInvestments: '定期存款', netLiquid: '淨流動資產', cardDebt: '卡數欠款',
-        onboardTitle: '歡迎使用 貓管家', onboardSub: '私密家庭帳簿 — 資料只保存在本裝置。',
-        onboardStart: '開始設定', onboardSkip: '略過設定', onboardNext: '下一步', onboardBack: '上一步', onboardFinish: '開始使用',
-        lang: '語言', english: '英文', chinese: '繁體中文',
-        saved: '已儲存', deleted: '已刪除', incorrectPin: 'PIN 不正確', pinRequired: '需要 PIN', verify: '驗證', proceed: '繼續', welcomeBack: '歡迎回來',
-        tripDetail: '旅程報告', costSplit: '按成員分攤', totalSpend: '總支出', budgetLeft: '剩餘預算',
-        momVs: '對比上月', emptyRecords: '沒有符合條件的紀錄。', emptyBanks: '尚未新增銀行戶口。',
-        emptyWallets: '尚未新增錢包。', emptyCards: '尚未新增信用卡。', emptyTerms: '此分頁沒有定期存款。',
-        budgetClick: '點擊至設定管理', manageArrow: '管理 →',
-        liquidSub: '銀行、錢包／零用金與信用卡', termSub: '按到期日排列的定期存款',
-        hhSub: '個人檔案、關係、顏色', catSub: '每月上限與圖示',
-        fxSubFull: '多貨幣換算', travelSubFull: '鎖定匯率的旅行專案',
-        rulesSubFull: '定期支出、收入與轉帳', dataSubFull: 'JSON 匯出、AES 備份、還原、重設',
-        tripsSub: '鎖定匯率的海外旅行專案', view: '查看',
-        banksLabel: '銀行戶口', walletsLabel: '錢包／零用金', cardsLabel: '信用卡',
-        principalLabel: '本金', totalPrincipal: '總本金', interestLabel: '預計利息', estReturns: '預計回報', expectedReturn: '預期回報',
-        guideStart: '開始使用', guideRecords: '紀錄與篩選', guideAssets: '資產與定期',
-        guideTrips: '旅程與匯率', guideBackup: '備份、PIN 與重設', guideLimits: '使用限制',
+        projectWithdrawals: '提取',
+        projectContributions: '存入',
+        projectSaved: '已儲',
+        projectStillToSave: '尚欠目標',
+        projectBudgetLeft: '剩餘預算',
+        projectProgressSpend: '預算使用',
+        projectProgressSave: '目標進度',
+        projectModeSpend: '支出專案',
+        projectModeSave: '儲蓄計劃',
+        projectMode: '計劃類型',
+        projectModeSpendTitle: '📁 支出專案',
+        projectModeSpendSub: '追蹤你可動用的預算',
+        projectModeSaveTitle: '🎯 儲蓄計劃',
+        projectModeSaveSub: '累積至目標金額',
+        projectActive: '進行中',
+        projectCompleted: '已完成',
+        planLabel: '計劃',
+        planNone: '無',
+        noProjects: '沒有進行中的專案。',
+        addExpenseToProject: '新增支出',
+        addContributionToProject: '新增存入',
+        travelTrips: '旅行專案',
+        recurringRules: '循環規則',
+        pinSecurity: 'PIN 與保安',
+        dataBackup: '資料與備份',
+        downloadJson: '匯出 JSON',
+        encryptedBackup: '加密備份',
+        restore: '從備份還原',
+        resetApp: '重設應用',
+        noPin: '未設定 PIN',
+        pinActive: 'PIN 保護：已啟用',
+        liquidAssets: '流動資產與卡',
+        dashLiquid: '流動資產',
+        dashTerms: '定期投資',
+        projCalTitle: '供款日曆',
+        projCalSub: '有供款的日子會著色',
+        projCalLegLow: '較少',
+        projCalLegMid: '中等',
+        projCalLegHigh: '較多',
+        banksJump: '銀行',
+        walletsJump: '錢包／零用金',
+        cardsJump: '信用卡',
+        termsJump: '定期投資',
+        banks: '銀行戶口',
+        wallets: '錢包／零用金',
+        creditCards: '信用卡',
+        termInvestments: '定期存款',
+        netLiquid: '淨流動資產',
+        cardDebt: '卡數欠款',
+        onboardTitle: '歡迎使用 貓管家',
+        onboardSub: '私密家庭帳簿 — 資料只保存在本裝置。',
+        onboardStart: '開始設定',
+        onboardSkip: '略過設定',
+        onboardNext: '下一步',
+        onboardBack: '上一步',
+        onboardFinish: '開始使用',
+        lang: '語言',
+        english: '英文',
+        chinese: '繁體中文',
+        saved: '已儲存',
+        deleted: '已刪除',
+        incorrectPin: 'PIN 不正確',
+        pinRequired: '需要 PIN',
+        verify: '驗證',
+        proceed: '繼續',
+        welcomeBack: '歡迎回來',
+        tripDetail: '旅程報告',
+        costSplit: '按成員分攤',
+        totalSpend: '總支出',
+        budgetLeft: '剩餘預算',
+        momVs: '對比上月',
+        emptyRecords: '沒有符合條件的紀錄。',
+        emptyBanks: '尚未新增銀行戶口。',
+        emptyWallets: '尚未新增錢包。',
+        emptyCards: '尚未新增信用卡。',
+        emptyTerms: '此分頁沒有定期存款。',
+        budgetClick: '點擊至設定管理',
+        manageArrow: '管理 →',
+        liquidSub: '銀行、錢包／零用金與信用卡',
+        termSub: '按到期日排列的定期存款',
+        hhSub: '個人檔案、關係、顏色',
+        catSub: '每月上限與圖示',
+        fxSubFull: '多貨幣換算',
+        travelSubFull: '鎖定匯率的旅行專案',
+        rulesSubFull: '定期支出、收入與轉帳',
+        dataSubFull: 'JSON 匯出、AES 備份、還原、重設',
+        tripsSub: '鎖定匯率的海外旅行專案',
+        view: '查看',
+        banksLabel: '銀行戶口',
+        walletsLabel: '錢包／零用金',
+        cardsLabel: '信用卡',
+        principalLabel: '本金',
+        totalPrincipal: '總本金',
+        interestLabel: '預計利息',
+        estReturns: '預計回報',
+        expectedReturn: '預期回報',
+        guideStart: '開始使用',
+        guideRecords: '紀錄與篩選',
+        guideAssets: '資產與定期',
+        guideTrips: '旅程與匯率',
+        guideBackup: '備份、PIN 與重設',
+        guideLimits: '使用限制',
         guideStartBody: '1) 設定精靈 — 選擇語言\n2) 新增成員\n3) 可選：類別預算\n4) 新增銀行／錢包／信用卡\n5) 以「新增紀錄」記帳',
         guideRecordsBody: '可選年或月檢視。篩選區可摺疊（預設關閉）。列表分頁（每頁20筆）並按日期分組。可篩選成員、旅程或類型。',
         guideAssetsBody: '資產頁管理銀行、錢包、信用卡 — 點擊卡片開啟詳情（內聯編輯 + 最近10筆交易）。定期存款使用「預期回報」金額。轉帳會即時更新結餘。',
@@ -5626,17 +5863,64 @@
         limit3: '無雲端同步 — 請自行匯出／備份',
         limit4: '結餘需手動更新 — 無銀行自動匯入',
         copyright: '© 2026 貓管家 CatButler · 本機家庭帳簿 · 版權所有',
-        setupWizard: '設定精靈', setupWizardSub: '可隨時重新執行引導設定', openWizard: '開啟設定精靈',
-        typeLabel: '類型', nameLabel: '名稱', balanceLabel: '結餘', currencyLabel: '貨幣',
-        ownersLabel: '擁有人', noteLabel: '備註', dateLabel: '日期', timeLabel: '時間',
-        categoryLabel: '分類', amountLabel: '金額',
-        liquidBank: '銀行 / 儲蓄', prepaidWallet: '預付錢包', creditCard: '信用卡',
-        accountTab: '戶口', termTab: '定期',
-        cancel: '取消', save: '儲存', delete: '刪除', close: '關閉',
-        addAccountTitle: '新增戶口', editAccountTitle: '編輯戶口',
+        setupWizard: '設定精靈',
+        setupWizardSub: '可隨時重新執行引導設定',
+        openWizard: '開啟設定精靈',
+        typeLabel: '類型',
+        nameLabel: '名稱',
+        balanceLabel: '結餘',
+        currencyLabel: '貨幣',
+        ownersLabel: '擁有人',
+        noteLabel: '備註',
+        dateLabel: '日期',
+        timeLabel: '時間',
+        categoryLabel: '分類',
+        amountLabel: '金額',
+        liquidBank: '銀行 / 儲蓄',
+        prepaidWallet: '預付錢包／零用金',
+        creditCard: '信用卡',
+        accountTab: '戶口',
+        termTab: '定期',
+        cancel: '取消',
+        save: '儲存',
+        delete: '刪除',
+        close: '關閉',
+        addAccountTitle: '新增戶口',
+        editAccountTitle: '編輯戶口',
         termInvestment: '定期投資',
-        firstSetup: '首次設定', chooseLang: '選擇語言', continue: '繼續',
-        monthlyOverview: '每月概覽', thisVsLast: '本月數據 · 對比上月 %', expenseChart: '支出類別圖表', expenseChartTop10: '支出類別圖表（前 10 項）', seeAllCategories: '查看全部類別與預算 →', seeAllRecords: '查看全部紀錄 →', filterScopeLbl: '範圍', filterTypeLbl: '類型', filterMemberLbl: '成員', allTag: '全部', householdTag: '家庭生活', tripsTag: '旅行', allTripsTag: '全部旅程', thisMonthBtn: '本月', dayPeriod: '日', monthPeriod: '月', yearPeriod: '年', newTripBtn: '+ 新增旅程', newProjectBtn: '+ 新增專案', filtersLbl: '篩選', filtersActive: '已啟用', livingMode: '日常生活', includePlansMode: '含旅程與專案', recTapDay: '點日子查看明細', recTapMonth: '點月份查看', netSurplus: '淨結餘', netLoss: '淨虧損', recordsHintExcluded: '含已標記「不計入生活預算」的旅程／專案', loadingLbl: '載入中…', pinSub: '本機可選 6 位數字鎖定', versionUpdates: '版本與更新', about: '關於',
+        firstSetup: '首次設定',
+        chooseLang: '選擇語言',
+        continue: '繼續',
+        monthlyOverview: '每月概覽',
+        thisVsLast: '本月數據 · 對比上月 %',
+        expenseChart: '支出類別圖表',
+        expenseChartTop10: '支出類別圖表（前 10 項）',
+        seeAllCategories: '查看全部類別與預算 →',
+        seeAllRecords: '查看全部紀錄 →',
+        filterScopeLbl: '範圍',
+        filterTypeLbl: '類型',
+        filterMemberLbl: '成員',
+        allTag: '全部',
+        householdTag: '家庭生活',
+        tripsTag: '旅行',
+        allTripsTag: '全部旅程',
+        thisMonthBtn: '本月',
+        dayPeriod: '日',
+        monthPeriod: '月',
+        yearPeriod: '年',
+        newTripBtn: '+ 新增旅程',
+        newProjectBtn: '+ 新增專案',
+        filtersLbl: '篩選',
+        filtersActive: '已啟用',
+        livingMode: '日常生活',
+        includePlansMode: '含旅程與專案',
+        recTapDay: '點日子查看明細',
+        recTapMonth: '點月份查看',
+        recordsHintExcluded: '含已標記「不計入生活預算」的旅程／專案',
+        loadingLbl: '載入中…',
+        pinSub: '本機可選 6 位數字鎖定',
+        versionUpdates: '版本與更新',
+        about: '關於',
         settingsJumpAll: '全部',
         settingsJumpFamily: '成員',
         settingsJumpMoney: '金錢',
@@ -5662,7 +5946,6 @@
         notifDueTitle: '待辦提醒',
         autoUpdate: '啟動時自動更新',
         autoUpdateSub: '啟動時若偵測到新版本，將自動重新整理（本機資料不會消失）。',
-
         syncTitle: '區域網路同步',
         syncSub: '同一 Wi‑Fi 下裝置對裝置同步。兩邊輸入相同房間代碼即可，無需 CatButler 伺服器。',
         syncJoin: '加入',
@@ -5680,57 +5963,174 @@
         checkUpdate: '檢查更新',
         updateLater: '稍後',
         updateRefreshNow: '立即重新整理',
-        updateBannerTitle: '有新版本可用',
-        updateBannerDesc: '已有較新的版本。重新整理即可更新（本機資料不會消失）。', clearCacheBtn: '清除快取並重新載入', clearCacheHint: '若介面仍是舊版本，請清除快取後重新載入。', clearCacheDone: '已清除快取 — 正在重新載入…', clearCacheFail: '無法清除快取，請到瀏覽器網站設定清除資料。', payer: '付款人', equalSplit: '平均分攤', lockedRate: '鎖定匯率', fxGain: '匯兌收益', fxLoss: '匯兌虧損', txReceivedAmount: '實收金額（轉入戶口）', txReceivedHint: '留空則按市價匯率。輸入不同金額會產生匯兌收益或虧損。', destination: '目的地', excludeLivingBudget: '不計入日常每月生活預算', settleTermDeposit: '結算定期', installApp: '安裝應用程式', addToHome: '加入主畫面', userManual: '使用說明', quickGuide: '快速教學', setupWizard: '設定精靈', allMembers: '全部成員', sharedHousehold: '共用（家庭）', householdCommon: '全家共同', linkedAccounts: '連結戶口', unlink: '解除連結', fromAccount: '轉出戶口', toAccount: '轉入戶口', note: '備註', dateTime: '日期與時間', budgetChartTitle: '預算使用情況對比', usedLabel: '已使用', budgetLabel: '預算', totalBudgetLabel: '合計',
-        year: '年', month: '月', allMembers: '全部成員', allTypes: '全部類型', allRecords: '全部紀錄',
-        householdOnly: '僅家庭生活', tripsOnly: '僅旅行',
-        addAccount: '新增戶口／卡', addTerm: '新增定期', manageMembers: '管理成員',
-        manageCategories: '管理類別', manageFx: '管理匯率', manageTrips: '管理旅程', manageRules: '管理規則',
-        setupPin: '設定 PIN', changePin: '更改 PIN', removePin: '移除 PIN',
-        userManual: '使用說明', gettingStarted: '開始使用', limitations: '使用限制',
-        whatsNew: '更新內容', appLocked: '應用程式已鎖定', enterPin: '請輸入 6 位數字 PIN', unlock: '解鎖',
-        forgotPin: '忘記 PIN？', restoreBackup: '從備份還原', resetFresh: '清除資料／重新開始',
-        profiles: '個檔', member: '成員', baseHkd: '基礎貨幣：港元 · 月度與按月比較',
-        newTrip: '+ 新增旅程', subtotal: '小計', active: '進行中', completed: '已完成',
-        principal: '本金', estInterest: '預計利息', settingsTitle: '設定與控制',
+        updateBannerTitle: '發現新版本',
+        updateBannerDesc: '點擊立即重新整理以更新至最新版本（本機帳簿資料不會受影響）。',
+        clearCacheBtn: '清除快取並重新載入',
+        clearCacheHint: '若介面仍是舊版本，請清除快取後重新載入。',
+        clearCacheDone: '已清除快取 — 正在重新載入…',
+        clearCacheFail: '無法清除快取，請到瀏覽器網站設定清除資料。',
+        payer: '付款人',
+        equalSplit: '平均分攤',
+        lockedRate: '鎖定匯率',
+        fxGain: '匯兌收益',
+        fxLoss: '匯兌虧損',
+        txReceivedAmount: '實收金額（轉入戶口）',
+        txReceivedHint: '留空則按市價匯率。輸入不同金額會產生匯兌收益或虧損。',
+        destination: '目的地',
+        excludeLivingBudget: '不計入日常每月生活預算',
+        settleTermDeposit: '結算定期',
+        installApp: '安裝應用程式',
+        addToHome: '加入主畫面',
+        userManual: '使用說明',
+        quickGuide: '快速教學',
+        allMembers: '全部成員',
+        sharedHousehold: '共用（家庭）',
+        householdCommon: '全家共同',
+        linkedAccounts: '連結戶口',
+        unlink: '解除連結',
+        fromAccount: '轉出戶口',
+        toAccount: '轉入戶口',
+        note: '備註',
+        dateTime: '日期與時間',
+        budgetChartTitle: '預算使用情況對比',
+        usedLabel: '已使用',
+        budgetLabel: '預算',
+        totalBudgetLabel: '合計',
+        year: '年',
+        month: '月',
+        allTypes: '全部類型',
+        allRecords: '全部紀錄',
+        householdOnly: '僅家庭生活',
+        tripsOnly: '僅旅行',
+        addAccount: '新增戶口／卡',
+        addTerm: '新增定期',
+        manageMembers: '管理成員',
+        manageCategories: '管理類別',
+        manageFx: '管理匯率',
+        manageTrips: '管理旅程',
+        manageRules: '管理規則',
+        setupPin: '設定 PIN',
+        changePin: '更改 PIN',
+        removePin: '移除 PIN',
+        gettingStarted: '開始使用',
+        limitations: '使用限制',
+        whatsNew: '更新內容',
+        appLocked: '應用程式已鎖定',
+        enterPin: '請輸入 6 位數字 PIN',
+        unlock: '解鎖',
+        forgotPin: '忘記 PIN？',
+        restoreBackup: '從備份還原',
+        resetFresh: '清除資料／重新開始',
+        profiles: '個檔',
+        member: '成員',
+        baseHkd: '基礎貨幣：港元 · 月度與按月比較',
+        newTrip: '+ 新增旅程',
+        subtotal: '小計',
+        active: '進行中',
+        completed: '已完成',
+        principal: '本金',
+        estInterest: '預計利息',
+        settingsTitle: '設定與控制',
         settingsSub: '家庭、金錢設定、旅行、自動化、保安',
-        householdMembers: '家庭成員', householdSub: '個人檔案、關係、顏色',
-        catBudgetSub: '每月上限與圖示', fxSub: '多貨幣換算',
-        travelSub: '鎖定匯率的旅行專案', rulesSub: '定期支出、收入與轉帳',
+        householdMembers: '家庭成員',
+        householdSub: '個人檔案、關係、顏色',
+        catBudgetSub: '每月上限與圖示',
+        fxSub: '多貨幣換算',
+        travelSub: '鎖定匯率的旅行專案',
+        rulesSub: '定期支出、收入與轉帳',
         dataSub: 'JSON 匯出、AES 備份、還原、重設',
-        cancel: '取消', save: '儲存', delete: '刪除', close: '關閉', edit: '編輯',
-        expense: '支出', incomeType: '收入', transferType: '轉帳',
-        amount: '金額', category: '類別', account: '戶口', date: '日期', time: '時間', note: '備註', otherNoBudget: '其他支出類別（未設預算）', incomeCategories: '收入類別',
-        from: '由', to: '至', type: '類型', name: '名稱', currency: '貨幣',
-        bankAccount: '銀行／儲蓄', prepaidWallet: '預付錢包／零用金', creditCard: '信用卡',
-        paymentDueDay: '付款到期日（1–31）', lowBalanceAlert: '低餘額提醒（可選）', lowBalanceHint: '當餘額等於或低於此金額時，待辦清單會出現充值提醒。', transferTopUp: '轉帳充值', relationship: '關係', avatar: '頭像', colour: '顏色', notes: '備註',
-        noData: '暫無資料。', pageOf: '第', recordsCount: '筆',
-        autoRan: '已自動執行循環規則', lastInc: '上月收入', thisInc: '本月收入', lastExp: '上月支出', thisExp: '本月支出',
-        skipBudgets: '暫時略過預算', addEditMember: '+ 新增／編輯成員', addAccountDash: '+ 新增戶口／卡',
-        stepMembers: '1. 家庭成員', stepBudgets: '2. 類別預算（可選）', stepAccounts: '3. 銀行／錢包／信用卡',
-        stepReady: '準備就緒', stepReadySub: '日常請用「新增紀錄」。可隨時在設定中開啟使用說明。',
-
+        edit: '編輯',
+        expense: '支出',
+        incomeType: '收入',
+        transferType: '轉帳',
+        amount: '金額',
+        category: '類別',
+        account: '戶口',
+        date: '日期',
+        time: '時間',
+        otherNoBudget: '其他支出類別（未設預算）',
+        incomeCategories: '收入類別',
+        from: '由',
+        to: '至',
+        type: '類型',
+        name: '名稱',
+        currency: '貨幣',
+        bankAccount: '銀行／儲蓄',
+        paymentDueDay: '付款到期日（1–31）',
+        lowBalanceAlert: '低餘額提醒（可選）',
+        lowBalanceHint: '當餘額等於或低於此金額時，待辦清單會出現充值提醒。',
+        transferTopUp: '轉帳充值',
+        relationship: '關係',
+        avatar: '頭像',
+        colour: '顏色',
+        notes: '備註',
+        noData: '暫無資料。',
+        pageOf: '第',
+        recordsCount: '筆',
+        autoRan: '已自動執行循環規則',
+        lastInc: '上月收入',
+        thisInc: '本月收入',
+        lastExp: '上月支出',
+        thisExp: '本月支出',
+        skipBudgets: '暫時略過預算',
+        addEditMember: '+ 新增／編輯成員',
+        addAccountDash: '+ 新增戶口／卡',
+        stepMembers: '1. 家庭成員',
+        stepBudgets: '2. 類別預算（可選）',
+        stepAccounts: '3. 銀行／錢包／信用卡',
+        stepReady: '準備就緒',
+        stepReadySub: '日常請用「新增紀錄」。可隨時在設定中開啟使用說明。',
         needAccountToast: '請先新增至少一個銀行、錢包或信用卡，才能繼續。',
-
-        addTrip: '新增旅程', editTrip: '編輯旅程', viewTrip: '檢視旅程',
-        tripBasics: '1. 基本資料', tripBasicsSub: '封面、名稱、目的地與表情符號',
-        tripBudgetStep: '2. 貨幣與預算', tripBudgetStepSub: '匯率與旅程預算',
-        tripPeopleStep: '3. 同行成員', tripPeopleStepSub: '家庭成員與旅伴',
-        tripReadyTitle: '旅程已就緒', tripReadyMsg: '可以開啟旅程並開始標記支出。',
-        tripCover: '封面圖片', tripUploadCover: '+ 上傳封面', tripCoverHint: '可選 · 自動裁切',
-        tripName: '旅程名稱 *', tripDestination: '目的地', tripEmoji: '表情',
-        tripStart: '開始', tripEnd: '結束', tripLockedRate: '鎖定匯率（對港元）',
-        tripBudgetHkd: '預算（港元）', tripExcludeBudget: '不計入日常每月生活預算',
-        tripLockEditing: '鎖定編輯', tripHousehold: '家庭成員',
+        addTrip: '新增旅程',
+        editTrip: '編輯旅程',
+        viewTrip: '檢視旅程',
+        tripBasics: '1. 基本資料',
+        tripBasicsSub: '封面、名稱、目的地與表情符號',
+        tripBudgetStep: '2. 貨幣與預算',
+        tripBudgetStepSub: '匯率與旅程預算',
+        tripPeopleStep: '3. 同行成員',
+        tripPeopleStepSub: '家庭成員與旅伴',
+        tripReadyTitle: '旅程已就緒',
+        tripReadyMsg: '可以開啟旅程並開始標記支出。',
+        tripCover: '封面圖片',
+        tripUploadCover: '+ 上傳封面',
+        tripCoverHint: '可選 · 自動裁切',
+        tripName: '旅程名稱 *',
+        tripDestination: '目的地',
+        tripEmoji: '表情',
+        tripStart: '開始',
+        tripEnd: '結束',
+        tripLockedRate: '鎖定匯率（對港元）',
+        tripBudgetHkd: '預算（港元）',
+        tripExcludeBudget: '不計入日常每月生活預算',
+        tripLockEditing: '鎖定編輯',
+        tripHousehold: '家庭成員',
         tripFriends: '旅伴（非家庭成員）',
         tripFriendsHint: '訪客只出現在分攤結算 — 不計入錢包／淨資產。',
-        tripAddGuest: '+ 新增', tripGuestName: '訪客名稱', tripCreate: '建立旅程',
-        tripViewTrip: '查看旅程', tripWizClose: '關閉', tripSpent: '已用', tripLeft: '剩餘',
-        tripTotalSpend: '總支出', tripBudgetLeft: '剩餘預算', tripBudgetUsage: '預算使用',
-        tripSettlement: '分攤結算', tripSuggested: '建議轉帳', tripTxs: '按類別', projectByCategory: '按類別',
-        tripAddExpense: '新增此旅程支出', tripSettleNote: '結算僅為分攤報告，不會移動錢包餘額。', tripNoSettle: '尚未有可分攤的支出。', tripNothingSettle: '無需互找（或尚無資料）', tripNoTx: '此旅程尚無交易。',
-        tripActive: '進行中', tripArchived: '已封存', tripLocked: '已鎖定',
-        dragReposition: '拖曳調整構圖', removeCover: '移除',
+        tripAddGuest: '+ 新增',
+        tripGuestName: '訪客名稱',
+        tripCreate: '建立旅程',
+        tripViewTrip: '查看旅程',
+        tripWizClose: '關閉',
+        tripSpent: '已用',
+        tripLeft: '剩餘',
+        tripTotalSpend: '總支出',
+        tripBudgetLeft: '剩餘預算',
+        tripBudgetUsage: '預算使用',
+        tripSettlement: '分攤結算',
+        tripSuggested: '建議轉帳',
+        tripTxs: '按類別',
+        projectByCategory: '按類別',
+        tripAddExpense: '新增此旅程支出',
+        tripSettleNote: '結算僅為分攤報告，不會移動錢包餘額。',
+        tripNoSettle: '尚未有可分攤的支出。',
+        tripNothingSettle: '無需互找（或尚無資料）',
+        tripNoTx: '此旅程尚無交易。',
+        tripActive: '進行中',
+        tripArchived: '已封存',
+        tripLocked: '已鎖定',
+        dragReposition: '拖曳調整構圖',
+        removeCover: '移除',
         installGuideTitle: '將貓管家安裝到主畫面',
         installGuideSub: '安裝後可離線開啟，並在主畫面／書籤顯示 App 圖示。',
         installIosTitle: 'iPhone / iPad（Safari）',
@@ -5742,9 +6142,9 @@
         installAnd2: '選擇「安裝應用程式」或「加到主畫面」',
         installAnd3: '依照畫面提示完成安裝',
         installNote: '提示：請以 HTTPS 或 localhost 開啟。純 file:// 頁面通常無法安裝。',
-        installNow: '立即安裝', gotIt: '知道了',
+        installNow: '立即安裝',
+        gotIt: '知道了',
         installMobileHint: '請依照上方步驟在手機安裝。支援的瀏覽器可能會在點「立即安裝」時彈出系統提示。',
-
         tutorialTitle: '快速教學',
         tutorialSkip: '略過',
         tutorialBack: '返回',
@@ -5763,11 +6163,78 @@
         tut5Body: '在「紀錄」可按月份、類型或成員篩選。摘要列顯示目前篩選下的收入、支出與結餘。點一筆即可編輯。',
         tut6Title: '旅程、到期與備份',
         tut6Body: '在設定或主頁小卡建立旅程，記帳時標記旅程，於「檢視旅程」查看分攤。鈴鐺顯示到期工作；在設定匯出 JSON／AES 備份 — 資料只留在本機。',
-
         membersHint: '新增需要追蹤開支的成員，稍後可在設定中修改。',
         budgetsHint: '設定每月上限；可略過稍後再設。',
         accountsHint: '請至少新增一個戶口以便記帳。',
-        none: '無', wholeFamily: '全家共同', dueWindowSub: '項待辦 · 7日內到期', allCaughtUp: '7日內沒有未完成的待辦事項 ✨', overdueDays: '逾期', dueToday: '今日到期', dueInDays: '將於', daysShort: '日後到期', ruleExpense: '定期支出', ruleIncome: '定期收入', ruleTransfer: '定期轉帳', ruleMonthly: '每月', ruleEveryNMonthsOpt: '每 N 個月', ruleEveryNMonths: '每 {n} 個月', ruleIntervalLbl: '每隔多少個月？', ruleIntervalHint: '例如 2 = 雙月、3 = 季度、6 = 半年', ruleWeekly: '每週', ruleDaily: '每日', ruleAuto: '到期自動入帳', ruleRemind: '僅在待辦提醒', ruleAutoShort: '自動', ruleRemindShort: '提醒', rulePaused: '已暫停', ruleEnded: '已結束', ruleLastDay: '每月最後一日', ruleSourceExp: '付款戶口', ruleSourceInc: '收款戶口', ruleSourceTrn: '轉出戶口', ruleDestTrn: '轉入戶口', ruleCatExp: '支出類別', ruleCatInc: '收入類別', ruleEnabledLbl: '啟用中（取消勾選以暫停）', ruleEndDateLbl: '結束日期（可選）', ruleModeLbl: '執行方式', ruleTitleLbl: '名稱', ruleFreqLbl: '頻率', ruleDowLbl: '星期', ruleDomLbl: '每月日期（1–31）', rulePauseBtn: '暫停', ruleResumeBtn: '恢復', settleTerm: '結算', fdMaturity: '定期到期', dismiss: '略過', doIt: '執行', onboardChoiceTitle: '選擇開始方式', choiceFreshTitle: '🚀 開始全新設定', choiceFreshDesc: '按步驟設定家庭成員、類別預算及戶口。', choiceDemoTitle: '🎮 以範例資料試用', choiceDemoDesc: '立即體驗圖表、預算、旅行專案與待辦提醒，可隨時一鍵清除。', choiceRestoreTitle: '📂 從備份還原', choiceRestoreDesc: '匯入現有的 JSON 或 AES 加密備份檔案。', onboardExploreDemo: '進入試用', onboardChooseBackup: '選擇備份檔案', demoBannerTitle: '範例試用模式', demoBannerDesc: '您正在瀏覽互動範例資料，可隨時清除並設定真實帳簿。', demoBannerBtn: '✨ 清除範例並開始設定', demoLoadedToast: '已載入範例資料，歡迎試用！', demoExportBlocked: '範例試用模式：請先清除範例資料並建立真實紀錄後再匯出備份。', updateBannerTitle: '發現新版本', updateBannerDesc: '點擊立即重新整理以更新至最新版本（本機帳簿資料不會受影響）。', updateRefreshBtn: '🔄 立即更新', updateLaterBtn: '稍後', checkUpdateBtn: '🔄 檢查更新', updateChecking: '正在檢查更新⋯', updateUpToDate: '目前已是最新版本。', updateOffline: '目前為離線狀態，請連線後再檢查更新。', updateLocalFile: '線上檢查更新需透過網站（HTTPS）託管並放置 version.json。', updateCheckFailed: '無法讀取此主機上的 version.json。', updateFoundToast: '發現新版本！', installPwaBtn: '📲 安裝應用程式', pwaInstalledToast: '已安裝 貓管家 CatButler！',
+        none: '無',
+        wholeFamily: '全家共同',
+        dueWindowSub: '項待辦 · 7日內到期',
+        allCaughtUp: '7日內沒有未完成的待辦事項 ✨',
+        overdueDays: '逾期',
+        dueToday: '今日到期',
+        dueInDays: '將於',
+        daysShort: '日後到期',
+        ruleExpense: '定期支出',
+        ruleIncome: '定期收入',
+        ruleTransfer: '定期轉帳',
+        ruleMonthly: '每月',
+        ruleEveryNMonthsOpt: '每 N 個月',
+        ruleEveryNMonths: '每 {n} 個月',
+        ruleIntervalLbl: '每隔多少個月？',
+        ruleIntervalHint: '例如 2 = 雙月、3 = 季度、6 = 半年',
+        ruleWeekly: '每週',
+        ruleDaily: '每日',
+        ruleAuto: '到期自動入帳',
+        ruleRemind: '僅在待辦提醒',
+        ruleAutoShort: '自動',
+        ruleRemindShort: '提醒',
+        rulePaused: '已暫停',
+        ruleEnded: '已結束',
+        ruleLastDay: '每月最後一日',
+        ruleSourceExp: '付款戶口',
+        ruleSourceInc: '收款戶口',
+        ruleSourceTrn: '轉出戶口',
+        ruleDestTrn: '轉入戶口',
+        ruleCatExp: '支出類別',
+        ruleCatInc: '收入類別',
+        ruleEnabledLbl: '啟用中（取消勾選以暫停）',
+        ruleEndDateLbl: '結束日期（可選）',
+        ruleModeLbl: '執行方式',
+        ruleTitleLbl: '名稱',
+        ruleFreqLbl: '頻率',
+        ruleDowLbl: '星期',
+        ruleDomLbl: '每月日期（1–31）',
+        rulePauseBtn: '暫停',
+        ruleResumeBtn: '恢復',
+        settleTerm: '結算',
+        fdMaturity: '定期到期',
+        dismiss: '略過',
+        doIt: '執行',
+        onboardChoiceTitle: '選擇開始方式',
+        choiceFreshTitle: '🚀 開始全新設定',
+        choiceFreshDesc: '按步驟設定家庭成員、類別預算及戶口。',
+        choiceDemoTitle: '🎮 以範例資料試用',
+        choiceDemoDesc: '立即體驗圖表、預算、旅行專案與待辦提醒，可隨時一鍵清除。',
+        choiceRestoreTitle: '📂 從備份還原',
+        choiceRestoreDesc: '匯入現有的 JSON 或 AES 加密備份檔案。',
+        onboardExploreDemo: '進入試用',
+        onboardChooseBackup: '選擇備份檔案',
+        demoBannerTitle: '範例試用模式',
+        demoBannerDesc: '您正在瀏覽互動範例資料，可隨時清除並設定真實帳簿。',
+        demoBannerBtn: '✨ 清除範例並開始設定',
+        demoLoadedToast: '已載入範例資料，歡迎試用！',
+        demoExportBlocked: '範例試用模式：請先清除範例資料並建立真實紀錄後再匯出備份。',
+        updateRefreshBtn: '🔄 立即更新',
+        updateLaterBtn: '稍後',
+        checkUpdateBtn: '🔄 檢查更新',
+        updateChecking: '正在檢查更新⋯',
+        updateUpToDate: '目前已是最新版本。',
+        updateOffline: '目前為離線狀態，請連線後再檢查更新。',
+        updateLocalFile: '線上檢查更新需透過網站（HTTPS）託管並放置 version.json。',
+        updateCheckFailed: '無法讀取此主機上的 version.json。',
+        updateFoundToast: '發現新版本！',
+        installPwaBtn: '📲 安裝應用程式',
+        pwaInstalledToast: '已安裝 貓管家 CatButler！',
         sharedOwnership: '共用（家庭）',
         sharedOwnershipHint: '篩選戶口時對所有成員可見',
         accountDetail: '戶口詳情',
@@ -5793,11 +6260,9 @@
         catAdjustOut: '對帳調減',
         tapForDetails: '點擊查看詳情',
         dueDay: '到期日',
-        linkedAccounts: '連結戶口',
         linkedTerms: '連結定期存款',
         noLinkedAccounts: '尚無連結戶口',
         noLinkedTerms: '尚無連結定期',
-        unlink: '解除連結',
         unlinked: '已解除連結',
         addAccountShort: '戶口',
         addTermShort: '定期',
@@ -5840,16 +6305,18 @@
         customEmoji: '自訂表情',
         editMember: '編輯成員',
         addMember: '新增成員',
-        // --- 補充介面標籤（香港中文完整度） ---
-        calculator: '計算機', useResult: '使用結果',
-        settleTermDeposit: '結算定期',
+        calculator: '計算機',
+        useResult: '使用結果',
         settleTermExplain: '本金退回戶口（不計收入）。利息以收入入帳。',
         creditLiquidAccount: '存入活期戶口',
         returnPrincipalInterest: '退回本金並入帳利息',
         returnPrincipalDesc: '本金加入戶口結餘；利息只作為收入。',
-        markOnly: '只標記', markOnlyDesc: '不變更結餘。',
-        prevBtn: '← 上一頁', nextBtn: '下一頁 →',
-        versionLabel: '版本：', buildLabel: '組建',
+        markOnly: '只標記',
+        markOnlyDesc: '不變更結餘。',
+        prevBtn: '← 上一頁',
+        nextBtn: '下一頁 →',
+        versionLabel: '版本：',
+        buildLabel: '組建',
         manualSub: '可摺疊說明與快速教學',
         openQuickTutorial: '開啟快速教學',
         copyrightNotes: '版權與授權說明',
@@ -5862,7 +6329,6 @@
         equalCustomPeople: '平均 · 自選人士',
         splitHintEqual: '在所選人士之間平均分攤。暫未支援比例分攤。',
         assetDetail: '資產詳情',
-        ownersLabel: '擁有人',
         ownersHint: '影響日後誰可看到此戶口。過往紀錄維持不變。',
         balanceLabelShort: '結餘',
         accountNameLabel: '戶口名稱',
@@ -5896,36 +6362,10 @@
         addAccountTitleShort: '新增戶口',
         memberAddAccount: '+ 戶口／定期',
         memberAddTerm: '+ 定期',
-        addPlus: '+ 新增', addNewRule: '+ 新增'
+        addPlus: '+ 新增',
+        addNewRule: '+ 新增'
       }
     };
-    
-
-    /** Set label text without destroying nested inputs/checkboxes (critical for i18n). */
-    function setLabelText(el, text) {
-      if (!el) return;
-      if (el.querySelector && el.querySelector('input, select, textarea, button')) {
-        const span = [...el.querySelectorAll('span')].find(s =>
-          !s.querySelector('input, select, textarea, button') && s.childElementCount === 0
-        );
-        if (span) { span.textContent = text; return; }
-        let updated = false;
-        el.childNodes.forEach(n => {
-          if (n.nodeType === 3 && String(n.textContent || '').trim()) {
-            n.textContent = ' ' + text;
-            updated = true;
-          }
-        });
-        if (!updated) {
-          const s = document.createElement('span');
-          s.className = 'text-xs font-semibold text-jp-text';
-          s.textContent = text;
-          el.appendChild(s);
-        }
-        return;
-      }
-      el.textContent = text;
-    }
 
     function t(key) {
       const lang = state.lang === 'zh' ? 'zh' : 'en';
@@ -10090,23 +10530,16 @@ function ensureSystemBackupRule() {
         const day = (!isNaN(dueN) && dueN >= 1 && dueN <= 31) ? dueN : 28;
         hideModal('modal-card-reminders');
         setTimeout(() => {
-          openRule(null, () => openCardBillManager(cardId));
-          setTimeout(() => {
-            try {
-              const typeEl = document.getElementById('rule-type');
-              if (typeEl) { typeEl.value = 'TRANSFER'; syncRuleFormUI('TRANSFER'); }
-              const titleEl = document.getElementById('rule-title');
-              if (titleEl) titleEl.value = zh ? `繳付 ${card.name}` : `Pay ${card.name}`;
-              const freqEl = document.getElementById('rule-freq');
-              if (freqEl) freqEl.value = 'MONTHLY';
-              const domEl = document.getElementById('rule-dom');
-              if (domEl) domEl.value = String(day);
-              const toEl = document.getElementById('rule-target') || document.getElementById('rule-to');
-              if (toEl) { try { toEl.value = card.id; } catch (_) {} }
-              const autoEl = document.getElementById('rule-auto');
-              if (autoEl) autoEl.checked = false;
-            } catch (err) { console.error(err); }
-          }, 240);
+          // Prefill a monthly TRANSFER rule toward this card (user picks source + amount)
+          openRule(null, () => openCardBillManager(cardId), {
+            type: 'TRANSFER',
+            title: zh ? `繳付 ${card.name}` : `Pay ${card.name}`,
+            frequency: 'MONTHLY',
+            dayOfMonth: day,
+            targetAccountId: card.id,
+            mode: 'REMIND',
+            currency: card.currency || state.baseCurrency
+          });
         }, 220);
       };
       const editAccBtn = document.getElementById('card-mgr-edit-acc');
@@ -10297,10 +10730,10 @@ function ensureSystemBackupRule() {
       const iconWrap = document.getElementById('header-page-icon');
       if (iconWrap) {
         const PAGE_HEADER_ICONS = {
-          dashboard: `<svg class="header-page-icon-svg w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" class="w-full h-full"><defs><linearGradient id="jpBgD" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E5D9F2"/><stop offset="55%" stop-color="#fbf6e9"/><stop offset="100%" stop-color="#e8dcf4"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#jpBgD)"/><rect x="2" y="2" width="36" height="36" rx="10" fill="none" stroke="#E5D9F2" stroke-width="1"/><circle cx="28.5" cy="11.5" r="4.2" fill="#e6c86e" opacity="0.9"/><path d="M7.5 20.5Q20 10.5 32.5 20.5" fill="none" stroke="#6A4C9C" stroke-width="2.4" stroke-linecap="round"/><path d="M10.5 19.5L20 12.2L29.5 19.5V30.5H10.5Z" fill="#6A4C9C"/><rect x="16.2" y="22" width="7.6" height="8.5" rx="1.2" fill="#fbf6e9"/><path d="M20 22v8.5M16.2 26.2h7.6" stroke="#6A4C9C" stroke-width="1"/><circle cx="20" cy="17.5" r="1.6" fill="#c9a227"/><path d="M10.2 10.2c1.2-1.4 3-.8 2.6.8-.4 1.3-2 1.8-3 1 .1-.7.2-1.3.4-1.8z" fill="#c48b9f"/></svg>`,
-          records: `<svg class="header-page-icon-svg w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" class="w-full h-full"><defs><linearGradient id="jpBgR" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E5D9F2"/><stop offset="55%" stop-color="#fbf6e9"/><stop offset="100%" stop-color="#e8dcf4"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#jpBgR)"/><rect x="2" y="2" width="36" height="36" rx="10" fill="none" stroke="#E5D9F2" stroke-width="1"/><rect x="10" y="8" width="20" height="24" rx="2.5" fill="#6A4C9C"/><rect x="13.5" y="10" width="14.5" height="20" rx="1.2" fill="#fbf6e9"/><path d="M10 13.5h3.5M10 20h3.5M10 26.5h3.5" stroke="#e6c86e" stroke-width="1.3" stroke-linecap="round"/><path d="M16.5 14.5h8.5M16.5 18.5h8.5M16.5 22.5h5.2" stroke="#6A4C9C" stroke-width="1.4" stroke-linecap="round"/><rect x="22.8" y="24.2" width="3.8" height="3.8" rx="0.9" fill="#c48b9f"/><circle cx="24.7" cy="26.1" r="0.8" fill="#fbf6e9"/></svg>`,
-          assets: `<svg class="header-page-icon-svg w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" class="w-full h-full"><defs><linearGradient id="jpBgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E5D9F2"/><stop offset="55%" stop-color="#fbf6e9"/><stop offset="100%" stop-color="#e8dcf4"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#jpBgA)"/><rect x="2" y="2" width="36" height="36" rx="10" fill="none" stroke="#E5D9F2" stroke-width="1"/><path d="M6 30.5a5 5 0 019 0 5 5 0 0110 0 5 5 0 019 0" fill="none" stroke="#b8a4d4" stroke-width="1.5" stroke-linecap="round"/><path d="M10 33.5a4.5 4.5 0 018 0 4.5 4.5 0 018 0 4.5 4.5 0 014 0" fill="none" stroke="#E5D9F2" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="20" cy="18.5" rx="8.2" ry="10.8" fill="#e6c86e" stroke="#6A4C9C" stroke-width="1.8"/><ellipse cx="20" cy="18.5" rx="5.5" ry="7.8" fill="none" stroke="#c9a227" stroke-width="1"/><rect x="17.6" y="16.1" width="4.8" height="4.8" rx="0.8" fill="#6A4C9C"/><path d="M16.8 13.3h6.4M16.8 23.7h6.4" stroke="#6A4C9C" stroke-width="1.1" stroke-linecap="round"/></svg>`,
-          settings: `<svg class="header-page-icon-svg w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" class="w-full h-full"><defs><linearGradient id="jpBgS" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E5D9F2"/><stop offset="55%" stop-color="#fbf6e9"/><stop offset="100%" stop-color="#e8dcf4"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#jpBgS)"/><rect x="2" y="2" width="36" height="36" rx="10" fill="none" stroke="#E5D9F2" stroke-width="1"/><g fill="#6A4C9C"><circle cx="20" cy="12" r="4.2"/><circle cx="27.6" cy="17.5" r="4.2"/><circle cx="24.7" cy="26.5" r="4.2"/><circle cx="15.3" cy="26.5" r="4.2"/><circle cx="12.4" cy="17.5" r="4.2"/></g><circle cx="20" cy="20" r="5.2" fill="#fbf6e9" stroke="#c9a227" stroke-width="1.6"/><circle cx="20" cy="20" r="2.1" fill="#6A4C9C"/></svg>`
+          dashboard: `<svg class="header-page-icon-svg w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="jpBgD" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E5D9F2"/><stop offset="55%" stop-color="#fbf6e9"/><stop offset="100%" stop-color="#e8dcf4"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#jpBgD)"/><rect x="2" y="2" width="36" height="36" rx="10" fill="none" stroke="#E5D9F2" stroke-width="1"/><circle cx="28.5" cy="11.5" r="4.2" fill="#e6c86e" opacity="0.9"/><path d="M7.5 20.5Q20 10.5 32.5 20.5" fill="none" stroke="#6A4C9C" stroke-width="2.4" stroke-linecap="round"/><path d="M10.5 19.5L20 12.2L29.5 19.5V30.5H10.5Z" fill="#6A4C9C"/><rect x="16.2" y="22" width="7.6" height="8.5" rx="1.2" fill="#fbf6e9"/><path d="M20 22v8.5M16.2 26.2h7.6" stroke="#6A4C9C" stroke-width="1"/><circle cx="20" cy="17.5" r="1.6" fill="#c9a227"/><path d="M10.2 10.2c1.2-1.4 3-.8 2.6.8-.4 1.3-2 1.8-3 1 .1-.7.2-1.3.4-1.8z" fill="#c48b9f"/></svg>`,
+          records: `<svg class="header-page-icon-svg w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="jpBgR" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E5D9F2"/><stop offset="55%" stop-color="#fbf6e9"/><stop offset="100%" stop-color="#e8dcf4"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#jpBgR)"/><rect x="2" y="2" width="36" height="36" rx="10" fill="none" stroke="#E5D9F2" stroke-width="1"/><rect x="10" y="8" width="20" height="24" rx="2.5" fill="#6A4C9C"/><rect x="13.5" y="10" width="14.5" height="20" rx="1.2" fill="#fbf6e9"/><path d="M10 13.5h3.5M10 20h3.5M10 26.5h3.5" stroke="#e6c86e" stroke-width="1.3" stroke-linecap="round"/><path d="M16.5 14.5h8.5M16.5 18.5h8.5M16.5 22.5h5.2" stroke="#6A4C9C" stroke-width="1.4" stroke-linecap="round"/><rect x="22.8" y="24.2" width="3.8" height="3.8" rx="0.9" fill="#c48b9f"/><circle cx="24.7" cy="26.1" r="0.8" fill="#fbf6e9"/></svg>`,
+          assets: `<svg class="header-page-icon-svg w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="jpBgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E5D9F2"/><stop offset="55%" stop-color="#fbf6e9"/><stop offset="100%" stop-color="#e8dcf4"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#jpBgA)"/><rect x="2" y="2" width="36" height="36" rx="10" fill="none" stroke="#E5D9F2" stroke-width="1"/><path d="M6 30.5a5 5 0 019 0 5 5 0 0110 0 5 5 0 019 0" fill="none" stroke="#b8a4d4" stroke-width="1.5" stroke-linecap="round"/><path d="M10 33.5a4.5 4.5 0 018 0 4.5 4.5 0 018 0 4.5 4.5 0 014 0" fill="none" stroke="#E5D9F2" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="20" cy="18.5" rx="8.2" ry="10.8" fill="#e6c86e" stroke="#6A4C9C" stroke-width="1.8"/><ellipse cx="20" cy="18.5" rx="5.5" ry="7.8" fill="none" stroke="#c9a227" stroke-width="1"/><rect x="17.6" y="16.1" width="4.8" height="4.8" rx="0.8" fill="#6A4C9C"/><path d="M16.8 13.3h6.4M16.8 23.7h6.4" stroke="#6A4C9C" stroke-width="1.1" stroke-linecap="round"/></svg>`,
+          settings: `<svg class="header-page-icon-svg w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="jpBgS" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E5D9F2"/><stop offset="55%" stop-color="#fbf6e9"/><stop offset="100%" stop-color="#e8dcf4"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#jpBgS)"/><rect x="2" y="2" width="36" height="36" rx="10" fill="none" stroke="#E5D9F2" stroke-width="1"/><g fill="#6A4C9C"><circle cx="20" cy="12" r="4.2"/><circle cx="27.6" cy="17.5" r="4.2"/><circle cx="24.7" cy="26.5" r="4.2"/><circle cx="15.3" cy="26.5" r="4.2"/><circle cx="12.4" cy="17.5" r="4.2"/></g><circle cx="20" cy="20" r="5.2" fill="#fbf6e9" stroke="#c9a227" stroke-width="1.6"/><circle cx="20" cy="20" r="2.1" fill="#6A4C9C"/></svg>`
         };
         iconWrap.innerHTML = PAGE_HEADER_ICONS[name] || PAGE_HEADER_ICONS.dashboard;
       }
@@ -12902,7 +13335,6 @@ function ensureSystemBackupRule() {
       const customInp = document.getElementById('member-avatar-custom');
       if (customInp) customInp.placeholder = t('customEmoji');
       const preview = document.getElementById('member-avatar-preview');
-      const avLabel = document.getElementById('member-avatar-label');
       const firstGrapheme = (raw) => {
         const s = (raw || '').trim();
         if (!s) return '';
@@ -12944,7 +13376,6 @@ function ensureSystemBackupRule() {
           preview.classList.add('scale-105');
           setTimeout(() => preview.classList.remove('scale-105'), 150);
         }
-        if (avLabel) avLabel.textContent = '';
         syncAvatarColors(colorInput.value);
       };
       if (av) {
@@ -13915,19 +14346,22 @@ function ensureSystemBackupRule() {
       }
     }
 
-    function openRule(id, returnTo = null) {
+    function openRule(id, returnTo = null, prefill = null) {
       if (returnTo) modalReturnMap['modal-rule'] = returnTo;
       else delete modalReturnMap['modal-rule'];
       const r = id ? state.recurringRules.find(x => x.id === id) : null;
+      // prefill: optional synchronous overrides for a brand-new rule (e.g. "make a card-payment rule")
+      const pf = (!r && prefill && typeof prefill === 'object') ? prefill : null;
       document.getElementById('rule-title').textContent = r ? (state.lang === 'zh' ? '編輯規則' : 'Edit Rule') : (state.lang === 'zh' ? '新增規則' : 'New Rule');
       document.getElementById('rule-id').value = r ? r.id : '';
-      document.getElementById('rule-name').value = r ? r.title : '';
-      const rType = r ? (r.type || 'EXPENSE') : 'EXPENSE';
+      document.getElementById('rule-name').value = r ? r.title : (pf && pf.title ? pf.title : '');
+      const rType = r ? (r.type || 'EXPENSE') : (pf && pf.type ? pf.type : 'EXPENSE');
       document.getElementById('rule-type').value = rType;
-      const freq = r ? (r.frequency || 'MONTHLY') : 'MONTHLY';
+      const freq = r ? (r.frequency || 'MONTHLY') : (pf && pf.frequency ? pf.frequency : 'MONTHLY');
       document.getElementById('rule-freq').value = freq;
       document.getElementById('rule-amount').value = r ? formatMoneyInput(r.amount) : '';
       const defaultCur = (r && r.currency)
+        || (pf && pf.currency)
         || (r && getAccount(r.sourceAccountId)?.currency)
         || state.baseCurrency
         || 'HKD';
@@ -13977,7 +14411,7 @@ function ensureSystemBackupRule() {
         days.forEach((lbl, idx) => { dowSel.options[idx].textContent = lbl; });
       }
 
-      syncRuleFormUI(rType, r?.sourceAccountId || '', r?.targetAccountId || '', r?.categoryId || '');
+      syncRuleFormUI(rType, r?.sourceAccountId || '', r?.targetAccountId || (pf && pf.targetAccountId) || '', r?.categoryId || '');
       ruleMembers = r && r.memberId && r.memberId !== 'common' ? [r.memberId] : (r && Array.isArray(r.memberIds) ? [...r.memberIds] : []);
       const toggleRuleMember = (mid) => {
         // single-select for rules (primary owner)
@@ -14002,7 +14436,9 @@ function ensureSystemBackupRule() {
         rSel.appendChild(o);
       }
       document.getElementById('rule-dow').value = r?.dayOfWeek != null ? String(r.dayOfWeek) : '1';
-      document.getElementById('rule-dom').value = r?.dayOfMonth && r.dayOfMonth !== 'LAST' ? String(r.dayOfMonth) : '1';
+      document.getElementById('rule-dom').value = r?.dayOfMonth && r.dayOfMonth !== 'LAST'
+        ? String(r.dayOfMonth)
+        : (pf && pf.dayOfMonth ? String(pf.dayOfMonth) : '1');
       const lastDay = !!(r?.lastDayOfMonth || r?.dayOfMonth === 'LAST');
       const lastDayChk = document.getElementById('rule-last-day');
       if (lastDayChk) lastDayChk.checked = lastDay;
@@ -14012,7 +14448,9 @@ function ensureSystemBackupRule() {
         domInp.classList.toggle('opacity-50', lastDay);
       }
 
-      document.getElementById('rule-mode').value = r?.autoRun === false ? 'REMIND' : 'AUTO';
+      document.getElementById('rule-mode').value = r
+        ? (r.autoRun === false ? 'REMIND' : 'AUTO')
+        : (pf && pf.mode ? pf.mode : 'AUTO');
       document.getElementById('rule-end-date').value = r?.endDate || '';
       document.getElementById('rule-enabled').checked = r ? (r.enabled !== false) : true;
 
@@ -14336,17 +14774,38 @@ function ensureSystemBackupRule() {
       setNotifPref(false);
       updateNotifUI();
     }
-    function showLocalNotification(title, body, tag) {
-      if (!getNotifPref() || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    function notifIconUrl() {
+      try { return new URL('./icons/icon-192.png', location.href).href; } catch (_) { return './icons/icon-192.png'; }
+    }
+    async function showLocalNotification(title, body, tag) {
+      if (!getNotifPref() || typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
+      const opts = {
+        body: body || '',
+        tag: tag || 'catbutler',
+        silent: false,
+        icon: notifIconUrl(),
+        badge: notifIconUrl(),
+        data: { source: 'catbutler', tag: tag || 'catbutler' }
+      };
+      // Prefer service worker showNotification (more reliable on Firefox / installed PWA)
       try {
-        const n = new Notification(title, {
-          body: body || '',
-          tag: tag || 'catbutler',
-          silent: false,
-          icon: './icons/icon-192.png'
-        });
+        if (navigator.serviceWorker) {
+          const reg = await navigator.serviceWorker.ready;
+          if (reg && typeof reg.showNotification === 'function') {
+            await reg.showNotification(title, opts);
+            return true;
+          }
+        }
+      } catch (e) { console.warn('SW notification failed, falling back', e); }
+      try {
+        const n = new Notification(title, opts);
         n.onclick = () => { try { window.focus(); n.close(); } catch (_) {} };
-      } catch (e) { console.warn('Notification failed', e); }
+        return true;
+      } catch (e) {
+        console.warn('Notification failed', e);
+        toast(state.lang === 'zh' ? '無法顯示通知（請檢查瀏覽器權限）' : 'Could not show notification (check browser permission)', 'error');
+        return false;
+      }
     }
     function notifyDueTasksIfEnabled() {
       if (!getNotifPref()) return;
@@ -14378,7 +14837,10 @@ function ensureSystemBackupRule() {
           const ok = getNotifPref() && notifPermission() === 'granted'
             ? true
             : await enableLocalNotifications();
-          if (ok) showLocalNotification('CatButler', t('notifTestBody'), 'catbutler-test');
+          if (ok) {
+            const shown = await showLocalNotification('CatButler', t('notifTestBody'), 'catbutler-test');
+            if (shown) toast(state.lang === 'zh' ? '已送出測試通知' : 'Test notification sent', 'success');
+          }
         });
       }
       updateNotifUI();
@@ -14755,16 +15217,27 @@ function ensureSystemBackupRule() {
 
       // Amount calculator
       let calcExpr = '0';
+      const CALC_MAX_LEN = 64;   // pad can't exceed this; blocks paste/IME payloads
+      const CALC_MAX_DEPTH = 12; // nested parens deep enough for real use, shallow enough to never blow the stack
       const calcDisplay = () => {
         const el = document.getElementById('calc-display');
         if (el) el.textContent = calcExpr || '0';
       };
       function safeCalcEval(expr) {
-        const cleaned = String(expr || '').replace(/[^0-9+\-*/().]/g, '');
+        const raw = String(expr || '');
+        // Hard cap: the pad limits input, but paste/IME can inject huge strings.
+        // Deeply nested parens would blow the JS stack before we can catch anything useful.
+        if (raw.length > CALC_MAX_LEN) throw new Error('too long');
+        const cleaned = raw.replace(/[^0-9+\-*/().]/g, '');
         if (!cleaned || !/^[0-9+\-*/().]+$/.test(cleaned)) throw new Error('bad');
-        if (/[+/\-*.]{2,}/.test(cleaned.replace(/\(/g,'').replace(/\)/g,''))) {
-          // allow -- etc carefully; still rely on Function only with whitelist
+        // Guard against pathological nesting depth (each "(" costs a stack frame)
+        let depth = 0, maxDepth = 0;
+        for (let i = 0; i < cleaned.length; i++) {
+          if (cleaned[i] === '(') { depth++; if (depth > maxDepth) maxDepth = depth; }
+          else if (cleaned[i] === ')') depth--;
+          if (depth < 0) throw new Error('bad');
         }
+        if (depth !== 0 || maxDepth > CALC_MAX_DEPTH) throw new Error('too deep');
         // eslint-disable-next-line no-new-func
         const val = Function('"use strict"; return (' + cleaned + ')')();
         if (typeof val !== 'number' || !isFinite(val)) throw new Error('nan');
@@ -15230,14 +15703,23 @@ function ensureSystemBackupRule() {
         if (!pop) return;
         monthPickerViewYear = parseInt(String(state.ui.filterMonth || localMonthStr()).slice(0, 4), 10) || new Date().getFullYear();
         try { renderMonthPickerGrid(); } catch (_) {}
-        pop.classList.remove('hidden');
-        // Prefer anchoring near dash button if present
+        // Anchor the popover under whichever trigger is visible (dashboard or records)
         try {
-          const btn = document.getElementById('btn-dash-month') || document.getElementById('btn-month-picker');
-          if (btn && pop.style) {
-            /* popover may be fixed in records header — ensure visible */
+          const trigger = document.getElementById('btn-dash-month');
+          const wrap = document.getElementById('dash-month-wrap');
+          const recWrap = document.getElementById('month-picker-wrap');
+          const isDashVisible = trigger && trigger.offsetParent !== null;
+          if (isDashVisible && wrap) {
+            if (pop.parentElement !== wrap) wrap.appendChild(pop);
+            pop.classList.remove('right-0');
+            pop.classList.add('left-0');
+          } else if (recWrap && pop.parentElement !== recWrap) {
+            recWrap.appendChild(pop);
+            pop.classList.add('right-0');
+            pop.classList.remove('left-0');
           }
         } catch (_) {}
+        pop.classList.remove('hidden');
       };
       const _btnDashMonth = document.getElementById('btn-dash-month');
       if (_btnDashMonth) _btnDashMonth.onclick = openDashMonthPicker;
@@ -16194,6 +16676,9 @@ function ensureSystemBackupRule() {
         saveState(); renderAll(); hideModal('modal-project'); toast(t('saved'), 'success');
         if (typeof window.__projectReturnTo === 'function') setTimeout(window.__projectReturnTo, 200);
       };
+      // Enter inside a project field must not navigate/reload — mirror form-trip's guard.
+      const _formProj = document.getElementById('form-project');
+      if (_formProj) _formProj.onsubmit = e => { e.preventDefault(); };
       const _projDel = document.getElementById('btn-project-delete');
       if (_projDel) _projDel.onclick = () => {
         const id = document.getElementById('project-id').value;
@@ -16323,6 +16808,8 @@ function ensureSystemBackupRule() {
       if (btnWizBack) btnWizBack.onclick = () => {
         if (tripWizardStep > 1 && tripWizardStep < 4) setTripWizardStep(tripWizardStep - 1);
       };
+      const btnWizCancelCreate = document.getElementById('btn-trip-wiz-cancel-create');
+      if (btnWizCancelCreate) btnWizCancelCreate.onclick = () => hideModal('modal-trip');
       
       // Keep suggested locked rate in step with base currency
       const tripCurSel = document.getElementById('trip-currency');
@@ -16483,27 +16970,17 @@ function ensureSystemBackupRule() {
             // Prefill a monthly TRANSFER rule toward this card (user picks source + amount in the rule form)
             hideModal('modal-rules-list');
             setTimeout(() => {
-              openRule(null, openRulesListModal);
-              setTimeout(() => {
-                try {
-                  const typeEl = document.getElementById('rule-type');
-                  if (typeEl) { typeEl.value = 'TRANSFER'; syncRuleFormUI('TRANSFER'); }
-                  const titleEl = document.getElementById('rule-title');
-                  if (titleEl) titleEl.value = zh ? `繳付 ${card.name}` : `Pay ${card.name}`;
-                  const freqEl = document.getElementById('rule-freq');
-                  if (freqEl) freqEl.value = 'MONTHLY';
-                  const domEl = document.getElementById('rule-dom');
-                  if (domEl) domEl.value = String(day);
-                  const toEl = document.getElementById('rule-target') || document.getElementById('rule-to');
-                  if (toEl) {
-                    try { toEl.value = card.id; } catch (_) {}
-                  }
-                  const autoEl = document.getElementById('rule-auto');
-                  if (autoEl) autoEl.checked = false; // remind-only by default; amount varies
-                  const noteHint = document.getElementById('rule-amount');
-                  if (noteHint && !(Number(noteHint.value) > 0)) noteHint.placeholder = zh ? '可留空（提醒時按卡餘額）' : 'Optional (remind uses card balance)';
-                } catch (err) { console.error(err); }
-              }, 240);
+              openRule(null, openRulesListModal, {
+                type: 'TRANSFER',
+                title: zh ? `繳付 ${card.name}` : `Pay ${card.name}`,
+                frequency: 'MONTHLY',
+                dayOfMonth: day,
+                targetAccountId: card.id,
+                mode: 'REMIND',
+                currency: card.currency || state.baseCurrency
+              });
+              const noteHint = document.getElementById('rule-amount');
+              if (noteHint && !(Number(noteHint.value) > 0)) noteHint.placeholder = zh ? '可留空（提醒時按卡餘額）' : 'Optional (remind uses card balance)';
             }, 220);
           };
         });
@@ -17811,6 +18288,7 @@ function ensureSystemBackupRule() {
         'fdd-btn-edit': 'edit',
         'trip-cover-reposition-hint': 'dragReposition',
         'btn-trip-wiz-back': 'onboardBack',
+        'btn-trip-wiz-cancel-create': 'cancel',
         'btn-trip-wiz-done': 'close',
         'modal-trips-list-title': 'travelTrips',
         'tab-trips-active': 'active',
@@ -18486,7 +18964,7 @@ function ensureSystemBackupRule() {
         try { setupSyncUI(); } catch (e) { console.warn('setupSyncUI', e); }
         try { initMonthlyOverviewToggle(); } catch (e) { console.warn('monthlyOverview', e); }
         try { applyUILanguage(); } catch (e) { console.warn(e); }
-        const sv = document.getElementById('sidebar-version-badge');
+        const sv = document.getElementById('sidebar-version-badge') || document.getElementById('settings-build-num');
         if (sv) sv.textContent = 'v' + String(APP_VERSION).replace(/^CatButler-/, '');
         try { autoRunRecurringRules(); } catch (e) { console.warn('autoRun', e); }
         try { renderAll(); } catch (e) { console.error('renderAll', e); }

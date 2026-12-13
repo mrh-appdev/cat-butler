@@ -1,1 +1,1 @@
-{"version":"CatButler-7.5.19","notes":"v7.5.19: Base currency editable in FX settings; restore infers base from accounts when missing.","notesZh":"v7.5.19：匯率設定可改預設貨幣；還原缺 baseCurrency 時依戶口推斷。"}
+{"version":"CatButler-7.5.21","notes":"v7.5.21: Fix task hub title (duplicate en i18n); SW-based local notifications.","notesZh":"v7.5.21：修正待辦中心標題（英文 i18n 重複區塊）；本機通知改經 Service Worker。"}

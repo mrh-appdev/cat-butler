@@ -1,6 +1,6 @@
 /* CatButler service worker — offline shell, Cache API only */
 /* Bump CACHE_NAME on every release so activate drops stale shells. */
-const CACHE_NAME = 'catbutler-v7.5.19';
+const CACHE_NAME = 'catbutler-v7.5.21';
 const APP_SHELL = [
   './',
   './index.html',
@@ -13,7 +13,6 @@ const APP_SHELL = [
   './icons/icon-512.png',
   './icons/icon-512-maskable.png',
   './images/trip-default-cover.jpg',
-  './images/trip-wizard-hero.jpg',
   './sync-trystero.js'
 ];
 
@@ -59,6 +58,19 @@ self.addEventListener('message', (event) => {
       caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
     );
   }
+});
+
+// Local notification click → focus or open the app
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if (client.url && 'focus' in client) return client.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow('./');
+    })
+  );
 });
 
 /**
