@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.5.22">
+  <meta name="cb-build" content="7.5.23">
   <!-- Material Symbols (Outlined) for M3 iconography — falls back gracefully offline -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"></noscript>
@@ -747,6 +747,120 @@
         0 0 0 1px rgba(255,255,255,0.55) inset !important;
       transition: box-shadow 0.2s ease, transform 0.15s ease;
     }
+    /* Compact month picker (dashboard + records) — fixed so not clipped by overflow */
+    .cb-month-popover {
+      position: fixed;
+      z-index: 120;
+      width: min(18.5rem, calc(100vw - 1.5rem));
+      max-height: min(24rem, calc(100dvh - 1.5rem));
+      overflow: auto;
+      overscroll-behavior: contain;
+      filter: drop-shadow(0 16px 40px rgba(46, 34, 64, 0.16));
+    }
+    .cb-month-popover-inner {
+      background: #FFFCFA;
+      border: 1px solid #E5D9F2;
+      border-radius: 1.25rem;
+      overflow: hidden;
+    }
+    .cb-month-popover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.75rem 0.85rem;
+      background: linear-gradient(90deg, #E5D9F2 0%, #fbf6e9 50%, #E5D9F2 100%);
+      border-bottom: 1px solid #E5D9F2;
+    }
+    .cb-month-nav-btn {
+      width: 1.85rem;
+      height: 1.85rem;
+      border-radius: 0.65rem;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid #E5D9F2;
+      color: #6D3A9B;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+    }
+    .cb-month-nav-btn:hover { background: #fff; }
+    .cb-month-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      padding: 0.65rem 0.85rem 0.25rem;
+    }
+    .cb-month-preset {
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid #E8E1D5;
+      background: #FAF7F2;
+      color: #2E2240;
+      font-size: 11px;
+      font-weight: 700;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .cb-month-preset:hover {
+      border-color: #E5D9F2;
+      background: #F3EAF8;
+      color: #6D3A9B;
+    }
+    .cb-month-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.4rem;
+      padding: 0.55rem 0.85rem 0.85rem;
+    }
+    .cb-month-cell {
+      min-height: 2.4rem;
+      border-radius: 0.85rem;
+      font-size: 12px;
+      font-weight: 700;
+      color: #2E2240;
+      background: #FAF7F2;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cb-month-cell:hover {
+      background: #F0EAE4;
+    }
+    .cb-month-cell.is-now {
+      background: #E5D9F2;
+      color: #6D3A9B;
+      box-shadow: inset 0 0 0 1px rgba(109, 58, 155, 0.28);
+    }
+    .cb-month-cell.is-sel {
+      background: #6D3A9B;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(109, 58, 155, 0.28);
+    }
+    .cb-month-cell.is-sel.is-now {
+      background: #6D3A9B;
+      color: #fff;
+    }
+    .cb-month-popover-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.55rem 0.85rem 0.7rem;
+      background: #FAF7F2;
+      border-top: 1px solid #E8E1D5;
+    }
+    .cb-month-apply {
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      background: #6D3A9B;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(109, 58, 155, 0.22);
+    }
+    .cb-month-apply:hover { background: #5A2F80; }
+
     /* Dashboard bento metrics — glanceable tiles, CatButler pastel palette */
     #dash-metrics-row.dash-bento {
       display: grid;
@@ -3090,16 +3204,27 @@
                   </button>
                   <button type="button" id="btn-month-next" class="w-8 h-8 rounded-lg text-jp-muted hover:bg-[#F0EAE4] hover:text-jp-terracotta flex items-center justify-center text-sm font-bold transition" aria-label="Next month">›</button>
                 </div>
-                <div id="month-picker-popover" class="hidden absolute right-0 mt-2 w-64 bg-jp-card rounded-2xl shadow-2xl border border-[#E5D9F2] overflow-hidden z-40">
-                  <div class="bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] px-3 py-2.5 border-b border-[#E5D9F2] flex items-center justify-between">
-                    <button type="button" id="mp-prev-year" class="w-7 h-7 rounded-lg bg-white/80 hover:bg-white border border-[#E5D9F2] text-jp-terracotta font-bold text-sm flex items-center justify-center">‹</button>
-                    <span id="mp-year-label" class="text-sm font-extrabold text-jp-terracotta">2026</span>
-                    <button type="button" id="mp-next-year" class="w-7 h-7 rounded-lg bg-white/80 hover:bg-white border border-[#E5D9F2] text-jp-terracotta font-bold text-sm flex items-center justify-center">›</button>
-                  </div>
-                  <div id="mp-months-grid" class="p-3 grid grid-cols-3 gap-1.5"></div>
-                  <div class="px-3 py-2 bg-[#FAF7F2] border-t border-jp-border flex justify-between items-center">
-                    <button type="button" id="mp-this-month" class="text-[11px] font-bold text-jp-terracotta hover:underline">This Month</button>
-                    <button type="button" id="mp-close" class="text-[11px] font-semibold text-jp-muted hover:text-jp-text">Close</button>
+                <div id="month-picker-popover" class="cb-month-popover hidden" role="dialog" aria-label="Choose month">
+                  <div class="cb-month-popover-inner">
+                    <div class="cb-month-popover-head">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="w-7 h-7 rounded-xl bg-[#E5D9F2]/80 text-jp-terracotta flex items-center justify-center text-sm flex-shrink-0" aria-hidden="true">📅</span>
+                        <span id="mp-year-label" class="text-sm font-extrabold text-jp-text truncate">2026</span>
+                      </div>
+                      <div class="flex items-center gap-1 flex-shrink-0">
+                        <button type="button" id="mp-prev-year" class="cb-month-nav-btn" aria-label="Previous year">‹</button>
+                        <button type="button" id="mp-next-year" class="cb-month-nav-btn" aria-label="Next year">›</button>
+                      </div>
+                    </div>
+                    <div class="cb-month-presets" role="group" aria-label="Quick select">
+                      <button type="button" id="mp-this-month" class="cb-month-preset">This month</button>
+                      <button type="button" id="mp-last-month" class="cb-month-preset">Last month</button>
+                    </div>
+                    <div id="mp-months-grid" class="cb-month-grid"></div>
+                    <div class="cb-month-popover-foot">
+                      <span id="mp-selected-label" class="text-[11px] font-semibold text-jp-muted truncate">—</span>
+                      <button type="button" id="mp-close" class="cb-month-apply">Done</button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -4984,7 +5109,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.5.22'
+    const APP_VERSION = 'CatButler-7.5.23'
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -11693,27 +11818,93 @@ function ensureSystemBackupRule() {
         const isNow = ym === nowYM;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'py-2 rounded-xl text-xs font-bold transition ' + (
-          isSel
-            ? 'bg-jp-terracotta text-white shadow-sm'
-            : isNow
-              ? 'bg-[#E5D9F2] text-jp-terracotta ring-1 ring-jp-terracotta/40 hover:bg-[#e5daf3]'
-              : 'bg-[#FAF7F2] text-jp-text hover:bg-[#F0EAE4]'
-        );
+        btn.className = 'cb-month-cell' + (isSel ? ' is-sel' : '') + (isNow ? ' is-now' : '');
         btn.textContent = state.lang === 'zh' ? `${m}月` : enMonths[m - 1];
-        btn.onclick = () => {
+        btn.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+        btn.onclick = (ev) => {
+          if (ev) ev.stopPropagation();
           state.ui.filterMonth = ym;
           state.ui.recordsPage = 1;
+          try { updateMonthPickerSelectedLabel(); } catch (_) {}
           closeMonthPicker();
           renderAll();
         };
         grid.appendChild(btn);
       }
+      try { updateMonthPickerSelectedLabel(); } catch (_) {}
+      try { localizeMonthPickerChrome(); } catch (_) {}
+    }
+
+    function updateMonthPickerSelectedLabel() {
+      const el = document.getElementById('mp-selected-label');
+      if (!el) return;
+      const ym = state.ui.filterMonth || localMonthStr();
+      el.textContent = state.lang === 'zh'
+        ? ('已選：' + formatMonthLabel(ym))
+        : ('Selected: ' + formatMonthLabel(ym));
+    }
+
+    function localizeMonthPickerChrome() {
+      const thisM = document.getElementById('mp-this-month');
+      const lastM = document.getElementById('mp-last-month');
+      const done = document.getElementById('mp-close');
+      if (thisM) thisM.textContent = state.lang === 'zh' ? '本月' : 'This month';
+      if (lastM) lastM.textContent = state.lang === 'zh' ? '上月' : 'Last month';
+      if (done) done.textContent = state.lang === 'zh' ? '完成' : 'Done';
+    }
+
+    function positionMonthPicker(triggerEl) {
+      const pop = document.getElementById('month-picker-popover');
+      if (!pop || !triggerEl) return;
+      // Keep on body so parent overflow cannot clip the panel
+      if (pop.parentElement !== document.body) {
+        try { document.body.appendChild(pop); } catch (_) {}
+      }
+      pop.classList.remove('hidden');
+      // Measure after visible
+      const rect = triggerEl.getBoundingClientRect();
+      const pad = 8;
+      const vw = window.innerWidth || document.documentElement.clientWidth || 360;
+      const vh = window.innerHeight || document.documentElement.clientHeight || 640;
+      const pw = pop.offsetWidth || 296;
+      const ph = pop.offsetHeight || 320;
+      let left = rect.left;
+      // Prefer align to trigger; flip if overflowing right
+      if (left + pw > vw - pad) left = Math.max(pad, rect.right - pw);
+      if (left < pad) left = pad;
+      let top = rect.bottom + 6;
+      if (top + ph > vh - pad) {
+        // Place above trigger when not enough space below
+        top = Math.max(pad, rect.top - ph - 6);
+      }
+      pop.style.left = Math.round(left) + 'px';
+      pop.style.top = Math.round(top) + 'px';
+      pop.style.right = 'auto';
     }
 
     function closeMonthPicker() {
       const pop = document.getElementById('month-picker-popover');
-      if (pop) pop.classList.add('hidden');
+      if (pop) {
+        pop.classList.add('hidden');
+        pop.style.left = '';
+        pop.style.top = '';
+      }
+    }
+
+    function openMonthPickerFor(triggerEl, e) {
+      if (e) e.stopPropagation();
+      const pop = document.getElementById('month-picker-popover');
+      if (!pop) return;
+      const opening = pop.classList.contains('hidden');
+      if (!opening) {
+        closeMonthPicker();
+        return;
+      }
+      monthPickerViewYear = parseInt(String(state.ui.filterMonth || localMonthStr()).slice(0, 4), 10) || new Date().getFullYear();
+      try { renderMonthPickerGrid(); } catch (_) {}
+      try { positionMonthPicker(triggerEl || document.getElementById('btn-month-picker')); } catch (_) {
+        pop.classList.remove('hidden');
+      }
     }
 
     function syncRecordsFilterUI() {
@@ -15634,19 +15825,7 @@ function ensureSystemBackupRule() {
         renderAll();
       };
       const _el_19 = document.getElementById('btn-month-picker');
-      if (_el_19) _el_19.onclick = (e) => {
-        e.stopPropagation();
-        const pop = document.getElementById('month-picker-popover');
-        if (!pop) return;
-        const opening = pop.classList.contains('hidden');
-        if (opening) {
-          monthPickerViewYear = parseInt(String(state.ui.filterMonth || localMonthStr()).slice(0, 4), 10) || new Date().getFullYear();
-          renderMonthPickerGrid();
-          pop.classList.remove('hidden');
-        } else {
-          pop.classList.add('hidden');
-        }
-      };
+      if (_el_19) _el_19.onclick = (e) => openMonthPickerFor(_el_19, e);
       const _el_20 = document.getElementById('mp-prev-year');
       if (_el_20) _el_20.onclick = (e) => { e.stopPropagation(); monthPickerViewYear--; renderMonthPickerGrid(); };
       const _el_21 = document.getElementById('mp-next-year');
@@ -15659,13 +15838,32 @@ function ensureSystemBackupRule() {
         closeMonthPicker();
         renderAll();
       };
+      const _el_22b = document.getElementById('mp-last-month');
+      if (_el_22b) _el_22b.onclick = (e) => {
+        e.stopPropagation();
+        state.ui.filterMonth = shiftMonthStr(localMonthStr(), -1);
+        state.ui.recordsPage = 1;
+        closeMonthPicker();
+        renderAll();
+      };
       const _el_23 = document.getElementById('mp-close');
       if (_el_23) _el_23.onclick = (e) => { e.stopPropagation(); closeMonthPicker(); };
       document.addEventListener('click', (e) => {
-        const wrap = document.getElementById('month-picker-wrap');
-        if (wrap && !wrap.contains(e.target)) closeMonthPicker();
+        const pop = document.getElementById('month-picker-popover');
+        if (!pop || pop.classList.contains('hidden')) return;
+        const t = e.target;
+        if (pop.contains(t)) return;
+        if (t && (t.id === 'btn-month-picker' || t.closest?.('#btn-month-picker'))) return;
+        if (t && (t.id === 'btn-dash-month' || t.closest?.('#btn-dash-month'))) return;
+        closeMonthPicker();
       });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMonthPicker(); });
+      window.addEventListener('resize', () => closeMonthPicker());
+      const appScroll = document.getElementById('app-scroll');
+      if (appScroll && !appScroll.__mpScrollBound) {
+        appScroll.__mpScrollBound = true;
+        appScroll.addEventListener('scroll', () => closeMonthPicker(), { passive: true });
+      }
 
       const _fy = document.getElementById('filter-year'); if (_fy) _fy.onchange = e => { state.ui.filterYear = e.target.value; state.ui.recordsPage = 1; renderRecords(); };
       const _el_24 = document.getElementById('btn-year-prev');
@@ -15738,32 +15936,8 @@ function ensureSystemBackupRule() {
         syncRecordsFilterUI();
       };
 
-      const openDashMonthPicker = (e) => {
-        if (e) e.stopPropagation();
-        const pop = document.getElementById('month-picker-popover');
-        if (!pop) return;
-        monthPickerViewYear = parseInt(String(state.ui.filterMonth || localMonthStr()).slice(0, 4), 10) || new Date().getFullYear();
-        try { renderMonthPickerGrid(); } catch (_) {}
-        // Anchor the popover under whichever trigger is visible (dashboard or records)
-        try {
-          const trigger = document.getElementById('btn-dash-month');
-          const wrap = document.getElementById('dash-month-wrap');
-          const recWrap = document.getElementById('month-picker-wrap');
-          const isDashVisible = trigger && trigger.offsetParent !== null;
-          if (isDashVisible && wrap) {
-            if (pop.parentElement !== wrap) wrap.appendChild(pop);
-            pop.classList.remove('right-0');
-            pop.classList.add('left-0');
-          } else if (recWrap && pop.parentElement !== recWrap) {
-            recWrap.appendChild(pop);
-            pop.classList.add('right-0');
-            pop.classList.remove('left-0');
-          }
-        } catch (_) {}
-        pop.classList.remove('hidden');
-      };
       const _btnDashMonth = document.getElementById('btn-dash-month');
-      if (_btnDashMonth) _btnDashMonth.onclick = openDashMonthPicker;
+      if (_btnDashMonth) _btnDashMonth.onclick = (e) => openMonthPickerFor(_btnDashMonth, e);
 
 
       // TX form
