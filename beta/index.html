@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.5.16">
+  <meta name="cb-build" content="7.5.19">
   <!-- Material Symbols (Outlined) for M3 iconography — falls back gracefully offline -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"></noscript>
@@ -2828,8 +2828,9 @@
             <div class="cb-card p-5 rounded-2xl border border-[#F5B718]/35 shadow-sm flex flex-col col-span-2 md:col-span-1">
               <div class="flex justify-between items-start mb-1">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="w-6 h-6 rounded-lg bg-[#E8F0EA] text-jp-sage flex items-center justify-center flex-shrink-0" aria-hidden="true">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M7 8h7a3 3 0 010 6H9a3 3 0 000 6h8"/></svg>
+                  <span id="ico-dash-surplus" class="w-6 h-6 rounded-lg bg-[#E8F0EA] text-jp-sage flex items-center justify-center flex-shrink-0" aria-hidden="true" title="HKD">
+                    <!-- HKD currency mark: coin + $ -->
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.2 9.2c.4-1.1 1.5-1.7 2.8-1.7 1.6 0 2.8.9 2.8 2.2 0 2.4-5.2 1.4-5.2 4 0 1.3 1.2 2.2 2.8 2.2 1.3 0 2.4-.6 2.8-1.7"/></svg>
                   </span>
                   <div id="lbl-dash-surplus" class="text-xs font-bold uppercase tracking-wider text-jp-sage">Net Surplus</div>
                 </div>
@@ -2838,7 +2839,7 @@
               <div id="dash-surplus-cur" class="text-[11px] font-bold text-jp-muted leading-none">HKD</div>
               <div id="dash-surplus" class="text-3xl font-extrabold text-jp-sage tracking-tight mt-0.5">0.00</div>
               <div class="mt-auto flex items-end justify-between gap-2 pt-2">
-                <div id="mom-surplus" class="text-xs font-semibold text-jp-muted">-- vs last month</div>
+                <div id="mom-surplus" class="text-xs font-semibold text-jp-muted tabular-nums">-- vs last month</div>
                 <button type="button" id="btn-dash-include-plans" class="h-8 px-2.5 rounded-full bg-[#FAF7F2] border border-jp-border text-[10px] font-bold text-jp-muted hover:bg-[#F0EAE4] transition active:scale-95 flex items-center gap-1 flex-shrink-0" title="Include trip & project in living totals" aria-pressed="false">
                   <span id="lbl-dash-include-plans">Living</span>
                 </button>
@@ -2853,7 +2854,7 @@
               </div>
               <div id="dash-income-cur" class="text-[11px] font-bold text-jp-muted leading-none">HKD</div>
               <div id="dash-income" class="text-xl sm:text-2xl font-extrabold text-jp-sage tracking-tight mt-0.5">0.00</div>
-              <div id="mom-income" class="text-[11px] font-semibold text-jp-muted mt-1">--</div>
+              <div id="mom-income" class="text-[11px] font-semibold text-jp-muted mt-1 tabular-nums">--</div>
             </div>
             <div class="cb-card p-4 sm:p-5 rounded-2xl min-w-0">
               <div class="flex items-center gap-1.5 mb-1">
@@ -2864,7 +2865,7 @@
               </div>
               <div id="dash-expense-cur" class="text-[11px] font-bold text-jp-muted leading-none">HKD</div>
               <div id="dash-expense" class="text-xl sm:text-2xl font-extrabold text-rose-600 tracking-tight mt-0.5">0.00</div>
-              <div id="mom-expense" class="text-[11px] font-semibold text-jp-muted mt-1">--</div>
+              <div id="mom-expense" class="text-[11px] font-semibold text-jp-muted mt-1 tabular-nums">--</div>
             </div>
             <!-- Liquid assets + term investments (jump to Assets) -->
             <button type="button" id="btn-dash-liquid" class="cb-card p-4 sm:p-5 rounded-2xl min-w-0 text-left border border-sky-100/80 hover:border-sky-300 hover:shadow-md transition active:scale-[0.99] col-span-1">
@@ -2876,7 +2877,7 @@
               </div>
               <div id="dash-liquid-cur" class="text-[11px] font-bold text-jp-muted leading-none">HKD</div>
               <div id="dash-liquid" class="text-xl sm:text-2xl font-extrabold text-sky-700 tracking-tight mt-0.5">0.00</div>
-              <div id="mom-liquid" class="text-[11px] font-semibold text-jp-muted mt-1">--</div>
+              <div id="mom-liquid" class="text-[11px] font-semibold text-jp-muted mt-1 tabular-nums">--</div>
             </button>
             <button type="button" id="btn-dash-terms" class="cb-card p-4 sm:p-5 rounded-2xl min-w-0 text-left border border-amber-100/90 hover:border-amber-300 hover:shadow-md transition active:scale-[0.99] col-span-1">
               <div class="flex items-center gap-1.5 mb-1">
@@ -4220,6 +4221,10 @@
         <button type="button" data-close="modal-fx" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-[#E5D9F2]/80 text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0">&times;</button>
       </div>
       <div class="p-5 space-y-4 max-h-[60vh] overflow-y-auto">
+        <div class="rounded-xl border border-jp-border bg-white px-3 py-2.5 flex items-center gap-2">
+          <label id="lbl-fx-base" for="fx-base-currency" class="text-[11px] font-bold text-jp-muted whitespace-nowrap">Base</label>
+          <select id="fx-base-currency" class="flex-1 px-2 py-1.5 bg-[#FAF7F2] border border-jp-border rounded-lg text-xs font-bold text-jp-terracotta"></select>
+        </div>
         <div class="bg-[#FAF7F2] p-3 rounded-xl border border-jp-border grid grid-cols-3 gap-2">
           <input type="text" id="fx-new-code" maxlength="4" placeholder="CAD" class="px-3 py-2 bg-white border border-jp-border rounded-lg text-xs font-bold uppercase">
           <input type="number" inputmode="decimal" step="0.0001" id="fx-new-rate" placeholder="5.75" class="px-3 py-2 bg-white border border-jp-border rounded-lg text-xs font-bold">
@@ -4930,7 +4935,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.5.16'
+    const APP_VERSION = 'CatButler-7.5.19'
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -6180,6 +6185,14 @@
       if (state.lang === 'zh') return `匯率（相對 1 ${base}）`;
       return `FX Rates (vs 1 ${base})`;
     }
+    function updateFxSettingsSub() {
+      const sub = document.getElementById('lbl-fx-sub');
+      if (!sub) return;
+      const base = state.baseCurrency || 'HKD';
+      sub.textContent = state.lang === 'zh'
+        ? `多幣別 · 預設 ${base}`
+        : `Multi-currency · base ${base}`;
+    }
 
     function convertToHKD(amount, currency, tripId) {
       const n = Number(amount) || 0;
@@ -6338,12 +6351,12 @@
       return { income, expense, surplus: income - expense };
     }
     function momBadge(cur, prev, invertColor = false) {
-      if (prev === 0 && cur === 0) return { text: '-- ' + t('momVs'), short: '--', cls: 'text-jp-muted', pillCls: 'bg-[#F0EAE4] text-[#7a7385]' };
+      if (prev === 0 && cur === 0) return { text: '—  ' + t('momVs'), short: '—', cls: 'text-jp-muted', pillCls: 'bg-[#F0EAE4] text-[#7a7385]' };
       if (prev === 0) {
         const good = !invertColor;
         const label = state.lang === 'zh' ? '新增' : 'New';
         return {
-          text: label + ' ' + t('momVs'),
+          text: label + '  ' + t('momVs'),
           short: label,
           cls: good ? 'text-[#5b8266]' : 'text-[#a85d76]',
           pillCls: good ? 'bg-[#eef4f0] text-[#5A8A62]' : 'bg-[#f8edf1] text-[#9c526a]'
@@ -6351,13 +6364,14 @@
       }
       const pct = Math.round(((cur - prev) / Math.abs(prev)) * 100);
       if (pct === 0) {
-        return { text: '0% ' + t('momVs'), short: '0%', cls: 'text-jp-muted', pillCls: 'bg-[#F0EAE4] text-[#7a7385]' };
+        return { text: '—  0%  ' + t('momVs'), short: '—  0%', cls: 'text-jp-muted', pillCls: 'bg-[#F0EAE4] text-[#7a7385]' };
       }
       const up = pct > 0;
       const good = invertColor ? !up : up;
-      const short = (up ? '▲ +' : '▼ ') + Math.abs(pct) + '%';
+      // Aligned symbols: ▲ +N% / ▼ −N% (same width prefix)
+      const short = (up ? '▲ +' : '▼ −') + Math.abs(pct) + '%';
       return {
-        text: short + ' ' + t('momVs'),
+        text: short + '  ' + t('momVs'),
         short,
         cls: good ? 'text-[#5b8266]' : 'text-[#a85d76]',
         pillCls: good ? 'bg-[#eef4f0] text-[#5A8A62]' : 'bg-[#f8edf1] text-[#9c526a]'
@@ -6633,7 +6647,7 @@
       let next;
       if (mode === 'overwrite') {
         next = {
-          baseCurrency: data.baseCurrency || local.baseCurrency,
+          baseCurrency: String(data.baseCurrency || local.baseCurrency || 'HKD').toUpperCase(),
           fxRates: data.fxRates || local.fxRates,
           customCurrencies: data.customCurrencies || [],
           members: data.members || [],
@@ -6920,7 +6934,7 @@
         }
         if (!data) { seedDefaults(); return; }
         Object.assign(state, {
-          baseCurrency: data.baseCurrency || 'HKD',
+          baseCurrency: String(data.baseCurrency || 'HKD').toUpperCase(),
           fxRates: data.fxRates || state.fxRates,
           customCurrencies: data.customCurrencies || [],
           members: data.members || [],
@@ -6938,6 +6952,10 @@
           isDemoMode: !!data.isDemoMode,
           lastBackupAt: data.lastBackupAt || ''
         });
+        if (!state.fxRates || typeof state.fxRates !== 'object') {
+          state.fxRates = { HKD: 1, USD: 7.82, CNY: 1.08, JPY: 0.052, EUR: 8.45, AUD: 5.10 };
+        }
+        if (!(Number(state.fxRates.HKD) > 0)) state.fxRates.HKD = 1;
         if (!state.members.length) seedDefaults();
         migrateTripsTierM();
       try { migrateTripCovers(); } catch (_) {}
@@ -10625,9 +10643,10 @@ function ensureSystemBackupRule() {
       const pct = (monthFlow / Math.abs(prev)) * 100;
       const abs = Math.abs(pct);
       const rounded = abs >= 10 ? Math.round(abs) : Math.round(abs * 10) / 10;
-      if (Math.abs(pct) < 0.05) return { text: zh ? '持平 · 0%' : 'Flat · 0%', cls: 'text-jp-muted' };
-      if (pct > 0) return { text: (zh ? '↑ ' : '↑ ') + rounded + '%', cls: 'text-jp-sage' };
-      return { text: (zh ? '↓ ' : '↓ ') + rounded + '%', cls: 'text-rose-600' };
+      if (Math.abs(pct) < 0.05) return { text: zh ? '—  0%' : '—  0%', cls: 'text-jp-muted' };
+      // Same aligned symbols as momBadge: ▲ +N% / ▼ −N%
+      if (pct > 0) return { text: '▲ +' + rounded + '%', cls: 'text-jp-sage' };
+      return { text: '▼ −' + rounded + '%', cls: 'text-rose-600' };
     }
 
 
@@ -10923,7 +10942,7 @@ function ensureSystemBackupRule() {
         if (lblTerm) lblTerm.textContent = t('dashTerms') || (state.lang === 'zh' ? '定期投資' : 'Term investments');
         const momL = momAssetBadge(totals.liquid, liqFlow);
         const momLEl = document.getElementById('mom-liquid');
-        if (momLEl) { momLEl.textContent = momL.text + (state.lang === 'zh' ? ' · 較上月' : ' vs last'); momLEl.className = 'text-[11px] font-semibold mt-1 ' + momL.cls; }
+        if (momLEl) { momLEl.textContent = momL.text + (state.lang === 'zh' ? ' · 較上月' : ' vs last'); momLEl.className = 'text-[11px] font-semibold mt-1 tabular-nums ' + momL.cls; }
         // Term card: next maturity only (no MoM % — term totals vary by placement/settlement, not meaningful month-over-month)
         const nextEl = document.getElementById('dash-terms-next');
         if (nextEl) {
@@ -10963,8 +10982,13 @@ function ensureSystemBackupRule() {
 
       const surpLabel = document.getElementById('lbl-dash-surplus');
       if (surpLabel) {
-        surpLabel.textContent = (isLoss ? '📉 ' : '✨ ') + (isLoss ? t('netLoss') : t('netSurplus'));
+        surpLabel.textContent = isLoss ? t('netLoss') : t('netSurplus');
         surpLabel.className = 'text-xs font-bold uppercase tracking-wider ' + (isLoss ? 'text-rose-600' : 'text-jp-sage');
+      }
+      const surpIco = document.getElementById('ico-dash-surplus');
+      if (surpIco) {
+        surpIco.className = 'w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 ' +
+          (isLoss ? 'bg-rose-100 text-rose-600' : 'bg-[#E8F0EA] text-jp-sage');
       }
       {
         const surpEl = document.getElementById('dash-surplus');
@@ -11020,9 +11044,9 @@ function ensureSystemBackupRule() {
       const bi = momBadge(income, prev.income, false);
       const be = momBadge(expense, prev.expense, true);
       const bs = momBadge(surplus, prev.surplus, false);
-      const mi = document.getElementById('mom-income'); if (mi) { mi.textContent = hideAmt ? '···' : bi.text; mi.className = 'text-xs mt-1 ' + (hideAmt ? 'text-jp-muted' : bi.cls); }
-      const me = document.getElementById('mom-expense'); if (me) { me.textContent = hideAmt ? '···' : be.text; me.className = 'text-xs mt-1 ' + (hideAmt ? 'text-jp-muted' : be.cls); }
-      const ms = document.getElementById('mom-surplus'); if (ms) { ms.textContent = hideAmt ? '···' : bs.text; ms.className = 'text-xs mt-1 ' + (hideAmt ? 'text-jp-muted' : bs.cls); }
+      const mi = document.getElementById('mom-income'); if (mi) { mi.textContent = hideAmt ? '···' : bi.text; mi.className = 'text-xs mt-1 tabular-nums ' + (hideAmt ? 'text-jp-muted' : bi.cls); }
+      const me = document.getElementById('mom-expense'); if (me) { me.textContent = hideAmt ? '···' : be.text; me.className = 'text-xs mt-1 tabular-nums ' + (hideAmt ? 'text-jp-muted' : be.cls); }
+      const ms = document.getElementById('mom-surplus'); if (ms) { ms.textContent = hideAmt ? '···' : bs.text; ms.className = 'text-xs mt-1 tabular-nums ' + (hideAmt ? 'text-jp-muted' : bs.cls); }
 
       // Categories (current & previous month) — exclude system bookkeeping (FX / reconcile)
       const byCat = {};
@@ -15798,8 +15822,33 @@ function ensureSystemBackupRule() {
       // FX
       const _el_36 = document.getElementById('btn-manage-fx');
       if (_el_36) _el_36.onclick = () => {
+        openFxModal();
+      };
+      function openFxModal() {
         const fxTitle = document.getElementById('modal-fx-title');
         if (fxTitle) fxTitle.textContent = fxRatesTitle();
+        const lblBase = document.getElementById('lbl-fx-base');
+        if (lblBase) lblBase.textContent = state.lang === 'zh' ? '預設貨幣' : 'Base currency';
+        const baseSel = document.getElementById('fx-base-currency');
+        if (baseSel) {
+          fillCurrencySelect(baseSel, state.baseCurrency || 'HKD');
+          baseSel.onchange = () => {
+            const code = String(baseSel.value || 'HKD').toUpperCase();
+            state.baseCurrency = code;
+            if (!state.fxRates || typeof state.fxRates !== 'object') {
+              state.fxRates = { HKD: 1, USD: 7.82, CNY: 1.08, JPY: 0.052, EUR: 8.45, AUD: 5.10 };
+            }
+            if (!(Number(state.fxRates[code]) > 0)) {
+              const defaults = { HKD: 1, USD: 7.82, CNY: 1.08, JPY: 0.052, EUR: 8.45, AUD: 5.10 };
+              state.fxRates[code] = defaults[code] || 1;
+            }
+            if (code === 'HKD') state.fxRates.HKD = 1;
+            saveState();
+            try { updateFxSettingsSub(); } catch (_) {}
+            try { renderAll(); } catch (_) {}
+            openFxModal();
+          };
+        }
         const list = document.getElementById('fx-list');
         list.innerHTML = '';
         const base = state.baseCurrency || 'HKD';
@@ -15824,10 +15873,11 @@ function ensureSystemBackupRule() {
         list.querySelectorAll('[data-rmfx]').forEach(b => b.onclick = () => {
           state.customCurrencies = state.customCurrencies.filter(c => c !== b.dataset.rmfx);
           delete state.fxRates[b.dataset.rmfx];
-          saveState(); document.getElementById('btn-manage-fx').click();
+          saveState(); openFxModal();
         });
         showModal('modal-fx');
-      };
+      }
+      try { updateFxSettingsSub(); } catch (_) {}
       const _el_37 = document.getElementById('btn-fx-add');
       if (_el_37) _el_37.onclick = () => {
         const code = document.getElementById('fx-new-code').value.trim().toUpperCase();
@@ -16852,15 +16902,35 @@ function ensureSystemBackupRule() {
             }
             if (!data.transactions && !data.accounts && !data.members) { toast(state.lang === 'zh' ? '無法識別的檔案' : 'Unrecognized file', 'error'); return; }
             confirmDialog({ title: state.lang === 'zh' ? '還原資料' : 'Restore Data', message: state.lang === 'zh' ? '以備份取代目前資料？' : 'Replace current data with this backup?', okText: state.lang === 'zh' ? '還原' : 'Restore', onOk: () => {
+              // Core ledger
               state.members = data.members || state.members;
               state.categories = data.categories || state.categories;
               state.accounts = data.accounts || data.normalSavings || state.accounts;
               state.fixedDeposits = data.fixedDeposits || [];
               state.trips = data.trips || [];
+              state.projects = data.projects || [];
               state.transactions = data.transactions || [];
               state.recurringRules = data.recurringRules || [];
-              state.fxRates = data.fxRates || state.fxRates;
+              state.dismissedTaskKeys = data.dismissedTaskKeys || [];
+              // Currency: always take from backup. Never keep a pre-restore device value.
+              // If backup omits baseCurrency, infer majority account currency (prefer HKD).
+              let restoredBase = data.baseCurrency ? String(data.baseCurrency).toUpperCase() : '';
+              if (!restoredBase) {
+                const counts = {};
+                (data.accounts || data.normalSavings || []).forEach(a => {
+                  const c = String((a && a.currency) || 'HKD').toUpperCase();
+                  counts[c] = (counts[c] || 0) + 1;
+                });
+                restoredBase = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || (a === 'HKD' ? -1 : b === 'HKD' ? 1 : 0))[0] || 'HKD';
+              }
+              state.baseCurrency = restoredBase || 'HKD';
+              state.fxRates = (data.fxRates && typeof data.fxRates === 'object')
+                ? { ...data.fxRates }
+                : { HKD: 1, USD: 7.82, CNY: 1.08, JPY: 0.052, EUR: 8.45, AUD: 5.10 };
+              if (!(Number(state.fxRates.HKD) > 0)) state.fxRates.HKD = 1;
+              if (state.baseCurrency === 'HKD') state.fxRates.HKD = 1;
               state.customCurrencies = data.customCurrencies || [];
+              if (data.lang) state.lang = data.lang;
               state.isDemoMode = false;
               state.onboarded = true;
               const clearedPin = restoringFromLock;
@@ -17044,8 +17114,14 @@ function ensureSystemBackupRule() {
       const surLbl = document.getElementById('lbl-dash-surplus');
       if (surLbl) {
         const isLoss = lastDashSurplus < 0;
-        surLbl.textContent = (isLoss ? '📉 ' : '✨ ') + (isLoss ? t('netLoss') : t('netSurplus'));
+        surLbl.textContent = isLoss ? t('netLoss') : t('netSurplus');
         surLbl.className = 'text-xs font-bold uppercase tracking-wider ' + (isLoss ? 'text-rose-600' : 'text-jp-sage');
+      }
+      const surIco = document.getElementById('ico-dash-surplus');
+      if (surIco) {
+        const isLoss = lastDashSurplus < 0;
+        surIco.className = 'w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 ' +
+          (isLoss ? 'bg-rose-100 text-rose-600' : 'bg-[#E8F0EA] text-jp-sage');
       }
 
       // Settings rows keep structured HTML (titles via Lset); only compact action buttons need text
@@ -17280,7 +17356,7 @@ function ensureSystemBackupRule() {
       T('lbl-category-budgets', 'categoriesBudgets');
       T('lbl-cat-sub', 'catSub');
       T('lbl-fx', 'fxRates');
-      T('lbl-fx-sub', 'fxSubFull');
+      try { if (typeof updateFxSettingsSub === 'function') updateFxSettingsSub(); } catch (_) { T('lbl-fx-sub', 'fxSubFull'); }
       T('lbl-travel', 'travelTrips');
       T('lbl-travel-sub', 'travelSubFull');
       T('lbl-projects', 'projects');
@@ -17423,8 +17499,8 @@ function ensureSystemBackupRule() {
       Lset('lbl-tx-members', 'lblMembers');
       Lset('lbl-cat-budgets', 'categoriesBudgets');
       Lset('lbl-cat-sub', 'catSub');
-      const fxLbl = document.getElementById('lbl-fx'); if (fxLbl) fxLbl.textContent = fxRatesTitle();
-      Lset('lbl-fx-sub', 'fxSubFull');
+      const fxLbl = document.getElementById('lbl-fx'); if (fxLbl) fxLbl.textContent = t('fxRates') || 'FX Rates';
+      try { if (typeof updateFxSettingsSub === 'function') updateFxSettingsSub(); } catch (_) { Lset('lbl-fx-sub', 'fxSubFull'); }
       Lset('lbl-travel', 'travelTrips');
       Lset('lbl-travel-sub', 'travelSubFull');
       Lset('lbl-rules', 'recurringRules');
