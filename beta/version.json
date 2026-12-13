@@ -1,1 +1,1 @@
-{"version":"CatButler-7.5.21","notes":"v7.5.21: Fix task hub title (duplicate en i18n); SW-based local notifications.","notesZh":"v7.5.21：修正待辦中心標題（英文 i18n 重複區塊）；本機通知改經 Service Worker。"}
+{"version":"CatButler-7.5.22","notes":"v7.5.22: Dashboard bento metrics tiles (theme-aligned); README.","notesZh":"v7.5.22：總覽改為主題色 bento 指標磚；新增 README。"}
