@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.5.26">
+  <meta name="cb-build" content="7.5.27">
   <!-- Material Symbols (Outlined) for M3 iconography — falls back gracefully offline -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"></noscript>
@@ -5345,7 +5345,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.5.26'
+    const APP_VERSION = 'CatButler-7.5.27'
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -9039,8 +9039,20 @@ function ensureSystemBackupRule() {
       });
     }
 
-    function seedDemoData(lang = state.lang) {
+    function seedDemoData(lang = state.lang, preferredBase) {
       const zh = lang === 'zh';
+      // Honour onboarding default currency (do not let demo seed leave a stale base like AUD)
+      const defaultsFx = { HKD: 1, USD: 7.82, CNY: 1.08, JPY: 0.052, EUR: 8.45, AUD: 5.10 };
+      const allowed = PREDEFINED_CURRENCIES || Object.keys(defaultsFx);
+      let base = String(preferredBase || state.baseCurrency || 'HKD').toUpperCase();
+      if (!allowed.includes(base)) base = 'HKD';
+      state.baseCurrency = base;
+      if (!state.fxRates || typeof state.fxRates !== 'object') state.fxRates = { ...defaultsFx };
+      Object.keys(defaultsFx).forEach(k => {
+        if (!(Number(state.fxRates[k]) > 0)) state.fxRates[k] = defaultsFx[k];
+      });
+      state.fxRates.HKD = 1;
+
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const y = today.getFullYear();
@@ -9227,6 +9239,17 @@ function ensureSystemBackupRule() {
       state.pinHash = '';
       state.isDemoMode = true;
       state.onboarded = true;
+      // Demo sample figures are HKD-sized numbers; retag home accounts/txs into the chosen base.
+      // Keep foreign trip sample rows (e.g. Tokyo JPY) intact with their locked FX.
+      state.baseCurrency = base;
+      (state.accounts || []).forEach(a => { if (a) a.currency = base; });
+      (state.fixedDeposits || []).forEach(fd => { if (fd) fd.currency = base; });
+      (state.transactions || []).forEach(tx => {
+        if (!tx) return;
+        if (tx.tripId && tx.currency && String(tx.currency).toUpperCase() !== 'HKD') return;
+        tx.currency = base;
+      });
+      (state.recurringRules || []).forEach(r => { if (r) r.currency = base; });
       state.ui.filterMonth = curYM;
       state.ui.filterYear = String(y);
       state.ui.dashMember = 'ALL';
@@ -16091,8 +16114,16 @@ function ensureSystemBackupRule() {
           if (onboardChoice === 'demo') {
             const hasRealData = !state.isDemoMode && (state.accounts.length > 0 || state.transactions.length > 0);
             const launchDemo = () => {
-              try { applyOnboardCurrencyChoice(); } catch (e) { console.warn(e); }
-              try { seedDemoData(state.lang); } catch (e) { console.error('seedDemoData', e); }
+              let chosen = 'HKD';
+              try { chosen = applyOnboardCurrencyChoice() || state.baseCurrency || 'HKD'; } catch (e) { console.warn(e); }
+              try { seedDemoData(state.lang, chosen); } catch (e) { console.error('seedDemoData', e); }
+              // Re-assert after seed (guards against any residual stale baseCurrency)
+              try {
+                state.baseCurrency = String(chosen || 'HKD').toUpperCase();
+                if (!state.fxRates) state.fxRates = { HKD: 1, USD: 7.82, CNY: 1.08, JPY: 0.052, EUR: 8.45, AUD: 5.10 };
+                state.fxRates.HKD = 1;
+                saveState();
+              } catch (e) { console.warn(e); }
               try { populateFilters(); } catch (e) { console.warn(e); }
               // Force-close wizard layers (hideModal is animated; ensure stack clears immediately)
               try {
@@ -19274,16 +19305,17 @@ function ensureSystemBackupRule() {
     }
     function applyOnboardCurrencyChoice() {
       const hid = document.getElementById('onboard-currency');
-      const code = (hid && hid.value) || state.baseCurrency || 'HKD';
+      const defaults = { HKD: 1, USD: 7.82, CNY: 1.08, JPY: 0.052, EUR: 8.45, AUD: 5.10 };
+      const allowed = PREDEFINED_CURRENCIES || Object.keys(defaults);
+      let code = String((hid && hid.value) || state.baseCurrency || 'HKD').toUpperCase();
+      if (!allowed.includes(code)) code = 'HKD';
+      if (hid) hid.value = code;
       state.baseCurrency = code;
-      if (!state.fxRates) state.fxRates = { HKD: 1, USD: 7.82, CNY: 1.08, JPY: 0.052, EUR: 8.45, AUD: 5.10 };
+      if (!state.fxRates || typeof state.fxRates !== 'object') state.fxRates = { ...defaults };
       state.fxRates.HKD = 1;
       // Ensure every predefined code has a positive pivot rate (still HKD-based internally)
-      (PREDEFINED_CURRENCIES || []).forEach(cc => {
-        if (!(Number(state.fxRates[cc]) > 0)) {
-          const defaults = { HKD: 1, USD: 7.82, CNY: 1.08, JPY: 0.052, EUR: 8.45, AUD: 5.10 };
-          state.fxRates[cc] = defaults[cc] || 1;
-        }
+      allowed.forEach(cc => {
+        if (!(Number(state.fxRates[cc]) > 0)) state.fxRates[cc] = defaults[cc] || 1;
       });
       try { saveState(); } catch (_) {}
       return code;
