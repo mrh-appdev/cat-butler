@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.6.0">
+  <meta name="cb-build" content="7.6.1">
   <!-- Material Symbols (Outlined) for M3 iconography — falls back gracefully offline -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"></noscript>
@@ -5540,7 +5540,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.6.0'
+    const APP_VERSION = 'CatButler-7.6.1'
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -6985,6 +6985,23 @@
     function t(key) {
       const lang = state.lang === 'zh' ? 'zh' : 'en';
       return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+    }
+
+    // Set a form label's text without destroying nested controls (checkboxes, icons, spans).
+    // Fixes missing helper that broke openMember() and parts of applyUILanguage().
+    function setLabelText(el, text) {
+      if (!el) return;
+      const textNodes = [...el.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
+      if (textNodes.length) {
+        textNodes[0].textContent = text;
+        textNodes.slice(1).forEach(n => { n.textContent = ''; });
+        return;
+      }
+      if (!el.children.length) { el.textContent = text; return; }
+      const plainSpans = [...el.children].filter(c =>
+        c.tagName === 'SPAN' && !c.id && c.getAttribute('aria-hidden') !== 'true' && !c.children.length);
+      if (plainSpans.length) { plainSpans[plainSpans.length - 1].textContent = text; return; }
+      el.appendChild(document.createTextNode(text));
     }
 
 
