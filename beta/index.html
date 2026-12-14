@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.5.27">
+  <meta name="cb-build" content="7.6.0">
   <!-- Material Symbols (Outlined) for M3 iconography — falls back gracefully offline -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"></noscript>
@@ -82,7 +82,7 @@
     }
     #cb-boot-splash .cb-boot-mark span { font-size: 1.75rem; }
     #cb-boot-splash .cb-boot-title { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; }
-    #cb-boot-splash .cb-boot-sub { margin-top: 0.35rem; font-size: 0.75rem; color: #7A7082; font-weight: 600; }
+    #cb-boot-splash .cb-boot-sub { margin-top: 0.35rem; font-size: 0.75rem; color: #5F5768; font-weight: 600; }
     #cb-boot-splash .cb-boot-bar {
       margin-top: 1.25rem; width: 120px; height: 3px; border-radius: 999px;
       background: #E8E1D5; overflow: hidden;
@@ -116,8 +116,8 @@
               card: '#FFFCFA',
               border: '#E8E1D5',
               text: '#2E2240',
-              muted: '#7A7082',
-              subtle: '#A89EB0',
+              muted: '#5F5768',
+              subtle: '#756C7E',
               success: '#5A8A62',
               successSoft: '#E8F0EA',
               danger: '#D95368',
@@ -135,7 +135,7 @@
               sage: '#5A8A62', sageHover: '#4A7352',
               honey: '#F5B718', sakura: '#D95368',
               text: '#2E2240',
-              muted: '#7A7082', subtle: '#A89EB0',
+              muted: '#5F5768', subtle: '#756C7E',
               lavender: '#E5D9F2',
               mist: '#F0EAE4',
               birch: '#E2CCB2',
@@ -264,7 +264,7 @@
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     #dash-member-chips .dash-mem-chip .name {
-      font-size: 0.65rem; font-weight: 700; color: #7A7082; max-width: 5.5rem;
+      font-size: 0.65rem; font-weight: 700; color: #5F5768; max-width: 5.5rem;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     @media (min-width: 640px) {
@@ -459,12 +459,12 @@
     }
     .dash-trip-card .body { padding: 0.4rem 0.45rem 0.5rem; }
     .dash-trip-card .title { font-size: 0.68rem; font-weight: 800; color: #2E2240; }
-    .dash-trip-card .sub { font-size: 0.55rem; color: #7A7082; margin-top: 0.05rem; }
+    .dash-trip-card .sub { font-size: 0.55rem; color: #5F5768; margin-top: 0.05rem; }
     .dash-trip-card .bar-track { height: 0.28rem; background: #F0EAE4; border-radius: 9999px; overflow: hidden; margin-top: 0.3rem; }
     .dash-trip-card .bar-fill { height: 100%; border-radius: 9999px; }
     .dash-trip-card .fx-row {
       display: flex; align-items: center; justify-content: space-between;
-      margin-top: 0.3rem; font-size: 0.52rem; font-weight: 600; color: #7A7082;
+      margin-top: 0.3rem; font-size: 0.52rem; font-weight: 600; color: #5F5768;
     }
     .dash-trip-card .cover-badge { font-size: 0.5rem; padding: 0.12rem 0.35rem; top: 0.35rem; left: 0.35rem; max-width: 78%; }
     .dash-trip-card .cover-pct { font-size: 0.5rem; padding: 0.12rem 0.35rem; left: 0.35rem; bottom: 0.35rem; }
@@ -603,7 +603,7 @@
       padding: 2rem 1rem;
     }
     .cb-empty-icon { font-size: 1.75rem; margin-bottom: 0.35rem; }
-    .cb-empty-text { font-size: 0.75rem; color: #7A7082; }
+    .cb-empty-text { font-size: 0.75rem; color: #5F5768; }
 
 /* ========== Trip Detail: magazine full-bleed hero + overlapping content card ========== */
     .trip-hero-cover {
@@ -868,7 +868,7 @@
       text-align: center;
       font-size: 10px;
       font-weight: 700;
-      color: #A89EB0;
+      color: #756C7E;
       text-transform: uppercase;
     }
     .cb-cal-days {
@@ -924,7 +924,7 @@
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
-      color: #7A7082;
+      color: #5F5768;
       background: transparent;
     }
     .cb-cal-clear:hover { color: #2E2240; background: #F0EAE4; }
@@ -969,7 +969,7 @@
       flex-shrink: 0;
     }
     .dash-cal-trigger-chev {
-      color: #A89EB0;
+      color: #756C7E;
       font-size: 10px;
       font-weight: 800;
       margin-left: 0.15rem;
@@ -1092,7 +1092,7 @@
       gap: 0.3rem;
       border: none;
       background: transparent;
-      color: #7A7082;
+      color: #5F5768;
       transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
     }
     .dash-chip-btn:active { transform: scale(0.96); }
@@ -1184,7 +1184,7 @@
     }
     .cb-btn-secondary, .btn-secondary, .btn-modal-secondary {
       background: transparent !important;
-      color: #7A7082 !important;
+      color: #5F5768 !important;
       border: 1px solid #E8E1D5 !important;
       border-radius: 0.75rem !important;
       font-weight: 600 !important;
@@ -1329,7 +1329,7 @@
       border-radius: 9999px !important;
       border: 1px solid #E8E1D5 !important;
       background: #FFFCFA !important;
-      color: #7A7082 !important;
+      color: #5F5768 !important;
       font-size: 0.75rem !important;
       font-weight: 600 !important;
       box-shadow: none !important;
@@ -1364,7 +1364,7 @@
     [id^="modal-"] .sheet-modal-footer button.btn-modal-secondary,
     [id^="modal-"] button.btn-modal-secondary {
       background: #FFFCFA !important;
-      color: #7A7082 !important;
+      color: #5F5768 !important;
       border: 1px solid #E8E1D5 !important;
       border-radius: 9999px !important;
       font-weight: 600 !important;
@@ -1388,7 +1388,7 @@
     [id^="modal-"] .sheet-modal-footer button.btn-text-close,
     [id^="modal-"] .sheet-modal-footer button[data-close]:not([class*="w-8"]):not([class*="w-9"]) {
       background: #FFFCFA !important;
-      color: #7A7082 !important;
+      color: #5F5768 !important;
       border: 1px solid #E8E1D5 !important;
       border-radius: 9999px !important;
       font-weight: 600 !important;
@@ -1454,7 +1454,7 @@
       border-radius: 0.75rem !important;
       background: transparent !important;
       border: none !important;
-      color: #7A7082 !important;
+      color: #5F5768 !important;
       font-size: 0.75rem !important;
       font-weight: 600 !important;
       line-height: 1.25 !important;
@@ -1475,7 +1475,7 @@
       font-size: 0.75rem;
       font-weight: 600;
       border-radius: 0.5rem;
-      color: #7A7082;
+      color: #5F5768;
       border: none;
       background: transparent;
     }
@@ -1519,7 +1519,7 @@
     #chart-expense::-webkit-scrollbar { display: none; height: 0; width: 0; }
 
     /* iOS-style glass nav links */
-    .nav-link { color: #7A7082; transition: all 0.2s ease; }
+    .nav-link { color: #5F5768; transition: all 0.2s ease; }
     .nav-link.active { background: rgba(109,58,155,0.16) !important; color: #6D3A9B !important; box-shadow: none; font-weight: 700; }
     .nav-link:not(.active):hover { background: rgba(229,217,242,0.6) !important; color: #6D3A9B !important; }
 
@@ -1631,7 +1631,7 @@
     }
     .btn-secondary {
       background: transparent !important;
-      color: #7A7082 !important;
+      color: #5F5768 !important;
       border-radius: 0.75rem;
       font-weight: 600;
       font-size: 0.75rem;
@@ -1746,7 +1746,7 @@
       color: #FFFFFF !important;
     }
     .text-jp-text { color: #2E2240 !important; }
-    .text-jp-muted { color: #7A7082 !important; }
+    .text-jp-muted { color: #5F5768 !important; }
     .text-jp-subtle { color: #B0A59C !important; }
     .text-jp-terracotta { color: #6D3A9B !important; }
     .border-jp-border { border-color: #E8E1D5 !important; }
@@ -1785,7 +1785,7 @@
       box-shadow: 0 20px 50px rgba(0,0,0,0.35);
     }
     #lock-overlay h2 { color: #2E2240 !important; }
-    #lock-overlay p { color: #7A7082 !important; }
+    #lock-overlay p { color: #5F5768 !important; }
     #lock-pin-input {
       background-color: #FAF7F2 !important;
       color: #2E2240 !important;
@@ -2243,7 +2243,7 @@
     .project-save-cal .cal-dow {
       font-size: 0.65rem;
       font-weight: 700;
-      color: #7A7082;
+      color: #5F5768;
       padding: 0.15rem 0;
     }
     .project-save-cal .cal-day {
@@ -2482,7 +2482,7 @@
 
     /* Dashboard Plans segmented control — icon + text tabs */
     .dash-plans-tab {
-      color: #7A7082;
+      color: #5F5768;
       background: transparent;
       border: none;
       cursor: pointer;
@@ -2691,7 +2691,7 @@
     #dash-member-chips .dash-mem-chip .name {
       font-size: 0.65rem !important;
       font-weight: 700 !important;
-      color: #7A7082 !important;
+      color: #5F5768 !important;
       max-width: 5.5rem !important;
       overflow: hidden !important;
       text-overflow: ellipsis !important;
@@ -2979,6 +2979,172 @@
       background: color-mix(in srgb, var(--md-sys-color-primary) 88%, #000) !important;
     }
   </style>
+  <style id="cb-ux-refresh">
+    /* ============================================================
+       UX REFRESH (v7.6) — readability floor, contrast, touch targets,
+       rail affordances, sticky date heads, emoji tiles, chip pickers
+       ============================================================ */
+    /* 1) Readability floor: no text below 11px; secondary text >= 12px */
+    .text-\[8px\], .text-\[9px\] { font-size: 11px !important; }
+    .text-\[10px\] { font-size: 12px !important; }
+    .text-\[11px\] { font-size: 12px !important; }
+    .sm\:text-\[11px\] { font-size: 12px !important; }
+    @media (min-width: 640px) { .sm\:text-\[11px\] { font-size: 12px !important; } }
+    /* Custom components that used sub-11px rem sizes */
+    #dash-member-chips .dash-mem-chip .name { font-size: 0.72rem !important; }
+    .dash-trip-card .title { font-size: 0.78rem !important; }
+    .dash-trip-card .sub { font-size: 0.68rem !important; }
+    .dash-trip-card .fx-row { font-size: 0.66rem !important; }
+    .dash-trip-card .cover-badge, .dash-trip-card .cover-pct { font-size: 0.64rem !important; }
+    @media (min-width: 640px) {
+      .dash-trip-card .title { font-size: 0.82rem !important; }
+      .dash-trip-card .sub { font-size: 0.7rem !important; }
+      .dash-trip-card .fx-row { font-size: 0.68rem !important; }
+    }
+    .tx-attach-add { font-size: 0.7rem !important; }
+    .tx-attach-badge { font-size: 0.7rem !important; }
+    #desktop-floating-nav .dock-label, #desktop-floating-nav .nav-label { font-size: 0.62rem !important; }
+    #mobile-floating-nav .nav-label { font-size: 11px !important; }
+
+    /* 2) Touch targets: expand hit areas of small icon controls to >= 44px */
+    .dash-privacy-btn, #btn-assets-privacy { width: 2.75rem !important; height: 2.75rem !important; }
+    #btn-day-prev, #btn-day-next, #btn-month-prev, #btn-month-next,
+    #btn-year-prev, #btn-year-next { width: 2.5rem !important; height: 2.5rem !important; }
+    #btn-day-today, #btn-day-calendar, #btn-month-picker { height: 2.5rem !important; }
+    .cb-cal-nav { min-width: 2.5rem !important; min-height: 2.5rem !important; }
+    /* invisible hit-area expansion for compact circular close buttons */
+    [id^="modal-"] .sheet-modal-header button[data-close] { position: relative; }
+    [id^="modal-"] .sheet-modal-header button[data-close]::after {
+      content: ''; position: absolute; inset: -8px;
+    }
+    .dash-rail-arrow { width: 2.5rem !important; height: 2.5rem !important; }
+    @media (max-width: 639px) { .dash-rail-arrow { width: 2.25rem !important; height: 2.25rem !important; } }
+
+    /* 3) Horizontal rails: edge fade hints that content scrolls */
+    #dash-member-chips, .settings-jump-rail, #assets-jump-bar .assets-jump-scroll {
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+    }
+    #assets-jump-bar .assets-jump-scroll {
+      display: flex; align-items: center; gap: 0.375rem;
+      overflow-x: auto; flex-wrap: nowrap; padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    #assets-jump-bar .assets-jump-scroll::-webkit-scrollbar { display: none; }
+    #assets-jump-bar .assets-jump-btn { flex-shrink: 0; white-space: nowrap; }
+
+    /* 4) Records: sticky date group headers under the fixed app header */
+    .rec-date-head {
+      position: sticky; top: var(--cb-header-h, 64px); z-index: 10;
+      background: rgba(250,247,242,0.94); backdrop-filter: blur(6px);
+      border-radius: 0.5rem; padding: 0.35rem 0.5rem; margin: 0 -0.25rem;
+    }
+    /* Transaction emoji tile — consistent container for user-chosen emoji */
+    .cb-emoji-tile {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 2.1rem; height: 2.1rem; border-radius: 0.7rem;
+      background: #F0EAE4; border: 1px solid #E8E1D5;
+      font-size: 1.05rem; line-height: 1; flex-shrink: 0;
+    }
+    .cb-emoji-tile.sm { width: 1.75rem; height: 1.75rem; border-radius: 0.6rem; font-size: 0.9rem; }
+
+    /* 5) Add Record: category / account chip pickers */
+    .tx-picker-rail { display: flex; gap: 0.4rem; overflow-x: auto; padding: 0.15rem 0.1rem 0.35rem;
+      -webkit-overflow-scrolling: touch; scrollbar-width: thin; scroll-snap-type: x proximity; }
+    .tx-picker-chip {
+      display: flex; flex-direction: column; align-items: center; gap: 0.2rem;
+      min-width: 4.25rem; max-width: 6.5rem; padding: 0.45rem 0.5rem;
+      border-radius: 0.9rem; border: 1.5px solid #E8E1D5; background: #FFFCFA;
+      font-size: 12px; font-weight: 700; color: #2E2240; cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+      flex-shrink: 0; scroll-snap-align: start; min-height: 44px;
+    }
+    .tx-picker-chip:active { transform: scale(0.96); }
+    .tx-picker-chip .ico { font-size: 1.15rem; line-height: 1; }
+    .tx-picker-chip .lbl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tx-picker-chip .sub { font-size: 11px; font-weight: 600; color: #5F5768; max-width: 100%;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tx-picker-chip.is-on { border-color: #6D3A9B; background: rgba(229,217,242,0.45);
+      box-shadow: 0 0 0 3px rgba(109,58,155,0.12); }
+    .tx-picker-chip.is-on .lbl { color: #6D3A9B; }
+    .tx-picker-chip.account { flex-direction: row; align-items: center; max-width: none; gap: 0.45rem; }
+    .tx-picker-chip.account .txt { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+    /* Plan chips: outlined pills — visually distinct from member avatar chips */
+    #tx-trip-chips button { border-radius: 9999px !important; }
+    /* Save & add next */
+    #btn-tx-save-next {
+      padding: 0.65rem 0.9rem; border-radius: 0.9rem; border: 1.5px solid #6D3A9B;
+      color: #6D3A9B; background: #FFFCFA; font-size: 12px; font-weight: 800;
+      min-height: 44px; transition: background 0.15s ease;
+    }
+    #btn-tx-save-next:hover { background: rgba(229,217,242,0.4); }
+    #btn-tx-save-next.hidden { display: none; }
+
+    /* 6) Records summary: one compact strip */
+    #records-summary-bar .rec-sum-cell { padding: 0.5rem 0.6rem; }
+    #records-summary-bar .rec-sum-amt { font-size: 14px !important; }
+
+    /* 7) Dashboard: Recent + Budgets side-by-side on desktop */
+    @media (min-width: 1024px) {
+      .dash-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; align-items: start; }
+      .dash-two-col > .cb-card { margin-top: 0 !important; }
+    }
+
+    /* 8) Settings danger zone */
+    .cb-danger-zone {
+      border: 1px solid #F3C6CF; background: #FDF2F4; border-radius: 0.9rem;
+      padding: 0.75rem; margin-top: 0.75rem;
+    }
+    .cb-danger-zone .dz-title {
+      font-size: 12px; font-weight: 800; color: #B03A50;
+      text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;
+    }
+
+    /* 9) Scope info popover (dashboard living note) */
+    .cb-scope-note { display: inline-flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+    .cb-scope-info-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 1.4rem; height: 1.4rem; border-radius: 9999px;
+      border: 1px solid #E8E1D5; background: #FFFCFA; color: #5F5768;
+      font-size: 11px; font-weight: 800; cursor: pointer; position: relative;
+    }
+    .cb-scope-info-btn::after { content: ''; position: absolute; inset: -10px; }
+    .cb-scope-pop {
+      margin-top: 0.4rem; padding: 0.6rem 0.75rem; border-radius: 0.75rem;
+      background: #FFFCFA; border: 1px solid #E8E1D5; box-shadow: 0 8px 22px rgba(46,34,64,0.10);
+      font-size: 12px; color: #2E2240; line-height: 1.45; max-width: 26rem;
+    }
+    .cb-scope-pop.hidden { display: none; }
+
+    /* 10) Budget rows: remaining amount pill */
+    .cb-budget-left { font-size: 11px; font-weight: 700; white-space: nowrap; }
+
+    /* 11) Chart gridlines */
+    .cb-chart-track { position: relative; }
+    .cb-chart-grid {
+      position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(46,34,64,0.14);
+      pointer-events: none;
+    }
+    .cb-chart-grid > span {
+      position: absolute; left: 2px; top: 1px; font-size: 11px; font-weight: 600;
+      color: #756C7E; background: rgba(240,234,228,0.85); padding: 0 2px; border-radius: 3px;
+    }
+
+    /* 12) Term maturity progress */
+    .fd-progress-track { height: 0.3rem; background: #F0EAE4; border-radius: 9999px; overflow: hidden; }
+    .fd-progress-fill { height: 100%; border-radius: 9999px; background: linear-gradient(90deg,#8b6fb5,#6A4C9C); }
+
+    /* 13) Empty states with action */
+    .cb-empty-cta {
+      display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.6rem;
+      padding: 0.55rem 1rem; border-radius: 0.9rem; background: #6D3A9B; color: #fff;
+      font-size: 12px; font-weight: 800; min-height: 44px; box-shadow: 0 4px 14px rgba(109,58,155,0.25);
+    }
+    .cb-empty-cta:hover { background: #5A2F80; }
+
+    /* 14) Demo pill (slim banner) */
+    #demo-banner.cb-demo-pill { padding: 0.45rem 0.65rem; }
+  </style>
 </head>
 <body class="bg-cb-bg antialiased selection:bg-cb-secondary selection:text-cb-text">
   <div id="cb-boot-splash" aria-live="polite" aria-busy="true"><div class="cb-boot-mark"><span>🐱</span></div><div class="cb-boot-title">貓管家 CatButler</div><div class="cb-boot-sub">Loading…</div><div class="cb-boot-bar"><i></i></div></div>
@@ -3177,15 +3343,15 @@
         </div>
 
         <!-- DEMO MODE BANNER -->
-        <div id="demo-banner" class="hidden bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] border border-[#E5D9F2] rounded-2xl p-3.5 sm:p-4 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-white/90 border border-jp-border flex items-center justify-center text-lg flex-shrink-0 shadow-sm">🎮</div>
+        <div id="demo-banner" class="cb-demo-pill hidden bg-gradient-to-r from-[#E5D9F2] via-[#fbf6e9] to-[#E5D9F2] border border-[#E5D9F2] rounded-full shadow-sm flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-7 h-7 rounded-full bg-white/90 border border-jp-border flex items-center justify-center text-sm flex-shrink-0" aria-hidden="true">🎮</div>
             <div class="min-w-0">
-              <div id="lbl-demo-banner-title" class="text-xs font-extrabold text-jp-terracotta">Demo Mode · Sample Data</div>
-              <div id="lbl-demo-banner-desc" class="text-[11px] text-jp-muted leading-snug">You are exploring sample data. Clear it anytime to start your real ledger.</div>
+              <span id="lbl-demo-banner-title" class="text-xs font-extrabold text-jp-terracotta">Demo Mode · Sample Data</span>
+              <span id="lbl-demo-banner-desc" class="hidden lg:inline text-[11px] text-jp-muted leading-snug ml-1.5">You are exploring sample data. Clear it anytime to start your real ledger.</span>
             </div>
           </div>
-          <button type="button" id="btn-demo-start-wizard" class="px-3.5 py-2 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-bold rounded-xl shadow flex-shrink-0 self-end sm:self-auto transition-all">✨ Clear & Run Setup Wizard</button>
+          <button type="button" id="btn-demo-start-wizard" class="px-3 py-1.5 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-xs font-bold rounded-full shadow flex-shrink-0 transition-all min-h-[36px]">Clear &amp; set up</button>
         </div>
 
         <!-- DASHBOARD -->
@@ -3286,7 +3452,7 @@
               <button type="button" class="settings-jump-chip" data-dash-jump="dash-overview-section" id="dj-overview">Overview</button>
             </div>
           </div>
-          <p id="dash-living-note" class="text-[11px] text-jp-muted px-1 -mt-2 leading-snug"></p>
+          <div id="dash-living-note" class="text-[11px] text-jp-muted px-1 -mt-2 leading-snug"></div>
 
           <!-- 3. Attention chips (over-budget, active plans, etc.) -->
           <div id="dash-attention" class="hidden flex flex-wrap gap-2 px-0.5"></div>
@@ -3363,21 +3529,24 @@
           </div>
 
           <!-- 5. Recent -->
-          <div class="cb-card p-5 rounded-2xl scroll-mt-20" id="dash-recent-section">
-            <div class="flex items-center justify-between mb-4">
-              <h3 id="lbl-recent" class="text-base font-bold text-jp-text">🕒 Recent (max 5)</h3>
-              <button id="btn-view-all-tx" class="text-xs font-semibold text-jp-terracotta hover:underline">View All</button>
+          <!-- Recent + Budgets: side-by-side on wide desktop -->
+          <div class="dash-two-col space-y-5 lg:space-y-0">
+            <div class="cb-card p-5 rounded-2xl scroll-mt-20" id="dash-recent-section">
+              <div class="flex items-center justify-between mb-4">
+                <h3 id="lbl-recent" class="text-base font-bold text-jp-text">🕒 Recent (max 5)</h3>
+                <button id="btn-view-all-tx" class="text-xs font-semibold text-jp-terracotta hover:underline">View All</button>
+              </div>
+              <div id="dash-recent" class="space-y-2"></div>
             </div>
-            <div id="dash-recent" class="space-y-2"></div>
-          </div>
 
-          <!-- 6. Category Budgets (top few) -->
-          <div class="cb-card p-5 rounded-2xl scroll-mt-20" id="dash-budgets-section">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <h3 id="lbl-category-budgets" class="text-base font-bold text-jp-text">🎯 Category Budgets</h3>
-              <button type="button" id="btn-dash-manage-budgets" class="text-xs font-bold text-jp-terracotta hover:underline flex-shrink-0">Manage →</button>
+            <!-- 6. Category Budgets (top few) -->
+            <div class="cb-card p-5 rounded-2xl scroll-mt-20" id="dash-budgets-section">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h3 id="lbl-category-budgets" class="text-base font-bold text-jp-text">🎯 Category Budgets</h3>
+                <button type="button" id="btn-dash-manage-budgets" class="text-xs font-bold text-jp-terracotta hover:underline flex-shrink-0">Manage →</button>
+              </div>
+              <div id="dash-budgets" class="space-y-2"></div>
             </div>
-            <div id="dash-budgets" class="space-y-2"></div>
           </div>
 
           <!-- 7. Monthly overview (collapsible on mobile) -->
@@ -3426,7 +3595,7 @@
                 <div class="inline-flex items-center bg-[#FAF7F2] border border-jp-border rounded-xl p-0.5 shadow-sm">
                   <button type="button" id="btn-month-prev" class="w-8 h-8 rounded-lg text-jp-muted hover:bg-[#F0EAE4] hover:text-jp-terracotta flex items-center justify-center text-sm font-bold transition" aria-label="Previous month">‹</button>
                   <button type="button" id="btn-month-picker" class="px-3 h-8 rounded-lg hover:bg-[#F0EAE4] text-xs font-bold text-jp-text flex items-center gap-1.5 transition">
-                    <span>📅</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
                     <span id="month-picker-label">Nov 2026</span>
                     <span class="text-[10px] text-jp-muted">▾</span>
                   </button>
@@ -3477,13 +3646,20 @@
             <div class="bg-[#FAF7F2] rounded-2xl border border-jp-border overflow-hidden">
               <button type="button" id="btn-toggle-filters" class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left hover:bg-[#F0EAE4]/60 transition" aria-expanded="false">
                 <div class="flex items-center gap-2 min-w-0">
-                  <span class="text-sm">🔍</span>
+                  <svg class="w-4 h-4 text-jp-terracotta flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
                   <span id="lbl-filters-toggle" class="text-xs font-bold text-jp-text">Filters</span>
                   <span id="filters-active-badge" class="hidden px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#E5D9F2] text-jp-terracotta">Active</span>
                 </div>
                 <span id="filters-chevron" class="text-jp-muted text-xs transition-transform duration-200">▾</span>
               </button>
               <div id="records-filter-deck" class="hidden border-t border-jp-border p-3 sm:p-3.5 space-y-2.5">
+                <!-- Search -->
+                <div class="relative">
+                  <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-jp-muted pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                  <input type="search" id="records-search" autocomplete="off"
+                    class="w-full pl-9 pr-3 py-2.5 bg-white border border-jp-border rounded-xl text-sm text-jp-text placeholder:text-jp-subtle focus:border-jp-terracotta focus:outline-none"
+                    placeholder="Search note, category, account…" aria-label="Search records" />
+                </div>
                 <!-- Type Tags -->
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span id="lbl-rec-type" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted w-14 flex-shrink-0">Type</span>
@@ -3530,21 +3706,27 @@
             <!-- Live Filtered Summary Strip -->
             <div id="records-summary-bar" class="space-y-1.5">
               <div class="text-[10px] font-bold text-jp-muted" id="records-summary-count"></div>
-              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                <div class="cb-card p-2.5 sm:p-3 rounded-xl min-w-0">
-                  <div class="text-[9px] font-bold uppercase tracking-wide text-jp-sage mb-0.5 truncate" id="lbl-rec-sum-income">Total Income</div>
-                  <div id="rec-sum-income-cur" class="text-[9px] font-bold text-jp-muted leading-none">HKD</div>
-                  <div id="rec-sum-income" class="text-[13px] sm:text-sm font-extrabold text-jp-sage tracking-tight leading-tight break-all mt-0.5">0.00</div>
+              <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+                <div class="cb-card rec-sum-cell p-2.5 sm:p-3 rounded-xl min-w-0">
+                  <div class="text-[10px] font-bold uppercase tracking-wide text-jp-sage mb-0.5 truncate" id="lbl-rec-sum-income">Income</div>
+                  <div class="flex items-baseline gap-1 flex-wrap">
+                    <span id="rec-sum-income-cur" class="text-[10px] font-bold text-jp-muted leading-none">HKD</span>
+                    <span id="rec-sum-income" class="rec-sum-amt text-sm font-extrabold text-jp-sage tracking-tight leading-tight break-all">0.00</span>
+                  </div>
                 </div>
-                <div class="cb-card p-2.5 sm:p-3 rounded-xl min-w-0">
-                  <div class="text-[9px] font-bold uppercase tracking-wide text-rose-600 mb-0.5 truncate" id="lbl-rec-sum-expense">Total Expenses</div>
-                  <div id="rec-sum-expense-cur" class="text-[9px] font-bold text-jp-muted leading-none">HKD</div>
-                  <div id="rec-sum-expense" class="text-[13px] sm:text-sm font-extrabold text-rose-600 tracking-tight leading-tight break-all mt-0.5">0.00</div>
+                <div class="cb-card rec-sum-cell p-2.5 sm:p-3 rounded-xl min-w-0">
+                  <div class="text-[10px] font-bold uppercase tracking-wide text-rose-600 mb-0.5 truncate" id="lbl-rec-sum-expense">Expenses</div>
+                  <div class="flex items-baseline gap-1 flex-wrap">
+                    <span id="rec-sum-expense-cur" class="text-[10px] font-bold text-jp-muted leading-none">HKD</span>
+                    <span id="rec-sum-expense" class="rec-sum-amt text-sm font-extrabold text-rose-600 tracking-tight leading-tight break-all">0.00</span>
+                  </div>
                 </div>
-                <div class="cb-card p-2.5 sm:p-3 rounded-xl border border-[#F5B718]/30 min-w-0 col-span-2 sm:col-span-1">
-                  <div class="text-[9px] font-bold uppercase tracking-wide text-[#9A7817] mb-0.5 truncate" id="lbl-rec-sum-net">Net Surplus</div>
-                  <div id="rec-sum-net-cur" class="text-[9px] font-bold text-jp-muted leading-none">HKD</div>
-                  <div id="rec-sum-net" class="text-[13px] sm:text-sm font-extrabold text-jp-sage tracking-tight leading-tight break-all mt-0.5">0.00</div>
+                <div class="cb-card rec-sum-cell p-2.5 sm:p-3 rounded-xl border border-[#F5B718]/30 min-w-0">
+                  <div class="text-[10px] font-bold uppercase tracking-wide text-[#9A7817] mb-0.5 truncate" id="lbl-rec-sum-net">Net</div>
+                  <div class="flex items-baseline gap-1 flex-wrap">
+                    <span id="rec-sum-net-cur" class="text-[10px] font-bold text-jp-muted leading-none">HKD</span>
+                    <span id="rec-sum-net" class="rec-sum-amt text-sm font-extrabold text-jp-sage tracking-tight leading-tight break-all">0.00</span>
+                  </div>
                 </div>
               </div>
               <p id="records-summary-hint" class="hidden text-[10px] font-semibold text-jp-muted leading-snug"></p>
@@ -3563,11 +3745,13 @@
         <section id="page-assets" class="page-pane hidden space-y-8">
           <!-- Sticky category shortcuts (saves scroll on long asset lists) -->
           <div id="assets-jump-bar" class="sticky top-0 z-20 -mx-1 px-1 py-2 bg-cb-bg/95 backdrop-blur-sm border-b border-jp-border/60">
-            <div class="flex flex-wrap items-center gap-1.5">
+            <div class="flex items-center gap-1.5">
+              <div class="assets-jump-scroll no-scrollbar min-w-0 flex-1">
               <button type="button" data-assets-jump="section-banks" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">🏦 <span data-i18n-jump="banksJump">Banks</span></button>
-              <button type="button" data-assets-jump="section-wallets" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">👛 <span data-i18n-jump="walletsJump">Wallets &amp; Floats</span></button>
+              <button type="button" data-assets-jump="section-wallets" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">👛 <span data-i18n-jump="walletsJump">Wallets</span></button>
               <button type="button" data-assets-jump="section-cards" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">💳 <span data-i18n-jump="cardsJump">Cards</span></button>
-              <button type="button" data-assets-jump="section-terms" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">📅 <span data-i18n-jump="termsJump">Term Investments</span></button>
+              <button type="button" data-assets-jump="section-terms" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">📅 <span data-i18n-jump="termsJump">Terms</span></button>
+              </div>
               <button type="button" id="btn-assets-privacy" class="ml-auto w-9 h-9 rounded-full bg-[#F0EAE4] hover:bg-[#E8E1D5] text-jp-terracotta flex items-center justify-center transition active:scale-95 flex-shrink-0" title="Show/hide amounts" aria-label="Show/hide amounts" data-icon="eye">
                 <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="#6D3A9B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2" fill="#E5D9F2" stroke="#6D3A9B"/></svg>
               </button>
@@ -3781,10 +3965,15 @@
                         <button id="btn-export-json" class="px-3.5 py-2 bg-white border border-jp-border text-jp-text text-xs font-semibold rounded-xl">JSON</button>
                         <button id="btn-backup" class="px-3.5 py-2 bg-white border border-jp-border text-jp-text text-xs font-semibold rounded-xl">Encrypted</button>
                         <button id="btn-restore" class="px-3.5 py-2 bg-white border border-jp-border text-jp-text text-xs font-semibold rounded-xl">Restore</button>
-                        <button id="btn-reset" class="px-3.5 py-2 bg-rose-50 border border-rose-200 text-rose-600 text-xs font-semibold rounded-xl">Reset</button>
-                        <button type="button" id="btn-clear-cache" class="px-3.5 py-2 bg-white border border-jp-border text-jp-text text-xs font-semibold rounded-xl">Clear cache</button>
                         <input type="file" id="file-restore" accept=".json" class="hidden">
-                        <p id="lbl-clear-cache-hint" class="w-full text-[10px] text-jp-muted mt-1 leading-snug">If the app looks stuck on an old version, clear cache then reload.</p>
+                      </div>
+                      <div class="cb-danger-zone">
+                        <p id="lbl-danger-zone" class="dz-title">Danger zone</p>
+                        <div class="flex flex-wrap gap-2">
+                          <button id="btn-reset" class="px-3.5 py-2 bg-white border border-rose-200 text-rose-600 text-xs font-semibold rounded-xl">Reset</button>
+                          <button type="button" id="btn-clear-cache" class="px-3.5 py-2 bg-white border border-rose-200 text-rose-600 text-xs font-semibold rounded-xl">Clear cache</button>
+                        </div>
+                        <p id="lbl-clear-cache-hint" class="w-full text-[10px] text-jp-muted mt-2 leading-snug">If the app looks stuck on an old version, clear cache then reload.</p>
                       </div>
                     </div>
                   </div>
@@ -3937,9 +4126,12 @@
                   <li>Third-party open-source components (e.g. Tailwind CSS) remain under their respective licences</li>
                 </ul>
               </details>
-              <div id="settings-legal" class="rounded-2xl border border-jp-border bg-[#FAF7F2]/80 p-4 space-y-3">
-                <p id="lbl-legal-heading" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted">Legal &amp; Copyright</p>
-                <div class="text-[11px] text-jp-muted space-y-2 leading-relaxed">
+              <details id="settings-legal" class="rounded-2xl border border-jp-border bg-[#FAF7F2]/80 p-4">
+                <summary class="cursor-pointer select-none flex items-center justify-between gap-2 min-h-[44px]">
+                  <span id="lbl-legal-heading" class="text-[10px] font-bold uppercase tracking-wider text-jp-muted">Legal &amp; Copyright</span>
+                  <span class="text-jp-subtle text-sm" aria-hidden="true">▾</span>
+                </summary>
+                <div class="text-[11px] text-jp-muted space-y-2 leading-relaxed mt-3">
                   <p id="legal-line-1"><strong>© 2026 貓管家 CatButler</strong> · Designed and developed by <strong>Mr H</strong>. All rights reserved.</p>
                   <p id="legal-line-2">This software, including its source code, user interface design, documentation, icons (except third-party assets), and related materials, is the exclusive intellectual property of the designer (Mr H). Unauthorised copying, modification, redistribution, reverse engineering, or commercial exploitation is strictly prohibited without prior written permission from the copyright holder.</p>
                   <p id="legal-line-3">CatButler is licensed for <strong>personal, non-commercial, and educational use only</strong>. You may use it for private household bookkeeping. You may not sell, sublicense, host as a paid service, or incorporate it into commercial products.</p>
@@ -3947,7 +4139,7 @@
                   <p id="legal-line-5"><strong>Disclaimer:</strong> This application is provided “as is”, without warranty of any kind, express or implied. The designer accepts no liability for any direct, indirect, incidental, or consequential loss — including data loss, financial loss, or business interruption — arising from use of or inability to use this application. Always maintain independent backups of important financial records. Use at your own risk.</p>
                   <p id="legal-line-6">By using CatButler you acknowledge that you have read and understood these terms. For permissions or notices, contact the designer through the distribution channel where you obtained this build.</p>
                 </div>
-              </div>
+              </details>
             </div>
 
             
@@ -4095,11 +4287,13 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-jp-muted mb-1" id="lbl-tx-category">Category</label>
-            <select id="tx-category" class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm"></select>
+            <div id="tx-category-chips" class="tx-picker-rail" role="listbox" aria-label="Category"></div>
+            <select id="tx-category" class="hidden" aria-hidden="true" tabindex="-1"></select>
           </div>
           <div>
             <label class="block text-xs font-bold text-jp-muted mb-1" id="lbl-tx-account">Account</label>
-            <select id="tx-account" class="w-full px-4 py-2.5 bg-[#FAF7F2] border border-jp-border rounded-xl text-sm"></select>
+            <div id="tx-account-chips" class="tx-picker-rail" role="listbox" aria-label="Account"></div>
+            <select id="tx-account" class="hidden" aria-hidden="true" tabindex="-1"></select>
           </div>
           <div class="bg-[#FAF7F2] p-3 rounded-xl border border-jp-border space-y-2">
             <label class="block text-[11px] font-semibold text-jp-muted" id="lbl-tx-trip">Plan (optional)</label>
@@ -4189,9 +4383,10 @@
         </div>
         <div class="h-1"></div>
       </form>
-      <div class="sheet-modal-footer flex items-center gap-2">
-        <button type="button" id="btn-tx-delete" class="btn-modal-danger hidden">Delete</button>
-        <button type="submit" form="form-tx" class="btn-modal-primary ml-auto">Save</button>
+      <div class="sheet-modal-footer flex items-center gap-2 justify-end">
+        <button type="button" id="btn-tx-delete" class="btn-modal-danger hidden mr-auto">Delete</button>
+        <button type="button" id="btn-tx-save-next" class="hidden">Save &amp; add next</button>
+        <button type="submit" form="form-tx" id="btn-tx-save" class="btn-modal-primary">Save</button>
       </div>
     </div>
   </div>
@@ -5345,7 +5540,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.5.27'
+    const APP_VERSION = 'CatButler-7.6.0'
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -5476,9 +5671,9 @@
         pinActive: 'PIN protection: ACTIVE',
         liquidAssets: 'Liquid Assets & Cards',
         banksJump: 'Banks',
-        walletsJump: 'Wallets & Floats',
+        walletsJump: 'Wallets',
         cardsJump: 'Cards',
-        termsJump: 'Term Investments',
+        termsJump: 'Terms',
         banks: 'Banks',
         wallets: 'Wallets & Floats',
         creditCards: 'Credit Cards',
@@ -5576,6 +5771,15 @@
         termTab: 'Term',
         cancel: 'Cancel',
         save: 'Save',
+        saveNext: 'Save & add next',
+        recSearchPh: 'Search note, category, account…',
+        recSumIncome: 'Income',
+        recSumExpense: 'Expenses',
+        recSumNet: 'Net',
+        recSumNetLoss: 'Net loss',
+        budgetLeft: 'left',
+        budgetOver: 'over by',
+        dangerZone: 'Danger zone',
         delete: 'Delete',
         close: 'Close',
         addAccountTitle: 'Add Account',
@@ -5914,7 +6118,7 @@
         onboardChooseBackup: 'Choose Backup File',
         demoBannerTitle: 'Demo Mode · Sample Data',
         demoBannerDesc: 'You are exploring sample data. Clear it anytime to start your real ledger.',
-        demoBannerBtn: '✨ Clear & Run Setup Wizard',
+        demoBannerBtn: 'Clear & set up',
         demoLoadedToast: 'Sample data loaded — feel free to explore!',
         demoExportBlocked: 'Demo Mode: clear sample data and add real records before creating backups.',
         updateRefreshBtn: '🔄 Refresh Now',
@@ -6185,9 +6389,9 @@
         projCalLegMid: '中等',
         projCalLegHigh: '較多',
         banksJump: '銀行',
-        walletsJump: '錢包／零用金',
+        walletsJump: '錢包',
         cardsJump: '信用卡',
-        termsJump: '定期投資',
+        termsJump: '定期',
         banks: '銀行戶口',
         wallets: '錢包／零用金',
         creditCards: '信用卡',
@@ -6285,6 +6489,15 @@
         termTab: '定期',
         cancel: '取消',
         save: '儲存',
+        saveNext: '儲存並繼續新增',
+        recSearchPh: '搜尋備註、類別、戶口…',
+        recSumIncome: '收入',
+        recSumExpense: '支出',
+        recSumNet: '淨額',
+        recSumNetLoss: '淨虧損',
+        budgetLeft: '剩餘',
+        budgetOver: '超支',
+        dangerZone: '危險操作',
         delete: '刪除',
         close: '關閉',
         addAccountTitle: '新增戶口',
@@ -6623,7 +6836,7 @@
         onboardChooseBackup: '選擇備份檔案',
         demoBannerTitle: '範例試用模式',
         demoBannerDesc: '您正在瀏覽互動範例資料，可隨時清除並設定真實帳簿。',
-        demoBannerBtn: '✨ 清除範例並開始設定',
+        demoBannerBtn: '清除並設定',
         demoLoadedToast: '已載入範例資料，歡迎試用！',
         demoExportBlocked: '範例試用模式：請先清除範例資料並建立真實紀錄後再匯出備份。',
         updateRefreshBtn: '🔄 立即更新',
@@ -9849,7 +10062,7 @@ function ensureSystemBackupRule() {
 
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      const open = [...document.querySelectorAll('[id^="modal-"]')].filter(el =>
+      const open = [...document.querySelectorAll('[data-cb-modal="1"]')].filter(el =>
         el.id !== 'lock-overlay' && !el.classList.contains('hidden') && !el.classList.contains('pointer-events-none')
       );
       if (!open.length) {
@@ -9887,6 +10100,26 @@ function ensureSystemBackupRule() {
         if (typeof form.requestSubmit === 'function') form.requestSubmit();
         else if (form.onsubmit) form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
       } catch (_) {}
+    });
+
+    // UX refresh: desktop keyboard shortcuts — N = new record, / = search records
+    document.addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+      const k = e.key;
+      if (k !== 'n' && k !== 'N' && k !== '/') return;
+      const t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      const anyOpen = [...document.querySelectorAll('[data-cb-modal="1"], #lock-overlay')].some(el =>
+        !el.classList.contains('hidden') && !el.classList.contains('pointer-events-none'));
+      if (anyOpen) return;
+      if (!state.onboarded) return;
+      e.preventDefault();
+      if (k === '/') {
+        switchPage('records');
+        setTimeout(() => { try { window.__focusRecordsSearch && window.__focusRecordsSearch(); } catch (_) {} }, 60);
+      } else {
+        try { safeOpenTx(null); } catch (_) { try { openTx(null); } catch (__) {} }
+      }
     });
 
     function confirmDialog({ title, message, okText, onOk }) {
@@ -11271,13 +11504,19 @@ function ensureSystemBackupRule() {
       const maxCur = Math.max(income, expense, 1);
       const bi = momBadge(income, prevIncome, false);
       const be = momBadge(expense, prevExpense, true);
+      // UX refresh: compact scale labels + gridlines so bar heights are readable
+      const gridLabel = (v) => v >= 1000000 ? (v / 1000000).toFixed(1).replace(/\.0$/, '') + 'M'
+        : v >= 1000 ? (v / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(Math.round(v));
+      const gridHtml = `<div class="cb-chart-grid" style="top:0"><span>${escHtml(gridLabel(maxCur))}</span></div>
+        <div class="cb-chart-grid" style="top:50%"><span>${escHtml(gridLabel(maxCur / 2))}</span></div>`;
       const bar = (val, barStyle, label, badge) => {
         const h = val > 0 ? Math.max(6, Math.round((val / maxCur) * 100)) : 4;
         return `<div class="flex flex-col items-center gap-1.5 flex-1 min-w-[96px]">
           <div class="text-xs font-extrabold text-jp-text">${escHtml(formatMoney(val).replace('HKD ', ''))}</div>
           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge.pillCls}">${escHtml(badge.short)}</span>
-          <div class="w-full flex items-end justify-center h-28 bg-[#F0EAE4] border border-jp-border/70 rounded-xl overflow-hidden px-3 pt-2">
-            <div class="w-12 rounded-t-lg transition-all shadow-sm" style="height:${h}%;${barStyle}"></div>
+          <div class="cb-chart-track w-full flex items-end justify-center h-28 bg-[#F0EAE4] border border-jp-border/70 rounded-xl overflow-hidden px-3">
+            ${gridHtml}
+            <div class="w-12 rounded-t-lg transition-all shadow-sm relative" style="height:${h}%;${barStyle}"></div>
           </div>
           <div class="text-xs text-jp-muted font-semibold text-center leading-tight">${escHtml(label)}</div>
         </div>`;
@@ -11893,18 +12132,28 @@ function ensureSystemBackupRule() {
         if (note) {
           const zh = state.lang === 'zh';
           note.classList.remove('hidden');
+          let shortLbl, detail = '';
           if (excludePlans) {
             const month = state.ui.filterMonth || localMonthStr();
             const allMonth = filterTransactions({ member, month, trip: 'ALL', type: 'ALL', excludeTripBudget: false });
             const exclN = allMonth.filter(isExcludedFromLivingBudget).length;
-            note.textContent = exclN > 0
-              ? (zh
-                ? `範圍：僅日常生活 · ${exclN} 筆旅程／專案未計入（點右側按鈕切換）`
-                : `Scope: Living only · ${exclN} trip/project txn(s) excluded (toggle on surplus card)`)
-              : (zh ? '範圍：僅日常生活' : 'Scope: Living only');
+            shortLbl = zh ? '範圍：僅日常生活' : 'Scope: Living only';
+            if (exclN > 0) {
+              detail = zh
+                ? `${exclN} 筆旅程／專案交易未計入日常預算。可點淨結餘卡上的按鈕切換包含／排除。`
+                : `${exclN} trip/project transaction(s) are excluded from the living budget. Use the toggle on the Net Surplus card to include them.`;
+            }
           } else {
-            note.textContent = zh ? '範圍：合計已包含旅程與專案' : 'Scope: Totals include trips & projects';
+            shortLbl = zh ? '範圍：包含旅程與專案' : 'Scope: incl. trips & projects';
+            detail = zh ? '合計已包含旅程與專案交易。' : 'Totals include trip and project transactions.';
           }
+          note.innerHTML = `<span class="cb-scope-note"><span>${escHtml(shortLbl)}</span>${detail ? `<button type="button" class="cb-scope-info-btn" aria-label="More info" aria-expanded="false">i</button>` : ''}</span>${detail ? `<div class="cb-scope-pop hidden" role="note">${escHtml(detail)}</div>` : ''}`;
+          const infoBtn = note.querySelector('.cb-scope-info-btn');
+          const pop = note.querySelector('.cb-scope-pop');
+          if (infoBtn && pop) infoBtn.onclick = () => {
+            const open = pop.classList.toggle('hidden');
+            infoBtn.setAttribute('aria-expanded', open ? 'false' : 'true');
+          };
         }
       } catch (_) {}
 
@@ -11953,10 +12202,19 @@ function ensureSystemBackupRule() {
         row.className = 'space-y-1';
         const spentTxt = hideAmt ? maskMoneyDisplay() : formatMoney(spent).replace('HKD ', '');
         const budTxt = hideAmt ? maskMoneyDisplay() : formatMoney(cat.budget).replace('HKD ', '');
-        row.innerHTML = `<div class="flex justify-between items-center text-xs font-semibold gap-2"><span class="truncate">${escHtml(cat.icon)} ${escHtml(cat.name)}</span><span class="flex items-center gap-2 flex-shrink-0"><span class="text-[10px] text-jp-muted font-medium">${escHtml(spentTxt)} / ${escHtml(budTxt)}</span><span class="${tone.textCls} font-bold w-9 text-right">${pct}%</span></span></div><div class="w-full h-2 bg-[#F0EAE4] rounded-full overflow-hidden"><div class="h-full rounded-full transition-all" style="width:${barPct}%;${tone.barStyle}"></div></div>`;
+        const remaining = cat.budget - spent;
+        const leftTxt = hideAmt ? maskMoneyDisplay()
+          : (remaining >= 0
+            ? `${formatMoney(remaining).replace('HKD ', '')} ${t('budgetLeft')}`
+            : `${t('budgetOver')} ${formatMoney(Math.abs(remaining)).replace('HKD ', '')}`);
+        row.innerHTML = `<div class="flex justify-between items-center text-xs font-semibold gap-2"><span class="truncate">${escHtml(cat.icon)} ${escHtml(cat.name)}</span><span class="flex items-center gap-2 flex-shrink-0" title="${escHtml(spentTxt)} / ${escHtml(budTxt)}"><span class="cb-budget-left ${remaining >= 0 ? 'text-jp-muted' : 'text-rose-600'}">${escHtml(leftTxt)}</span><span class="${tone.textCls} font-bold w-9 text-right">${pct}%</span></span></div><div class="w-full h-2 bg-[#F0EAE4] rounded-full overflow-hidden"><div class="h-full rounded-full transition-all" style="width:${barPct}%;${tone.barStyle}"></div></div>`;
         budEl.appendChild(row);
       });
-      if (!budEl.children.length) budEl.innerHTML = '<p class="text-xs text-jp-subtle">' + t('noBudgets') + '</p>';
+      if (!budEl.children.length) {
+        budEl.innerHTML = `<div class="text-center py-3"><div class="text-2xl mb-1" aria-hidden="true">🎯</div><p class="text-xs text-jp-subtle">${escHtml(t('noBudgets'))}</p><button type="button" class="cb-empty-cta" id="dash-empty-budget">${escHtml(state.lang === 'zh' ? '設定第一個預算' : 'Set your first budget')}</button></div>`;
+        const bcta = document.getElementById('dash-empty-budget');
+        if (bcta) bcta.onclick = () => { try { document.getElementById('btn-dash-manage-budgets')?.click(); } catch (_) {} };
+      }
       else if (budgeted.length > 5) {
         const more = document.createElement('button');
         more.type = 'button';
@@ -11978,10 +12236,14 @@ function ensureSystemBackupRule() {
         row.onclick = () => openTx(tx.id);
         const imgN = normalizeTxImages(tx).length;
         const imgBadge = imgN ? `<span class="tx-attach-badge ml-1">📷 ${imgN}</span>` : '';
-        row.innerHTML = `<div class="text-xs font-bold min-w-0 pr-2"><div class="truncate">${escHtml(formatTxDisplayIcon(tx))} ${escHtml(formatTxDisplayTitle(tx))}${imgBadge}</div><div class="text-[10px] text-jp-muted font-medium mt-0.5">${escHtml(formatTxDateTime(tx))}</div></div><div class="text-xs font-bold flex-shrink-0">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</div>`;
+        row.innerHTML = `<div class="flex items-center gap-2.5 min-w-0 pr-2"><span class="cb-emoji-tile sm" aria-hidden="true">${escHtml(formatTxDisplayIcon(tx))}</span><div class="min-w-0 text-[13px] font-bold"><div class="truncate">${escHtml(formatTxDisplayTitle(tx))}${imgBadge}</div><div class="text-[10px] text-jp-muted font-medium mt-0.5">${escHtml(formatTxDateTime(tx))}</div></div></div><div class="text-[13px] font-extrabold flex-shrink-0 tabular-nums">${sign}${escHtml(formatMoney(tx.amount, tx.currency))}</div>`;
         recent.appendChild(row);
       });
-      if (!recent.children.length) recent.innerHTML = '<p class="text-xs text-jp-subtle">' + t('noRecent') + '</p>';
+      if (!recent.children.length) {
+        recent.innerHTML = `<div class="text-center py-4"><div class="text-2xl mb-1" aria-hidden="true">🐱</div><p class="text-xs text-jp-subtle">${escHtml(t('noRecent'))}</p><button type="button" class="cb-empty-cta" id="dash-empty-add">＋ ${escHtml(t('addRecord'))}</button></div>`;
+        const cta = document.getElementById('dash-empty-add');
+        if (cta) cta.onclick = () => { try { safeOpenTx(null); } catch (_) { openTx(null); } };
+      }
 
       // Active trip widgets (magazine cover cards) — panel visibility via segmented tabs
       const tripEl = document.getElementById('dash-trips');
@@ -12640,32 +12902,9 @@ function ensureSystemBackupRule() {
         const active = b.dataset.period === period;
         b.className = 'btn-period px-3.5 py-1.5 rounded-lg text-xs font-semibold ' + (active ? 'bg-white text-jp-text shadow-sm' : 'text-jp-muted');
       });
+      // UX refresh: breadcrumb removed — period tabs + pickers already convey context.
       const crumb = document.getElementById('records-crumb');
-      if (crumb) {
-        if (period === 'day') {
-          crumb.classList.remove('hidden');
-          crumb.innerHTML = `<button type="button" class="text-jp-terracotta font-bold" data-rc="year">${escHtml(String(state.ui.filterDay||'').slice(0,4))}</button>
-            <span class="mx-1">›</span>
-            <button type="button" class="text-jp-terracotta font-bold" data-rc="month">${escHtml(String(state.ui.filterDay||'').slice(0,7))}</button>
-            <span class="mx-1">›</span>
-            <span class="text-jp-text">${escHtml(state.ui.filterDay||'')}</span>`;
-          crumb.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => {
-            if (b.dataset.rc === 'year') recordsNavigateToYear(String(state.ui.filterDay).slice(0,4));
-            else recordsNavigateToMonth(String(state.ui.filterDay).slice(0,7));
-          });
-        } else if (period === 'month') {
-          crumb.classList.remove('hidden');
-          crumb.innerHTML = `<button type="button" class="text-jp-terracotta font-bold" data-rc="year">${escHtml(String(state.ui.filterMonth||'').slice(0,4))}</button>
-            <span class="mx-1">›</span>
-            <span class="text-jp-text">${escHtml(formatMonthLabel(state.ui.filterMonth))}</span>
-            <span class="mx-1 text-jp-subtle">· ${escHtml(t('recTapDay'))}</span>`;
-          const _rc = crumb.querySelector('[data-rc]'); if (_rc) _rc.addEventListener('click', () => recordsNavigateToYear(String(state.ui.filterMonth).slice(0,4)));
-        } else {
-          crumb.classList.remove('hidden');
-          crumb.innerHTML = `<span class="text-jp-text font-bold">${escHtml(state.ui.filterYear||'')}</span>
-            <span class="mx-1 text-jp-subtle">· ${escHtml(t('recTapMonth'))}</span>`;
-        }
-      }
+      if (crumb) { crumb.classList.add('hidden'); crumb.innerHTML = ''; }
 
       let txs = [];
       if (period === 'day') {
@@ -12694,6 +12933,18 @@ function ensureSystemBackupRule() {
         }
       } catch (_) {}
 
+      // UX refresh: free-text search across note / category / account / amount
+      const recQ = String(state.ui.recSearch || '').trim().toLowerCase();
+      if (recQ) {
+        txs = txs.filter(tx => {
+          const cat = getCategory(tx.categoryId) || {};
+          const acc = tx.type === 'TRANSFER'
+            ? ((getAccount(tx.fromAccountId)?.name || '') + ' ' + (getAccount(tx.toAccountId)?.name || ''))
+            : (getAccount(tx.accountId)?.name || '');
+          const hay = [tx.note || '', cat.name || '', acc, String(tx.amount), tx.date, tx.time || ''].join(' ').toLowerCase();
+          return hay.includes(recQ);
+        });
+      }
 
       // Dashboard-style metric cards
       {
@@ -12714,20 +12965,20 @@ function ensureSystemBackupRule() {
           if (curEl) curEl.textContent = parts.currency;
           if (amtEl) {
             amtEl.textContent = (negative ? '-' : '') + parts.amount;
-            amtEl.className = 'text-[13px] sm:text-sm font-extrabold tracking-tight leading-tight break-all mt-0.5 ' + colorCls;
+            amtEl.className = 'rec-sum-amt text-sm font-extrabold tracking-tight leading-tight break-all ' + colorCls;
           }
         };
         setMetric('rec-sum-income', 'rec-sum-income-cur', totals.income, 'text-jp-sage', false);
         setMetric('rec-sum-expense', 'rec-sum-expense-cur', totals.expense, 'text-rose-600', false);
         setMetric('rec-sum-net', 'rec-sum-net-cur', Math.abs(totals.surplus), isLoss ? 'text-rose-600' : 'text-jp-sage', isLoss);
         if (netLbl) {
-          netLbl.textContent = isLoss ? t('netLoss') : t('netSurplus');
-          netLbl.className = 'text-[9px] font-bold uppercase tracking-wide mb-0.5 truncate ' + (isLoss ? 'text-rose-600' : 'text-[#9A7817]');
+          netLbl.textContent = isLoss ? t('recSumNetLoss') : t('recSumNet');
+          netLbl.className = 'text-[10px] font-bold uppercase tracking-wide mb-0.5 truncate ' + (isLoss ? 'text-rose-600' : 'text-[#9A7817]');
         }
         const lblI = document.getElementById('lbl-rec-sum-income');
         const lblE = document.getElementById('lbl-rec-sum-expense');
-        if (lblI) lblI.textContent = t('totalIncome');
-        if (lblE) lblE.textContent = t('totalExpenses');
+        if (lblI) lblI.textContent = t('recSumIncome');
+        if (lblE) lblE.textContent = t('recSumExpense');
         const hint = document.getElementById('records-summary-hint');
         if (hint) {
           const exclN = txs.filter(isExcludedFromLivingBudget).length;
@@ -12741,8 +12992,9 @@ function ensureSystemBackupRule() {
         }
       }
 
-      // Month / Year: insight cards instead of flat tx list
-      if (period === 'month' || period === 'year') {
+      // Month / Year: insight cards instead of flat tx list.
+      // When searching, fall through to a flat grouped list of matches across the period.
+      if ((period === 'month' || period === 'year') && !recQ) {
         const buckets = buildPeriodBuckets(period);
         if (pager) pager.classList.add('hidden');
         if (!buckets.length) {
@@ -12775,7 +13027,8 @@ function ensureSystemBackupRule() {
             <div class="text-right flex-shrink-0">
               <div class="text-xs font-bold ${net>=0?'text-jp-sage':'text-rose-600'}">${net>=0?'+':''}${escHtml(formatMoney(net))}</div>
               <div class="text-[10px] text-jp-muted mt-0.5"><span class="text-jp-sage">+${escHtml(formatMoney(b.income))}</span> · <span class="text-rose-600">-${escHtml(formatMoney(b.expense))}</span></div>
-            </div></div>`;
+            </div>
+            <span class="text-jp-subtle text-lg flex-shrink-0 self-center" aria-hidden="true">›</span></div>`;
           card.onclick = () => {
             if (period === 'year') recordsNavigateToMonth(b.key);
             else recordsNavigateToDay(b.key);
@@ -12809,7 +13062,7 @@ function ensureSystemBackupRule() {
         if (tx.date !== lastDate) {
           lastDate = tx.date;
           const head = document.createElement('div');
-          head.className = 'text-[11px] font-bold text-jp-muted uppercase tracking-wider pt-2 pb-1';
+          head.className = 'rec-date-head text-[11px] font-bold text-jp-muted uppercase tracking-wider pt-2 pb-1';
           head.textContent = tx.date;
           frag.appendChild(head);
         }
@@ -12823,9 +13076,9 @@ function ensureSystemBackupRule() {
         const planBadge = tx.tripId ? ' · ✈️' : (tx.projectId ? ' · 📁' : '');
         const imgN = normalizeTxImages(tx).length;
         const imgBadge = imgN ? ` <span class="tx-attach-badge">📷 ${imgN}</span>` : '';
-        card.innerHTML = `<div class="min-w-0 pr-2"><div class="text-sm font-bold truncate">${escHtml(formatTxDisplayIcon(tx))} ${escHtml(formatTxDisplayTitle(tx) || typeLbl)}${imgBadge}</div>
-          <div class="text-[10px] text-jp-muted mt-0.5">${escHtml(tx.time || '')} · ${escHtml(typeLbl)}${planBadge}</div></div>
-          <div class="text-sm font-extrabold flex-shrink-0 ${amtCls}">${sign}${escHtml(formatMoney(tx.amount, tx.currency || 'HKD'))}</div>`;
+        card.innerHTML = `<div class="flex items-center gap-2.5 min-w-0 pr-2"><span class="cb-emoji-tile" aria-hidden="true">${escHtml(formatTxDisplayIcon(tx))}</span><div class="min-w-0"><div class="text-sm font-bold truncate">${escHtml(formatTxDisplayTitle(tx) || typeLbl)}${imgBadge}</div>
+          <div class="text-[10px] text-jp-muted mt-0.5">${escHtml(tx.time || '')} · ${escHtml(typeLbl)}${planBadge}</div></div></div>
+          <div class="text-[15px] font-extrabold flex-shrink-0 tabular-nums ${amtCls}">${sign}${escHtml(formatMoney(tx.amount, tx.currency || 'HKD'))}</div>`;
         frag.appendChild(card);
       }
       list.appendChild(frag);
@@ -12870,7 +13123,20 @@ function ensureSystemBackupRule() {
           </div>
           <h4 class="text-sm font-bold text-jp-text truncate">${escHtml(acc.name)}</h4>
           <div class="min-w-0">${ownersHtml}</div>
-          ${acc.paymentDueDay ? `<p class="text-[10px] text-rose-600 font-semibold">${escHtml(t('dueDay'))}: ${escHtml(String(acc.paymentDueDay))}</p>` : ''}
+          ${acc.paymentDueDay ? (() => {
+            const dd = Math.min(31, Math.max(1, parseInt(acc.paymentDueDay, 10) || 1));
+            const now = new Date(); now.setHours(0, 0, 0, 0);
+            const dim = (y, m) => new Date(y, m + 1, 0).getDate();
+            let y = now.getFullYear(), m = now.getMonth();
+            let due = new Date(y, m, Math.min(dd, dim(y, m)));
+            if (due < now) { m += 1; if (m > 11) { m = 0; y += 1; } due = new Date(y, m, Math.min(dd, dim(y, m))); }
+            const inDays = Math.round((due - now) / 86400000);
+            const zh = state.lang === 'zh';
+            const dateLbl = zh ? `${due.getMonth() + 1}月${due.getDate()}日` : due.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+            const inLbl = inDays === 0 ? (zh ? '今日' : 'today') : (zh ? `尚餘 ${inDays} 日` : `in ${inDays}d`);
+            const cls = inDays <= 3 ? 'text-rose-600' : inDays <= 7 ? 'text-amber-700' : 'text-jp-muted';
+            return `<p class="text-[10px] ${cls} font-semibold">${escHtml(t('dueDay'))}: ${escHtml(dateLbl)} · ${escHtml(inLbl)}</p>`;
+          })() : ''}
           <div class="text-xl font-extrabold tracking-tight ${acc.kind === 'CREDIT' ? 'text-rose-600' : 'text-jp-text'}">${escHtml(moneyOrMask(bal, acc.currency))}</div>`;
         card.onclick = () => openAssetDetail(acc.id);
         if (acc.kind === 'CREDIT') gCards.appendChild(card);
@@ -12951,6 +13217,12 @@ function ensureSystemBackupRule() {
           <h4 class="text-sm font-bold text-jp-text truncate">${escHtml(fd.bank)}</h4>
           <div class="min-w-0">${ownersHtml}</div>
           <p class="text-[10px] text-jp-muted font-semibold">${escHtml(fd.startDate)} → ${escHtml(fd.dueDate)}</p>
+          ${(!done && fd.startDate) ? (() => {
+            const totalD = Math.max(1, daysBetween(fd.startDate, fd.dueDate));
+            const elapsed = Math.min(totalD, Math.max(0, daysBetween(fd.startDate, todayStr)));
+            const pct = Math.round((elapsed / totalD) * 100);
+            return `<div class="fd-progress-track" title="${pct}%" aria-hidden="true"><div class="fd-progress-fill" style="width:${pct}%"></div></div>`;
+          })() : ''}
           <div class="text-xl font-extrabold tracking-tight text-jp-text">${escHtml(hideAmt ? maskMoneyDisplay() : formatMoney(p, fd.currency))}</div>
           <div class="text-[11px] text-jp-sage font-semibold">${hideAmt ? maskMoneyDisplay() : ('+' + formatMoney(int, fd.currency))} ${state.lang === 'zh' ? '預期回報' : 'est. return'}</div>`;
         card.onclick = () => openFdDetail(fd.id);
@@ -13301,16 +13573,22 @@ function ensureSystemBackupRule() {
       const sortedCats = state.categories
         .filter(c => c.type === (txType === 'INCOME' ? 'INCOME' : 'EXPENSE'))
         .sort((a, b) => compareAlpha(a.name, b.name));
-      fillSelect(document.getElementById('tx-category'), sortedCats, c => c.id, c => `${c.icon} ${c.name}`, tx?.categoryId);
+      // UX refresh: preselect last-used category/account for fast repeat entry
+      const lastDefs = tx ? null : (getLastTxDefaults()[txType] || null);
+      const defCatId = tx?.categoryId
+        || (lastDefs && sortedCats.some(c => c.id === lastDefs.categoryId) ? lastDefs.categoryId : undefined);
+      const defAccId = tx?.accountId
+        || (lastDefs && getAccount(lastDefs.accountId) ? lastDefs.accountId : undefined);
+      fillSelect(document.getElementById('tx-category'), sortedCats, c => c.id, c => `${c.icon} ${c.name}`, defCatId);
       const order = accountOrderForType(txType);
-      fillGroupedAccountsSelect(document.getElementById('tx-account'), tx?.accountId, null, order, txMembers);
+      fillGroupedAccountsSelect(document.getElementById('tx-account'), defAccId, null, order, txMembers);
       fillGroupedAccountsSelect(document.getElementById('tx-from'), tx?.fromAccountId, null, order, txMembers);
       fillGroupedAccountsSelect(document.getElementById('tx-to'), tx?.toAccountId, null, order, txMembers);
       // Currency selects (income/expense amount currency; transfer amount currency)
       const txCurSel = document.getElementById('tx-currency');
       if (txCurSel) {
         delete txCurSel.dataset.userPicked;
-        const defCur = tx?.currency || (getAccount(tx?.accountId)?.currency) || state.baseCurrency || 'HKD';
+        const defCur = tx?.currency || (getAccount(defAccId)?.currency) || state.baseCurrency || 'HKD';
         fillCurrencySelect(txCurSel, defCur);
       }
       const trnCurSel = document.getElementById('tx-trn-currency');
@@ -13488,6 +13766,7 @@ function ensureSystemBackupRule() {
         fillGroupedAccountsSelect(document.getElementById('tx-account'), keepAccount, null, order, txMembers);
         fillGroupedAccountsSelect(document.getElementById('tx-from'), keepFrom, null, order, txMembers);
         fillGroupedAccountsSelect(document.getElementById('tx-to'), keepTo, null, order, txMembers);
+        try { renderTxChipPickers(); } catch (_) {}
       };
       const toggleTxMember = (mid) => {
         if (txMembers.includes(mid)) txMembers = txMembers.filter(x => x !== mid);
@@ -13498,7 +13777,19 @@ function ensureSystemBackupRule() {
       };
       memberChips('tx-members', txMembers, toggleTxMember);
       updateTxFxHint();
+      renderTxChipPickers();
+      const saveNextBtn = document.getElementById('btn-tx-save-next');
+      if (saveNextBtn) saveNextBtn.classList.toggle('hidden', !!tx || txType === 'TRANSFER');
       showModal('modal-tx');
+      // UX refresh: amount-first entry — focus the hero input for new records
+      if (!tx) {
+        setTimeout(() => {
+          const amt = document.getElementById(txType === 'TRANSFER' ? 'tx-trn-amount' : 'tx-amount');
+          if (amt && !document.getElementById('modal-tx').classList.contains('hidden')) {
+            try { amt.focus({ preventScroll: true }); } catch (_) { amt.focus(); }
+          }
+        }, 260);
+      }
     }
 
     function setTxTypeUI(type) {
@@ -13536,6 +13827,70 @@ function ensureSystemBackupRule() {
         const tid = tripSel && tripSel.value;
         splitOpts.classList.toggle('hidden', type === 'TRANSFER' || !tid);
       }
+      try { renderTxChipPickers(); } catch (_) {}
+      const saveNextBtn = document.getElementById('btn-tx-save-next');
+      if (saveNextBtn) {
+        const isNew = !document.getElementById('tx-id').value;
+        saveNextBtn.classList.toggle('hidden', !isNew || type === 'TRANSFER');
+      }
+    }
+
+    // UX refresh: one-tap chip pickers mirrored from the hidden native selects.
+    // The selects remain the source of truth so all existing change handlers keep working.
+    function renderTxChipPickers() {
+      const build = (selId, boxId, isAccount) => {
+        const sel = document.getElementById(selId);
+        const box = document.getElementById(boxId);
+        if (!sel || !box) return;
+        const prevScroll = box.scrollLeft;
+        box.innerHTML = '';
+        [...sel.querySelectorAll('option')].forEach(o => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.setAttribute('role', 'option');
+          b.setAttribute('aria-selected', sel.value === o.value ? 'true' : 'false');
+          b.className = 'tx-picker-chip' + (isAccount ? ' account' : '') + (sel.value === o.value ? ' is-on' : '');
+          if (isAccount) {
+            const m = String(o.textContent).match(/^(.*?)\s*\(([^)]+)\)\s*(?:·\s*(.*))?$/);
+            const name = m ? m[1] : o.textContent;
+            const cur = m ? m[2] : '';
+            const owner = m && m[3] ? m[3] : '';
+            b.innerHTML = `<span class="txt"><span class="lbl">${escHtml(name)}</span><span class="sub">${escHtml(cur)}${owner ? ' · ' + escHtml(owner) : ''}</span></span>`;
+          } else {
+            const m = String(o.textContent).match(/^(\S+)\s+(.*)$/);
+            const ico = m ? m[1] : '📦';
+            const name = m ? m[2] : o.textContent;
+            b.innerHTML = `<span class="ico" aria-hidden="true">${escHtml(ico)}</span><span class="lbl">${escHtml(name)}</span>`;
+          }
+          b.onclick = () => {
+            sel.value = o.value;
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+            renderTxChipPickers();
+          };
+          box.appendChild(b);
+        });
+        box.scrollLeft = prevScroll;
+        const on = box.querySelector('.is-on');
+        if (on && (on.offsetLeft < box.scrollLeft || on.offsetLeft + on.offsetWidth > box.scrollLeft + box.clientWidth)) {
+          box.scrollLeft = Math.max(0, on.offsetLeft - 12);
+        }
+      };
+      build('tx-category', 'tx-category-chips', false);
+      build('tx-account', 'tx-account-chips', true);
+    }
+
+    // UX refresh: remember last-used category/account per record type (quick daily entry)
+    const LAST_TX_KEY = 'catbutler_last_tx_defaults';
+    function getLastTxDefaults() {
+      try { return JSON.parse(localStorage.getItem(LAST_TX_KEY) || '{}') || {}; } catch (_) { return {}; }
+    }
+    function rememberTxDefaults(rec) {
+      if (!rec || rec.type === 'TRANSFER') return;
+      try {
+        const all = getLastTxDefaults();
+        all[rec.type] = { categoryId: rec.categoryId, accountId: rec.accountId };
+        localStorage.setItem(LAST_TX_KEY, JSON.stringify(all));
+      } catch (_) {}
     }
 
     function openAccount(id, opts = {}) {
@@ -14476,9 +14831,9 @@ function ensureSystemBackupRule() {
         pctLbl.textContent = budget > 0 ? (Math.round(pct) + '%') : '—';
         pctLbl.className = 'text-[10px] font-bold';
         if (budget > 0) {
-          pctLbl.style.color = pct > 100 ? '#D95368' : (pct >= 80 ? '#9A7817' : '#7A7082');
+          pctLbl.style.color = pct > 100 ? '#D95368' : (pct >= 80 ? '#9A7817' : '#5F5768');
         } else {
-          pctLbl.style.color = '#7A7082';
+          pctLbl.style.color = '#5F5768';
         }
       }
 
@@ -15867,6 +16222,12 @@ function ensureSystemBackupRule() {
           tip.classList.add('hidden');
           return;
         }
+        // UX: don't compete with demo content or an empty first-run dashboard.
+        // Show only after the user has saved at least one real record.
+        if (state.isDemoMode || !(state.transactions && state.transactions.length > 0)) {
+          tip.classList.add('hidden');
+          return;
+        }
         tip.classList.remove('hidden');
       }
 
@@ -16480,6 +16841,29 @@ function ensureSystemBackupRule() {
         };
       }
 
+      // UX refresh: records free-text search
+      const recSearchInp = document.getElementById('records-search');
+      if (recSearchInp) {
+        recSearchInp.value = state.ui.recSearch || '';
+        recSearchInp.oninput = () => {
+          state.ui.recSearch = recSearchInp.value;
+          state.ui.recordsPage = 1;
+          renderRecords();
+        };
+      }
+      window.__focusRecordsSearch = () => {
+        if (filterDeck && filterDeck.classList.contains('hidden') && btnToggleFilters) btnToggleFilters.click();
+        const inp = document.getElementById('records-search');
+        if (inp) { inp.focus(); inp.select(); }
+      };
+      // Sticky date heads sit just below the fixed header — track its height
+      const cbHeaderEl = document.querySelector('header');
+      const syncCbHeaderVar = () => {
+        if (cbHeaderEl) document.documentElement.style.setProperty('--cb-header-h', cbHeaderEl.offsetHeight + 'px');
+      };
+      syncCbHeaderVar();
+      window.addEventListener('resize', syncCbHeaderVar);
+
       const _el_26 = document.getElementById('btn-records-prev');
       if (_el_26) _el_26.onclick = () => { state.ui.recordsPage = Math.max(1, (state.ui.recordsPage || 1) - 1); renderRecords(); };
       const _el_27 = document.getElementById('btn-records-next');
@@ -16668,8 +17052,36 @@ function ensureSystemBackupRule() {
           }
         }
 
-        saveState(); renderAll(); hideModal('modal-tx'); toast(t('saved'), 'success');
+        const wasNew = !id;
+        rememberTxDefaults(rec);
+        saveState(); renderAll(); toast(t('saved'), 'success');
         try { updateBell(); } catch (_) {}
+        // UX refresh: surface install tip only after the first real record exists
+        try { if (wasNew && window.__showInstallTipIfNeeded) window.__showInstallTipIfNeeded(); } catch (_) {}
+        if (wasNew && _txSaveAndNext && rec.type !== 'TRANSFER') {
+          // Batch entry: keep type / category / account / members / date; clear amount, note, photos, plan
+          document.getElementById('tx-id').value = '';
+          document.getElementById('tx-amount').value = '';
+          document.getElementById('tx-note').value = '';
+          document.getElementById('tx-time').value = localTimeStr();
+          _txAttachDraft = [];
+          try { renderTxAttachGrid(); } catch (_) {}
+          const tripSelEl = document.getElementById('tx-trip');
+          if (tripSelEl && tripSelEl.value) { tripSelEl.value = ''; tripSelEl.dispatchEvent(new Event('change')); }
+          try { updateTxAmountFxHint(); } catch (_) {}
+          const amtEl = document.getElementById('tx-amount');
+          if (amtEl) { try { amtEl.focus({ preventScroll: true }); } catch (_) { amtEl.focus(); } }
+        } else {
+          hideModal('modal-tx');
+        }
+        _txSaveAndNext = false;
+      };
+      let _txSaveAndNext = false;
+      const _btnTxSaveNext = document.getElementById('btn-tx-save-next');
+      if (_btnTxSaveNext) _btnTxSaveNext.onclick = () => {
+        _txSaveAndNext = true;
+        const f = document.getElementById('form-tx');
+        if (f) { if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true })); }
       };
       const _btnTxDel = document.getElementById('btn-tx-delete');
       if (_btnTxDel) _btnTxDel.onclick = () => {
@@ -18430,6 +18842,10 @@ function ensureSystemBackupRule() {
       setTxt('lbl-demo-banner-title', 'demoBannerTitle');
       setTxt('lbl-demo-banner-desc', 'demoBannerDesc');
       setTxt('btn-demo-start-wizard', 'demoBannerBtn');
+      // UX refresh strings
+      setTxt('btn-tx-save-next', 'saveNext');
+      setTxt('lbl-danger-zone', 'dangerZone');
+      { const _rs = document.getElementById('records-search'); if (_rs) { _rs.placeholder = t('recSearchPh'); _rs.setAttribute('aria-label', t('recSearchPh')); } }
       setTxt('onboard-title', 'onboardTitle');
       setTxt('onboard-sub', 'onboardSub');
       setTxt('lbl-onboard-choice-title', 'onboardChoiceTitle');
@@ -18548,9 +18964,9 @@ function ensureSystemBackupRule() {
       }
       setUiTxt('lbl-filters-toggle', 'filtersLbl', 'Filters');
       setUiTxt('filters-active-badge', 'filtersActive', 'Active');
-      setUiTxt('lbl-rec-sum-income', 'totalIncome', 'Total Income');
-      setUiTxt('lbl-rec-sum-expense', 'totalExpenses', 'Total Expenses');
-      setUiTxt('lbl-rec-sum-net', 'netSurplus', 'Net Surplus');
+      setUiTxt('lbl-rec-sum-income', 'recSumIncome', 'Income');
+      setUiTxt('lbl-rec-sum-expense', 'recSumExpense', 'Expenses');
+      setUiTxt('lbl-rec-sum-net', 'recSumNet', 'Net');
       setUiTxt('lbl-dash-income', 'totalIncome', 'Total Income');
       setUiTxt('lbl-dash-expense', 'totalExpenses', 'Total Expenses');
       setUiTxt('lbl-dash-surplus', 'netSurplus', 'Net Surplus');
