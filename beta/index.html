@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.6.1">
+  <meta name="cb-build" content="7.7.0">
   <!-- Material Symbols (Outlined) for M3 iconography — falls back gracefully offline -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"></noscript>
@@ -3684,6 +3684,10 @@
                     <button type="button" data-ftype="INCOME" class="rec-type-tag px-3 py-1 rounded-xl text-xs font-semibold transition">Income</button>
                     <button type="button" data-ftype="EXPENSE" class="rec-type-tag px-3 py-1 rounded-xl text-xs font-semibold transition">Expense</button>
                     <button type="button" data-ftype="TRANSFER" class="rec-type-tag px-3 py-1 rounded-xl text-xs font-semibold transition">Transfer</button>
+                    <button type="button" id="btn-records-trash" data-ftype="TRASH" class="rec-type-tag px-3 py-1 rounded-xl text-xs font-semibold transition border border-dashed border-jp-border">🗑 Trash</button>
+                  </div>
+                  <div id="records-trash-actions" class="hidden w-full flex flex-wrap gap-2 mt-1">
+                    <button type="button" id="btn-trash-empty" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-200">Empty trash</button>
                   </div>
                 </div>
 
@@ -3953,6 +3957,13 @@
                       <div id="lbl-pin-sub" class="text-[11px] text-jp-muted">Optional 6-digit lock for this device</div>
                       <p id="pin-disclaimer" class="text-[10px] text-jp-muted mt-1.5 leading-snug">PIN stops others from opening the app and helps prevent accidental deletes. Data is stored in plain text on this device and is not protected against skilled attackers.</p>
                       <p id="pin-status" class="text-[11px] text-jp-muted mt-1">No PIN set</p>
+                      <label class="mt-3 flex items-start gap-2.5 cursor-pointer select-none">
+                        <input type="checkbox" id="chk-silent-mode" class="mt-0.5 rounded border-jp-border text-jp-terracotta focus:ring-jp-terracotta" />
+                        <span class="min-w-0">
+                          <span id="lbl-silent-mode" class="block text-xs font-bold text-jp-text">Silent mode</span>
+                          <span id="lbl-silent-mode-sub" class="block text-[11px] text-jp-muted leading-snug">Only in-app banners; no system notifications</span>
+                        </span>
+                      </label>
                       <div class="flex flex-wrap gap-2 mt-2">
                         <button type="button" id="btn-pin-setup" class="px-3 py-1.5 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-[11px] font-semibold rounded-lg shadow">Setup PIN</button>
                         <button type="button" id="btn-pin-change" class="hidden px-3 py-1.5 bg-white hover:bg-[#F0EAE4] text-jp-text text-[11px] font-semibold rounded-lg border border-jp-border">Change PIN</button>
@@ -5558,7 +5569,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.6.1'
+    const APP_VERSION = 'CatButler-7.7.0'
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -7228,6 +7239,7 @@
         filterMember: 'ALL',
         filterTrip: 'ALL',
         filterType: 'ALL',
+        recordsTrash: false,
         filterCategory: 'ALL',
         activeTermTab: 'active',
         dashMember: 'ALL',
@@ -7711,6 +7723,7 @@
       if (u.period !== 'day' && u.period !== 'month' && u.period !== 'year') u.period = 'day';
       if (isNil(u.filterMember)) u.filterMember = 'ALL';
       if (isNil(u.filterType)) u.filterType = 'ALL';
+      if (isNil(u.recordsTrash)) u.recordsTrash = false;
       if (isNil(u.filterTrip)) u.filterTrip = 'ALL';
       if (isNil(u.filterCategory)) u.filterCategory = 'ALL';
       if (!u.recordsPage) u.recordsPage = 1;
@@ -7736,8 +7749,17 @@
       const type = opts.type ?? state.ui.filterType;
       const category = 'category' in opts ? opts.category : (hasExplicitDate ? 'ALL' : (state.ui.filterCategory || 'ALL'));
       const excludeTripBudget = !!opts.excludeTripBudget;
+      // trashOnly: only soft-deleted; includeDeleted: all; default: active only
+      const trashOnly = !!opts.trashOnly;
+      const includeDeleted = !!opts.includeDeleted || trashOnly;
 
       return state.transactions.filter(tx => {
+        if (!tx) return false;
+        if (trashOnly) {
+          if (!tx.deletedAt) return false;
+        } else if (!includeDeleted && tx.deletedAt) {
+          return false;
+        }
         if (excludeTripBudget) {
           if (tx.tripId) {
             const t = getTrip(tx.tripId);
@@ -7768,6 +7790,147 @@
         if (category && category !== 'ALL' && tx.categoryId !== category) return false;
         return true;
       });
+    }
+
+    function isTxDeleted(tx) {
+      return !!(tx && tx.deletedAt);
+    }
+
+    /** Active (non-trashed) transactions — primary read helper for stats / lists. */
+    function activeTransactions() {
+      return (state.transactions || []).filter(tx => tx && !tx.deletedAt);
+    }
+
+    /** Soft-deleted transactions still within retention (caller may further filter). */
+    function trashedTransactions() {
+      return (state.transactions || []).filter(tx => tx && tx.deletedAt);
+    }
+
+    const TRASH_RETENTION_DAYS = 30;
+
+    function _txAccountIds(tx) {
+      if (!tx) return [];
+      if (tx.type === 'TRANSFER') return [tx.fromAccountId, tx.toAccountId].filter(Boolean);
+      return tx.accountId ? [tx.accountId] : [];
+    }
+
+    function _accountsExistForTx(tx) {
+      return _txAccountIds(tx).every(id => !!getAccount(id));
+    }
+
+    /**
+     * Soft-delete a transaction: set deletedAt, reverse balances, cascade FX residuals.
+     * Does not remove the row from state.transactions.
+     */
+    function runSoftDeleteFromUi(id) {
+      const ok = softDeleteTransaction(id);
+      if (!ok) { toast(state.lang === 'zh' ? '無法刪除' : 'Could not delete', 'error'); return; }
+      saveState();
+      try { renderAll(); } catch (_) {}
+      hideModal('modal-tx');
+      const zh = state.lang === 'zh';
+      notify('banner', {
+        title: zh ? '已移至回收站' : 'Moved to Trash',
+        body: zh ? '可在紀錄頁「回收站」恢復，或立即撤銷。' : 'Restore from Records → Trash, or Undo now.',
+        tag: 'trash-undo-' + id,
+        duration: 8000,
+        actions: [{
+          id: 'undo',
+          label: zh ? '撤銷' : 'Undo',
+          onClick: () => {
+            const r = restoreTransaction(id);
+            if (!r.ok) {
+              toast(zh ? (r.reason === 'account_missing' ? '相關戶口已不存在，無法恢復' : '無法恢復')
+                       : (r.reason === 'account_missing' ? 'Account missing — cannot restore' : 'Cannot restore'), 'error');
+              return;
+            }
+            saveState();
+            try { renderAll(); } catch (_) {}
+            toast(zh ? '已恢復' : 'Restored', 'success');
+          }
+        }]
+      });
+    }
+
+    function softDeleteTransaction(id) {
+      const tx = (state.transactions || []).find(t => t && t.id === id);
+      if (!tx || tx.deletedAt) return false;
+      const now = new Date().toISOString();
+      try { applyTxBalance(tx, -1); } catch (e) { console.warn(e); }
+      tx.deletedAt = now;
+      const linked = (state.transactions || []).filter(t => t && t.isFxResidual && t.linkedTransferId === id && !t.deletedAt);
+      linked.forEach(fx => {
+        try { applyTxBalance(fx, -1); } catch (_) {}
+        fx.deletedAt = now;
+        fx.cascadeFrom = id;
+      });
+      return true;
+    }
+
+    /**
+     * Restore soft-deleted tx + cascaded FX residuals.
+     * Refuses if any required account is missing from state.accounts (archived OK).
+     */
+    function restoreTransaction(id) {
+      const tx = (state.transactions || []).find(t => t && t.id === id);
+      if (!tx || !tx.deletedAt) return { ok: false, reason: 'not_trashed' };
+      const group = [tx].concat(
+        (state.transactions || []).filter(t => t && t.cascadeFrom === id && t.deletedAt)
+          .concat((state.transactions || []).filter(t => t && t.isFxResidual && t.linkedTransferId === id && t.deletedAt && t.cascadeFrom !== id))
+      );
+      // de-dupe by id
+      const seen = new Set();
+      const uniq = [];
+      group.forEach(t => { if (t && !seen.has(t.id)) { seen.add(t.id); uniq.push(t); } });
+      for (const t of uniq) {
+        if (!_accountsExistForTx(t)) {
+          return { ok: false, reason: 'account_missing' };
+        }
+      }
+      uniq.forEach(t => {
+        try { applyTxBalance(t, +1); } catch (e) { console.warn(e); }
+        t.deletedAt = null;
+        if (t.cascadeFrom) delete t.cascadeFrom;
+      });
+      return { ok: true };
+    }
+
+    /** Permanent delete (after PIN). Removes row(s); balances already reversed at soft-delete. */
+    function purgeTransaction(id) {
+      const ids = new Set([id]);
+      (state.transactions || []).forEach(t => {
+        if (t && (t.cascadeFrom === id || (t.isFxResidual && t.linkedTransferId === id))) ids.add(t.id);
+      });
+      state.transactions = (state.transactions || []).filter(t => !t || !ids.has(t.id));
+      return true;
+    }
+
+    function purgeAllTrash() {
+      const ids = new Set(trashedTransactions().map(t => t.id));
+      // also drop residuals tied to purged mains
+      state.transactions = (state.transactions || []).filter(t => {
+        if (!t) return false;
+        if (ids.has(t.id)) return false;
+        if (t.cascadeFrom && ids.has(t.cascadeFrom)) return false;
+        if (t.isFxResidual && t.linkedTransferId && ids.has(t.linkedTransferId) && t.deletedAt) return false;
+        return true;
+      });
+    }
+
+    /**
+     * Physical purge of trash older than TRASH_RETENTION_DAYS.
+     * Only called from init/loadState — long-lived tabs may delay cleanup (acceptable).
+     */
+    function purgeExpiredTrash() {
+      const cutoff = Date.now() - TRASH_RETENTION_DAYS * 86400000;
+      let n = 0;
+      state.transactions = (state.transactions || []).filter(t => {
+        if (!t || !t.deletedAt) return true;
+        const ts = Date.parse(t.deletedAt);
+        if (!isNaN(ts) && ts < cutoff) { n++; return false; }
+        return true;
+      });
+      return n;
     }
 
     // =========================================================
@@ -7981,6 +8144,174 @@ async function idbNotifiedGetAll() {
       if (budgetId != null && budgetId !== '') return t + ':' + p + ':' + String(budgetId);
       return t + ':' + p;
     }
+
+    async function idbNotifiedPut(row) {
+      const db = await openAppDB();
+      return new Promise((resolve, reject) => {
+        if (!db.objectStoreNames.contains(STORE_NOTIFIED)) { resolve(); return; }
+        const tx = db.transaction(STORE_NOTIFIED, 'readwrite');
+        tx.objectStore(STORE_NOTIFIED).put(row);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function idbNotifiedDelete(key) {
+      const db = await openAppDB();
+      return new Promise((resolve, reject) => {
+        if (!db.objectStoreNames.contains(STORE_NOTIFIED)) { resolve(); return; }
+        const tx = db.transaction(STORE_NOTIFIED, 'readwrite');
+        tx.objectStore(STORE_NOTIFIED).delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // In-memory set of notified key strings for sync dedupe
+    let _notifiedKeySet = new Set();
+    let _notifiedLoaded = false;
+
+    async function loadNotifiedKeysOnce() {
+      if (_notifiedLoaded) return;
+      try {
+        const rows = await idbNotifiedGetAll();
+        _notifiedKeySet = new Set((rows || []).map(r => r && r.key).filter(Boolean));
+      } catch (_) {
+        _notifiedKeySet = new Set();
+      }
+      _notifiedLoaded = true;
+    }
+
+    function hasNotifiedKey(key) {
+      return _notifiedKeySet.has(key);
+    }
+
+    function markNotifiedKey(key, periodId, budgetId) {
+      if (!key) return;
+      _notifiedKeySet.add(key);
+      idbNotifiedPut({
+        key,
+        periodId: periodId != null ? String(periodId) : '',
+        budgetId: budgetId != null ? String(budgetId) : undefined,
+        at: Date.now()
+      }).catch(() => {});
+    }
+
+    /** Threshold list from settings.notifyThresholds (budget80 / budget100 / custom number). */
+    async function getEnabledBudgetThresholds() {
+      let th = { budget80: true, budget100: true, custom: null };
+      try {
+        const v = await idbSettingsGet('notifyThresholds');
+        if (v && typeof v === 'object') th = Object.assign(th, v);
+      } catch (_) {}
+      const list = [];
+      if (th.budget80) list.push(80);
+      if (th.budget100) list.push(100);
+      const custom = th.custom;
+      if (custom != null && custom !== '' && !isNaN(Number(custom))) {
+        const n = Number(custom);
+        if (n > 0 && n !== 80 && n !== 100) list.push(n);
+      }
+      return list.sort((a, b) => a - b);
+    }
+
+    /**
+     * Spent for one expense category in period YYYY-MM (same as Categories budget bar).
+     * excludeTripBudget: true — matches renderCategoriesBudgetModal.
+     */
+    function spentForCategoryInPeriod(categoryId, periodId) {
+      const month = String(periodId || '').slice(0, 7);
+      if (!month || month.length < 7) return 0;
+      const monthTxs = filterTransactions({
+        member: 'ALL', month, trip: 'ALL', type: 'EXPENSE',
+        excludeTripBudget: true, day: null, year: null, dateFrom: null, dateTo: null
+      });
+      let spent = 0;
+      monthTxs.forEach(tx => {
+        if (!tx || tx.categoryId !== categoryId) return;
+        spent += convertToHKD(tx.amount, tx.currency || 'HKD', tx.tripId);
+      });
+      return spent;
+    }
+
+    /**
+     * E2 budget threshold alerts.
+     * @param {string} categoryId
+     * @param {string} [periodId] YYYY-MM — from tx.date for save path; filterMonth for budget page scan
+     * Crossing multiple thresholds at once fires one notify per threshold (each key independent).
+     */
+    async function checkBudgetThresholds(categoryId, periodId) {
+      try {
+        if (state.isDemoMode) return;
+        if (!categoryId) return;
+        const cat = (state.categories || []).find(c => c && c.id === categoryId);
+        if (!cat || cat.type !== 'EXPENSE') return;
+        const budget = Number(cat.budget) || 0;
+        if (!(budget > 0)) return;
+        const period = String(periodId || (state.ui && state.ui.filterMonth) || localMonthStr()).slice(0, 7);
+        await loadNotifiedKeysOnce();
+        const thresholds = await getEnabledBudgetThresholds();
+        if (!thresholds.length) return;
+        const spent = spentForCategoryInPeriod(categoryId, period);
+        const zh = state.lang === 'zh';
+        for (const thr of thresholds) {
+          if (spent < budget * (thr / 100)) continue;
+          const type = 'budget' + thr;
+          const key = makeNotifiedKey(type, period, categoryId);
+          if (hasNotifiedKey(key)) continue;
+          markNotifiedKey(key, period, categoryId);
+          const pct = Math.round((spent / budget) * 100);
+          const title = zh ? '預算提醒' : 'Budget alert';
+          const body = zh
+            ? `${cat.icon || ''} ${cat.name} 已達 ${pct}%（閾值 ${thr}%）· ${period}`
+            : `${cat.icon || ''} ${cat.name} at ${pct}% (threshold ${thr}%) · ${period}`;
+          try {
+            await notify('system', { title, body, tag: key });
+          } catch (_) {}
+        }
+      } catch (e) {
+        console.warn('checkBudgetThresholds', e);
+      }
+    }
+
+    /** Scan all budgeted expense categories for a visible month (budget page). */
+    async function scanAllBudgetThresholds(periodId) {
+      const period = String(periodId || (state.ui && state.ui.filterMonth) || localMonthStr()).slice(0, 7);
+      const cats = (state.categories || []).filter(c => c && c.type === 'EXPENSE' && Number(c.budget) > 0);
+      for (const c of cats) {
+        await checkBudgetThresholds(c.id, period);
+      }
+    }
+
+    /**
+     * Drop notifiedKeys whose periodId is before current month (zero-padded YYYY-MM string compare).
+     * Numeric form parseInt(periodId.replace('-',''), 10) is equivalent for YYYY-MM.
+     */
+    async function purgeExpiredNotifiedKeys() {
+      try {
+        const cur = String(localMonthStr() || '').slice(0, 7);
+        if (!cur) return 0;
+        const curNum = parseInt(cur.replace('-', ''), 10) || 0;
+        const rows = await idbNotifiedGetAll();
+        let n = 0;
+        for (const row of (rows || [])) {
+          if (!row || !row.key) continue;
+          const p = String(row.periodId || '').slice(0, 7);
+          if (!/^\d{4}-\d{2}$/.test(p)) continue;
+          const pNum = parseInt(p.replace('-', ''), 10) || 0;
+          if (pNum > 0 && pNum < curNum) {
+            await idbNotifiedDelete(row.key);
+            _notifiedKeySet.delete(row.key);
+            n++;
+          }
+        }
+        return n;
+      } catch (e) {
+        console.warn('purgeExpiredNotifiedKeys', e);
+        return 0;
+      }
+    }
+
 
     // Default account.group from legacy kind (Phase 2 will use group; Phase 0 only seeds)
     // Missing / unknown kind → 'cash' (not bank).
@@ -9192,7 +9523,7 @@ async function idbNotifiedGetAll() {
       if (progLbl) progLbl.textContent = save ? t('projectProgressSave') : t('projectProgressSpend');
       const txEl = document.getElementById('project-detail-txs');
       if (txEl) {
-        const txs = (state.transactions || []).filter(tx => tx.projectId === id);
+        const txs = (state.transactions || []).filter(tx => tx && !tx.deletedAt && tx.projectId === id);
         renderCategorySummaryList(txEl, txs, {
           emptyMsg: save ? t('projectNoTxSave') : t('projectNoTx'),
           onTxClick: (tx) => {
@@ -9668,7 +9999,7 @@ async function idbNotifiedGetAll() {
     }
 
     function computeTripSettlement(tr) {
-      const txs = state.transactions.filter(tx => tx.tripId === tr.id && tx.type === 'EXPENSE' && !tx.excludeFromTripSplit);
+      const txs = state.transactions.filter(tx => tx && !tx.deletedAt && tx.tripId === tr.id && tx.type === 'EXPENSE' && !tx.excludeFromTripSplit);
       const paid = {};
       const share = {};
       let spent = 0;
@@ -10061,13 +10392,52 @@ function ensureSystemBackupRule() {
       return false;
     }
 
-    async function _readSilentMode() {
+    /**
+     * E4: request Notification permission once — after first successful save or opening budgets page.
+     * sessionStorage.notifPromptShown prevents repeat prompts in this tab session.
+     */
+    async function maybeRequestNotifPermission(reason) {
+      try {
+        if (typeof Notification === 'undefined') return;
+        if (Notification.permission !== 'default') return;
+        try {
+          if (sessionStorage.getItem('notifPromptShown') === '1') return;
+        } catch (_) {}
+        try { sessionStorage.setItem('notifPromptShown', '1'); } catch (_) {}
+        await Notification.requestPermission();
+      } catch (e) {
+        console.warn('notif permission', reason, e);
+      }
+    }
+
+    // E5: silentMode lives only in IDB settings (never localStorage)
+    // _cachedSilentMode: load once after loadState; setSilentMode updates memory first for instant UI
+    let _cachedSilentMode = false;
+    let _silentModeLoaded = false;
+
+    async function getSilentMode() {
+      if (_silentModeLoaded) return !!_cachedSilentMode;
       try {
         const v = await idbSettingsGet('silentMode');
-        return !!v;
+        _cachedSilentMode = (v === true || v === 'true' || v === 1);
       } catch (_) {
-        return false;
+        _cachedSilentMode = false;
       }
+      _silentModeLoaded = true;
+      return !!_cachedSilentMode;
+    }
+
+    async function setSilentMode(on) {
+      const v = !!on;
+      _cachedSilentMode = v;
+      _silentModeLoaded = true;
+      try { await idbSettingsPut('silentMode', v); } catch (e) { console.warn(e); }
+      return v;
+    }
+
+    async function _readSilentMode() {
+      // Alias — single source: IDB settings.silentMode (never localStorage)
+      return getSilentMode();
     }
 
     async function notify(level, payload) {
@@ -10088,7 +10458,7 @@ function ensureSystemBackupRule() {
         if (tag && _notifyDedup(tag)) return { ok: false, reason: 'dedup' };
 
         if (level === 'banner') {
-          _showAppBanner(title, body, tag);
+          _showAppBanner(title, body, tag, payload);
           return { ok: true, channel: 'banner' };
         }
 
@@ -10116,8 +10486,11 @@ function ensureSystemBackupRule() {
       }
     }
 
-    function _showAppBanner(title, body, tag) {
+    function _showAppBanner(title, body, tag, opts) {
       try {
+        opts = opts || {};
+        const duration = typeof opts.duration === 'number' ? opts.duration : 6000;
+        const actions = Array.isArray(opts.actions) ? opts.actions : [];
         let host = document.getElementById('cb-app-banner-host');
         if (!host) {
           host = document.createElement('div');
@@ -10126,15 +10499,53 @@ function ensureSystemBackupRule() {
           host.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9998;display:flex;flex-direction:column;align-items:center;pointer-events:none;padding:8px;gap:6px';
           document.body.appendChild(host);
         }
+        // Replacing same-tag banner invalidates old action callbacks (element removed)
+        if (tag) {
+          [...host.querySelectorAll('[data-tag]')].forEach(old => {
+            if (old.dataset.tag === tag) { try { old.remove(); } catch (_) {} }
+          });
+        }
         const el = document.createElement('div');
         el.dataset.tag = tag || '';
-        el.style.cssText = 'pointer-events:auto;max-width:28rem;width:100%;padding:10px 14px;border-radius:14px;background:#3D3632;color:#fff;font-size:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;gap:10px;align-items:flex-start';
-        el.innerHTML = '<div style="flex:1;min-width:0"><div style="opacity:.85;font-size:10px;margin-bottom:2px"></div><div></div></div><button type="button" style="border:0;background:transparent;color:#fff;opacity:.7;font-size:16px;line-height:1;cursor:pointer" aria-label="Dismiss">&times;</button>';
-        el.children[0].children[0].textContent = title || '';
-        el.children[0].children[1].textContent = body || '';
-        el.querySelector('button').onclick = () => el.remove();
+        el.style.cssText = 'pointer-events:auto;max-width:28rem;width:100%;padding:10px 14px;border-radius:14px;background:#3D3632;color:#fff;font-size:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap';
+        const main = document.createElement('div');
+        main.style.cssText = 'flex:1;min-width:0';
+        const tEl = document.createElement('div');
+        tEl.style.cssText = 'opacity:.85;font-size:10px;margin-bottom:2px';
+        tEl.textContent = title || '';
+        const bEl = document.createElement('div');
+        bEl.textContent = body || '';
+        main.appendChild(tEl);
+        main.appendChild(bEl);
+        el.appendChild(main);
+        if (actions.length) {
+          const actRow = document.createElement('div');
+          actRow.style.cssText = 'display:flex;gap:6px;flex-shrink:0;align-items:center';
+          actions.forEach(a => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = a.label || a.id || 'OK';
+            btn.style.cssText = 'border:0;background:#FAF7F2;color:#3D3632;font-size:11px;font-weight:800;padding:6px 10px;border-radius:10px;cursor:pointer';
+            btn.onclick = (ev) => {
+              ev.stopPropagation();
+              // only fire if banner still in DOM (superseded banners are removed)
+              if (!el.isConnected) return;
+              try { el.remove(); } catch (_) {}
+              try { if (typeof a.onClick === 'function') a.onClick(); } catch (e) { console.warn(e); }
+            };
+            actRow.appendChild(btn);
+          });
+          el.appendChild(actRow);
+        }
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.setAttribute('aria-label', 'Dismiss');
+        close.style.cssText = 'border:0;background:transparent;color:#fff;opacity:.7;font-size:16px;line-height:1;cursor:pointer';
+        close.textContent = '\u00d7';
+        close.onclick = () => { try { el.remove(); } catch (_) {} };
+        el.appendChild(close);
         host.appendChild(el);
-        setTimeout(() => { try { el.remove(); } catch (_) {} }, 6000);
+        setTimeout(() => { try { if (el.isConnected) el.remove(); } catch (_) {} }, duration);
       } catch (e) {
         console.warn('banner failed', e);
         try { toast(body || title, 'info'); } catch (_) {}
@@ -12357,6 +12768,7 @@ function ensureSystemBackupRule() {
       (state.accounts || []).forEach(a => { accMap[a.id] = a; });
       let net = 0;
       (state.transactions || []).forEach(tx => {
+        if (!tx || tx.deletedAt) return;
         const d = String(tx.date || '').slice(0, 7);
         if (d !== monthKey) return;
         const type = tx.type;
@@ -12561,6 +12973,7 @@ function ensureSystemBackupRule() {
       const baseCur = state.baseCurrency || 'HKD';
       const prefix = year + '-' + String(monthIndex + 1).padStart(2, '0');
       (state.transactions || []).forEach(tx => {
+        if (!tx || tx.deletedAt) return;
         if (tx.projectId !== projectId) return;
         if (tx.type !== 'INCOME') return;
         const ds = String(tx.date || '');
@@ -13368,7 +13781,7 @@ function ensureSystemBackupRule() {
       if (yrSel && state.ui.filterYear) yrSel.value = state.ui.filterYear;
 
       // Type tags (All, Income, Expense, Transfer)
-      const activeType = state.ui.filterType || 'ALL';
+      const activeType = state.ui.recordsTrash ? 'TRASH' : (state.ui.filterType || 'ALL');
       document.querySelectorAll('.rec-type-tag').forEach(b => {
         const ft = b.dataset.ftype;
         const on = ft === activeType;
@@ -13376,6 +13789,7 @@ function ensureSystemBackupRule() {
         else if (ft === 'INCOME') b.textContent = t('incomeType');
         else if (ft === 'EXPENSE') b.textContent = t('expense');
         else if (ft === 'TRANSFER') b.textContent = t('transferType');
+        else if (ft === 'TRASH') b.textContent = state.lang === 'zh' ? '🗑 回收站' : '🗑 Trash';
 
         let activeCls = 'bg-jp-terracotta text-white border-transparent shadow-sm';
         if (ft === 'INCOME') activeCls = 'bg-jp-sage text-white border-transparent shadow-sm';
@@ -13565,7 +13979,17 @@ function ensureSystemBackupRule() {
       if (crumb) { crumb.classList.add('hidden'); crumb.innerHTML = ''; }
 
       let txs = [];
-      if (period === 'day') {
+      const trashMode = !!state.ui.recordsTrash;
+      const trashActions = document.getElementById('records-trash-actions');
+      if (trashActions) trashActions.classList.toggle('hidden', !trashMode);
+      if (trashMode) {
+        txs = trashedTransactions().slice().sort((a, b) => {
+          const ta = Date.parse(a.deletedAt) || 0;
+          const tb = Date.parse(b.deletedAt) || 0;
+          if (tb !== ta) return tb - ta;
+          return compareTxDesc(a, b);
+        });
+      } else if (period === 'day') {
         if (state.ui.filterDateFrom && state.ui.filterDateTo) {
           txs = filterTransactions({ dateFrom: state.ui.filterDateFrom, dateTo: state.ui.filterDateTo, day: null, month: null, year: null }).sort(compareTxDesc);
         } else {
@@ -14622,7 +15046,60 @@ function ensureSystemBackupRule() {
       document.getElementById('tx-note').value = tx ? (tx.note || '') : '';
       _txAttachDraft = normalizeTxImages(tx);
       try { renderTxAttachGrid(); } catch (e) { console.warn(e); }
-      const _txDel = document.getElementById('btn-tx-delete'); if (_txDel) _txDel.classList.toggle('hidden', !tx);
+      const _txDel = document.getElementById('btn-tx-delete');
+      if (_txDel) {
+        if (tx && tx.deletedAt) {
+          _txDel.classList.remove('hidden');
+          _txDel.textContent = state.lang === 'zh' ? '永久刪除' : 'Delete forever';
+          _txDel.onclick = () => {
+            requirePin(() => {
+              purgeTransaction(tx.id);
+              saveState();
+              try { renderAll(); } catch (_) {}
+              hideModal('modal-tx');
+              toast(state.lang === 'zh' ? '已永久刪除' : 'Permanently deleted', 'success');
+            }, state.lang === 'zh' ? '永久刪除需要 PIN' : 'PIN required to permanently delete');
+          };
+        } else {
+          _txDel.classList.toggle('hidden', !tx);
+          _txDel.textContent = state.lang === 'zh' ? '刪除' : 'Delete';
+          _txDel.onclick = () => {
+            const id = document.getElementById('tx-id').value;
+            confirmDialog({
+              title: state.lang === 'zh' ? '刪除紀錄' : 'Delete Record',
+              message: state.lang === 'zh' ? '移至回收站並還原戶口結餘？（30 天內可恢復）' : 'Move to Trash and restore balances? (restorable for 30 days)',
+              onOk: () => runSoftDeleteFromUi(id)
+            });
+          };
+        }
+      }
+      // Trash view: no edit save — offer restore instead of normal save
+      const saveBtn = document.getElementById('btn-tx-save');
+      const saveNext = document.getElementById('btn-tx-save-next');
+      if (tx && tx.deletedAt) {
+        if (saveBtn) {
+          saveBtn.textContent = state.lang === 'zh' ? '恢復' : 'Restore';
+          saveBtn.onclick = (e) => {
+            e.preventDefault();
+            const r = restoreTransaction(tx.id);
+            if (!r.ok) {
+              toast(state.lang === 'zh' ? (r.reason === 'account_missing' ? '相關戶口已不存在，無法恢復' : '無法恢復')
+                                       : (r.reason === 'account_missing' ? 'Account missing — cannot restore' : 'Cannot restore'), 'error');
+              return;
+            }
+            saveState();
+            try { renderAll(); } catch (_) {}
+            hideModal('modal-tx');
+            toast(state.lang === 'zh' ? '已恢復' : 'Restored', 'success');
+          };
+        }
+        if (saveNext) saveNext.classList.add('hidden');
+      } else {
+        if (saveNext) saveNext.classList.remove('hidden');
+        if (saveBtn) saveBtn.textContent = state.lang === 'zh' ? '儲存' : 'Save';
+        // form submit handles save; clear one-off onclick
+        if (saveBtn) saveBtn.onclick = null;
+      }
       txType = tx ? tx.type : (window.__preferTxType || 'EXPENSE');
       if (window.__preferTxType) window.__preferTxType = null;
       txMembers = tx && tx.memberIds ? [...tx.memberIds] : ['common'];
@@ -17426,7 +17903,8 @@ function ensureSystemBackupRule() {
         }
         // UX: don't compete with demo content or an empty first-run dashboard.
         // Show only after the user has saved at least one real record.
-        if (state.isDemoMode || !(state.transactions && state.transactions.length > 0)) {
+        // Empty first-run guide uses active txs only (trashed should not count as "has records")
+        if (state.isDemoMode || !activeTransactions().length) {
           tip.classList.add('hidden');
           return;
         }
@@ -17675,7 +18153,8 @@ function ensureSystemBackupRule() {
       if (_el_3) _el_3.onclick = () => {
         if (onboardStep === 0) {
           if (onboardChoice === 'demo') {
-            const hasRealData = !state.isDemoMode && (state.accounts.length > 0 || state.transactions.length > 0);
+            // Full-volume check: any historical tx (including trashed) counts as real data before loading demo
+            const hasRealData = !state.isDemoMode && (state.accounts.length > 0 || (state.transactions && state.transactions.length > 0));
             const launchDemo = () => {
               let chosen = 'HKD';
               try { chosen = applyOnboardCurrencyChoice() || state.baseCurrency || 'HKD'; } catch (e) { console.warn(e); }
@@ -18033,11 +18512,47 @@ function ensureSystemBackupRule() {
 
       // Type filter tags (All, Income, Expense, Transfer)
       document.querySelectorAll('.rec-type-tag').forEach(b => b.onclick = () => {
-        state.ui.filterType = b.dataset.ftype;
-        if (state.ui.filterType === 'TRANSFER') state.ui.filterCategory = 'ALL';
+        const ft = b.dataset.ftype;
+        if (ft === 'TRASH') {
+          state.ui.recordsTrash = true;
+        } else {
+          state.ui.recordsTrash = false;
+          state.ui.filterType = ft;
+          if (state.ui.filterType === 'TRANSFER') state.ui.filterCategory = 'ALL';
+        }
         state.ui.recordsPage = 1;
         renderRecords();
       });
+
+      
+      // E5 silent mode toggle
+      const silentChk = document.getElementById('chk-silent-mode');
+      if (silentChk && !silentChk.dataset.bound) {
+        silentChk.dataset.bound = '1';
+        getSilentMode().then(on => { silentChk.checked = !!on; }).catch(() => {});
+        silentChk.onchange = () => {
+          setSilentMode(!!silentChk.checked).then(() => {
+            toast(state.lang === 'zh'
+              ? (silentChk.checked ? '已開啟靜默模式' : '已關閉靜默模式')
+              : (silentChk.checked ? 'Silent mode on' : 'Silent mode off'), 'success');
+          });
+        };
+      }
+
+      const _btnTrashEmpty = document.getElementById('btn-trash-empty');
+      if (_btnTrashEmpty) _btnTrashEmpty.onclick = () => {
+        if (!trashedTransactions().length) {
+          toast(state.lang === 'zh' ? '回收站是空的' : 'Trash is empty', 'info');
+          return;
+        }
+        requirePin(() => {
+          purgeAllTrash();
+          saveState();
+          try { renderAll(); } catch (_) {}
+          toast(state.lang === 'zh' ? '回收站已清空' : 'Trash emptied', 'success');
+        }, state.lang === 'zh' ? '清空回收站需要 PIN' : 'PIN required to empty trash');
+      };
+
 
       // Scope filter tags (All, Household, Trips)
       document.querySelectorAll('.rec-scope-tag').forEach(b => b.onclick = () => {
@@ -18286,6 +18801,15 @@ function ensureSystemBackupRule() {
 
         const wasNew = !id;
         rememberTxDefaults(rec);
+        // E4: defer notification permission — ask once after first successful save
+        try { maybeRequestNotifPermission('after_save'); } catch (_) {}
+        // E2: budget thresholds use transaction month as periodId (back-dated txs alert that month)
+        try {
+          if (rec && rec.type === 'EXPENSE' && rec.categoryId) {
+            const periodFromTx = String(rec.date || '').slice(0, 7);
+            checkBudgetThresholds(rec.categoryId, periodFromTx || undefined);
+          }
+        } catch (_) {}
         // C2: MRU only on user save success (not cancel). Recurring auto-posts must not call touchMruAccount.
         try {
           if (rec.type === 'TRANSFER') {
@@ -18327,18 +18851,11 @@ function ensureSystemBackupRule() {
       const _btnTxDel = document.getElementById('btn-tx-delete');
       if (_btnTxDel) _btnTxDel.onclick = () => {
         const id = document.getElementById('tx-id').value;
-        confirmDialog({ title: state.lang === 'zh' ? '刪除紀錄' : 'Delete Record', message: state.lang === 'zh' ? '確定刪除此交易並還原戶口結餘？' : 'Delete this transaction and restore account balance?', onOk: () => {
-          const oldTx = state.transactions.find(t => t.id === id);
-          if (oldTx) {
-            applyTxBalance(oldTx, -1);
-            const linked = state.transactions.filter(t => t && t.isFxResidual && t.linkedTransferId === oldTx.id);
-            linked.forEach(fx => applyTxBalance(fx, -1));
-            state.transactions = state.transactions.filter(t => t.id !== id && !(t && t.isFxResidual && t.linkedTransferId === id));
-          } else {
-            state.transactions = state.transactions.filter(t => t.id !== id);
-          }
-          saveState(); renderAll(); hideModal('modal-tx'); toast(t('deleted'), 'info');
-        }});
+        confirmDialog({
+          title: state.lang === 'zh' ? '刪除紀錄' : 'Delete Record',
+          message: state.lang === 'zh' ? '移至回收站並還原戶口結餘？（30 天內可恢復）' : 'Move to Trash and restore balances? (restorable for 30 days)',
+          onOk: () => runSoftDeleteFromUi(id)
+        });
       };
 
             // Account form
@@ -18687,6 +19204,11 @@ function ensureSystemBackupRule() {
         });
       };
       openCategoriesListModal = () => {
+        try { maybeRequestNotifPermission('open_budgets'); } catch (_) {}
+        try {
+          const period = (state.ui && state.ui.filterMonth) || localMonthStr();
+          scanAllBudgetThresholds(period);
+        } catch (_) {}
         renderCategoriesBudgetModal();
         showModal('modal-categories-list');
       };
@@ -18714,6 +19236,13 @@ function ensureSystemBackupRule() {
         if (id) { const i = state.categories.findIndex(c => c.id === id); if (i >= 0) state.categories[i] = rec; }
         else state.categories.push(rec);
         saveState(); renderAll(); hideModal('modal-category'); if (typeof refreshOnboardBudgets === 'function') refreshOnboardBudgets(); toast(t('saved'), 'success');
+        // E2: budget amount change may cross thresholds for current filter month
+        try {
+          if (rec && rec.type === 'EXPENSE' && rec.id) {
+            const period = (state.ui && state.ui.filterMonth) || localMonthStr();
+            checkBudgetThresholds(rec.id, period);
+          }
+        } catch (_) {}
       };
       const _el_35 = document.getElementById('btn-cat-delete');
       if (_el_35) _el_35.onclick = () => {
@@ -21486,6 +22015,13 @@ function ensureSystemBackupRule() {
         try { applyUILanguage(); } catch (e) { console.warn(e); }
         setTimeout(() => { try { applyUILanguage(); } catch (_) {} }, 50);
         try { loadMruIdsOnce(); } catch (_) {}
+        try { getSilentMode(); } catch (_) {}
+        try { loadNotifiedKeysOnce(); } catch (_) {}
+        try {
+          const n = purgeExpiredTrash();
+          if (n > 0) { try { saveState(); } catch (_) {} }
+        } catch (e) { console.warn('purgeExpiredTrash', e); }
+        try { purgeExpiredNotifiedKeys(); } catch (e) { console.warn('purgeExpiredNotifiedKeys', e); }
         try { scheduleVersionProbe(); } catch (_) { setTimeout(() => { try { checkForAppUpdate(false); } catch (__) {} }, 1200); }
         if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
           navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
