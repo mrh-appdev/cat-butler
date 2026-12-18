@@ -1,1 +1,6 @@
-{"version":"CatButler-7.6.1","notes":"v7.6.1: Fix Family Member manager — define missing setLabelText() helper so member edit/add opens correctly; also restores full EN/繁中 translation of modal form labels.","notesZh":"v7.6.1：修復家庭成員管理 — 補回缺少的 setLabelText() 函式，成員編輯／新增可正常開啟；同時修復彈窗表單標籤的完整英文／繁中翻譯。"}
+{
+  "version": "CatButler-7.6.1",
+  "notes": "v7.6.1: Fix Family Member manager — define missing setLabelText() helper so member edit/add opens correctly; also restores full EN/繁中 translation of modal form labels.",
+  "notesZh": "v7.6.1：修復家庭成員管理 — 補回缺少的 setLabelText() 函式，成員編輯／新增可正常開啟；同時修復彈窗表單標籤的完整英文／繁中翻譯。",
+  "tailwindHash": "176e894661aa9cdc"
+}

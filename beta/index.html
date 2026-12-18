@@ -46,11 +46,13 @@
 
       // When a new SW activates, prompt a one-shot reload if build still lags version.json
       if (navigator.serviceWorker) {
+        // Early listener intentionally handles only SW_ACTIVATED; other message types
+        // arriving before the main bundle runs are dropped (acceptable: GET_VERSION can be re-requested).
         navigator.serviceWorker.addEventListener('message', function (ev) {
           try {
-            if (ev.data && ev.data.type === 'CB_SW_ACTIVATED') {
-              // Soft signal only; full refresh is user-driven via update banner
-              console.info('CatButler SW activated', ev.data.version);
+            if (ev.data && (ev.data.type === 'CB_SW_ACTIVATED' || ev.data.type === 'SW_ACTIVATED')) {
+              console.info('CatButler SW activated (early)', ev.data.version);
+              try { sessionStorage.setItem('cb_sw_activated_pending', String(ev.data.version || '1')); } catch (_) {}
             }
           } catch (e) {}
         });
@@ -228,9 +230,7 @@
       #cb-boot-splash .cb-boot-bar > i { animation: none !important; }
     }
     #records-list > *,
-    #grid-banks > *,
-    #grid-wallets > *,
-    #grid-cards > *,
+    #assets-account-list > *,
     #grid-fds > * {
       content-visibility: auto;
       contain-intrinsic-size: auto 72px;
@@ -3051,6 +3051,20 @@
     /* 5) Add Record: category / account chip pickers */
     .tx-picker-rail { display: flex; gap: 0.4rem; overflow-x: auto; padding: 0.15rem 0.1rem 0.35rem;
       -webkit-overflow-scrolling: touch; scrollbar-width: thin; scroll-snap-type: x proximity; }
+    .tx-picker-mru-label {
+      flex: 0 0 auto;
+      align-self: center;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #8a7f96;
+      padding: 0 4px 0 2px;
+    }
+    .tx-picker-chip.is-mru {
+      border-color: #c4a8e0;
+      background: #f7f1fc;
+    }
     .tx-picker-chip {
       display: flex; flex-direction: column; align-items: center; gap: 0.2rem;
       min-width: 4.25rem; max-width: 6.5rem; padding: 0.45rem 0.5rem;
@@ -3172,9 +3186,11 @@
       <h2 class="text-xl font-bold text-jp-text mb-1">App Locked</h2>
       <p class="text-sm text-jp-muted mb-6">Enter your 6-digit PIN</p>
       <input type="password" inputmode="numeric" pattern="[0-9]*" id="lock-pin-input" maxlength="6" class="w-48 text-center text-2xl font-mono tracking-[0.5em] px-4 py-3 rounded-xl border border-jp-border focus:outline-none focus:ring-2 focus:ring-jp-terracotta bg-[#FAF7F2] mb-4" placeholder="••••••">
-      <button id="btn-unlock-app" class="w-full py-3 bg-jp-terracotta hover:bg-jp-terracottaHover text-white font-semibold rounded-xl shadow-lg">Unlock</button>
+      <button id="btn-unlock-app" class="w-full py-3 bg-jp-terracotta hover:bg-jp-terracottaHover text-white font-semibold rounded-xl shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">Unlock</button>
+      <p id="lock-pin-backoff-hint" class="hidden text-[11px] text-amber-700 font-semibold mt-2 mb-1"></p>
       <div class="mt-4 pt-4 border-t border-jp-border space-y-2">
         <p class="text-[11px] text-jp-muted">Forgot PIN?</p>
+        <p id="lock-forgot-note" class="text-[10px] text-jp-muted leading-snug">Reset clears all data on this device. Prefer Restore if you have a backup.</p>
         <div class="flex flex-col gap-2">
           <button type="button" id="btn-lock-restore" class="w-full py-2.5 rounded-xl border border-jp-border text-jp-text text-xs font-semibold hover:bg-[#FAF7F2]">Restore from backup</button>
           <button type="button" id="btn-lock-reset" class="w-full py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold hover:bg-rose-100">Reset all data / start fresh</button>
@@ -3329,7 +3345,7 @@
             <div class="w-9 h-9 rounded-xl bg-white/90 border border-jp-border flex items-center justify-center text-lg flex-shrink-0 shadow-sm">📲</div>
             <div class="min-w-0 flex-1">
               <div id="lbl-install-tip-title" class="text-xs font-extrabold text-jp-terracotta">Install CatButler</div>
-              <div id="lbl-install-tip-desc" class="text-[11px] text-jp-muted leading-snug mt-0.5">Add this app to your Home Screen for offline access and a full-screen experience. You can also install anytime from Settings.</div>
+              <div id="lbl-install-tip-desc" class="text-[11px] text-jp-muted leading-snug mt-0.5">Add this app to your Home Screen for offline access and a full-screen experience. You can also install anytime from Settings. After installing, open the app once while online so it can finish caching for offline use.</div>
               <label class="mt-2 inline-flex items-center gap-2 text-[11px] text-jp-muted cursor-pointer select-none">
                 <input type="checkbox" id="install-tip-dont-show" class="rounded border-jp-border text-jp-terracotta focus:ring-jp-terracotta">
                 <span id="lbl-install-tip-dont">Don&apos;t show this again</span>
@@ -3746,11 +3762,8 @@
           <!-- Sticky category shortcuts (saves scroll on long asset lists) -->
           <div id="assets-jump-bar" class="sticky top-0 z-20 -mx-1 px-1 py-2 bg-cb-bg/95 backdrop-blur-sm border-b border-jp-border/60">
             <div class="flex items-center gap-1.5">
-              <div class="assets-jump-scroll no-scrollbar min-w-0 flex-1">
-              <button type="button" data-assets-jump="section-banks" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">🏦 <span data-i18n-jump="banksJump">Banks</span></button>
-              <button type="button" data-assets-jump="section-wallets" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">👛 <span data-i18n-jump="walletsJump">Wallets</span></button>
-              <button type="button" data-assets-jump="section-cards" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">💳 <span data-i18n-jump="cardsJump">Cards</span></button>
-              <button type="button" data-assets-jump="section-terms" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition">📅 <span data-i18n-jump="termsJump">Terms</span></button>
+              <div id="assets-jump-scroll" class="assets-jump-scroll no-scrollbar min-w-0 flex-1 flex items-center gap-1.5">
+              <button type="button" data-assets-jump="section-terms" class="assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition flex-shrink-0">📅 <span data-i18n-jump="termsJump">Terms</span></button>
               </div>
               <button type="button" id="btn-assets-privacy" class="ml-auto w-9 h-9 rounded-full bg-[#F0EAE4] hover:bg-[#E8E1D5] text-jp-terracotta flex items-center justify-center transition active:scale-95 flex-shrink-0" title="Show/hide amounts" aria-label="Show/hide amounts" data-icon="eye">
                 <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="#6D3A9B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2" fill="#E5D9F2" stroke="#6D3A9B"/></svg>
@@ -3770,29 +3783,22 @@
               </div>
               <button id="btn-add-account" class="btn-modal-primary">+ Add Account / Card</button>
             </div>
-            <div class="bg-[#FAF7F2] p-4 rounded-2xl border border-jp-border">
-              <div class="flex items-center gap-1.5">
-                <span class="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center flex-shrink-0" aria-hidden="true">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c4 5 7 8.5 7 12a7 7 0 11-14 0c0-3.5 3-7 7-12z"/></svg>
-                </span>
-                <span id="lbl-assets-net" class="text-[10px] font-bold uppercase tracking-wider text-sky-700">Net Liquid</span>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="bg-[#FAF7F2] p-3.5 rounded-2xl border border-jp-border">
+                <div id="lbl-assets-total" class="text-[10px] font-bold uppercase tracking-wider text-sky-700">Total assets</div>
+                <div id="assets-total-assets" class="text-lg font-extrabold text-jp-text mt-0.5 tabular-nums">$0</div>
               </div>
-              <div id="assets-net-total" class="text-xl font-extrabold text-jp-text mt-0.5">$0</div>
+              <div class="bg-[#FDF6F7] p-3.5 rounded-2xl border border-rose-100">
+                <div id="lbl-assets-liab" class="text-[10px] font-bold uppercase tracking-wider text-rose-600">Total liabilities</div>
+                <div id="assets-total-liab" class="text-lg font-extrabold text-rose-600 mt-0.5 tabular-nums">$0</div>
+              </div>
+              <div class="bg-[#F0F5F1] p-3.5 rounded-2xl border border-jp-border">
+                <div id="lbl-assets-net" class="text-[10px] font-bold uppercase tracking-wider text-jp-sage">Net worth</div>
+                <div id="assets-net-total" class="text-lg font-extrabold text-jp-text mt-0.5 tabular-nums">$0</div>
+              </div>
             </div>
-            <div id="section-banks" class="scroll-mt-16">
-              <div class="flex justify-between mb-2"><h4 id="lbl-banks" class="text-sm font-bold">🏦 Banks</h4><span id="sub-banks" class="text-xs font-bold text-jp-sage"></span></div>
-              <div id="grid-banks" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-            </div>
-            <div class="border-b-2 border-dashed border-jp-border"></div>
-            <div id="section-wallets" class="scroll-mt-16">
-              <div class="flex justify-between mb-2"><h4 id="lbl-wallets" class="text-sm font-bold">👛 Wallets & Floats</h4><span id="sub-wallets" class="text-xs font-bold text-amber-700"></span></div>
-              <div id="grid-wallets" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-            </div>
-            <div class="border-b-2 border-dashed border-jp-border"></div>
-            <div id="section-cards" class="scroll-mt-16">
-              <div class="flex justify-between mb-2"><h4 id="lbl-cards" class="text-sm font-bold">💳 Credit Cards</h4><span id="sub-cards" class="text-xs font-bold text-rose-600"></span></div>
-              <div id="grid-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-            </div>
+            <!-- C1: single-column account list (replaces banks/wallets/cards grids) -->
+            <div id="assets-account-list" class="space-y-4"></div>
           </div>
 
           <div id="section-terms" class="cb-card p-5 rounded-2xl space-y-4 scroll-mt-16">
@@ -3887,6 +3893,16 @@
                   </div>
                   <span class="text-jp-subtle text-lg flex-shrink-0">›</span>
                 </button>
+                <div class="px-4 py-3.5 space-y-2">
+                  <div class="flex items-start gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-sky-50 flex items-center justify-center text-base flex-shrink-0">📂</span>
+                    <div class="min-w-0 flex-1">
+                      <div id="lbl-group-order" class="text-sm font-bold text-jp-text">Account group order</div>
+                      <div id="lbl-group-order-sub" class="text-[11px] text-jp-muted">Order of groups on the Assets page (including empty groups for future accounts)</div>
+                      <div id="settings-group-order-list" class="mt-2 space-y-1.5"></div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -3935,6 +3951,7 @@
                     <div class="min-w-0 flex-1">
                       <div id="lbl-pin" class="text-sm font-bold text-jp-text">PIN & Security</div>
                       <div id="lbl-pin-sub" class="text-[11px] text-jp-muted">Optional 6-digit lock for this device</div>
+                      <p id="pin-disclaimer" class="text-[10px] text-jp-muted mt-1.5 leading-snug">PIN stops others from opening the app and helps prevent accidental deletes. Data is stored in plain text on this device and is not protected against skilled attackers.</p>
                       <p id="pin-status" class="text-[11px] text-jp-muted mt-1">No PIN set</p>
                       <div class="flex flex-wrap gap-2 mt-2">
                         <button type="button" id="btn-pin-setup" class="px-3 py-1.5 bg-jp-terracotta hover:bg-jp-terracottaHover text-white text-[11px] font-semibold rounded-lg shadow">Setup PIN</button>
@@ -4026,7 +4043,7 @@
                     <span id="settings-install-icon" class="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-lg flex-shrink-0 shadow-sm">📲</span>
                     <div class="min-w-0">
                       <div id="settings-install-title" class="text-sm font-bold text-jp-text">Add to Home Screen</div>
-                      <div id="settings-install-desc" class="text-[11px] text-jp-muted mt-0.5 leading-snug">Install for offline access and a full-screen experience.</div>
+                      <div id="settings-install-desc" class="text-[11px] text-jp-muted mt-0.5 leading-snug">Install for offline access and a full-screen experience. After installing, open the app once while online so it can finish caching for offline use.</div>
                     </div>
                   </div>
                 </div>
@@ -5275,7 +5292,8 @@
         <button type="button" data-close="modal-pin-setup" class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white border border-[#E5D9F2]/80 text-jp-muted hover:text-jp-terracotta flex items-center justify-center text-lg font-bold transition shadow-sm flex-shrink-0">&times;</button>
       </div>
       <div class="p-6 text-center">
-        <p class="text-xs text-jp-muted mb-4">6-digit numeric code</p>
+        <p class="text-xs text-jp-muted mb-2">6-digit numeric code</p>
+        <p id="pin-setup-disclaimer" class="text-[10px] text-jp-muted mb-4 leading-snug text-left">PIN stops others from opening the app and helps prevent accidental deletes. Data is stored in plain text on this device and is not protected against skilled attackers.</p>
         <input type="password" inputmode="numeric" pattern="[0-9]*" id="pin-setup-input" maxlength="6" class="w-40 text-center text-xl font-mono tracking-[0.4em] px-3 py-2 bg-[#FAF7F2] border border-jp-border rounded-xl mb-4 focus:outline-none focus:ring-2 focus:ring-jp-terracotta" placeholder="••••••">
         <div class="flex gap-3">
           <button id="btn-pin-save" class="w-full py-2.5 rounded-xl bg-jp-sage text-white text-xs font-semibold">Save</button>
@@ -5669,6 +5687,7 @@
         resetApp: 'Reset App / Start Fresh',
         noPin: 'No PIN set',
         pinActive: 'PIN protection: ACTIVE',
+        pinDisclaimer: 'PIN stops others from opening the app and helps prevent accidental deletes. Data is stored in plain text on this device and is not protected against skilled attackers.',
         liquidAssets: 'Liquid Assets & Cards',
         banksJump: 'Banks',
         walletsJump: 'Wallets',
@@ -5720,6 +5739,18 @@
         tripsSub: 'Overseas sandboxes with locked FX',
         view: 'View',
         banksLabel: 'Banks',
+        group_cash: 'Cash',
+        group_bank: 'Banks',
+        group_credit: 'Credit cards',
+        group_ewallet: 'E-wallets',
+        group_investment: 'Investments',
+        group_receivable: 'Receivable',
+        group_payable: 'Payable',
+        totalAssets: 'Total assets',
+        groupOrderTitle: 'Account group order',
+        groupOrderSub: 'Order of groups on the Assets page (including empty groups for future accounts)',
+        totalLiabilities: 'Total liabilities',
+        netWorth: 'Net worth',
         walletsLabel: 'Wallets & Floats',
         cardsLabel: 'Credit Cards',
         principalLabel: 'Principal',
@@ -5830,7 +5861,10 @@
         deviceTitle: 'System & device',
         deviceSub: 'Install, notifications & local reminders',
         installReadyTitle: 'Add to Home Screen',
-        installReadyDesc: 'Install for offline access and a full-screen experience.',
+        installReadyDesc: 'Install for offline access and a full-screen experience. After installing, open the app once while online so it can finish caching for offline use.',
+        installTipTitle: 'Install CatButler',
+        installTipDesc: 'Add this app to your Home Screen for offline access and a full-screen experience. You can also install anytime from Settings. After installing, open the app once while online so it can finish caching for offline use.',
+        installTipDont: "Don't show this again",
         installDoneTitle: 'Installed on Home Screen',
         installDoneDesc: 'You can open CatButler from the Home Screen.',
         localNotifTitle: 'Local notifications',
@@ -6380,6 +6414,7 @@
         resetApp: '重設應用',
         noPin: '未設定 PIN',
         pinActive: 'PIN 保護：已啟用',
+        pinDisclaimer: 'PIN 用於防止他人打開應用及誤刪記錄；數據以明文存於本機，不具備防範專業攻擊的能力。',
         liquidAssets: '流動資產與卡',
         dashLiquid: '流動資產',
         dashTerms: '定期投資',
@@ -6438,6 +6473,18 @@
         tripsSub: '鎖定匯率的海外旅行專案',
         view: '查看',
         banksLabel: '銀行戶口',
+        group_cash: '現金',
+        group_bank: '銀行',
+        group_credit: '信用卡',
+        group_ewallet: '電子錢包',
+        group_investment: '投資',
+        group_receivable: '應收',
+        group_payable: '應付',
+        totalAssets: '總資產',
+        groupOrderTitle: '賬戶分組順序',
+        groupOrderSub: '資產頁分組順序（含目前尚無賬戶的組，方便預先排好）',
+        totalLiabilities: '總負債',
+        netWorth: '淨資產',
         walletsLabel: '錢包／零用金',
         cardsLabel: '信用卡',
         principalLabel: '本金',
@@ -6548,7 +6595,10 @@
         deviceTitle: '系統與裝置',
         deviceSub: '安裝、通知與本機提醒',
         installReadyTitle: '加入主畫面',
-        installReadyDesc: '安裝後可離線使用，並以全螢幕開啟。',
+        installReadyDesc: '安裝後可離線使用，並以全螢幕開啟。安裝後請先在線打開一次，以確保離線可用。',
+        installTipTitle: '安裝 貓管家 CatButler',
+        installTipDesc: '將本應用加入主畫面，可離線使用並獲得全螢幕體驗。亦可隨時在「設定」安裝。安裝後請先在線打開一次，以確保離線可用。',
+        installTipDont: '不要再顯示',
         installDoneTitle: '已安裝至主畫面',
         installDoneDesc: '您已可從主畫面開啟 貓管家 CatButler。',
         localNotifTitle: '本機通知',
@@ -7199,6 +7249,108 @@
     let ruleMembers = [];
     let confirmCb = null;
     let pinCb = null;
+    // ---- PIN unlock backoff (A3) ----
+    // sessionStorage survives reload within the same tab; it does NOT survive tab close/reopen.
+    // Closing the tab and reopening clears backoff — immediate retry is then possible.
+    // This is a known trade-off: PIN is a UX gate, not encryption. Do not treat backoff as a security boundary.
+    // During backoff, #lock-overlay must stay up (closing would bypass the gate).
+    // Only successful unlock clears the lock UI.
+    const PIN_FAIL_COUNT_KEY = 'cb_pin_fail_count';
+    const PIN_NEXT_ATTEMPT_KEY = 'cb_pin_next_attempt_at';
+    let _pinUnlockCountdownTimer = null;
+
+    // Always return a finite number (never NaN/undefined) so backoff math stays valid.
+    function _pinFailCount() {
+      try {
+        const n = parseInt(sessionStorage.getItem(PIN_FAIL_COUNT_KEY) || '0', 10);
+        return (Number.isFinite(n) && n > 0) ? n : 0;
+      } catch (_) { return 0; }
+    }
+    function _pinNextAttemptAt() {
+      try {
+        const n = parseInt(sessionStorage.getItem(PIN_NEXT_ATTEMPT_KEY) || '0', 10);
+        return (Number.isFinite(n) && n > 0) ? n : 0;
+      } catch (_) { return 0; }
+    }
+    function getPinBackoffRemainingMs() {
+      return Math.max(0, _pinNextAttemptAt() - Date.now());
+    }
+    // failCount persists across reload even after backoff expires (refresh must not reset punishment).
+    // Only successful unlock clears it; tab close (sessionStorage wipe) resets it — accepted trade-off.
+    /** Backoff seconds: Math.min(16, Math.pow(2, failCount - 1)) → 1,2,4,8,16 */
+    function registerPinUnlockFailure() {
+      const failCount = _pinFailCount() + 1;
+      const sec = Math.min(16, Math.pow(2, failCount - 1));
+      try {
+        sessionStorage.setItem(PIN_FAIL_COUNT_KEY, String(failCount));
+        sessionStorage.setItem(PIN_NEXT_ATTEMPT_KEY, String(Date.now() + sec * 1000));
+      } catch (_) {}
+      return sec;
+    }
+    function clearPinUnlockBackoff() {
+      try {
+        sessionStorage.removeItem(PIN_FAIL_COUNT_KEY);
+        sessionStorage.removeItem(PIN_NEXT_ATTEMPT_KEY);
+      } catch (_) {}
+      if (_pinUnlockCountdownTimer) {
+        clearInterval(_pinUnlockCountdownTimer);
+        _pinUnlockCountdownTimer = null;
+      }
+    }
+    function setLockUnlockEnabled(enabled) {
+      // Defensive: never enable while still inside the backoff window
+      if (enabled && getPinBackoffRemainingMs() > 0) {
+        startPinUnlockCountdown();
+        return;
+      }
+      const inp = document.getElementById('lock-pin-input');
+      const btn = document.getElementById('btn-unlock-app');
+      if (inp) inp.disabled = !enabled;
+      if (btn) btn.disabled = !enabled;
+      if (enabled) updateLockBackoffHint();
+    }
+    function updateLockBackoffHint() {
+      const hint = document.getElementById('lock-pin-backoff-hint');
+      const remain = getPinBackoffRemainingMs();
+      if (!hint) return;
+      if (remain <= 0) {
+        hint.textContent = '';
+        hint.classList.add('hidden');
+        return;
+      }
+      const sec = Math.ceil(remain / 1000);
+      hint.textContent = (state.lang === 'zh')
+        ? ('請 ' + sec + ' 秒後再試')
+        : ('Try again in ' + sec + 's');
+      hint.classList.remove('hidden');
+    }
+    function startPinUnlockCountdown() {
+      if (_pinUnlockCountdownTimer) {
+        clearInterval(_pinUnlockCountdownTimer);
+        _pinUnlockCountdownTimer = null;
+      }
+      setLockUnlockEnabled(false);
+      updateLockBackoffHint();
+      _pinUnlockCountdownTimer = setInterval(() => {
+        const remain = getPinBackoffRemainingMs();
+        updateLockBackoffHint();
+        if (remain <= 0) {
+          clearInterval(_pinUnlockCountdownTimer);
+          _pinUnlockCountdownTimer = null;
+          setLockUnlockEnabled(true);
+          updateLockBackoffHint();
+        }
+      }, 1000);
+    }
+    /** Call when lock-overlay is shown (init or re-show): apply sessionStorage backoff if active. */
+    function applyPinUnlockBackoffOnShow() {
+      if (getPinBackoffRemainingMs() > 0) startPinUnlockCountdown();
+      else {
+        setLockUnlockEnabled(true);
+        updateLockBackoffHint();
+      }
+    }
+
     let onboardStep = 0;
     let onboardChoice = 'fresh';
     let currentPage = 'dashboard';
@@ -7455,7 +7607,12 @@
       const loc = state.lang === 'zh' ? 'zh-Hant-HK' : 'en';
       return String(a || '').localeCompare(String(b || ''), loc, { sensitivity: 'base' });
     }
-    function fillGroupedAccountsSelect(el, current, allowedKinds = null, preferredOrder = null, filterMemberIds = null) {
+    /**
+     * Fill account <select> with optional Recent optgroup (C2 MRU) then kind groups.
+     * includeMru defaults true. Chips read options in DOM order — single source of truth.
+     * Options in Recent get data-mru="1" for chip styling (no second MRU list).
+     */
+    function fillGroupedAccountsSelect(el, current, allowedKinds = null, preferredOrder = null, filterMemberIds = null, includeMru = true) {
       if (!el) return;
       el.innerHTML = '';
       const defaultGroups = [
@@ -7470,22 +7627,56 @@
       const groups = allowedKinds ? allGroups.filter(g => allowedKinds.includes(g.kind)) : allGroups;
       let firstVal = null;
       const memberFilter = filterMemberIds != null ? filterMemberIds : null;
+      const seenIds = new Set();
+
+      const makeOption = (a, mruFlag) => {
+        const o = document.createElement('option');
+        o.value = a.id;
+        if (mruFlag) o.setAttribute('data-mru', '1');
+        const owners = getAccountMemberIds(a);
+        const ownerHint = owners.length
+          ? ' · ' + owners.map(id => getMember(id).name).join('/')
+          : ' · ' + t('sharedOwnership');
+        o.textContent = `${a.name} (${a.currency || 'HKD'})${ownerHint}`;
+        return o;
+      };
+
+      // C2: Recent optgroup first (global MRU; archived filtered out; member filter applied)
+      if (includeMru) {
+        const mruAccs = [];
+        getMruIdsCached().forEach(id => {
+          const a = getAccount(id);
+          if (!a || a.archivedAt) return;
+          if (allowedKinds && !allowedKinds.includes(a.kind || 'BANK')) return;
+          if (!(isNil(memberFilter) ? true : accountVisibleForMembers(a, memberFilter))) return;
+          mruAccs.push(a);
+        });
+        if (mruAccs.length) {
+          const og = document.createElement('optgroup');
+          og.label = state.lang === 'zh' ? '最近' : 'Recent';
+          og.setAttribute('data-mru-group', '1');
+          mruAccs.forEach(a => {
+            const o = makeOption(a, true);
+            if (firstVal === null) firstVal = a.id;
+            og.appendChild(o);
+            seenIds.add(String(a.id));
+          });
+          el.appendChild(og);
+        }
+      }
+
       groups.forEach(g => {
         const items = state.accounts
           .filter(a => (a.kind || 'BANK') === g.kind)
+          .filter(a => !a.archivedAt)
+          .filter(a => !seenIds.has(String(a.id)))
           .filter(a => isNil(memberFilter) ? true : accountVisibleForMembers(a, memberFilter))
           .sort((a, b) => compareAlpha(a.name, b.name));
         if (!items.length) return;
         const og = document.createElement('optgroup');
         og.label = g.label;
         items.forEach(a => {
-          const o = document.createElement('option');
-          o.value = a.id;
-          const owners = getAccountMemberIds(a);
-          const ownerHint = owners.length
-            ? ' · ' + owners.map(id => getMember(id).name).join('/')
-            : ' · ' + t('sharedOwnership');
-          o.textContent = `${a.name} (${a.currency || 'HKD'})${ownerHint}`;
+          const o = makeOption(a, false);
           if (firstVal === null) firstVal = a.id;
           og.appendChild(o);
         });
@@ -7583,9 +7774,17 @@
     // 4. PERSISTENCE (IndexedDB with automatic localStorage migration)
     // =========================================================
     const IDB_NAME = 'CatButlerDB';
-    const IDB_VERSION = 1;
+    const IDB_VERSION = 2;           // bumped for multi-store structure
     const IDB_STORE = 'ledger_store';
     const IDB_KEY = 'main';
+    // SCHEMA_VERSION is the single source of truth for data shape.
+    // It lives ONLY on ledger_store.main.value.schemaVersion (never in settings store).
+    // Missing/undefined → treat as 1. Compare against this constant only.
+    const SCHEMA_VERSION = 2;
+    const STORE_SETTINGS = 'settings';
+    const STORE_NOTIFIED = 'notifiedKeys';
+    const STORE_ACCT_CAT_STATS = 'accountCategoryStats';
+    const STORE_MRU = 'mruAccounts';
     let idbPromise = null;
     let saveQueue = Promise.resolve();
 
@@ -7599,9 +7798,31 @@
           if (!db.objectStoreNames.contains(IDB_STORE)) {
             db.createObjectStore(IDB_STORE, { keyPath: 'key' });
           }
+          if (!db.objectStoreNames.contains(STORE_SETTINGS)) {
+            db.createObjectStore(STORE_SETTINGS, { keyPath: 'key' });
+          }
+          if (!db.objectStoreNames.contains(STORE_NOTIFIED)) {
+            db.createObjectStore(STORE_NOTIFIED, { keyPath: 'key' });
+          }
+          if (!db.objectStoreNames.contains(STORE_ACCT_CAT_STATS)) {
+            const st = db.createObjectStore(STORE_ACCT_CAT_STATS, { keyPath: ['accountId', 'categoryId'] });
+            try { st.createIndex('lastUsed', 'lastUsed', { unique: false }); } catch (_) {}
+          }
+          if (!db.objectStoreNames.contains(STORE_MRU)) {
+            db.createObjectStore(STORE_MRU, { keyPath: 'key' });
+          }
         };
         req.onsuccess = () => resolve(req.result);
-        req.onerror = () => { idbPromise = null; reject(req.error || new Error('IDB open failed')); };
+        req.onerror = () => {
+          idbPromise = null;
+          const err = req.error || new Error('IDB open failed');
+          // VersionError: this build's IDB_VERSION is lower than the DB on disk
+          // TODO(Phase1+): surface a user-visible "Please refresh / reinstall the latest build" prompt.
+          if (err && err.name === 'VersionError') {
+            console.error('CatButler IDB VersionError — DB is newer than this build. Refresh to the latest version.', err);
+          }
+          reject(err);
+        };
       });
       return idbPromise;
     }
@@ -7630,17 +7851,286 @@
       try {
         const db = await openAppDB();
         await new Promise((resolve, reject) => {
-          const tx = db.transaction(IDB_STORE, 'readwrite');
-          tx.objectStore(IDB_STORE).clear();
+          const names = [IDB_STORE, STORE_SETTINGS, STORE_NOTIFIED, STORE_ACCT_CAT_STATS, STORE_MRU]
+            .filter((n) => db.objectStoreNames.contains(n));
+          const tx = db.transaction(names, 'readwrite');
+          names.forEach((n) => { try { tx.objectStore(n).clear(); } catch (_) {} });
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         });
       } catch (e) { console.warn('IDB clear warning', e); }
     }
 
+    async function idbSettingsGet(key) {
+      const db = await openAppDB();
+      return new Promise((resolve, reject) => {
+        if (!db.objectStoreNames.contains(STORE_SETTINGS)) { resolve(null); return; }
+        const tx = db.transaction(STORE_SETTINGS, 'readonly');
+        const req = tx.objectStore(STORE_SETTINGS).get(key);
+        req.onsuccess = () => resolve(req.result ? req.result.value : null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbSettingsPut(key, value) {
+      const db = await openAppDB();
+      return new Promise((resolve, reject) => {
+        if (!db.objectStoreNames.contains(STORE_SETTINGS)) { resolve(); return; }
+        const tx = db.transaction(STORE_SETTINGS, 'readwrite');
+        tx.objectStore(STORE_SETTINGS).put({ key, value, updatedAt: Date.now() });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+    async function idbSettingsGetAll() {
+      const db = await openAppDB();
+      return new Promise((resolve, reject) => {
+        if (!db.objectStoreNames.contains(STORE_SETTINGS)) { resolve({}); return; }
+        const tx = db.transaction(STORE_SETTINGS, 'readonly');
+        const req = tx.objectStore(STORE_SETTINGS).getAll();
+        req.onsuccess = () => {
+          const out = {};
+          (req.result || []).forEach((row) => { if (row && row.key != null) out[row.key] = row.value; });
+          resolve(out);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbMruGet() {
+      const db = await openAppDB();
+      return new Promise((resolve, reject) => {
+        if (!db.objectStoreNames.contains(STORE_MRU)) { resolve([]); return; }
+        const tx = db.transaction(STORE_MRU, 'readonly');
+        const req = tx.objectStore(STORE_MRU).get('mru');
+        req.onsuccess = () => resolve((req.result && Array.isArray(req.result.ids)) ? req.result.ids : []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbMruPut(ids) {
+      const db = await openAppDB();
+      return new Promise((resolve, reject) => {
+        if (!db.objectStoreNames.contains(STORE_MRU)) { resolve(); return; }
+        const tx = db.transaction(STORE_MRU, 'readwrite');
+        tx.objectStore(STORE_MRU).put({ key: 'mru', ids: Array.isArray(ids) ? ids : [], updatedAt: Date.now() });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+    
+    // ---- C2 MRU cache (sync for select/chip fill; IDB write is fire-and-forget) ----
+    // Shared global MRU for all account pickers (tx / transfer from+to / FD).
+    // Known trade-off: last "to" may rank first in next "from" Recent list.
+    let _cachedMruIds = [];
+    let _mruLoaded = false;
+
+    function getMruIdsCached() {
+      return Array.isArray(_cachedMruIds) ? _cachedMruIds.slice() : [];
+    }
+
+    async function loadMruIdsOnce() {
+      if (_mruLoaded) return getMruIdsCached();
+      try {
+        const ids = await idbMruGet();
+        _cachedMruIds = Array.isArray(ids) ? ids.map(String) : [];
+      } catch (_) {
+        _cachedMruIds = [];
+      }
+      _mruLoaded = true;
+      return getMruIdsCached();
+    }
+
+    /**
+     * Call only after user-confirmed save (not on cancel / not on recurring auto-post).
+     * Updates memory immediately; IDB put is fire-and-forget.
+     */
+    function touchMruAccount(id) {
+      if (!id) return;
+      const sid = String(id);
+      const next = [sid].concat(getMruIdsCached().filter(x => x !== sid)).slice(0, 3);
+      _cachedMruIds = next;
+      _mruLoaded = true;
+      idbMruPut(next).catch(() => {});
+    }
+
+async function idbNotifiedGetAll() {
+      const db = await openAppDB();
+      return new Promise((resolve, reject) => {
+        if (!db.objectStoreNames.contains(STORE_NOTIFIED)) { resolve([]); return; }
+        const tx = db.transaction(STORE_NOTIFIED, 'readonly');
+        const req = tx.objectStore(STORE_NOTIFIED).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbAcctCatStatsGetAll() {
+      const db = await openAppDB();
+      return new Promise((resolve, reject) => {
+        if (!db.objectStoreNames.contains(STORE_ACCT_CAT_STATS)) { resolve([]); return; }
+        const tx = db.transaction(STORE_ACCT_CAT_STATS, 'readonly');
+        const req = tx.objectStore(STORE_ACCT_CAT_STATS).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // notifiedKeys key builder — must be used by both write and dedupe lookup
+    // With budgetId:  `${type}:${periodId}:${budgetId}`
+    // Without:        `${type}:${periodId}`
+    function makeNotifiedKey(type, periodId, budgetId) {
+      const t = String(type || 'generic');
+      const p = String(periodId || '');
+      if (budgetId != null && budgetId !== '') return t + ':' + p + ':' + String(budgetId);
+      return t + ':' + p;
+    }
+
+    // Default account.group from legacy kind (Phase 2 will use group; Phase 0 only seeds)
+    // Missing / unknown kind → 'cash' (not bank).
+    function defaultAccountGroup(acc) {
+      const k = String((acc && acc.kind) || '').toUpperCase();
+      if (k === 'CREDIT') return 'credit';
+      if (k === 'WALLET') return 'ewallet';
+      if (k === 'BANK') return 'bank';
+      return 'cash';
+    }
+
+    /**
+     * Liability for display (C3). Dual-read on purpose:
+     * - group is the Phase 2+ presentation taxonomy (credit / payable)
+     * - kind === 'CREDIT' remains the ledger balance-direction truth for older rows
+     *   that may lack group until save/migrate.
+     */
+    function isLiabilityAccount(acc) {
+      if (!acc) return false;
+      const g = String(acc.group || '').toLowerCase();
+      if (g === 'credit' || g === 'payable') return true;
+      if (String(acc.kind || '').toUpperCase() === 'CREDIT') return true;
+      return false;
+    }
+
+    /** Zero-balance collapse (C4). Liabilities never collapse — paid-off cards must stay visible. */
+    function isZeroBalanceCollapsible(acc) {
+      if (isLiabilityAccount(acc)) return false;
+      const bal = Number(acc && acc.balance);
+      return !isNaN(bal) && Math.abs(bal) < 1e-9;
+    }
+
+    function ensureAccountGroupFields(acc, idx) {
+      if (!acc || typeof acc !== 'object') return acc;
+      if (acc.group == null || acc.group === '') acc.group = defaultAccountGroup(acc);
+      if (acc.sortOrder == null || acc.sortOrder === '') acc.sortOrder = idx != null ? idx : 0;
+      if (!('archivedAt' in acc)) acc.archivedAt = null;
+      return acc;
+    }
+
+    /**
+     * C6/C4: group UI only when *active* count >= 6.
+     * active = non-archived AND not zero-balance-collapsible (zero-balance accounts are pulled
+     * into their own section, so they must not inflate the group threshold or leave 1–2 lonely groups).
+     */
+    function shouldGroupAccounts(activeList) {
+      return (Array.isArray(activeList) ? activeList.length : 0) >= 6;
+    }
+
+    /**
+     * migrateV1toV2 — pure payload transform + side-effect writes to new stores.
+     * 本函數除轉換 payload 外，亦會對本地 settings/mru store 做冪等初始化；導入路徑呼叫時此副作用仍生效。
+     * Safe to call only when from < 2. Does not overwrite existing settings values
+     * if settings store already has data (idempotent for partial upgrades).
+     * On failure the caller must NOT persist — zero data loss.
+     */
+    async function migrateV1toV2(payload) {
+      if (!payload || typeof payload !== 'object') payload = {};
+      const accounts = Array.isArray(payload.accounts) ? payload.accounts : [];
+      accounts.forEach((acc, idx) => {
+        if (!acc || typeof acc !== 'object') return;
+        if (acc.group == null || acc.group === '') acc.group = defaultAccountGroup(acc);
+        if (acc.sortOrder == null || acc.sortOrder === '') acc.sortOrder = idx;
+        if (!('archivedAt' in acc)) acc.archivedAt = null;
+      });
+      payload.accounts = accounts;
+
+      const txs = Array.isArray(payload.transactions) ? payload.transactions : [];
+      txs.forEach((tx) => {
+        if (!tx || typeof tx !== 'object') return;
+        if (!('deletedAt' in tx)) tx.deletedAt = null;
+        if (!('splitRatio' in tx)) tx.splitRatio = null;
+      });
+      payload.transactions = txs;
+
+      payload.schemaVersion = 2;
+
+      try {
+        const existing = await idbSettingsGetAll();
+        const defaults = {
+          pinnedVersion: null,
+          notifyThresholds: { budget80: true, budget100: true, custom: null },
+          silentMode: false,
+          groupOrder: ['cash', 'bank', 'credit', 'ewallet', 'investment', 'receivable', 'payable']
+        };
+        for (const k of Object.keys(defaults)) {
+          if (existing[k] === undefined) {
+            await idbSettingsPut(k, defaults[k]);
+          }
+        }
+      } catch (e) {
+        console.warn('migrateV1toV2 settings seed failed', e);
+        throw e;
+      }
+
+      try {
+        const mru = await idbMruGet();
+        if (!Array.isArray(mru) || mru.length === 0) {
+          await idbMruPut([]);
+        }
+      } catch (e) {
+        console.warn('migrateV1toV2 mru seed failed', e);
+        throw e;
+      }
+
+      return payload;
+    }
+
+    const MIGRATIONS = {
+      1: migrateV1toV2
+    };
+
+    /**
+     * runMigrations(payload, fromVer) → migrated payload
+     * Compares against SCHEMA_VERSION constant; schemaVersion is read from
+     * the payload itself (main blob), never from settings store.
+     */
+    async function runMigrations(payload, fromVer) {
+      let data = payload || {};
+      let from = Number(fromVer);
+      if (!from || from < 1) from = 1;
+      if (from >= SCHEMA_VERSION) return data;
+      for (let v = from; v < SCHEMA_VERSION; v++) {
+        const fn = MIGRATIONS[v];
+        if (typeof fn !== 'function') {
+          throw new Error('Missing migration for schema v' + v + '→' + (v + 1));
+        }
+        data = await fn(data);
+      }
+      return data;
+    }
+
+    /**
+     * Ensure loaded main-blob is at SCHEMA_VERSION. On success, write back.
+     * On failure, leave DB untouched and rethrow so loadState can fall back safely.
+     */
+    async function ensureSchemaMigrated(payload) {
+      if (!payload) return payload;
+      const from = Number(payload.schemaVersion) || 1;
+      if (from >= SCHEMA_VERSION) return payload;
+      const migrated = await runMigrations(payload, from);
+      await idbPutState(migrated);
+      return migrated;
+    }
+
     function buildStatePayload() {
       return {
         version: APP_VERSION,
+        appVersion: APP_VERSION,
+        schemaVersion: Number(state.schemaVersion) || SCHEMA_VERSION,
         exportDate: new Date().toISOString(),
         source: 'catbutler-sync',
         syncOrigin: window.__cbSyncOrigin || '',
@@ -7661,6 +8151,29 @@
         onboarded: !!state.onboarded,
         isDemoMode: !!state.isDemoMode,
         lastBackupAt: state.lastBackupAt || ''
+      };
+    }
+
+    /** Attach auxiliary stores for backup export. Does not mutate live state. */
+    async function buildBackupPayload() {
+      const base = buildStatePayload();
+      const { pinHash, ...rest } = base;
+      let settings = {};
+      let notifiedKeys = [];
+      let accountCategoryStats = [];
+      let mruAccounts = [];
+      try { settings = await idbSettingsGetAll(); } catch (_) {}
+      try { notifiedKeys = await idbNotifiedGetAll(); } catch (_) {}
+      try { accountCategoryStats = await idbAcctCatStatsGetAll(); } catch (_) {}
+      try { mruAccounts = await idbMruGet(); } catch (_) {}
+      return {
+        ...rest,
+        schemaVersion: SCHEMA_VERSION,
+        appVersion: APP_VERSION,
+        settings,
+        notifiedKeys,
+        accountCategoryStats,
+        mruAccounts
       };
     }
 
@@ -8015,6 +8528,16 @@
           }
         }
         if (!data) { seedDefaults(); return; }
+
+        // ---- Schema migrate (main blob only; settings never holds schemaVersion) ----
+        try {
+          data = await ensureSchemaMigrated(data);
+        } catch (migErr) {
+          console.error('Schema migration failed — keeping previous data', migErr);
+          state.__migrationFailed = true;
+          console.warn('state.__migrationFailed = true; schema migrate will retry on next successful load');
+        }
+
         Object.assign(state, {
           baseCurrency: String(data.baseCurrency || 'HKD').toUpperCase(),
           fxRates: data.fxRates || state.fxRates,
@@ -8032,7 +8555,8 @@
           lang: data.lang || 'en',
           onboarded: !!data.onboarded,
           isDemoMode: !!data.isDemoMode,
-          lastBackupAt: data.lastBackupAt || ''
+          lastBackupAt: data.lastBackupAt || '',
+          schemaVersion: Number(data.schemaVersion) || SCHEMA_VERSION
         });
         if (!state.fxRates || typeof state.fxRates !== 'object') {
           state.fxRates = { HKD: 1, USD: 7.82, CNY: 1.08, JPY: 0.052, EUR: 8.45, AUD: 5.10 };
@@ -9214,6 +9738,7 @@
       state.isDemoMode = false;
       try { ensureSystemBackupRule(); } catch (_) {}
         try { ensureFxCategories(); } catch (_) {}
+      state.schemaVersion = SCHEMA_VERSION;
       saveState();
     }
 
@@ -9509,6 +10034,111 @@ function ensureSystemBackupRule() {
       const remove = () => { t.classList.add('opacity-0', '-translate-y-2'); setTimeout(() => t.remove(), 280); };
       t.querySelector('button').onclick = remove;
       setTimeout(remove, 3200);
+    }
+
+    // =========================================================
+    // notify() abstraction (Phase 0)
+    // INSERT ORDER (定死): function toast() FIRST (existing DOM painter), then this block.
+    // notify('toast') delegates to toast(); toast never calls notify.
+    // Dedup (5s, in-memory): ONLY system + banner. Toast is never deduped.
+    // silentMode: gates system only → demote to banner; banner & toast unaffected.
+    // No permission: system demotes to banner (never drop).
+    // =========================================================
+    const _notifyRecentTags = new Map();
+    const NOTIFY_DEDUP_MS = 5000;
+
+    function _notifyDedup(tag) {
+      if (!tag) return false;
+      const now = Date.now();
+      const prev = _notifyRecentTags.get(tag) || 0;
+      if (now - prev < NOTIFY_DEDUP_MS) return true;
+      _notifyRecentTags.set(tag, now);
+      if (_notifyRecentTags.size > 40) {
+        _notifyRecentTags.forEach((t, k) => {
+          if (now - t > NOTIFY_DEDUP_MS * 2) _notifyRecentTags.delete(k);
+        });
+      }
+      return false;
+    }
+
+    async function _readSilentMode() {
+      try {
+        const v = await idbSettingsGet('silentMode');
+        return !!v;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function notify(level, payload) {
+      try {
+        payload = payload || {};
+        const title = payload.title || 'CatButler';
+        const body = payload.body != null ? String(payload.body)
+          : (payload.message != null ? String(payload.message) : '');
+        const tag = payload.tag || '';
+
+        if (level === 'toast') {
+          try {
+            toast(body || title, payload.type || payload.tone || 'info');
+          } catch (e) { console.warn('notify toast failed', e); }
+          return { ok: true, channel: 'toast' };
+        }
+
+        if (tag && _notifyDedup(tag)) return { ok: false, reason: 'dedup' };
+
+        if (level === 'banner') {
+          _showAppBanner(title, body, tag);
+          return { ok: true, channel: 'banner' };
+        }
+
+        let silent = false;
+        try { silent = await _readSilentMode(); } catch (_) {}
+
+        const canSystem = typeof Notification !== 'undefined'
+          && Notification.permission === 'granted'
+          && getNotifPref();
+
+        if (silent || !canSystem) {
+          _showAppBanner(title, body, tag || 'system');
+          return { ok: true, channel: 'banner', demoted: true, silent: !!silent };
+        }
+
+        const shown = await showLocalNotification(title, body, tag || 'catbutler');
+        if (!shown) {
+          _showAppBanner(title, body, tag || 'system');
+          return { ok: true, channel: 'banner', demoted: true };
+        }
+        return { ok: true, channel: 'system' };
+      } catch (e) {
+        console.warn('notify error', e);
+        return { ok: false, reason: 'error', error: e };
+      }
+    }
+
+    function _showAppBanner(title, body, tag) {
+      try {
+        let host = document.getElementById('cb-app-banner-host');
+        if (!host) {
+          host = document.createElement('div');
+          host.id = 'cb-app-banner-host';
+          host.setAttribute('role', 'status');
+          host.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9998;display:flex;flex-direction:column;align-items:center;pointer-events:none;padding:8px;gap:6px';
+          document.body.appendChild(host);
+        }
+        const el = document.createElement('div');
+        el.dataset.tag = tag || '';
+        el.style.cssText = 'pointer-events:auto;max-width:28rem;width:100%;padding:10px 14px;border-radius:14px;background:#3D3632;color:#fff;font-size:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;gap:10px;align-items:flex-start';
+        el.innerHTML = '<div style="flex:1;min-width:0"><div style="opacity:.85;font-size:10px;margin-bottom:2px"></div><div></div></div><button type="button" style="border:0;background:transparent;color:#fff;opacity:.7;font-size:16px;line-height:1;cursor:pointer" aria-label="Dismiss">&times;</button>';
+        el.children[0].children[0].textContent = title || '';
+        el.children[0].children[1].textContent = body || '';
+        el.querySelector('button').onclick = () => el.remove();
+        host.appendChild(el);
+        setTimeout(() => { try { el.remove(); } catch (_) {} }, 6000);
+      } catch (e) {
+        console.warn('banner failed', e);
+        try { toast(body || title, 'info'); } catch (_) {}
+      }
     }
 
     const modalReturnMap = {};
@@ -10305,6 +10935,8 @@ function ensureSystemBackupRule() {
 
 
 
+    // requirePin = confirm semantics only (destructive / sensitive actions).
+    // Unlock gate is #btn-unlock-app + lock-overlay; no mode param; 7 call sites unchanged.
     function requirePin(cb, title) {
       if (!state.pinHash) { cb(); return; }
       const pinTitle = document.getElementById('pin-title');
@@ -10814,6 +11446,7 @@ function ensureSystemBackupRule() {
       if (taskKey && !(state.dismissedTaskKeys || []).includes(taskKey)) state.dismissedTaskKeys.push(taskKey);
       pendingFdSettle = null;
       hideModal('modal-fd-settle');
+      try { if (acc && acc.id) touchMruAccount(acc.id); } catch (_) {}
       saveState(); renderAll(); updateBell(); openTasks();
       toast(t('saved'), 'success');
     }
@@ -11395,6 +12028,14 @@ function ensureSystemBackupRule() {
     // =========================================================
     function switchPage(name) {
       currentPage = name;
+      try { if (typeof window.__cbB4OnPageSwitch === 'function') window.__cbB4OnPageSwitch(); } catch (_) {}
+      if (name === 'settings') {
+        // C5: paint group-order rows once when entering Settings (swap only re-paints the 7 rows)
+        getGroupOrder().then(o => {
+          _cachedGroupOrder = o;
+          try { renderGroupOrderSettingsList(); } catch (_) {}
+        }).catch(() => { try { renderGroupOrderSettingsList(); } catch (__) {} });
+      }
       // Close trip detail context pane / modal when changing main sections
       const tripModal = document.getElementById('modal-trip-detail');
       if (tripModal && !tripModal.classList.contains('hidden')) {
@@ -13101,86 +13742,495 @@ function ensureSystemBackupRule() {
       list.appendChild(frag);
     }
 
-    function renderAssets() {
-      let banks = 0, wallets = 0, debt = 0;
-      const gBanks = document.getElementById('grid-banks');
-      const gWallets = document.getElementById('grid-wallets');
-      const gCards = document.getElementById('grid-cards');
-      gBanks.innerHTML = ''; gWallets.innerHTML = ''; gCards.innerHTML = '';
-      const hideAmt = isDashPrivacyOn();
-      const moneyOrMask = (amt, cur) => hideAmt ? maskMoneyDisplay() : formatMoney(amt, cur);
 
-      const sortedAccounts = [...state.accounts].sort((a, b) => {
-        const ma = getAccountMemberIds(a).map(id => getMember(id).name).join(',') || t('sharedOwnership');
-        const mb = getAccountMemberIds(b).map(id => getMember(id).name).join(',') || t('sharedOwnership');
-        return compareAlpha(ma, mb) || compareAlpha(a.name, b.name);
+    const DEFAULT_GROUP_ORDER = ['cash', 'bank', 'credit', 'ewallet', 'investment', 'receivable', 'payable'];
+
+    function groupLabel(g) {
+      const key = 'group_' + String(g || 'cash');
+      const translated = t(key);
+      if (translated && translated !== key) return translated;
+      const fallback = {
+        cash: state.lang === 'zh' ? '現金' : 'Cash',
+        bank: state.lang === 'zh' ? '銀行' : 'Banks',
+        credit: state.lang === 'zh' ? '信用卡' : 'Credit cards',
+        ewallet: state.lang === 'zh' ? '電子錢包' : 'E-wallets',
+        investment: state.lang === 'zh' ? '投資' : 'Investments',
+        receivable: state.lang === 'zh' ? '應收' : 'Receivable',
+        payable: state.lang === 'zh' ? '應付' : 'Payable'
+      };
+      return fallback[g] || g;
+    }
+
+    function groupEmoji(g) {
+      return ({ cash: '💵', bank: '🏦', credit: '💳', ewallet: '👛', investment: '📈', receivable: '📥', payable: '📤' })[g] || '📁';
+    }
+
+    // accountGroupExpanded: empty/missing keys → all expanded (user collapses what they want)
+    let _accountGroupExpanded = {}; // in-memory mirror of settings
+    let _accountGroupExpandedLoaded = false;
+    let _groupExpandedWriteTimer = null;
+
+    async function loadAccountGroupExpanded() {
+      try {
+        const v = await idbSettingsGet('accountGroupExpanded');
+        // Empty object → all groups default expanded (isGroupExpanded returns true for missing keys)
+        _accountGroupExpanded = (v && typeof v === 'object') ? { ...v } : {};
+      } catch (_) {
+        _accountGroupExpanded = {};
+      }
+    }
+
+    function isGroupExpanded(g) {
+      // Default ALL expanded when settings.accountGroupExpanded is empty / key missing
+      if (!_accountGroupExpanded || _accountGroupExpanded[g] === undefined) return true;
+      return !!_accountGroupExpanded[g];
+    }
+
+    // C4 section expand prefs (default collapsed when key missing)
+    let _archivedSectionExpanded = false;
+    let _zeroBalanceSectionExpanded = false;
+    let _sectionExpandedWriteTimer = null;
+
+    function isArchivedSectionExpanded() { return !!_archivedSectionExpanded; }
+    function isZeroBalanceSectionExpanded() { return !!_zeroBalanceSectionExpanded; }
+
+    function toggleArchivedSectionExpanded() {
+      _archivedSectionExpanded = !_archivedSectionExpanded;
+      try { renderAssets(); } catch (e) { console.warn(e); }
+      scheduleSectionExpandedFlush();
+    }
+    function toggleZeroBalanceSectionExpanded() {
+      _zeroBalanceSectionExpanded = !_zeroBalanceSectionExpanded;
+      try { renderAssets(); } catch (e) { console.warn(e); }
+      scheduleSectionExpandedFlush();
+    }
+    function scheduleSectionExpandedFlush() {
+      if (_sectionExpandedWriteTimer) clearTimeout(_sectionExpandedWriteTimer);
+      _sectionExpandedWriteTimer = setTimeout(() => {
+        _sectionExpandedWriteTimer = null;
+        flushSectionExpandedPrefs();
+      }, 150);
+    }
+    function flushSectionExpandedPrefs() {
+      if (_sectionExpandedWriteTimer) {
+        clearTimeout(_sectionExpandedWriteTimer);
+        _sectionExpandedWriteTimer = null;
+      }
+      // visibilitychange hidden is the primary flush path (page still alive, async IDB can finish).
+      // pagehide is secondary and does not guarantee async IDB completion; 150ms debounce already
+      // reduces loss probability for rapid toggles.
+      idbSettingsPut('archivedSectionExpanded', !!_archivedSectionExpanded).catch(() => {});
+      idbSettingsPut('zeroBalanceSectionExpanded', !!_zeroBalanceSectionExpanded).catch(() => {});
+    }
+    async function loadSectionExpandedPrefs() {
+      try {
+        const a = await idbSettingsGet('archivedSectionExpanded');
+        // default collapsed when missing
+        _archivedSectionExpanded = a === true;
+      } catch (_) { _archivedSectionExpanded = false; }
+      try {
+        const z = await idbSettingsGet('zeroBalanceSectionExpanded');
+        _zeroBalanceSectionExpanded = z === true;
+      } catch (_) { _zeroBalanceSectionExpanded = false; }
+    }
+
+    function flushAccountGroupExpanded() {
+      if (_groupExpandedWriteTimer) {
+        clearTimeout(_groupExpandedWriteTimer);
+        _groupExpandedWriteTimer = null;
+      }
+      try {
+        idbSettingsPut('accountGroupExpanded', { ...(_accountGroupExpanded || {}) }).catch(() => {});
+      } catch (_) {}
+    }
+
+    function toggleAccountGroupExpanded(g) {
+      if (!_accountGroupExpanded) _accountGroupExpanded = {};
+      // isGroupExpanded treats missing key as expanded; store explicit boolean after toggle
+      const next = !isGroupExpanded(g);
+      _accountGroupExpanded[g] = next;
+      try { renderAssets(); } catch (e) { console.warn(e); }
+      // debounce rapid toggles; also flush on page hide (see below)
+      if (_groupExpandedWriteTimer) clearTimeout(_groupExpandedWriteTimer);
+      _groupExpandedWriteTimer = setTimeout(() => {
+        _groupExpandedWriteTimer = null;
+        flushAccountGroupExpanded();
+      }, 150);
+    }
+
+    // Flush pending expand preference before tab hide / unload so last toggle is not lost
+    // visibilitychange→hidden: primary (async IDB can complete). pagehide: secondary, best-effort.
+    if (typeof document !== 'undefined' && !window.__cbGroupExpandedFlushBound) {
+      window.__cbGroupExpandedFlushBound = true;
+      const flushAllExpandPrefs = () => {
+        flushAccountGroupExpanded();
+        try { flushSectionExpandedPrefs(); } catch (_) {}
+      };
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flushAllExpandPrefs();
       });
-      const baseCur = state.baseCurrency || 'HKD';
-      sortedAccounts.forEach(acc => {
-        const bal = Number(acc.balance) || 0;
-        const hkd = convertCurrency(bal, acc.currency || baseCur, baseCur); // amount in user's base currency
-        const owners = getAccountMemberIds(acc);
-        const card = document.createElement('div');
-        card.className = 'bg-[#FAF7F2] p-4 rounded-2xl border border-jp-border space-y-2 cursor-pointer hover:border-jp-terracotta/50 hover:shadow-md transition active:scale-[0.99]';
-        card.dataset.accId = acc.id;
-        let tag = t('bankAccount') || 'Liquid Bank', tagCls = 'bg-white border border-jp-border text-jp-text';
-        if (acc.kind === 'WALLET') { tag = t('prepaidWallet') || 'Wallet / Float'; tagCls = 'bg-amber-100 text-amber-800'; wallets += hkd; }
-        else if (acc.kind === 'CREDIT') { tag = t('creditCard') || 'Credit Card'; tagCls = 'bg-rose-100 text-rose-700'; debt += hkd; }
-        else banks += hkd;
-        const ownersHtml = formatOwnerChipsHtml(owners, { compact: true });
-        const jointBadge = isJointOwnership(acc)
-          ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#EEDCFF] text-jp-terracotta">${escHtml(state.lang === 'zh' ? '聯名' : 'Joint')}</span>`
-          : '';
-        card.innerHTML = `
+      window.addEventListener('pagehide', flushAllExpandPrefs);
+    }
+
+    /**
+     * Normalize groupOrder to the 7 known groups only: dedupe, keep relative order,
+     * append any missing known groups at the end. Unknown groups are dropped from
+     * the stored preference (they still render after known groups in Assets).
+     * Only write back to IDB when the normalized result differs from input.
+     */
+    function normalizeGroupOrder(arr) {
+      const known = DEFAULT_GROUP_ORDER;
+      const knownSet = new Set(known);
+      const seen = new Set();
+      const out = [];
+      (Array.isArray(arr) ? arr : []).forEach(g => {
+        const key = String(g || '');
+        if (!knownSet.has(key) || seen.has(key)) return;
+        seen.add(key);
+        out.push(key);
+      });
+      known.forEach(g => { if (!seen.has(g)) out.push(g); });
+      return out;
+    }
+
+    function groupOrderEquals(a, b) {
+      if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+      return true;
+    }
+
+    async function getGroupOrder() {
+      let raw = null;
+      try {
+        raw = await idbSettingsGet('groupOrder');
+      } catch (_) {}
+      const normalized = normalizeGroupOrder(raw);
+      // Persist only when cleanup changed the value (avoid write on every read)
+      if (Array.isArray(raw) && !groupOrderEquals(raw.map(String), normalized)) {
+        try { await idbSettingsPut('groupOrder', normalized); } catch (_) {}
+      } else if (!Array.isArray(raw)) {
+        // First run: seed default once
+        try { await idbSettingsPut('groupOrder', normalized); } catch (_) {}
+      }
+      return normalized;
+    }
+
+    /**
+     * Move known group one step in order. Settings UI only lists the 7 known groups
+     * (including those with zero accounts — order is future-facing, not current occupancy).
+     * While on Settings, do NOT call renderAssets; only update cache + IDB.
+     * Assets picks up new order on next visit / next renderAssets.
+     */
+    async function moveGroupOrder(groupKey, dir) {
+      const order = normalizeGroupOrder(_cachedGroupOrder);
+      const i = order.indexOf(groupKey);
+      if (i < 0) return;
+      const j = i + (dir < 0 ? -1 : 1);
+      if (j < 0 || j >= order.length) return;
+      const next = order.slice();
+      const tmp = next[i]; next[i] = next[j]; next[j] = tmp;
+      _cachedGroupOrder = next;
+      try { await idbSettingsPut('groupOrder', next); } catch (e) { console.warn(e); }
+      // Local UI only — no full settings re-render, no renderAssets while hidden
+      try { renderGroupOrderSettingsList(); } catch (_) {}
+    }
+
+    function renderGroupOrderSettingsList() {
+      const host = document.getElementById('settings-group-order-list');
+      if (!host) return;
+      const order = normalizeGroupOrder(_cachedGroupOrder);
+      host.innerHTML = '';
+      order.forEach((g, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2 rounded-xl border border-jp-border bg-white px-2.5 py-1.5';
+        row.innerHTML = `<span class="text-sm flex-shrink-0">${groupEmoji(g)}</span>
+          <span class="text-xs font-semibold text-jp-text flex-1 min-w-0 truncate">${escHtml(groupLabel(g))}</span>
+          <button type="button" class="cb-group-order-up px-2 py-1 rounded-lg text-[11px] font-bold border border-jp-border bg-[#FAF7F2] hover:bg-[#F0EAE4] disabled:opacity-40" data-g="${escHtml(g)}" ${idx === 0 ? 'disabled' : ''} aria-label="Move up">↑</button>
+          <button type="button" class="cb-group-order-down px-2 py-1 rounded-lg text-[11px] font-bold border border-jp-border bg-[#FAF7F2] hover:bg-[#F0EAE4] disabled:opacity-40" data-g="${escHtml(g)}" ${idx === order.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button>`;
+        host.appendChild(row);
+      });
+      host.querySelectorAll('.cb-group-order-up').forEach(btn => {
+        btn.onclick = () => moveGroupOrder(btn.getAttribute('data-g'), -1);
+      });
+      host.querySelectorAll('.cb-group-order-down').forEach(btn => {
+        btn.onclick = () => moveGroupOrder(btn.getAttribute('data-g'), 1);
+      });
+    }
+
+    // sync cache filled on each renderAssets to avoid async in tight loop
+    let _cachedGroupOrder = DEFAULT_GROUP_ORDER.slice();
+
+    function buildAccountCardEl(acc, moneyOrMask) {
+      const bal = Number(acc.balance) || 0;
+      const owners = getAccountMemberIds(acc);
+      const card = document.createElement('div');
+      card.className = 'bg-[#FAF7F2] p-4 rounded-2xl border border-jp-border space-y-2 cursor-pointer hover:border-jp-terracotta/50 hover:shadow-md transition active:scale-[0.99]';
+      card.dataset.accId = acc.id;
+      // C1: light archive chrome (C4 will formalize archive section)
+      if (acc.archivedAt) {
+        card.style.opacity = '0.6';
+      }
+      let tag = t('bankAccount') || 'Liquid Bank', tagCls = 'bg-white border border-jp-border text-jp-text';
+      if (acc.kind === 'WALLET') { tag = t('prepaidWallet') || 'Wallet / Float'; tagCls = 'bg-amber-100 text-amber-800'; }
+      else if (acc.kind === 'CREDIT' || isLiabilityAccount(acc)) {
+        tag = t('creditCard') || 'Credit Card'; tagCls = 'bg-rose-100 text-rose-700';
+      }
+      const ownersHtml = formatOwnerChipsHtml(owners, { compact: true });
+      const jointBadge = isJointOwnership(acc)
+        ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#EEDCFF] text-jp-terracotta">${escHtml(state.lang === 'zh' ? '聯名' : 'Joint')}</span>`
+        : '';
+      const archBadge = acc.archivedAt
+        ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-stone-200 text-stone-600">${escHtml(state.lang === 'zh' ? '已歸檔' : 'Archived')}</span>`
+        : '';
+      const dueHtml = acc.paymentDueDay ? (() => {
+        const dd = Math.min(31, Math.max(1, parseInt(acc.paymentDueDay, 10) || 1));
+        const now = new Date(); now.setHours(0, 0, 0, 0);
+        const dim = (y, m) => new Date(y, m + 1, 0).getDate();
+        let y = now.getFullYear(), m = now.getMonth();
+        let due = new Date(y, m, Math.min(dd, dim(y, m)));
+        if (due < now) { m += 1; if (m > 11) { m = 0; y += 1; } due = new Date(y, m, Math.min(dd, dim(y, m))); }
+        const inDays = Math.round((due - now) / 86400000);
+        const zh = state.lang === 'zh';
+        const dateLbl = zh ? `${due.getMonth() + 1}月${due.getDate()}日` : due.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+        const inLbl = inDays === 0 ? (zh ? '今日' : 'today') : (zh ? `尚餘 ${inDays} 日` : `in ${inDays}d`);
+        const cls = inDays <= 3 ? 'text-rose-600' : inDays <= 7 ? 'text-amber-700' : 'text-jp-muted';
+        return `<p class="text-[10px] ${cls} font-semibold">${escHtml(t('dueDay'))}: ${escHtml(dateLbl)} · ${escHtml(inLbl)}</p>`;
+      })() : '';
+      card.innerHTML = `
           <div class="flex justify-between items-start gap-2">
             <div class="flex items-center gap-1 flex-wrap min-w-0">
               <span class="px-2 py-0.5 rounded text-[10px] font-bold ${tagCls}">${escHtml(tag)}</span>
-              ${jointBadge}
+              ${jointBadge}${archBadge}
             </div>
           </div>
           <h4 class="text-sm font-bold text-jp-text truncate">${escHtml(acc.name)}</h4>
           <div class="min-w-0">${ownersHtml}</div>
-          ${acc.paymentDueDay ? (() => {
-            const dd = Math.min(31, Math.max(1, parseInt(acc.paymentDueDay, 10) || 1));
-            const now = new Date(); now.setHours(0, 0, 0, 0);
-            const dim = (y, m) => new Date(y, m + 1, 0).getDate();
-            let y = now.getFullYear(), m = now.getMonth();
-            let due = new Date(y, m, Math.min(dd, dim(y, m)));
-            if (due < now) { m += 1; if (m > 11) { m = 0; y += 1; } due = new Date(y, m, Math.min(dd, dim(y, m))); }
-            const inDays = Math.round((due - now) / 86400000);
-            const zh = state.lang === 'zh';
-            const dateLbl = zh ? `${due.getMonth() + 1}月${due.getDate()}日` : due.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-            const inLbl = inDays === 0 ? (zh ? '今日' : 'today') : (zh ? `尚餘 ${inDays} 日` : `in ${inDays}d`);
-            const cls = inDays <= 3 ? 'text-rose-600' : inDays <= 7 ? 'text-amber-700' : 'text-jp-muted';
-            return `<p class="text-[10px] ${cls} font-semibold">${escHtml(t('dueDay'))}: ${escHtml(dateLbl)} · ${escHtml(inLbl)}</p>`;
-          })() : ''}
-          <div class="text-xl font-extrabold tracking-tight ${acc.kind === 'CREDIT' ? 'text-rose-600' : 'text-jp-text'}">${escHtml(moneyOrMask(bal, acc.currency))}</div>`;
-        card.onclick = () => openAssetDetail(acc.id);
-        if (acc.kind === 'CREDIT') gCards.appendChild(card);
-        else if (acc.kind === 'WALLET') gWallets.appendChild(card);
-        else gBanks.appendChild(card);
+          ${dueHtml}
+          <div class="text-xl font-extrabold tracking-tight ${isLiabilityAccount(acc) ? 'text-rose-600' : 'text-jp-text'}">${isLiabilityAccount(acc) && bal > 0 ? '−' : ''}${escHtml(moneyOrMask(bal, acc.currency))}</div>`;
+      if (isLiabilityAccount(acc)) {
+        card.classList.add('ring-1', 'ring-rose-200/80');
+        card.style.background = '#FDF6F7';
+      }
+      card.onclick = () => openAssetDetail(acc.id);
+      return card;
+    }
+
+    function renderAssetsFlat(host, active, moneyOrMask, baseCur, sortByOrder) {
+      // C6: flat list, no group headers, no MRU (MRU is C2-only). Active only — zero/archived are C4 sections.
+      if (!active.length) return;
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3';
+      sortByOrder(active).forEach(acc => grid.appendChild(buildAccountCardEl(acc, moneyOrMask)));
+      host.appendChild(grid);
+    }
+
+    function renderAssetsGrouped(host, active, moneyOrMask, baseCur, sortByOrder) {
+      const order = (_cachedGroupOrder && _cachedGroupOrder.length) ? _cachedGroupOrder : DEFAULT_GROUP_ORDER;
+      const buckets = {};
+      active.forEach(acc => {
+        const g = acc.group || defaultAccountGroup(acc);
+        if (!buckets[g]) buckets[g] = [];
+        buckets[g].push(acc);
+      });
+      // Only groups that have accounts (empty groups: no header)
+      const groupsPresent = order.filter(g => buckets[g] && buckets[g].length);
+      Object.keys(buckets).forEach(g => {
+        if (!groupsPresent.includes(g) && buckets[g].length) groupsPresent.push(g);
       });
 
-      if (!gBanks.children.length) gBanks.innerHTML = '<p class="text-xs text-jp-subtle col-span-full">' + t('emptyBanks') + '</p>';
-      if (!gWallets.children.length) gWallets.innerHTML = `<p class="text-xs text-jp-subtle col-span-full">${t('emptyWallets')}</p>`;
-      if (!gCards.children.length) gCards.innerHTML = `<p class="text-xs text-jp-subtle col-span-full">${t('emptyCards')}</p>`;
+      groupsPresent.forEach(g => {
+        const section = document.createElement('div');
+        section.id = 'section-group-' + g;
+        section.className = 'scroll-mt-16 space-y-2';
+        const expanded = isGroupExpanded(g);
+        const header = document.createElement('button');
+        header.type = 'button';
+        header.className = 'w-full flex items-center justify-between gap-2 py-1.5 text-left';
+        header.innerHTML = `<span class="text-sm font-bold text-jp-text flex items-center gap-1.5">${groupEmoji(g)} ${escHtml(groupLabel(g))} <span class="text-[10px] font-semibold text-jp-muted">(${buckets[g].length})</span></span>
+          <span class="text-jp-muted text-xs">${expanded ? '▾' : '▸'}</span>`;
+        header.onclick = () => toggleAccountGroupExpanded(g);
+        section.appendChild(header);
+        if (expanded) {
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3';
+          sortByOrder(buckets[g]).forEach(acc => grid.appendChild(buildAccountCardEl(acc, moneyOrMask)));
+          section.appendChild(grid);
+        }
+        host.appendChild(section);
+      });
+    }
 
-      const netLiquid = banks + wallets - debt;
-      const netEl = document.getElementById('assets-net-total');
-      if (netEl) {
-        if (hideAmt) netEl.textContent = maskMoneyDisplay();
-        else netEl.textContent = netLiquid < 0 ? ('-' + formatMoney(Math.abs(netLiquid), baseCur)) : formatMoney(netLiquid, baseCur);
-        netEl.className = 'text-xl font-extrabold mt-0.5 ' + (netLiquid < 0 ? 'text-rose-600' : 'text-jp-text');
+    function appendCollapsibleAccountSection(host, opts) {
+      const { id, title, count, expanded, onToggle, accounts, moneyOrMask, sortByOrder } = opts;
+      if (!accounts || !accounts.length) return; // empty section: do not render
+      const section = document.createElement('div');
+      section.id = id;
+      section.className = 'pt-3 mt-2 border-t border-dashed border-jp-border space-y-2 scroll-mt-16';
+      const header = document.createElement('button');
+      header.type = 'button';
+      header.className = 'w-full flex items-center justify-between gap-2 py-1.5 text-left';
+      header.innerHTML = `<span class="text-[11px] font-bold uppercase tracking-wider text-jp-muted">${escHtml(title)} <span class="font-semibold">(${count})</span></span>
+        <span class="text-jp-muted text-xs">${expanded ? '▾' : '▸'}</span>`;
+      header.onclick = onToggle;
+      section.appendChild(header);
+      if (expanded) {
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3';
+        sortByOrder(accounts).forEach(acc => grid.appendChild(buildAccountCardEl(acc, moneyOrMask)));
+        section.appendChild(grid);
       }
-      const lblNet = document.getElementById('lbl-assets-net');
-      if (lblNet) {
-        const baseLabel = (state.lang === 'zh' ? '淨流動資產' : 'Net Liquid') + ' (' + baseCur + ')';
-        lblNet.textContent = baseLabel;
-      }
-      const _subB = document.getElementById('sub-banks'); if (_subB) _subB.textContent = moneyOrMask(banks, baseCur);
-      const _subW = document.getElementById('sub-wallets'); if (_subW) _subW.textContent = moneyOrMask(wallets, baseCur);
-      const _subC = document.getElementById('sub-cards'); if (_subC) _subC.textContent = moneyOrMask(debt, baseCur);
+      host.appendChild(section);
+    }
 
+    function appendZeroBalanceSection(host, zeroBal, moneyOrMask, sortByOrder) {
+      appendCollapsibleAccountSection(host, {
+        id: 'section-zero-balance',
+        title: state.lang === 'zh' ? '零餘額' : 'Zero balance',
+        count: zeroBal.length,
+        expanded: isZeroBalanceSectionExpanded(),
+        onToggle: () => toggleZeroBalanceSectionExpanded(),
+        accounts: zeroBal,
+        moneyOrMask,
+        sortByOrder
+      });
+    }
+
+    function appendArchivedSection(host, archived, moneyOrMask, sortByOrder) {
+      appendCollapsibleAccountSection(host, {
+        id: 'section-archived',
+        title: state.lang === 'zh' ? '已歸檔' : 'Archived',
+        count: archived.length,
+        expanded: isArchivedSectionExpanded(),
+        onToggle: () => toggleArchivedSectionExpanded(),
+        accounts: archived,
+        moneyOrMask,
+        sortByOrder
+      });
+    }
+
+    function renderAssetsJumpBar(visibleAccounts) {
+      const scroll = document.getElementById('assets-jump-scroll');
+      if (!scroll) return;
+      // Keep Terms button; rebuild group chips before it
+      const termsBtn = scroll.querySelector('[data-assets-jump="section-terms"]');
+      [...scroll.querySelectorAll('[data-assets-jump]')].forEach(b => {
+        if (b.getAttribute('data-assets-jump') !== 'section-terms') b.remove();
+      });
+      if (!visibleAccounts || !visibleAccounts.length) {
+        bindAssetsJumpClicks();
+        return;
+      }
+      const present = new Set(visibleAccounts.map(a => a.group || defaultAccountGroup(a)));
+      const order = (_cachedGroupOrder && _cachedGroupOrder.length) ? _cachedGroupOrder : DEFAULT_GROUP_ORDER;
+      order.filter(g => present.has(g)).forEach(g => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('data-assets-jump', 'section-group-' + g);
+        btn.className = 'assets-jump-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border border-jp-border bg-white text-jp-text shadow-sm hover:bg-[#F0EAE4] active:scale-95 transition flex-shrink-0';
+        btn.innerHTML = `${groupEmoji(g)} <span>${escHtml(groupLabel(g))}</span>`;
+        if (termsBtn) scroll.insertBefore(btn, termsBtn);
+        else scroll.appendChild(btn);
+      });
+      bindAssetsJumpClicks();
+    }
+
+    function bindAssetsJumpClicks() {
+      document.querySelectorAll('[data-assets-jump]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.getAttribute('data-assets-jump');
+          const el = document.getElementById(id);
+          if (!el) return;
+          try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+          catch (_) { el.scrollIntoView(true); }
+        };
+      });
+    }
+
+    function renderAssets() {
+      const listHost = document.getElementById('assets-account-list');
+      if (listHost) listHost.innerHTML = '';
+      const hideAmt = isDashPrivacyOn();
+      const moneyOrMask = (amt, cur) => hideAmt ? maskMoneyDisplay() : formatMoney(amt, cur);
+      const baseCur = state.baseCurrency || 'HKD';
+
+      // Kick off settings load once (non-blocking); subsequent toggles use memory
+      if (!_accountGroupExpandedLoaded) {
+        _accountGroupExpandedLoaded = true;
+        Promise.all([
+          loadAccountGroupExpanded(),
+          loadSectionExpandedPrefs(),
+          getGroupOrder().then(o => { _cachedGroupOrder = o; })
+        ]).then(() => { try { renderAssets(); } catch (_) {} })
+          .catch(() => {});
+      }
+
+      // Ensure group/sortOrder/archivedAt on every account (runtime; save paths also call ensure)
+      (state.accounts || []).forEach((acc, idx) => ensureAccountGroupFields(acc, idx));
+
+      // Totals: liability balances stored as positive numbers (C3 display uses − prefix).
+      // Total assets = sum of non-liability balances (base currency)
+      // Total liabilities = sum of liability balances (positive)
+      // Net worth = assets − liabilities
+      // Archived accounts still count in totals (archive is UI-only until C4).
+      let totalAssets = 0, totalLiab = 0;
+      (state.accounts || []).forEach(acc => {
+        const bal = Number(acc.balance) || 0;
+        const hkd = convertCurrency(bal, acc.currency || baseCur, baseCur);
+        if (isLiabilityAccount(acc)) totalLiab += hkd;
+        else totalAssets += hkd;
+      });
+      const netWorth = totalAssets - totalLiab;
+      const elA = document.getElementById('assets-total-assets');
+      const elL = document.getElementById('assets-total-liab');
+      const elN = document.getElementById('assets-net-total');
+      if (elA) elA.textContent = moneyOrMask(totalAssets, baseCur);
+      if (elL) elL.textContent = moneyOrMask(totalLiab, baseCur);
+      if (elN) {
+        elN.textContent = moneyOrMask(netWorth, baseCur);
+        elN.className = 'text-lg font-extrabold mt-0.5 tabular-nums ' + (netWorth < 0 ? 'text-rose-600' : 'text-jp-text');
+      }
+
+      // C4 partitions (priority: archived > zero-balance > active)
+      // visible = non-archived; active = visible and not zero-balance-collapsible
+      const allAcc = state.accounts || [];
+      const archived = allAcc.filter(a => !!a.archivedAt);
+      const visible = allAcc.filter(a => !a.archivedAt);
+      const zeroBal = visible.filter(a => isZeroBalanceCollapsible(a));
+      const active = visible.filter(a => !isZeroBalanceCollapsible(a));
+      // Threshold uses active only (B): zero-balance pulled out must not force awkward group UI
+      const doGroup = shouldGroupAccounts(active);
+
+      const sortByOrder = (arr) => arr.slice().sort((a, b) => {
+        const sa = Number(a.sortOrder); const sb = Number(b.sortOrder);
+        const na = isNaN(sa) ? 0 : sa; const nb = isNaN(sb) ? 0 : sb;
+        if (na !== nb) return na - nb;
+        const byName = compareAlpha(a.name || '', b.name || '');
+        if (byName) return byName;
+        return compareAlpha(String(a.id || ''), String(b.id || ''));
+      });
+
+      if (!listHost) {
+        // fall through to FD section
+      } else if (!allAcc.length) {
+        listHost.innerHTML = '<p class="text-xs text-jp-subtle py-4 text-center">' +
+          (state.lang === 'zh' ? '尚未新增任何賬戶' : 'No accounts yet') + '</p>';
+      } else {
+        if (doGroup) {
+          renderAssetsGrouped(listHost, active, moneyOrMask, baseCur, sortByOrder);
+        } else {
+          renderAssetsFlat(listHost, active, moneyOrMask, baseCur, sortByOrder);
+        }
+        // Empty active area while zero/archived still exist
+        if (!active.length && (zeroBal.length || archived.length)) {
+          const empty = document.createElement('p');
+          empty.className = 'text-xs text-jp-subtle py-3 text-center';
+          empty.textContent = state.lang === 'zh' ? '沒有活躍賬戶' : 'No active accounts';
+          listHost.appendChild(empty);
+        }
+        appendZeroBalanceSection(listHost, zeroBal, moneyOrMask, sortByOrder);
+        appendArchivedSection(listHost, archived, moneyOrMask, sortByOrder);
+        try { renderAssetsJumpBar(doGroup ? active : []); } catch (e) { console.warn(e); }
+      }
 
       // Term deposits — aligned with Liquid Assets & Cards card style
       const fdList = document.getElementById('fd-list');
@@ -13598,9 +14648,15 @@ function ensureSystemBackupRule() {
         || (lastDefs && getAccount(lastDefs.accountId) ? lastDefs.accountId : undefined);
       fillSelect(document.getElementById('tx-category'), sortedCats, c => c.id, c => `${c.icon} ${c.name}`, defCatId);
       const order = accountOrderForType(txType);
-      fillGroupedAccountsSelect(document.getElementById('tx-account'), defAccId, null, order, txMembers);
-      fillGroupedAccountsSelect(document.getElementById('tx-from'), tx?.fromAccountId, null, order, txMembers);
-      fillGroupedAccountsSelect(document.getElementById('tx-to'), tx?.toAccountId, null, order, txMembers);
+      const fillTxAccounts = () => {
+        fillGroupedAccountsSelect(document.getElementById('tx-account'), defAccId, null, order, txMembers);
+        fillGroupedAccountsSelect(document.getElementById('tx-from'), tx?.fromAccountId, null, order, txMembers);
+        fillGroupedAccountsSelect(document.getElementById('tx-to'), tx?.toAccountId, null, order, txMembers);
+        try { renderTxChipPickers(); } catch (_) {}
+      };
+      // C2: load MRU once so Recent optgroup is ready (sync cache after first load)
+      if (_mruLoaded) fillTxAccounts();
+      else loadMruIdsOnce().then(fillTxAccounts).catch(fillTxAccounts);
       // Currency selects (income/expense amount currency; transfer amount currency)
       const txCurSel = document.getElementById('tx-currency');
       if (txCurSel) {
@@ -13861,12 +14917,23 @@ function ensureSystemBackupRule() {
         if (!sel || !box) return;
         const prevScroll = box.scrollLeft;
         box.innerHTML = '';
+        let mruLabelInserted = false;
         [...sel.querySelectorAll('option')].forEach(o => {
+          // C2: one non-selectable "Recent" label before the first data-mru option
+          if (isAccount && o.getAttribute('data-mru') === '1' && !mruLabelInserted) {
+            mruLabelInserted = true;
+            const lab = document.createElement('span');
+            lab.className = 'tx-picker-mru-label';
+            lab.textContent = state.lang === 'zh' ? '最近' : 'Recent';
+            lab.setAttribute('aria-hidden', 'true');
+            box.appendChild(lab);
+          }
           const b = document.createElement('button');
           b.type = 'button';
           b.setAttribute('role', 'option');
           b.setAttribute('aria-selected', sel.value === o.value ? 'true' : 'false');
-          b.className = 'tx-picker-chip' + (isAccount ? ' account' : '') + (sel.value === o.value ? ' is-on' : '');
+          const isMru = isAccount && o.getAttribute('data-mru') === '1';
+          b.className = 'tx-picker-chip' + (isAccount ? ' account' : '') + (sel.value === o.value ? ' is-on' : '') + (isMru ? ' is-mru' : '');
           if (isAccount) {
             const m = String(o.textContent).match(/^(.*?)\s*\(([^)]+)\)\s*(?:·\s*(.*))?$/);
             const name = m ? m[1] : o.textContent;
@@ -15464,8 +16531,12 @@ function ensureSystemBackupRule() {
       const destEl = document.getElementById('rule-dest-wallet');
       const prevSrc = currentSourceId !== null ? currentSourceId : srcEl.value;
       const prevDest = currentTargetId !== null ? currentTargetId : destEl.value;
-      fillGroupedAccountsSelect(srcEl, prevSrc, srcKinds);
-      fillGroupedAccountsSelect(destEl, prevDest, null);
+      const fillFd = () => {
+        fillGroupedAccountsSelect(srcEl, prevSrc, srcKinds);
+        if (destEl) fillGroupedAccountsSelect(destEl, prevDest, null);
+      };
+      if (_mruLoaded) fillFd();
+      else loadMruIdsOnce().then(fillFd).catch(fillFd);
 
       document.getElementById('rule-dest-wallet-wrap').classList.toggle('hidden', !isTr);
       document.getElementById('rule-dest-cat-wrap').classList.toggle('hidden', isTr);
@@ -15627,20 +16698,34 @@ function ensureSystemBackupRule() {
     function renderUpdateBanner() {
       const banner = document.getElementById('update-banner');
       if (!banner) return;
-      if (!latestRemoteBuild) {
+      const ver = getUpdateDismissVersion();
+      if (!latestRemoteBuild && !_waitingSWVersion) {
         banner.classList.add('hidden');
+        showUpdateDot(false);
+        return;
+      }
+      if (ver && isUpdateDismissedFor(ver)) {
+        banner.classList.add('hidden');
+        showUpdateDot(true);
         return;
       }
       const titleEl = document.getElementById('lbl-update-banner-title');
       const descEl = document.getElementById('lbl-update-banner-desc');
-      if (titleEl) titleEl.textContent = `${t('updateBannerTitle')} · ${latestRemoteBuild.version}`;
+      const labelVer = (latestRemoteBuild && latestRemoteBuild.version) || _waitingSWVersion || 'New';
+      if (titleEl) titleEl.textContent = `${t('updateBannerTitle')} · ${labelVer}`;
       if (descEl) {
-        const noteText = (state.lang === 'zh' && latestRemoteBuild.notesZh)
+        const noteText = (latestRemoteBuild && state.lang === 'zh' && latestRemoteBuild.notesZh)
           ? latestRemoteBuild.notesZh
-          : (latestRemoteBuild.notes || '');
+          : ((latestRemoteBuild && latestRemoteBuild.notes) || '');
         descEl.textContent = noteText ? `${noteText} — ${t('updateBannerDesc')}` : t('updateBannerDesc');
       }
       banner.classList.remove('hidden');
+      showUpdateDot(false);
+      // Prefer update banner over install tip when both would show
+      try {
+        const tip = document.getElementById('install-tip-banner');
+        if (tip) tip.classList.add('hidden');
+      } catch (_) {}
     }
 
 
@@ -15700,6 +16785,87 @@ function ensureSystemBackupRule() {
       } catch (_) {}
     }
 
+
+    // =========================================================
+    // A5 Tailwind hash check (Phase 1)
+    // Missing tailwindHash in version.json = legacy file → skip (not a mismatch).
+    // Expected hash is written at build time (sha256 first 16 hex of tailwind.min.js).
+    // =========================================================
+    const TW_HASH_CHECKED_KEY = 'cb_tw_hash_checked';
+
+    function _twHashToHex(buf) {
+      const bytes = new Uint8Array(buf);
+      let hex = '';
+      for (let i = 0; i < bytes.length; i++) hex += bytes[i].toString(16).padStart(2, '0');
+      return hex;
+    }
+
+    async function computeTailwindHash16() {
+      if (!window.crypto || !crypto.subtle) return null;
+      try {
+        // B: fetch the same resource the page loads (via SW); not caches.keys() order
+        const res = await fetch('./tailwind.min.js');
+        if (!res.ok) {
+          console.warn('tailwind fetch failed', res.status);
+          return null; // silent skip — do not treat as mismatch
+        }
+        const buf = await res.arrayBuffer();
+        const dig = await crypto.subtle.digest('SHA-256', buf);
+        return _twHashToHex(dig).slice(0, 16);
+      } catch (e) {
+        console.warn('computeTailwindHash16 failed', e);
+        return null;
+      }
+    }
+
+    /**
+     * @param {string} expectedHash from version.json.tailwindHash (16 hex)
+     * @returns {Promise<'ok'|'mismatch'|'skip'>}
+     */
+    async function checkTailwindHash(expectedHash) {
+      // Missing field = old version.json → skip, not a mismatch
+      if (!expectedHash || typeof expectedHash !== 'string') {
+        console.info('A5: no tailwindHash in version.json — skip');
+        return 'skip';
+      }
+      if (!window.crypto || !crypto.subtle) {
+        console.info('A5: crypto.subtle unavailable — skip');
+        return 'skip';
+      }
+      const expected = String(expectedHash).toLowerCase().trim();
+      try {
+        const prev = sessionStorage.getItem(TW_HASH_CHECKED_KEY) || '';
+        // Format: expectedHash + '|' + (ok ? 'ok' : 'err:' + actualOrErr)
+        // Only treat exact 'ok' as passed; err must retry next time.
+        if (prev === expected + '|ok') {
+          console.info('A5: tailwind hash already verified this session');
+          return 'ok';
+        }
+      } catch (_) {}
+
+      const actual = await computeTailwindHash16();
+      if (!actual) {
+        try { sessionStorage.setItem(TW_HASH_CHECKED_KEY, expected + '|err:unavailable'); } catch (_) {}
+        return 'skip';
+      }
+      if (actual === expected) {
+        try { sessionStorage.setItem(TW_HASH_CHECKED_KEY, expected + '|ok'); } catch (_) {}
+        console.info('A5: tailwind hash matches', actual);
+        return 'ok';
+      }
+      try { sessionStorage.setItem(TW_HASH_CHECKED_KEY, expected + '|err:' + actual); } catch (_) {}
+      console.warn('A5: tailwind hash mismatch', { expected, actual });
+      try {
+        toast(
+          state.lang === 'zh'
+            ? '樣式快取可能與版本不符。若介面異常，請強制重新整理。'
+            : 'Stylesheet cache may be out of date. Try a forced refresh if the UI looks wrong.',
+          'info'
+        );
+      } catch (_) {}
+      return 'mismatch';
+    }
+
     async function checkForAppUpdate(manual = false) {
       if (window.location.protocol === 'file:') {
         if (manual) toast(t('updateLocalFile'), 'info');
@@ -15736,6 +16902,9 @@ function ensureSystemBackupRule() {
           }
         }
         if (!data) throw lastErr || new Error('version.json unreachable');
+
+        // A5: validate tailwind.min.js against version.json.tailwindHash (non-blocking)
+        try { await checkTailwindHash(data.tailwindHash); } catch (e) { console.warn('A5 check failed', e); }
 
         const remoteVer = String(data?.version || '').trim();
         if (remoteVer && isRemoteVersionNewer(remoteVer, APP_VERSION)) {
@@ -15953,7 +17122,7 @@ function ensureSystemBackupRule() {
         const body = zh
           ? ('有 ' + tasks.length + ' 項待辦即將到期或已到期')
           : (tasks.length + ' task(s) due soon or overdue');
-        showLocalNotification(title, body, 'catbutler-due');
+        notify('system', { title, body, tag: 'catbutler-due' }).catch(() => {});
       } catch (e) { console.warn(e); }
     }
     function wireNotifControls() {
@@ -15973,8 +17142,16 @@ function ensureSystemBackupRule() {
             ? true
             : await enableLocalNotifications();
           if (ok) {
-            const shown = await showLocalNotification('CatButler', t('notifTestBody'), 'catbutler-test');
-            if (shown) toast(state.lang === 'zh' ? '已送出測試通知' : 'Test notification sent', 'success');
+            const result = await notify('system', {
+              title: 'CatButler',
+              body: t('notifTestBody'),
+              tag: 'catbutler-test'
+            });
+            if (result && result.ok && result.channel === 'system') {
+              toast(state.lang === 'zh' ? '已送出測試通知' : 'Test notification sent', 'success');
+            } else if (result && result.demoted) {
+              toast(state.lang === 'zh' ? '已以應用內提示顯示（無系統通知權限或靜默模式）' : 'Shown in-app (no system permission or silent mode)', 'info');
+            }
           }
         });
       }
@@ -16004,10 +17181,14 @@ function ensureSystemBackupRule() {
 
 
     async function refreshToLatestBuild() {
+      // Heavy path: intentional SKIP_WAITING + unregister order covers browser timing differences.
+      // Do not "fix" by removing one of them — both are deliberate.
+      if (_cbReloading) return;
       if (typeof navigator !== 'undefined' && navigator.onLine === false) {
         toast(t('updateOffline'), 'info');
         return;
       }
+      _cbReloading = true;
       const btn = document.getElementById('btn-update-refresh');
       if (btn) {
         btn.disabled = true;
@@ -16175,11 +17356,15 @@ function ensureSystemBackupRule() {
       if (demoStartBtn) demoStartBtn.onclick = clearDemoAndStartWizard;
 
       const btnUpdRefresh = document.getElementById('btn-update-refresh');
-      if (btnUpdRefresh) btnUpdRefresh.onclick = () => refreshToLatestBuild();
+      // B1 light path when waiting SW exists; else heavy refreshToLatestBuild
+      if (btnUpdRefresh) btnUpdRefresh.onclick = () => requestSWUpdateNow();
       const btnUpdDismiss = document.getElementById('btn-update-dismiss');
       if (btnUpdDismiss) btnUpdDismiss.onclick = () => {
+        const ver = getUpdateDismissVersion();
+        if (ver) setUpdateDismissed(ver);
         const b = document.getElementById('update-banner');
         if (b) b.classList.add('hidden');
+        showUpdateDot(true);
       };
       const btnCheckUpd = document.getElementById('btn-check-update');
       if (btnCheckUpd) btnCheckUpd.onclick = () => checkForAppUpdate(true);
@@ -16666,16 +17851,46 @@ function ensureSystemBackupRule() {
         else toast(t('incorrectPin'), 'error');
       };
 
-      const _el_14 = document.getElementById('btn-unlock-app');
-      if (_el_14) _el_14.onclick = async () => {
-        const pin = document.getElementById('lock-pin-input').value;
+      async function tryUnlockWithPin() {
+        // Shared by Unlock button and Enter key — both must respect backoff window.
+        if (getPinBackoffRemainingMs() > 0) {
+          startPinUnlockCountdown();
+          return;
+        }
+        const pinEl = document.getElementById('lock-pin-input');
+        const pin = pinEl ? pinEl.value : '';
         if (await verifyPin(pin, state.pinHash)) {
+          // Success: clear fail_count, next_attempt_at, and countdown timer
+          clearPinUnlockBackoff();
+          setLockUnlockEnabled(true);
+          updateLockBackoffHint();
           const o = document.getElementById('lock-overlay');
-          o.classList.add('opacity-0', 'pointer-events-none', 'hidden');
+          if (o) o.classList.add('opacity-0', 'pointer-events-none', 'hidden');
           document.body.classList.remove('overflow-hidden');
           toast(state.lang === 'zh' ? '歡迎回來' : 'Welcome back', 'success');
-        } else toast(t('incorrectPin'), 'error');
-      };
+        } else {
+          // Increment failCount first, then compute nextAttempt (1→2→4→8→16s)
+          registerPinUnlockFailure();
+          startPinUnlockCountdown();
+          toast(t('incorrectPin'), 'error');
+        }
+      }
+      const _el_14 = document.getElementById('btn-unlock-app');
+      if (_el_14) _el_14.onclick = () => { tryUnlockWithPin(); };
+      const _lockPinInput = document.getElementById('lock-pin-input');
+      if (_lockPinInput && !_lockPinInput.__cbUnlockEnter) {
+        _lockPinInput.__cbUnlockEnter = true;
+        _lockPinInput.addEventListener('keydown', (ev) => {
+          if (ev.key !== 'Enter') return;
+          ev.preventDefault();
+          // Disabled input should not fire, but guard anyway for programmatic paths
+          if (getPinBackoffRemainingMs() > 0 || _lockPinInput.disabled) {
+            startPinUnlockCountdown();
+            return;
+          }
+          tryUnlockWithPin();
+        });
+      }
       const _el_15 = document.getElementById('btn-lock-restore');
       if (_el_15) _el_15.onclick = () => {
         restoringFromLock = true;
@@ -17071,6 +18286,15 @@ function ensureSystemBackupRule() {
 
         const wasNew = !id;
         rememberTxDefaults(rec);
+        // C2: MRU only on user save success (not cancel). Recurring auto-posts must not call touchMruAccount.
+        try {
+          if (rec.type === 'TRANSFER') {
+            if (rec.fromAccountId) touchMruAccount(rec.fromAccountId);
+            if (rec.toAccountId) touchMruAccount(rec.toAccountId);
+          } else if (rec.accountId) {
+            touchMruAccount(rec.accountId);
+          }
+        } catch (_) {}
         saveState(); renderAll(); toast(t('saved'), 'success');
         try { updateBell(); } catch (_) {}
         // UX refresh: surface install tip only after the first real record exists
@@ -17149,6 +18373,7 @@ function ensureSystemBackupRule() {
             dueDay = String(d);
           }
         }
+        const existing = id ? state.accounts.find(a => a.id === id) : null;
         const rec = {
           id: id || uid('acc'), kind,
           name,
@@ -17156,8 +18381,13 @@ function ensureSystemBackupRule() {
           currency: document.getElementById('account-currency').value,
           memberIds: owners,
           paymentDueDay: dueDay,
-          lowBalanceThreshold: (kind === 'WALLET' && lowVal != null && !isNaN(lowVal)) ? lowVal : null
+          lowBalanceThreshold: (kind === 'WALLET' && lowVal != null && !isNaN(lowVal)) ? lowVal : null,
+          group: (existing && existing.group) || defaultAccountGroup({ kind }),
+          sortOrder: (existing && existing.sortOrder != null) ? existing.sortOrder
+            : (state.accounts || []).length,
+          archivedAt: (existing && existing.archivedAt) || null
         };
+        ensureAccountGroupFields(rec, rec.sortOrder);
         syncPrimaryMemberId(rec);
         if (id) { const i = state.accounts.findIndex(a => a.id === id); if (i >= 0) state.accounts[i] = rec; }
         else state.accounts.push(rec);
@@ -17659,6 +18889,7 @@ function ensureSystemBackupRule() {
           const i = state.fixedDeposits.findIndex(f => f.id === id);
           if (i >= 0) state.fixedDeposits[i] = { ...state.fixedDeposits[i], ...rec, sourceAccountId: existing.sourceAccountId || rec.sourceAccountId };
         } else state.fixedDeposits.push(rec);
+        try { if (sourceId) touchMruAccount(sourceId); } catch (_) {}
         saveState(); renderAssets(); hideModal('modal-fd');
         toast(state.lang === 'zh' ? '已儲存定期' : 'Term saved', 'success');
       };
@@ -18508,15 +19739,23 @@ function ensureSystemBackupRule() {
       if (_el_49) _el_49.onclick = () => {
         if (state.isDemoMode) { toast(t('demoExportBlocked'), 'info'); return; }
         requirePin(() => {
-          state.lastBackupAt = new Date().toISOString();
-          saveState();
-          const blob = new Blob([JSON.stringify({ ...state, ui: undefined, pinHash: undefined }, null, 2)], { type: 'application/json' });
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = `CatButler_${localDateStr()}.json`;
-          a.click();
-          renderStorageAndBackupInfo();
-          toast(state.lang === 'zh' ? '已下載 JSON' : 'JSON downloaded', 'success');
+          (async () => {
+            try {
+              state.lastBackupAt = new Date().toISOString();
+              saveState();
+              const payload = await buildBackupPayload();
+              const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+              const a = document.createElement('a');
+              a.href = URL.createObjectURL(blob);
+              a.download = `CatButler_${localDateStr()}.json`;
+              a.click();
+              renderStorageAndBackupInfo();
+              toast(state.lang === 'zh' ? '已下載 JSON' : 'JSON downloaded', 'success');
+            } catch (e) {
+              console.warn('JSON export failed', e);
+              toast(state.lang === 'zh' ? '匯出失敗' : 'Export failed', 'error');
+            }
+          })();
         });
       };
       const _el_50 = document.getElementById('btn-backup');
@@ -18528,24 +19767,8 @@ function ensureSystemBackupRule() {
         (async () => {
           try {
             const nowIso = new Date().toISOString();
-            const payload = {
-              version: APP_VERSION,
-              baseCurrency: state.baseCurrency,
-              members: state.members,
-              categories: state.categories,
-              accounts: state.accounts,
-              fixedDeposits: state.fixedDeposits,
-              trips: state.trips,
-              projects: state.projects || [],
-              transactions: state.transactions,
-              recurringRules: state.recurringRules,
-              dismissedTaskKeys: state.dismissedTaskKeys || [],
-              fxRates: state.fxRates,
-              customCurrencies: state.customCurrencies,
-              lang: state.lang || 'en',
-              onboarded: !!state.onboarded,
-              exportedAt: nowIso
-            };
+            const payload = await buildBackupPayload();
+            payload.exportedAt = nowIso;
             const enc = await encryptPayload(payload, pwd);
             state.lastBackupAt = nowIso;
             saveState();
@@ -18579,48 +19802,122 @@ function ensureSystemBackupRule() {
               data = await decryptPayload(data, pwd);
             }
             if (!data.transactions && !data.accounts && !data.members) { toast(state.lang === 'zh' ? '無法識別的檔案' : 'Unrecognized file', 'error'); return; }
+
+            // Schema version gate: truth source is data.schemaVersion on the backup (main blob field).
+            // Never read schemaVersion from settings store.
+            const backupSchema = Number(data.schemaVersion) || 1;
+            if (backupSchema > SCHEMA_VERSION) {
+              toast(
+                state.lang === 'zh'
+                  ? '此備份來自較新版本，無法導入'
+                  : 'This backup is from a newer version and cannot be imported',
+                'error'
+              );
+              return;
+            }
+
             confirmDialog({ title: state.lang === 'zh' ? '還原資料' : 'Restore Data', message: state.lang === 'zh' ? '以備份取代目前資料？' : 'Replace current data with this backup?', okText: state.lang === 'zh' ? '還原' : 'Restore', onOk: () => {
-              // Core ledger
-              state.members = data.members || state.members;
-              state.categories = data.categories || state.categories;
-              state.accounts = data.accounts || data.normalSavings || state.accounts;
-              state.fixedDeposits = data.fixedDeposits || [];
-              state.trips = data.trips || [];
-              state.projects = data.projects || [];
-              state.transactions = data.transactions || [];
-              state.recurringRules = data.recurringRules || [];
-              state.dismissedTaskKeys = data.dismissedTaskKeys || [];
-              // Currency: always take from backup. Never keep a pre-restore device value.
-              // If backup omits baseCurrency, infer majority account currency (prefer HKD).
-              let restoredBase = data.baseCurrency ? String(data.baseCurrency).toUpperCase() : '';
-              if (!restoredBase) {
-                const counts = {};
-                (data.accounts || data.normalSavings || []).forEach(a => {
-                  const c = String((a && a.currency) || 'HKD').toUpperCase();
-                  counts[c] = (counts[c] || 0) + 1;
-                });
-                restoredBase = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || (a === 'HKD' ? -1 : b === 'HKD' ? 1 : 0))[0] || 'HKD';
-              }
-              state.baseCurrency = restoredBase || 'HKD';
-              state.fxRates = (data.fxRates && typeof data.fxRates === 'object')
-                ? { ...data.fxRates }
-                : { HKD: 1, USD: 7.82, CNY: 1.08, JPY: 0.052, EUR: 8.45, AUD: 5.10 };
-              if (!(Number(state.fxRates.HKD) > 0)) state.fxRates.HKD = 1;
-              if (state.baseCurrency === 'HKD') state.fxRates.HKD = 1;
-              state.customCurrencies = data.customCurrencies || [];
-              if (data.lang) state.lang = data.lang;
-              state.isDemoMode = false;
-              state.onboarded = true;
-              const clearedPin = restoringFromLock;
-              if (clearedPin) state.pinHash = '';
-              restoringFromLock = false;
-              saveState(); populateFilters(); renderAll();
-              hideModal('modal-onboard');
-              const o = document.getElementById('lock-overlay');
-              if (o) { o.classList.add('hidden', 'opacity-0', 'pointer-events-none'); document.body.classList.remove('overflow-hidden'); }
-              toast(clearedPin
-                ? (state.lang === 'zh' ? '資料已還原，舊 PIN 已清除（可於設定重設）' : 'Data restored & old PIN cleared (set a new PIN in Settings)')
-                : t('saved'), 'success');
+              (async () => {
+                try {
+                  // Import semantics: REPLACE ledger data from backup.
+                  // settings: PRESERVE local keys that backup omits (保留式).
+                  // idbClearState is ONLY for "Reset app", never used on import path.
+                  let migrated = data;
+                  if (backupSchema < SCHEMA_VERSION) {
+                    migrated = await runMigrations(data, backupSchema);
+                  }
+
+                  state.members = migrated.members || state.members;
+                  state.categories = migrated.categories || state.categories;
+                  state.accounts = migrated.accounts || migrated.normalSavings || state.accounts;
+                  state.fixedDeposits = migrated.fixedDeposits || [];
+                  state.trips = migrated.trips || [];
+                  state.projects = migrated.projects || [];
+                  state.transactions = migrated.transactions || [];
+                  state.recurringRules = migrated.recurringRules || [];
+                  state.dismissedTaskKeys = migrated.dismissedTaskKeys || [];
+
+                  let restoredBase = migrated.baseCurrency ? String(migrated.baseCurrency).toUpperCase() : '';
+                  if (!restoredBase) {
+                    const counts = {};
+                    (migrated.accounts || migrated.normalSavings || []).forEach(a => {
+                      const c = String((a && a.currency) || 'HKD').toUpperCase();
+                      counts[c] = (counts[c] || 0) + 1;
+                    });
+                    restoredBase = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || (a === 'HKD' ? -1 : b === 'HKD' ? 1 : 0))[0] || 'HKD';
+                  }
+                  state.baseCurrency = restoredBase || 'HKD';
+                  state.fxRates = (migrated.fxRates && typeof migrated.fxRates === 'object')
+                    ? { ...migrated.fxRates }
+                    : { HKD: 1, USD: 7.82, CNY: 1.08, JPY: 0.052, EUR: 8.45, AUD: 5.10 };
+                  if (!(Number(state.fxRates.HKD) > 0)) state.fxRates.HKD = 1;
+                  if (state.baseCurrency === 'HKD') state.fxRates.HKD = 1;
+                  state.customCurrencies = migrated.customCurrencies || [];
+                  if (migrated.lang) state.lang = migrated.lang;
+                  state.isDemoMode = false;
+                  state.onboarded = true;
+                  state.schemaVersion = SCHEMA_VERSION;
+
+                  try {
+                    const backupSettings = (migrated.settings && typeof migrated.settings === 'object') ? migrated.settings : {};
+                    for (const k of Object.keys(backupSettings)) {
+                      await idbSettingsPut(k, backupSettings[k]);
+                    }
+                  } catch (e) { console.warn('Import settings merge failed', e); }
+
+                  try {
+                    if (Array.isArray(migrated.notifiedKeys)) {
+                      const db = await openAppDB();
+                      await new Promise((resolve, reject) => {
+                        const tx = db.transaction(STORE_NOTIFIED, 'readwrite');
+                        tx.objectStore(STORE_NOTIFIED).clear();
+                        migrated.notifiedKeys.forEach((row) => {
+                          if (row && row.key) tx.objectStore(STORE_NOTIFIED).put(row);
+                        });
+                        tx.oncomplete = () => resolve();
+                        tx.onerror = () => reject(tx.error);
+                      });
+                    }
+                  } catch (e) { console.warn('Import notifiedKeys failed', e); }
+
+                  try {
+                    if (Array.isArray(migrated.accountCategoryStats)) {
+                      const db = await openAppDB();
+                      await new Promise((resolve, reject) => {
+                        const tx = db.transaction(STORE_ACCT_CAT_STATS, 'readwrite');
+                        tx.objectStore(STORE_ACCT_CAT_STATS).clear();
+                        migrated.accountCategoryStats.forEach((row) => {
+                          if (row && row.accountId != null && row.categoryId != null) {
+                            tx.objectStore(STORE_ACCT_CAT_STATS).put(row);
+                          }
+                        });
+                        tx.oncomplete = () => resolve();
+                        tx.onerror = () => reject(tx.error);
+                      });
+                    }
+                  } catch (e) { console.warn('Import accountCategoryStats failed', e); }
+
+                  try {
+                    if (Array.isArray(migrated.mruAccounts)) {
+                      await idbMruPut(migrated.mruAccounts);
+                    }
+                  } catch (e) { console.warn('Import mruAccounts failed', e); }
+
+                  const clearedPin = restoringFromLock;
+                  if (clearedPin) state.pinHash = '';
+                  restoringFromLock = false;
+                  saveState(); populateFilters(); renderAll();
+                  hideModal('modal-onboard');
+                  const o = document.getElementById('lock-overlay');
+                  if (o) { o.classList.add('hidden', 'opacity-0', 'pointer-events-none'); document.body.classList.remove('overflow-hidden'); }
+                  toast(clearedPin
+                    ? (state.lang === 'zh' ? '資料已還原，舊 PIN 已清除（可於設定重設）' : 'Data restored & old PIN cleared (set a new PIN in Settings)')
+                    : t('saved'), 'success');
+                } catch (e) {
+                  console.error('Restore failed', e);
+                  toast(state.lang === 'zh' ? '還原失敗' : 'Restore failed', 'error');
+                }
+              })();
             }});
           } catch (err) { console.error(err); toast(state.lang === 'zh' ? '還原失敗（密碼或檔案錯誤）' : 'Restore failed (bad password or file)', 'error'); }
         };
@@ -18826,6 +20123,10 @@ function ensureSystemBackupRule() {
       const lockP = document.querySelector('#lock-overlay p.text-sm');
       if (lockP) lockP.textContent = t('enterPin');
       const forgot = document.querySelector('#lock-overlay .mt-4 p');
+      const forgotNote = document.getElementById('lock-forgot-note');
+      if (forgotNote) forgotNote.textContent = state.lang === 'zh'
+        ? '重置會清空本機資料。若有備份請先還原。'
+        : 'Reset clears all data on this device. Prefer Restore if you have a backup.';
       if (forgot) forgot.textContent = t('forgotPin');
 
       // Update Banner & Settings Update Button
@@ -18842,13 +20143,11 @@ function ensureSystemBackupRule() {
       if (bugA) bugA.textContent = state.lang === 'zh' ? '🐛 回報問題' : '🐛 Bug report';
       // Install tip banner i18n
       const itTitle = document.getElementById('lbl-install-tip-title');
-      if (itTitle) itTitle.textContent = state.lang === 'zh' ? '安裝 貓管家 CatButler' : 'Install CatButler';
+      if (itTitle) itTitle.textContent = t('installTipTitle');
       const itDesc = document.getElementById('lbl-install-tip-desc');
-      if (itDesc) itDesc.textContent = state.lang === 'zh'
-        ? '將本應用加入主畫面，可離線使用並獲得全螢幕體驗。亦可隨時在「設定」安裝。'
-        : 'Add this app to your Home Screen for offline access and a full-screen experience. You can also install anytime from Settings.';
+      if (itDesc) itDesc.textContent = t('installTipDesc');
       const itDont = document.getElementById('lbl-install-tip-dont');
-      if (itDont) itDont.textContent = state.lang === 'zh' ? '下次不再顯示' : "Don't show this again";
+      if (itDont) itDont.textContent = t('installTipDont');
       const itGo = document.getElementById('btn-install-tip-go');
       if (itGo) itGo.textContent = state.lang === 'zh' ? '安裝' : 'Install';
       const itClose = document.getElementById('btn-install-tip-close');
@@ -18918,6 +20217,8 @@ function ensureSystemBackupRule() {
 
       setTxt('settings-lang-label', 'lang');
       setTxt('pin-status', state.pinHash ? 'pinActive' : 'noPin');
+      setTxt('pin-disclaimer', 'pinDisclaimer');
+      setTxt('pin-setup-disclaimer', 'pinDisclaimer');
 
       // Sidebar brand
       const brand = document.querySelector('aside h1');
@@ -19064,7 +20365,11 @@ function ensureSystemBackupRule() {
       T('lbl-banks', 'banksLabel');
       T('lbl-wallets', 'walletsLabel');
       T('lbl-cards', 'cardsLabel');
-      T('lbl-assets-net', 'netLiquid');
+      T('lbl-assets-net', 'netWorth');
+      T('lbl-assets-total', 'totalAssets');
+      T('lbl-group-order', 'groupOrderTitle');
+      T('lbl-group-order-sub', 'groupOrderSub');
+      T('lbl-assets-liab', 'totalLiabilities');
       T('lbl-rec-type', 'filterTypeLbl');
       T('lbl-rec-scope', 'filterScopeLbl');
       T('lbl-rec-member', 'filterMemberLbl');
@@ -19163,7 +20468,9 @@ function ensureSystemBackupRule() {
       Lset('lbl-active-trips-sub', 'tripsSub');
       Lset('lbl-liquid-assets', 'liquidAssets');
       Lset('lbl-liquid-sub', 'liquidSub');
-      Lset('lbl-assets-net', 'netLiquid');
+      Lset('lbl-assets-net', 'netWorth');
+      Lset('lbl-assets-total', 'totalAssets');
+      Lset('lbl-assets-liab', 'totalLiabilities');
       Lset('lbl-term-invest', 'termInvestments');
       Lset('lbl-term-sub', 'termSub');
       Lset('lbl-fd-principal', 'totalPrincipal');
@@ -20178,6 +21485,7 @@ function ensureSystemBackupRule() {
         try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (_) {}
         try { applyUILanguage(); } catch (e) { console.warn(e); }
         setTimeout(() => { try { applyUILanguage(); } catch (_) {} }, 50);
+        try { loadMruIdsOnce(); } catch (_) {}
         try { scheduleVersionProbe(); } catch (_) { setTimeout(() => { try { checkForAppUpdate(false); } catch (__) {} }, 1200); }
         if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
           navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
@@ -20187,6 +21495,7 @@ function ensureSystemBackupRule() {
             } catch (_) {}
             if (reg.waiting) {
               latestRemoteBuild = latestRemoteBuild || { version: 'New', notes: '', notesZh: '' };
+              try { reg.waiting.postMessage({ type: 'GET_VERSION' }); } catch (_) {}
               renderUpdateBanner();
             }
             reg.addEventListener('updatefound', () => {
@@ -20210,6 +21519,8 @@ function ensureSystemBackupRule() {
             o.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
             o.classList.add('opacity-100');
             document.body.classList.add('overflow-hidden');
+            // Re-apply sessionStorage backoff so refresh cannot bypass the gate
+            try { applyPinUnlockBackoffOnShow(); } catch (_) {}
           }
         }
       } catch (e) {
@@ -20230,15 +21541,272 @@ function ensureSystemBackupRule() {
     // Reduce accidental pinch-zoom / double-tap zoom on iOS
     // (gesture zoom left to browser; blocking it can freeze scrolling on iOS)
 
+    // =========================================================
+    // SW ↔ page message protocol (Phase 0)
+    // Phase 0: auto-reload on SW_ACTIVATED removed from this site. Phase 1 B1/B4 will unify.
+    // =========================================================
+    let _swActivatedPending = false;
+    let _cbReloading = false; // global: any reload path sets this; others must no-op
+    let _waitingSWVersion = null; // CACHE_NAME from SW_WAITING / reg.waiting
+    let _b1SkipTimeout = null;
+    let _b4Armed = false;
+
+    function _cbDoReload(reason) {
+      if (_cbReloading) return;
+      _cbReloading = true;
+      try {
+        sessionStorage.removeItem('cb_user_requested_update');
+        sessionStorage.removeItem('cb_sw_activated_pending');
+      } catch (_) {}
+      _swActivatedPending = false;
+      if (_b1SkipTimeout) { clearTimeout(_b1SkipTimeout); _b1SkipTimeout = null; }
+      console.info('CatButler reload:', reason);
+      try {
+        location.reload();
+      } catch (e) {
+        try { window.location.href = window.location.href; }
+        catch (e2) {
+          // Reload failed — unlock so user can retry (otherwise all paths stay dead)
+          _cbReloading = false;
+          console.error('reload failed', e, e2);
+        }
+      }
+    }
+
+    function getUpdateDismissVersion() {
+      return _waitingSWVersion || (latestRemoteBuild && latestRemoteBuild.version) || '';
+    }
+    function isUpdateDismissedFor(ver) {
+      if (!ver) return false;
+      try { return sessionStorage.getItem('cb_dismiss_update') === String(ver); } catch (_) { return false; }
+    }
+    function setUpdateDismissed(ver) {
+      try { sessionStorage.setItem('cb_dismiss_update', String(ver || '')); } catch (_) {}
+    }
+    function clearUpdateDismissed() {
+      try { sessionStorage.removeItem('cb_dismiss_update'); } catch (_) {}
+    }
+
+    function showUpdateDot(show) {
+      let dot = document.getElementById('cb-update-dot');
+      if (show) {
+        if (!dot) {
+          dot = document.createElement('button');
+          dot.id = 'cb-update-dot';
+          dot.type = 'button';
+          dot.title = 'Update available';
+          dot.setAttribute('aria-label', 'Update available');
+          dot.style.cssText = 'position:fixed;right:12px;bottom:88px;z-index:90;width:12px;height:12px;border-radius:999px;background:#c45c26;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;padding:0';
+          dot.onclick = () => { try { renderUpdateBanner(); } catch (_) {} };
+          document.body.appendChild(dot);
+        }
+        dot.classList.remove('hidden');
+        dot.style.display = 'block';
+      } else if (dot) {
+        dot.style.display = 'none';
+      }
+    }
+
+    function handleSWMessage(ev) {
+      const data = (ev && ev.data) || {};
+      const type = data.type;
+      if (!type) return;
+
+      if (type === 'SW_WAITING') {
+        const version = String(data.version || '');
+        if (version) _waitingSWVersion = version;
+        // New CACHE_NAME vs dismissed value → clear dismiss so banner can show again
+        try {
+          const d = sessionStorage.getItem('cb_dismiss_update');
+          if (d && version && d !== version) sessionStorage.removeItem('cb_dismiss_update');
+        } catch (_) {}
+        if (!isUpdateDismissedFor(version)) {
+          latestRemoteBuild = latestRemoteBuild || { version: version || 'New', notes: '', notesZh: '' };
+          if (version) latestRemoteBuild.version = latestRemoteBuild.version || version;
+          try { renderUpdateBanner(); } catch (_) {}
+        } else {
+          showUpdateDot(true);
+        }
+        return;
+      }
+
+      if (type === 'SW_ACTIVATED' || type === 'CB_SW_ACTIVATED') {
+        // Phase 0/1: activation does not auto-reload. B1 reloads only with user_requested.
+        // B4 may arm pending for a safe-moment reload unless dismiss suppresses it.
+        const version = String(data.version || '1');
+        if (version) _waitingSWVersion = version;
+        try {
+          if (sessionStorage.getItem('cb_sw_activated_pending') === version) {
+            // already marked
+          } else if (!isUpdateDismissedFor(version)) {
+            _swActivatedPending = true;
+            sessionStorage.setItem('cb_sw_activated_pending', version);
+            armB4SafeReload();
+            console.info('CatButler SW activated (B4 pending)', version);
+          } else {
+            console.info('CatButler SW activated but dismiss active — no B4', version);
+          }
+        } catch (_) {}
+        return;
+      }
+
+      if (type === 'VERSION') {
+        try {
+          window.__cbSWVersion = {
+            version: data.version || null,
+            schemaVersion: data.schemaVersion != null ? data.schemaVersion : null,
+            at: Date.now()
+          };
+          if (data.version) _waitingSWVersion = String(data.version);
+        } catch (_) {}
+        return;
+      }
+
+      if (type === 'PINNED_VERSION_CHANGED') {
+        console.info('PINNED_VERSION_CHANGED received (ignored)', data);
+        return;
+      }
+    }
+
+    /** B1: user clicked Update Now while a worker is waiting */
+    function requestSWUpdateNow() {
+      // New HTML: light path (SKIP_WAITING → controllerchange → reload).
+      // Old HTML without this helper would only have refreshToLatestBuild (heavy path).
+      // Transition trap: first load of this build may still be controlled by an old SW that
+      // auto-skipWaiting'd. Unregister all SWs in DevTools → hard reload → re-register to test waiting banner.
+      if (_cbReloading) return;
+      clearUpdateDismissed();
+      try { sessionStorage.setItem('cb_user_requested_update', '1'); } catch (_) {}
+      _swActivatedPending = false;
+      try { sessionStorage.removeItem('cb_sw_activated_pending'); } catch (_) {}
+
+      // Prefer messaging the registration's waiting worker
+      const doSkip = async () => {
+        try {
+          const reg = await navigator.serviceWorker.getRegistration('./sw.js')
+            || await navigator.serviceWorker.getRegistration();
+          if (reg && reg.waiting) {
+            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          } else if (navigator.serviceWorker.controller) {
+            navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' });
+          } else {
+            // No waiting worker — only version.json newer → heavy fallback
+            refreshToLatestBuild();
+            return;
+          }
+        } catch (e) {
+          console.warn('SKIP_WAITING failed, heavy fallback', e);
+          refreshToLatestBuild();
+          return;
+        }
+        // 5s timeout fallback if controllerchange never arrives
+        if (_b1SkipTimeout) clearTimeout(_b1SkipTimeout);
+        _b1SkipTimeout = setTimeout(() => {
+          if (_cbReloading) return;
+          console.warn('B1: controllerchange timeout — refreshToLatestBuild');
+          try { sessionStorage.removeItem('cb_user_requested_update'); } catch (_) {}
+          refreshToLatestBuild();
+        }, 5000);
+      };
+      doSkip();
+    }
+
+    function armB4SafeReload() {
+      if (_b4Armed || _cbReloading) return;
+      try {
+        if (sessionStorage.getItem('cb_user_requested_update') === '1') return;
+      } catch (_) {}
+      if (!_swActivatedPending) {
+        try {
+          if (!sessionStorage.getItem('cb_sw_activated_pending')) return;
+          _swActivatedPending = true;
+        } catch (_) { return; }
+      }
+      _b4Armed = true;
+
+      const isSafeTarget = (t) => {
+        if (!t || !t.closest) return true;
+        return !t.closest('input, textarea, select, [contenteditable], form, button[type="submit"]');
+      };
+
+      const tryB4 = (reason) => {
+        if (_cbReloading) return;
+        try {
+          if (sessionStorage.getItem('cb_user_requested_update') === '1') return;
+        } catch (_) {}
+        const ver = (() => { try { return sessionStorage.getItem('cb_sw_activated_pending'); } catch (_) { return null; } })();
+        if (!ver && !_swActivatedPending) return;
+        if (ver && isUpdateDismissedFor(ver)) return;
+        const run = () => _cbDoReload('B4:' + reason);
+        if (typeof requestIdleCallback === 'function') {
+          requestIdleCallback(() => setTimeout(run, 0), { timeout: 800 });
+        } else {
+          setTimeout(run, 0);
+        }
+      };
+
+      const onVis = () => {
+        if (document.visibilityState === 'visible') tryB4('visibility');
+      };
+      document.addEventListener('visibilitychange', onVis);
+
+      const onClick = (ev) => {
+        if (!isSafeTarget(ev.target)) return;
+        tryB4('click');
+      };
+      document.addEventListener('click', onClick, true);
+
+      // Expose for nav page switches
+      window.__cbB4OnPageSwitch = () => tryB4('page-switch');
+    }
+
+
+    function requestSWVersion() {
+      try {
+        if (!navigator.serviceWorker) return;
+        const ctrl = navigator.serviceWorker.controller;
+        if (ctrl) {
+          ctrl.postMessage({ type: 'GET_VERSION' });
+          return;
+        }
+        navigator.serviceWorker.ready.then((reg) => {
+          if (reg.active) reg.active.postMessage({ type: 'GET_VERSION' });
+        }).catch(() => {});
+      } catch (_) {}
+    }
+
+    function isSWActivatedPending() {
+      if (_swActivatedPending) return true;
+      try { return !!sessionStorage.getItem('cb_sw_activated_pending'); } catch (_) { return false; }
+    }
+
+    function clearSWActivatedPending() {
+      _swActivatedPending = false;
+      try { sessionStorage.removeItem('cb_sw_activated_pending'); } catch (_) {}
+    }
+
     if (navigator.serviceWorker) {
       navigator.serviceWorker.addEventListener('message', (ev) => {
-        if (ev.data && ev.data.type === 'CB_SW_ACTIVATED') {
-          const mark = sessionStorage.getItem('cb_sw_reload');
-          if (mark !== String(ev.data.version)) {
-            sessionStorage.setItem('cb_sw_reload', String(ev.data.version));
-            location.reload();
-          }
+        try {
+          handleSWMessage(ev);
+        } catch (e) {
+          console.warn('handleSWMessage error', e);
         }
+      });
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        // A5: one hash re-check after controllerchange (deduped via sessionStorage)
+        try {
+          fetch('./version.json', { cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => { if (d && d.tailwindHash) return checkTailwindHash(d.tailwindHash); })
+            .catch(() => {});
+        } catch (_) {}
+        // B1: reload only when user explicitly requested update (boolean flag)
+        try {
+          if (sessionStorage.getItem('cb_user_requested_update') === '1') {
+            _cbDoReload('B1-controllerchange');
+          }
+        } catch (_) {}
       });
     }
     document.addEventListener('DOMContentLoaded', init);

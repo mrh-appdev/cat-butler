@@ -17,6 +17,8 @@ const APP_SHELL = [
 ];
 
 self.addEventListener('install', (event) => {
+  // Phase 1 B1: do not skipWaiting on install — page must call SKIP_WAITING after user consent.
+  // Clients still on older page bundles may stay on the previous controller until hard refresh / unregister.
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
       Promise.all(
@@ -27,7 +29,14 @@ self.addEventListener('install', (event) => {
           })
         )
       )
-    ).then(() => self.skipWaiting())
+    ).then(() =>
+      // Tell open pages a new worker is waiting (CACHE_NAME for dismiss / banner version key)
+      self.clients.matchAll({ type: 'window' }).then((clients) => {
+        clients.forEach((c) => {
+          try { c.postMessage({ type: 'SW_WAITING', version: CACHE_NAME }); } catch (_) {}
+        });
+      })
+    )
   );
 });
 
@@ -38,7 +47,11 @@ self.addEventListener('activate', (event) => {
     ).then(() => self.clients.claim()).then(() =>
       self.clients.matchAll({ type: 'window' }).then((clients) => {
         clients.forEach((c) => {
-          try { c.postMessage({ type: 'CB_SW_ACTIVATED', version: CACHE_NAME }); } catch (_) {}
+          try {
+            // Canonical + legacy alias so older page bundles still recognise activation
+            c.postMessage({ type: 'SW_ACTIVATED', version: CACHE_NAME });
+            c.postMessage({ type: 'CB_SW_ACTIVATED', version: CACHE_NAME });
+          } catch (_) {}
         });
       })
     )
@@ -47,17 +60,53 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('message', (event) => {
   const data = event.data || {};
-  if (data.type === 'SKIP_WAITING') {
+  const type = data.type;
+
+  if (type === 'SKIP_WAITING') {
     self.skipWaiting();
+    return;
   }
-  if (data.type === 'CLIENT_CLAIM') {
+
+  if (type === 'CLIENT_CLAIM') {
     event.waitUntil(self.clients.claim());
+    return;
   }
-  if (data.type === 'CLEAR_CACHES') {
+
+  if (type === 'CLEAR_CACHES') {
     event.waitUntil(
       caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
     );
+    return;
   }
+
+  // Phase 0 protocol: page asks SW for CACHE_NAME / version info
+  if (type === 'GET_VERSION') {
+    const reply = {
+      type: 'VERSION',
+      version: CACHE_NAME,
+      // schemaVersion is an app/IDB concern; SW only knows cache label.
+      schemaVersion: null
+    };
+    // Prefer event.source (the client that asked); fall back to all window clients.
+    // Fallback broadcasts VERSION to every tab — idempotent and harmless for diagnostics.
+    // Phase 1+: if VERSION becomes an actionable signal, switch to targeted reply or add requestId.
+    try {
+      if (event.source && typeof event.source.postMessage === 'function') {
+        event.source.postMessage(reply);
+        return;
+      }
+    } catch (_) {}
+    event.waitUntil(
+      self.clients.matchAll({ type: 'window' }).then((clients) => {
+        clients.forEach((c) => {
+          try { c.postMessage(reply); } catch (_) {}
+        });
+      })
+    );
+    return;
+  }
+
+  // PINNED_VERSION_CHANGED is page-side / reserved; SW ignores if echoed
 });
 
 // Local notification click → focus or open the app
