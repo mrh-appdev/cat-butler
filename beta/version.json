@@ -1,6 +1,6 @@
 {
-  "version": "CatButler-7.7.0",
-  "notes": "v7.7.0: Phase 0–3 — IDB v2, manual SW updates, account groups/MRU, soft-delete trash, deferred notif permission, budget threshold alerts (deduped), silent mode.",
-  "notesZh": "v7.7.0：Phase 0–3 — IDB v2、手動更新 SW、賬戶分組／MRU、軟刪除回收站、延後通知權限、預算閾值提醒（去重）、靜默模式。",
+  "version": "CatButler-7.8.0",
+  "notes": "v7.8.0: Phase 4 — category co-occurrence prefill, over-budget aggregate, Living scope popover, dashboard budgets promoted, due tasks in-app on open, section folds.",
+  "notesZh": "v7.8.0：Phase 4 — 賬戶分類聯動預填、超支聚合、Living 範圍說明、主頁預算前置、到期僅應用內、區塊折疊。",
   "tailwindHash": "176e894661aa9cdc"
 }

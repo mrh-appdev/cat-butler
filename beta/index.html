@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-title" content="貓管家 CatButler">
   <meta name="mobile-web-app-capable" content="yes">
   <title>貓管家 CatButler</title>
-  <meta name="cb-build" content="7.7.0">
+  <meta name="cb-build" content="7.8.0">
   <!-- Material Symbols (Outlined) for M3 iconography — falls back gracefully offline -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"></noscript>
@@ -3399,7 +3399,7 @@
               <div id="dash-surplus" class="dash-metric-value dash-metric-value-lg text-jp-sage">0.00</div>
               <div class="mt-auto flex items-end justify-between gap-2 pt-3">
                 <div id="mom-surplus" class="text-[11px] sm:text-xs font-semibold text-jp-muted tabular-nums min-w-0 flex-1">-- vs last month</div>
-                <div class="dash-hero-actions flex items-center gap-1 flex-shrink-0">
+                <div class="dash-hero-actions relative flex items-center gap-1 flex-shrink-0">
                   <div id="dash-month-wrap" class="relative">
                     <button type="button" id="btn-dash-month" class="dash-chip-btn dash-chip-month" title="Choose month" aria-label="Choose month">
                       <span class="dash-chip-ico" aria-hidden="true">
@@ -3411,7 +3411,9 @@
                   <button type="button" id="btn-dash-include-plans" class="dash-chip-btn dash-chip-living" title="Include trip & project in living totals" aria-pressed="false">
                     <span id="lbl-dash-include-plans">Living</span>
                   </button>
+                  <button type="button" id="btn-dash-scope-info" class="cb-scope-info-btn h-9 w-9 rounded-full border border-jp-border bg-[#FAF7F2] text-jp-muted text-xs font-bold flex items-center justify-center" title="What does this scope include?" aria-label="Scope info">i</button>
                 </div>
+                <div id="dash-scope-pop" class="cb-scope-pop hidden absolute z-30 mt-1 right-0 max-w-xs rounded-xl border border-jp-border bg-white shadow-lg p-3 text-[11px] text-jp-text leading-snug" role="dialog"></div>
               </div>
             </div>
             <div class="cb-card dash-bento-tile dash-bento-income p-3.5 sm:p-4 rounded-[1.4rem] min-w-0 flex flex-col">
@@ -3462,9 +3464,9 @@
           <!-- Dashboard quick shortcuts -->
           <div id="dash-shortcuts-sticky">
             <div id="dash-shortcuts-rail" class="settings-jump-rail" role="navigation" aria-label="Dashboard sections">
-              <button type="button" class="settings-jump-chip is-on" data-dash-jump="dash-plans-row" id="dj-plans">Plans</button>
+              <button type="button" class="settings-jump-chip is-on" data-dash-jump="dash-budgets-section" id="dj-budgets">Budgets</button>
+              <button type="button" class="settings-jump-chip" data-dash-jump="dash-plans-row" id="dj-plans">Plans</button>
               <button type="button" class="settings-jump-chip" data-dash-jump="dash-recent-section" id="dj-recent">Recent</button>
-              <button type="button" class="settings-jump-chip" data-dash-jump="dash-budgets-section" id="dj-budgets">Budgets</button>
               <button type="button" class="settings-jump-chip" data-dash-jump="dash-overview-section" id="dj-overview">Overview</button>
             </div>
           </div>
@@ -3472,6 +3474,15 @@
 
           <!-- 3. Attention chips (over-budget, active plans, etc.) -->
           <div id="dash-attention" class="hidden flex flex-wrap gap-2 px-0.5"></div>
+
+          <!-- D2: 「花在哪」前置 — Category budgets right after surplus/attention -->
+          <div class="cb-card p-5 rounded-2xl scroll-mt-20" id="dash-budgets-section">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 id="lbl-category-budgets" class="text-base font-bold text-jp-text">🎯 Category Budgets</h3>
+              <button type="button" id="btn-dash-manage-budgets" class="text-xs font-bold text-jp-terracotta hover:underline flex-shrink-0">Manage →</button>
+            </div>
+            <div id="dash-budgets" class="space-y-2"></div>
+          </div>
 
           <!-- 4. Active plans: title + pills + rail + footer (presentation only) -->
           <div id="dash-plans-row" class="hidden scroll-mt-20">
@@ -3544,25 +3555,13 @@
             </div>
           </div>
 
-          <!-- 5. Recent -->
-          <!-- Recent + Budgets: side-by-side on wide desktop -->
-          <div class="dash-two-col space-y-5 lg:space-y-0">
-            <div class="cb-card p-5 rounded-2xl scroll-mt-20" id="dash-recent-section">
-              <div class="flex items-center justify-between mb-4">
-                <h3 id="lbl-recent" class="text-base font-bold text-jp-text">🕒 Recent (max 5)</h3>
-                <button id="btn-view-all-tx" class="text-xs font-semibold text-jp-terracotta hover:underline">View All</button>
-              </div>
-              <div id="dash-recent" class="space-y-2"></div>
+          <!-- 5. Recent (after plans; budgets already promoted above) -->
+          <div class="cb-card p-5 rounded-2xl scroll-mt-20" id="dash-recent-section">
+            <div class="flex items-center justify-between mb-4">
+              <h3 id="lbl-recent" class="text-base font-bold text-jp-text">🕒 Recent (max 5)</h3>
+              <button id="btn-view-all-tx" class="text-xs font-semibold text-jp-terracotta hover:underline">View All</button>
             </div>
-
-            <!-- 6. Category Budgets (top few) -->
-            <div class="cb-card p-5 rounded-2xl scroll-mt-20" id="dash-budgets-section">
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <h3 id="lbl-category-budgets" class="text-base font-bold text-jp-text">🎯 Category Budgets</h3>
-                <button type="button" id="btn-dash-manage-budgets" class="text-xs font-bold text-jp-terracotta hover:underline flex-shrink-0">Manage →</button>
-              </div>
-              <div id="dash-budgets" class="space-y-2"></div>
-            </div>
+            <div id="dash-recent" class="space-y-2"></div>
           </div>
 
           <!-- 7. Monthly overview (collapsible on mobile) -->
@@ -5569,7 +5568,7 @@
     // =========================================================
     // 1. CONSTANTS & SCHEMA
     // =========================================================
-    const APP_VERSION = 'CatButler-7.7.0'
+    const APP_VERSION = 'CatButler-7.8.0'
     // Platform flag for CSS/JS (Android scroll strategy)
     try {
       if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('cb-android');
@@ -8135,6 +8134,116 @@ async function idbNotifiedGetAll() {
       });
     }
 
+    /** Compound keyPath ['accountId','categoryId'] — always get/put with array key, not string join. */
+    async function idbAcctCatStatsGet(accountId, categoryId) {
+      const db = await openAppDB();
+      return new Promise((resolve, reject) => {
+        if (!db.objectStoreNames.contains(STORE_ACCT_CAT_STATS)) { resolve(null); return; }
+        const tx = db.transaction(STORE_ACCT_CAT_STATS, 'readonly');
+        const req = tx.objectStore(STORE_ACCT_CAT_STATS).get([accountId, categoryId]);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbAcctCatStatsPut(row) {
+      const db = await openAppDB();
+      return new Promise((resolve, reject) => {
+        if (!db.objectStoreNames.contains(STORE_ACCT_CAT_STATS)) { resolve(); return; }
+        const tx = db.transaction(STORE_ACCT_CAT_STATS, 'readwrite');
+        tx.objectStore(STORE_ACCT_CAT_STATS).put(row);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // C7 memory cache (Map key is only for JS; IDB uses compound array key)
+    let _acctCatStatCache = new Map();
+    let _acctCatStatLoaded = false;
+
+    function _acctCatCacheKey(accountId, categoryId) {
+      return String(accountId) + '\0' + String(categoryId);
+    }
+
+    async function loadAcctCatStatsOnce() {
+      if (_acctCatStatLoaded) return;
+      try {
+        const rows = await idbAcctCatStatsGetAll();
+        _acctCatStatCache.clear();
+        (rows || []).forEach(r => {
+          if (r && r.accountId && r.categoryId) {
+            _acctCatStatCache.set(_acctCatCacheKey(r.accountId, r.categoryId), r);
+          }
+        });
+      } catch (_) {
+        _acctCatStatCache.clear();
+      }
+      _acctCatStatLoaded = true;
+    }
+
+    /**
+     * C7: on save — if old pair !== new pair, decrement old (floor 0) and increment new.
+     * Same pair → skip (avoid pointless -1/+1 IDB writes).
+     */
+    async function touchAcctCatStatOnSave(oldAccountId, oldCategoryId, newAccountId, newCategoryId) {
+      try {
+        if (!newAccountId || !newCategoryId) return;
+        const same = String(oldAccountId || '') === String(newAccountId)
+          && String(oldCategoryId || '') === String(newCategoryId);
+        if (same && oldAccountId && oldCategoryId) return;
+        await loadAcctCatStatsOnce();
+        const now = Date.now();
+        if (oldAccountId && oldCategoryId && !same) {
+          const ok = _acctCatCacheKey(oldAccountId, oldCategoryId);
+          let row = _acctCatStatCache.get(ok);
+          if (!row) {
+            try { row = await idbAcctCatStatsGet(oldAccountId, oldCategoryId); } catch (_) { row = null; }
+          }
+          if (row) {
+            row.count = Math.max(0, (Number(row.count) || 0) - 1);
+            row.lastUsed = now;
+            _acctCatStatCache.set(ok, row);
+            idbAcctCatStatsPut(row).catch(() => {});
+          }
+        }
+        if (newAccountId && newCategoryId) {
+          const nk = _acctCatCacheKey(newAccountId, newCategoryId);
+          let row = _acctCatStatCache.get(nk);
+          if (!row) {
+            try { row = await idbAcctCatStatsGet(newAccountId, newCategoryId); } catch (_) { row = null; }
+          }
+          if (!row) row = { accountId: newAccountId, categoryId: newCategoryId, count: 0, lastUsed: 0 };
+          row.count = (Number(row.count) || 0) + 1;
+          row.lastUsed = now;
+          _acctCatStatCache.set(nk, row);
+          idbAcctCatStatsPut(row).catch(() => {});
+        }
+      } catch (e) {
+        console.warn('touchAcctCatStatOnSave', e);
+      }
+    }
+
+    /** Top category for account by count then lastUsed; optional type filter (EXPENSE/INCOME). */
+    function topCategoryForAccount(accountId, type) {
+      if (!accountId) return null;
+      const rows = [];
+      _acctCatStatCache.forEach((r, k) => {
+        if (!r || r.accountId !== accountId) return;
+        const cat = getCategory(r.categoryId);
+        if (!cat) return;
+        if (type && cat.type !== type) return;
+        rows.push(r);
+      });
+      if (!rows.length) return null;
+      rows.sort((a, b) => {
+        const ca = Number(a.count) || 0, cb = Number(b.count) || 0;
+        if (cb !== ca) return cb - ca;
+        return (Number(b.lastUsed) || 0) - (Number(a.lastUsed) || 0);
+      });
+      return rows[0].categoryId;
+    }
+
+
     // notifiedKeys key builder — must be used by both write and dedupe lookup
     // With budgetId:  `${type}:${periodId}:${budgetId}`
     // Without:        `${type}:${periodId}`
@@ -9777,21 +9886,31 @@ async function idbNotifiedGetAll() {
       try { if (typeof scheduleSaveState === 'function') scheduleSaveState(); else saveState(); } catch (_) { try { saveState(); } catch (__) {} }
     }
 
-    /** Compact attention chips: over-budget, active trips/projects near limit */
+    /**
+     * E3: Dashboard inline attention (not top _showAppBanner).
+     * Over-budget: single aggregate chip + expandable detail (replaces per-category chips).
+     * Other chips: active trips/projects, near-target saves. Max ~5 chips after aggregate.
+     */
     function renderDashAttention(budgeted) {
       const box = document.getElementById('dash-attention');
       if (!box) return;
       box.innerHTML = '';
       const zh = state.lang === 'zh';
       const chips = [];
-      const over = (budgeted || []).filter(b => b.pct >= 100).slice(0, 2);
-      over.forEach(({ cat, pct }) => {
+      // E3: one aggregate over-budget entry (not up to 2 individual chips)
+      const overList = (budgeted || []).filter(b => b && b.pct >= 100)
+        .slice()
+        .sort((a, b) => (b.pct - a.pct) || (b.spent - a.spent));
+      if (overList.length) {
         chips.push({
-          text: zh ? `${cat.icon || ''} ${cat.name} 已用 ${pct}%` : `${cat.icon || ''} ${cat.name} ${pct}% used`,
+          kind: 'over-agg',
+          text: zh
+            ? `⚠️ ${overList.length} 個分類已超支`
+            : `⚠️ ${overList.length} categor${overList.length === 1 ? 'y' : 'ies'} over budget`,
           cls: 'bg-rose-50 text-rose-700 border-rose-200',
-          onClick: () => { try { document.getElementById('btn-dash-manage-budgets')?.click(); } catch (_) {} }
+          overList
         });
-      });
+      }
       const activeTrips = (state.trips || []).filter(t => isTripActive(t));
       if (activeTrips.length) {
         chips.push({
@@ -9814,7 +9933,6 @@ async function idbNotifiedGetAll() {
           }
         });
       }
-      // Near-target saving plans
       activeProjects.forEach(p => {
         try {
           const prog = computePlanProgress(p);
@@ -9832,14 +9950,54 @@ async function idbNotifiedGetAll() {
         return;
       }
       box.classList.remove('hidden');
+      box.className = 'flex flex-col gap-2 px-0.5';
+      const chipRow = document.createElement('div');
+      chipRow.className = 'flex flex-wrap gap-2';
+      const detailHost = document.createElement('div');
+      detailHost.className = 'hidden w-full rounded-xl border border-rose-200 bg-rose-50/80 px-3 py-2 space-y-1.5';
+      detailHost.id = 'dash-over-budget-detail';
+
       chips.slice(0, 5).forEach(c => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold border transition active:scale-95 ' + c.cls;
         b.textContent = c.text.trim();
-        b.onclick = c.onClick;
-        box.appendChild(b);
+        if (c.kind === 'over-agg') {
+          b.setAttribute('aria-expanded', 'false');
+          b.onclick = () => {
+            const open = detailHost.classList.toggle('hidden') === false;
+            b.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open && !detailHost.dataset.filled) {
+              detailHost.dataset.filled = '1';
+              detailHost.innerHTML = '';
+              (c.overList || []).forEach(({ cat, spent, budget, pct }) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 text-[11px] text-rose-800';
+                const left = document.createElement('span');
+                left.className = 'font-bold truncate min-w-0';
+                left.textContent = `${cat.icon || ''} ${cat.name || ''}`.trim();
+                const right = document.createElement('span');
+                right.className = 'tabular-nums flex-shrink-0 font-semibold';
+                right.textContent = `${formatMoney(spent)} / ${formatMoney(budget)} · ${pct}%`;
+                row.appendChild(left);
+                row.appendChild(right);
+                detailHost.appendChild(row);
+              });
+              const manage = document.createElement('button');
+              manage.type = 'button';
+              manage.className = 'text-[11px] font-bold text-jp-terracotta underline mt-1';
+              manage.textContent = zh ? '管理預算 →' : 'Manage budgets →';
+              manage.onclick = () => { try { document.getElementById('btn-dash-manage-budgets')?.click(); } catch (_) {} };
+              detailHost.appendChild(manage);
+            }
+          };
+        } else {
+          b.onclick = c.onClick;
+        }
+        chipRow.appendChild(b);
       });
+      box.appendChild(chipRow);
+      box.appendChild(detailHost);
     }
 
     function initMonthlyOverviewToggle() {
@@ -9847,6 +10005,7 @@ async function idbNotifiedGetAll() {
       const body = document.getElementById('monthly-overview-body');
       const chev = document.getElementById('monthly-overview-chevron');
       if (!btn || !body) return;
+      // localStorage (historical) — other D2 section folds use sessionStorage for tab-only preference
       const KEY = 'catbutler_dash_monthly_collapsed';
       const isMobile = () => window.matchMedia && window.matchMedia('(max-width: 639px)').matches;
       const apply = (collapsed) => {
@@ -9867,6 +10026,40 @@ async function idbNotifiedGetAll() {
         apply(collapsed);
       };
     }
+
+
+    /**
+     * D2: optional collapse for Plans / Recent (sessionStorage only — not backed up).
+     * monthly overview keeps localStorage key for historical compatibility (different on purpose).
+     */
+    function initDashSectionFolds() {
+      const specs = [
+        { sectionId: 'dash-plans-row', key: 'cb_dash_fold_plans', titleSel: '#lbl-dash-plans-title' },
+        { sectionId: 'dash-recent-section', key: 'cb_dash_fold_recent', titleSel: '#dash-recent-section h3, #lbl-dash-recent' }
+      ];
+      specs.forEach(({ sectionId, key, titleSel }) => {
+        const section = document.getElementById(sectionId);
+        if (!section || section.dataset.foldBound) return;
+        section.dataset.foldBound = '1';
+        let collapsed = false;
+        try { collapsed = sessionStorage.getItem(key) === '1'; } catch (_) {}
+        const bodyKids = [...section.children].filter(el => !el.classList.contains('cb-dash-fold-bar'));
+        const bar = document.createElement('button');
+        bar.type = 'button';
+        bar.className = 'cb-dash-fold-bar w-full flex items-center justify-between gap-2 text-left py-1';
+        bar.innerHTML = '<span class="text-[11px] font-bold text-jp-muted">' + (state.lang === 'zh' ? '摺疊區塊' : 'Section') + '</span><span class="cb-fold-chev text-jp-muted text-sm">▾</span>';
+        const apply = () => {
+          bodyKids.forEach(el => { el.classList.toggle('hidden', collapsed); });
+          const chev = bar.querySelector('.cb-fold-chev');
+          if (chev) chev.style.transform = collapsed ? 'rotate(-90deg)' : '';
+          try { sessionStorage.setItem(key, collapsed ? '1' : '0'); } catch (_) {}
+        };
+        bar.onclick = () => { collapsed = !collapsed; apply(); };
+        section.insertBefore(bar, section.firstChild);
+        apply();
+      });
+    }
+
 
     function renderDashProjects() {
       const section = document.getElementById('dash-projects-section');
@@ -12664,7 +12857,41 @@ function ensureSystemBackupRule() {
       btn.title = on
         ? (state.lang === 'zh' ? '目前：主頁合計包含旅程／專案（點按改回僅生活）' : 'Now: Dashboard includes trip/project (tap for living only)')
         : (state.lang === 'zh' ? '目前：主頁僅計日常生活（點按加入旅程／專案）' : 'Now: living only (tap to include trip/project)');
+      // Refresh open popover text if visible (D1: dynamic from current flag)
+      const pop = document.getElementById('dash-scope-pop');
+      if (pop && !pop.classList.contains('hidden')) fillDashScopePopover(pop);
     }
+
+    /** D1: build popover body from current isDashIncludePlans() — call on each open / after toggle. */
+    function fillDashScopePopover(pop) {
+      if (!pop) return;
+      const zh = state.lang === 'zh';
+      const on = isDashIncludePlans();
+      const title = on
+        ? (zh ? '含旅程／專案' : 'Including trips & projects')
+        : (zh ? '僅生活' : 'Living only');
+      const body = on
+        ? (zh
+          ? '主頁合計包含本月已標記的旅程與專案交易。點「含計劃」chip 可改回僅生活開支。'
+          : 'Dashboard totals include tagged trip and project transactions for this month. Tap the chip to switch back to living-only.')
+        : (zh
+          ? '合計只含日常開支；旅程／專案相關紀錄不計入此結餘。點 chip 可加入旅程／專案。'
+          : 'Totals use everyday household spending. Trip and project transactions are excluded from this surplus. Tap the chip to include them.');
+      pop.innerHTML = `<div class="font-extrabold text-jp-text mb-1">${title}</div><div class="text-jp-muted">${body}</div>`;
+    }
+
+    function toggleDashScopePopover() {
+      const pop = document.getElementById('dash-scope-pop');
+      if (!pop) return;
+      const willShow = pop.classList.contains('hidden');
+      if (willShow) {
+        fillDashScopePopover(pop); // always rebuild from current scope
+        pop.classList.remove('hidden');
+      } else {
+        pop.classList.add('hidden');
+      }
+    }
+
 
     function isDashPrivacyOn() {
       try { return localStorage.getItem(DASH_PRIVACY_KEY) === '1'; } catch (_) { return false; }
@@ -12894,7 +13121,7 @@ function ensureSystemBackupRule() {
       // Scroll-spy: highlight chip for section in view
       if (!rail.__cbSpyBound && typeof IntersectionObserver !== 'undefined') {
         rail.__cbSpyBound = true;
-        const sectionIds = ['dash-plans-row', 'dash-recent-section', 'dash-budgets-section', 'dash-overview-section'];
+        const sectionIds = ['dash-budgets-section', 'dash-plans-row', 'dash-recent-section', 'dash-overview-section'];
         const ratios = {};
         const root = document.getElementById('app-scroll') || null;
         const obs = new IntersectionObserver((entries) => {
@@ -12921,7 +13148,7 @@ function ensureSystemBackupRule() {
       } else if (rail.__cbSpy) {
         // Re-observe in case plans row appeared
         try {
-          ['dash-plans-row', 'dash-recent-section', 'dash-budgets-section', 'dash-overview-section'].forEach(id => {
+          ['dash-budgets-section', 'dash-plans-row', 'dash-recent-section', 'dash-overview-section'].forEach(id => {
             const el = document.getElementById(id);
             if (el) rail.__cbSpy.observe(el);
           });
@@ -15119,10 +15346,26 @@ function ensureSystemBackupRule() {
         .sort((a, b) => compareAlpha(a.name, b.name));
       // UX refresh: preselect last-used category/account for fast repeat entry
       const lastDefs = tx ? null : (getLastTxDefaults()[txType] || null);
-      const defCatId = tx?.categoryId
+      // C7 「無分類」= 尚未選擇（A）：編輯/lastDefaults 有值不覆蓋；userPicked 後永不自動改
+      const catSelEarly = document.getElementById('tx-category');
+      if (catSelEarly) delete catSelEarly.dataset.userPicked;
+      let defCatId = tx?.categoryId
         || (lastDefs && sortedCats.some(c => c.id === lastDefs.categoryId) ? lastDefs.categoryId : undefined);
       const defAccId = tx?.accountId
         || (lastDefs && getAccount(lastDefs.accountId) ? lastDefs.accountId : undefined);
+      if (!defCatId && defAccId && (txType === 'EXPENSE' || txType === 'INCOME')) {
+        try {
+          loadAcctCatStatsOnce().then(() => {
+            const top = topCategoryForAccount(defAccId, txType);
+            const sel = document.getElementById('tx-category');
+            // A: only if still no selection and user has not touched category
+            if (top && sel && !sel.value && sel.dataset.userPicked !== '1' && sortedCats.some(c => c.id === top)) {
+              sel.value = top;
+              try { renderTxChipPickers(); } catch (_) {}
+            }
+          }).catch(() => {});
+        } catch (_) {}
+      }
       fillSelect(document.getElementById('tx-category'), sortedCats, c => c.id, c => `${c.icon} ${c.name}`, defCatId);
       const order = accountOrderForType(txType);
       const fillTxAccounts = () => {
@@ -15130,6 +15373,32 @@ function ensureSystemBackupRule() {
         fillGroupedAccountsSelect(document.getElementById('tx-from'), tx?.fromAccountId, null, order, txMembers);
         fillGroupedAccountsSelect(document.getElementById('tx-to'), tx?.toAccountId, null, order, txMembers);
         try { renderTxChipPickers(); } catch (_) {}
+        const accSel = document.getElementById('tx-account');
+        if (accSel && !accSel.dataset.c7Bound) {
+          accSel.dataset.c7Bound = '1';
+          accSel.addEventListener('change', () => {
+            // C7 A: prefill only when user has not chosen a category yet (empty + not userPicked)
+            const catSel = document.getElementById('tx-category');
+            if (!catSel || catSel.dataset.userPicked === '1') return;
+            if (catSel.value) return; // already has a selection
+
+            const aid = accSel.value;
+            const typ = (typeof txType !== 'undefined' && txType) || 'EXPENSE';
+            if (typ === 'TRANSFER' || !aid) return;
+            loadAcctCatStatsOnce().then(() => {
+              const top = topCategoryForAccount(aid, typ);
+              if (top && [...catSel.options].some(o => o.value === top)) {
+                catSel.value = top;
+                try { renderTxChipPickers(); } catch (_) {}
+              }
+            }).catch(() => {});
+          });
+        }
+        const catSel = document.getElementById('tx-category');
+        if (catSel && !catSel.dataset.c7UserBound) {
+          catSel.dataset.c7UserBound = '1';
+          catSel.addEventListener('change', () => { catSel.dataset.userPicked = '1'; });
+        }
       };
       // C2: load MRU once so Recent optgroup is ready (sync cache after first load)
       if (_mruLoaded) fillTxAccounts();
@@ -17588,7 +17857,20 @@ function ensureSystemBackupRule() {
         return false;
       }
     }
+    /**
+     * E6: On app open / visibility — refresh in-app due markers only (bell + hub via updateBell).
+     * Does NOT send system notifications on launch (avoids spam with E2).
+     * Reuses dismissedTaskKeys inside getDueTasks / hub; no parallel dismiss store.
+     * Optional system due alerts remain user-driven (test button / future explicit action).
+     */
     function notifyDueTasksIfEnabled() {
+      try {
+        if (typeof updateBell === 'function') updateBell();
+      } catch (e) { console.warn(e); }
+    }
+
+    /** Explicit system due ping (settings test / future); respects silentMode via notify(). */
+    function sendDueTasksSystemNotificationIfAny() {
       if (!getNotifPref()) return;
       try {
         if (typeof getDueTasks !== 'function') return;
@@ -18012,6 +18294,21 @@ function ensureSystemBackupRule() {
           try { renderDashboard(); } catch (e) { console.error(e); }
         };
         syncDashIncludePlansButton();
+      }
+      const btnScopeInfo = document.getElementById('btn-dash-scope-info');
+      if (btnScopeInfo && !btnScopeInfo.dataset.bound) {
+        btnScopeInfo.dataset.bound = '1';
+        btnScopeInfo.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          toggleDashScopePopover();
+        };
+        document.addEventListener('click', (ev) => {
+          const pop = document.getElementById('dash-scope-pop');
+          if (!pop || pop.classList.contains('hidden')) return;
+          if (pop.contains(ev.target) || btnScopeInfo.contains(ev.target)) return;
+          pop.classList.add('hidden');
+        });
       }
       const btnDashPrivacy = document.getElementById('btn-dash-privacy');
       if (btnDashPrivacy) btnDashPrivacy.onclick = () => togglePrivacyMode();
@@ -18808,6 +19105,14 @@ function ensureSystemBackupRule() {
           if (rec && rec.type === 'EXPENSE' && rec.categoryId) {
             const periodFromTx = String(rec.date || '').slice(0, 7);
             checkBudgetThresholds(rec.categoryId, periodFromTx || undefined);
+          }
+        } catch (_) {}
+        // C7: co-occurrence stats (edit: adjust only when pair changes)
+        try {
+          if (rec && rec.type !== 'TRANSFER' && rec.accountId && rec.categoryId) {
+            const oa = existingTx && existingTx.type !== 'TRANSFER' ? existingTx.accountId : null;
+            const oc = existingTx && existingTx.type !== 'TRANSFER' ? existingTx.categoryId : null;
+            touchAcctCatStatOnSave(oa, oc, rec.accountId, rec.categoryId);
           }
         } catch (_) {}
         // C2: MRU only on user save success (not cancel). Recurring auto-posts must not call touchMruAccount.
@@ -22015,6 +22320,7 @@ function ensureSystemBackupRule() {
         try { applyUILanguage(); } catch (e) { console.warn(e); }
         setTimeout(() => { try { applyUILanguage(); } catch (_) {} }, 50);
         try { loadMruIdsOnce(); } catch (_) {}
+        try { loadAcctCatStatsOnce(); } catch (_) {}
         try { getSilentMode(); } catch (_) {}
         try { loadNotifiedKeysOnce(); } catch (_) {}
         try {
